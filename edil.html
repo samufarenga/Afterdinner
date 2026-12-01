@@ -139,7 +139,8 @@ const R = {
   hitOffset: .55,      // quanto spinge il palazzo un piano sganciato storto
   hitSpeed: .22,       // quanto spinge la velocità con cui arriva il piano
   hitTop: 1.5,         // spostamento della cima per un colpo pieno (in lati di piano)
-  fullHeight: 14,      // piani dopo cui l'altezza conta del tutto
+  fullHeight: 14,      // piani dopo cui l'altezza conta del tutto (oltre i 16 i colpi pesano ancora di più)
+  windFrom: 8, wind: .9, // dall'8° piano oscilla da solo, sempre di più: verso i 40-45 piani anche con piani perfetti diventa quasi impossibile
   calm: .55,           // un «Perfetto» smorza l'oscillazione (moltiplica la velocità)
   lean: .35,           // quanto il palazzo pende verso il lato più pesante
   damp: .012,          // smorzamento: bassissimo, l'oscillazione dura a lungo
@@ -339,7 +340,9 @@ function atTower(x, h){ if(h <= S) return {x, y: h}; const a = G.th, c = Math.co
 function com(){ let sx = 0, sh = 0, k = 0; for(let i = 1; i < n(); i++){ sx += G.floors[i].x; sh += (i - .5) * S; k++; } return k ? {x: sx / k, h: sh / k, k} : {x: 0, h: 0, k: 0}; }
 const EDGE = () => S * .62; // oltre questo punto il baricentro esce dall'appoggio e il palazzo si ribalta
 // quanto conta l'altezza: da basso il palazzo è rigido, cresce piano fino a pieno effetto verso i 15 piani
-const heightK = () => clamp((n() - 2) / R.fullHeight, .03, 1);
+const heightK = () => clamp((n() - 2) / R.fullHeight, .03, 1) * (1 + Math.max(0, n() - 16) / 25);
+// oscillazione propria dell'altezza (vento, flessione): spostamento minimo della cima, anche con piani perfetti
+const windTop = () => n() > R.windFrom ? S * R.wind * Math.pow((n() - R.windFrom) / 30, 1.5) : 0;
 const period = () => 2.6 + Math.min(n(), 50) * .05; // secondi: più è alto, più oscilla lento e ampio
 function targetCam(){
   if(G && G.crumble){ const h = n() * S, z = clamp(Math.min(H * .62 / h, W * .4 / h), .1, 1); return {x: G.crumble.dir * h * .32 * Math.min(1, z * 2), y: -H * .1 / z, z}; }
@@ -514,7 +517,10 @@ function physics(dt){
   if(!G.crumble){
     // oscillatore lento e regolare: torna verso la sua inclinazione naturale (pende dal lato più pesante), smorzato pochissimo
     const w = 2 * Math.PI / period(), lean = c.k ? R.lean * heightK() * c.x / Math.max(S, c.h) : 0;
-    G.om += (-w * w * (G.th - lean) - 2 * R.damp * w * G.om) * dt; G.th += G.om * dt;
+    G.om += (-w * w * (G.th - lean) - 2 * R.damp * w * G.om) * dt;
+    const Amin = windTop() / Math.max(S, (n() - 1) * S), A0 = Math.hypot(G.th - lean, G.om / w);
+    if(A0 < Amin) G.om += (Math.sign(G.om) || 1) * w * (Amin - A0) * .9 * dt; // il palazzo alto non sta mai fermo
+    G.th += G.om * dt;
     // il baricentro inclinato: se esce dall'appoggio, il palazzo si ribalta
     const tx = c.x * Math.cos(G.th) + c.h * Math.sin(G.th);
     const A = Math.hypot(G.th - lean, G.om / w), peak = Math.abs(c.x) + c.h * Math.sin(Math.abs(lean) + A);
