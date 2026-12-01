@@ -939,7 +939,7 @@ const CATALOG = [
   {id:"catena", name:"Disegno a catena", icon:"pencil", color:"#14d494", players:"4-10", mins:"15-20", phones:"all", desc:"Frase, disegno, frase: guarda come si deforma il messaggio."},
   {id:"bomba", name:"Bomba", icon:"bomb", color:"#ff7a2e", ready:true, players:"3-12", mins:"10-25", phones:"all", desc:"Una sillaba, una parola detta al volo, un tocco: la bomba passa al prossimo prima che esploda."},
   {id:"fronte", name:"Fronte", icon:"head", color:"#3d8bff", players:"3-10", mins:"10-15", phones:"one", desc:"Telefono sulla fronte: gli altri ti aiutano a indovinare."},
-  {id:"termometro", name:"Termometro", icon:"gauge", color:"#ffd21f", players:"4-10", mins:"20", phones:"one", desc:"Un indizio, una scala, una lancetta da piazzare nel punto giusto."},
+  {id:"termometro", name:"Termometro", icon:"gauge", color:"#ffd21f", ready:true, players:"2-4", mins:"10-25", phones:"both", desc:"Una frase, una scala, una raggiera: piazza la lancetta dove l'ha messa il tuo compagno."},
   {id:"verofalso", name:"Vero o falso su di me", icon:"truth", color:"#9be21c", players:"4-10", mins:"15-20", phones:"all", desc:"Tre fatti su di te, uno è falso. Chi ci casca?"},
   {id:"chidinoi", name:"Chi di noi?", icon:"people", color:"#ff6fcf", players:"4-12", mins:"15", phones:"both", desc:"Voto segreto su chi del gruppo farebbe cosa."},
   {id:"stima", name:"Stima", icon:"target", color:"#22c4ff", players:"3-10", mins:"15-20", phones:"all", desc:"Domande con un numero per risposta. Vince chi si avvicina."},
@@ -1482,7 +1482,7 @@ let pressT = null, suppressClick = false;
 function openGame(id){
   document.getElementById("preview")?.remove();
   const g = CATALOG.find(x=>x.id===id), tile = document.querySelector(`.gtile[data-game="${id}"]`);
-  const dest = () => { if(id==="lampo") go("players"); else if(id==="porcellino") location.href = "porcellino.html"; else if(id==="bomba") location.href = "bomba.html"; else if(id==="edil") location.href = "edil.html"; else if(id==="scarabocchi" || id==="coppia"){ const sv = roomLoad(); sv && (sv.M.game || "scarabocchi") === id ? mpResumeAsk(sv, true) : mpHostStart(id); } };
+  const dest = () => { if(id==="lampo") go("players"); else if(id==="porcellino") location.href = "porcellino.html"; else if(id==="bomba") location.href = "bomba.html"; else if(id==="edil") location.href = "edil.html"; else if(id==="termometro") location.href = "termometro.html"; else if(id==="scarabocchi" || id==="coppia"){ const sv = roomLoad(); sv && (sv.M.game || "scarabocchi") === id ? mpResumeAsk(sv, true) : mpHostStart(id); } };
   if(!tile || matchMedia("(prefers-reduced-motion: reduce)").matches){ dest(); return; }
   const r = tile.getBoundingClientRect();
   const z = document.createElement("div");
@@ -1587,6 +1587,19 @@ const RULES = {
     <h3>Punti</h3><ol>
       <li>A chi esplode in mano prende <b>una bomba</b> e riaccende la prossima. Nessuno viene eliminato.</li>
       <li>Dopo l'ultima bomba <b>chi ha più bombe perde</b>, chi ne ha meno vince.</li>
+    </ol>`,
+  termometro: () => `<h2>Termometro: le regole</h2>
+    <p class="hint" style="margin:0">In 2 giocate insieme contro il vostro record, in 4 coppia contro coppia. Un telefono che gira o ognuno il suo.</p>
+    <h3>Il turno</h3><ol>
+      <li>Esce una frase con la sua scala, da un estremo all'altro.</li>
+      <li><b>Chi piazza</b> trascina gli spicchi dove la pensa: <b>6</b> al centro, poi 5, 4, 3, 2, 1 ai lati. Poi la raggiera si chiude.</li>
+      <li><b>Chi indovina</b> sposta la lancetta dove pensa che il compagno abbia messo il centro e conferma.</li>
+      <li>Si apre la raggiera: lo spicchio colpito vale i punti. Fuori dagli spicchi, zero.</li>
+    </ol>
+    <h3>Punti</h3><ol>
+      <li>I ruoli si scambiano a ogni turno. Vietato aiutarsi con parole, facce o gesti.</li>
+      <li>In 2 si cerca di battere il proprio record, in 4 vince la coppia con più punti.</li>
+      <li>Modalità <b>Hot</b> (18+): frasi esplicite, solo se tutti confermano di essere maggiorenni e di voler partecipare.</li>
     </ol>`,
   lampo: () => `<h2>Lampo: le regole</h2>
     <p class="hint" style="margin:0">Si gioca con un solo telefono, che passa di mano. Da 3 a 10 giocatori.</p>
