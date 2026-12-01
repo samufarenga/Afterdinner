@@ -216,10 +216,10 @@ let audioStarted = false;
 function firstAudio(){ if(audioStarted) return; audioStarted = true; SND.music(true); }
 
 /* ---------- disegno ---------- */
-const cv = $("#cv"), cx = cv.getContext("2d");
+const cv = $("#cv"); let cx = cv.getContext("2d");
 let W = 0, H = 0, DPR = 1, S = 0, SAFE = 0;
 function resize(){
-  DPR = Math.min(window.devicePixelRatio || 1, 2.5); W = innerWidth; H = innerHeight;
+  DPR = Math.min(window.devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight;
   cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); cx.setTransform(DPR, 0, 0, DPR, 0, 0);
   SAFE = $("#safe").getBoundingClientRect().top || 0;
   const s = Math.round(Math.min(W * .34, 140));
@@ -567,45 +567,68 @@ function rr(x, y, w, h, r){ cx.beginPath(); cx.moveTo(x + r, y); cx.arcTo(x + w,
 const drawMod = (m, x, y) => cx.drawImage(m, x - S / 2, y - S, S, S);
 const CLOUDS = Array.from({length: 7}, (_, i) => ({x: rnd(-.2, 1.2), y: 120 + i * 260 + rnd(0, 120), w: rnd(.35, .7), h: rnd(18, 34)}));
 const CITY = [0, 1].map(l => Array.from({length: 18}, (_, i) => ({x: i / 18 + rnd(-.01, .01), w: rnd(.05, .09), h: rnd(.05, .2) * (l ? 1 : 1.5), lit: Math.random()})));
+/* sfondo: tutto disegnato una volta sola su tele nascoste, a ogni fotogramma si incollano e basta */
+let BGC = null;
+function off(w, h){ const c = document.createElement("canvas"); c.width = Math.max(1, Math.ceil(w * DPR)); c.height = Math.max(1, Math.ceil(h * DPR)); const g = c.getContext("2d"); g.scale(DPR, DPR); return [c, g]; }
+function bgCache(){
+  if(BGC && BGC.W === W && BGC.H === H) return BGC;
+  BGC = { W, H, sky: new Map() };
+  const [sun, sg] = off(W * 1.4, W * 1.4), r = W * .7, gr = sg.createRadialGradient(r, r, 0, r, r, r);
+  gr.addColorStop(0, "rgba(255,214,150,.55)"); gr.addColorStop(.25, "rgba(255,170,110,.18)"); gr.addColorStop(1, "rgba(255,170,110,0)"); sg.fillStyle = gr; sg.fillRect(0, 0, W * 1.4, W * 1.4); BGC.sun = sun;
+  BGC.clouds = CLOUDS.map(c => { const w = c.w * W, h = c.h * 2, [cc, g] = off(w, h); g.translate(w / 2, h / 2); g.scale(1, h / w); const cg = g.createRadialGradient(0, 0, 0, 0, 0, w / 2);
+    cg.addColorStop(0, "rgba(255,236,220,.35)"); cg.addColorStop(1, "rgba(255,236,220,0)"); g.fillStyle = cg; g.beginPath(); g.arc(0, 0, w / 2, 0, 7); g.fill(); return {c: cc, w, h}; });
+  BGC.city = CITY.map((layer, l) => { const LW = W * 1.1, LH = H * .4, [cc, g] = off(LW, LH);
+    layer.forEach(b => { const bh = b.h * H * (l ? 1.1 : .9), bx = b.x * LW;
+      g.fillStyle = l ? "#58698a" : "#8d9bb6"; g.fillRect(bx, LH - bh, b.w * W, bh);
+      if(l && b.lit > .3){ g.fillStyle = "rgba(255,205,140,.55)"; for(let r = 0; r < bh / 10 - 1; r++) for(let k = 0; k < b.w * W / 8 - 1; k++) if(((r * 7 + k * 3 + Math.floor(b.lit * 9)) % 7) === 0) g.fillRect(bx + 3 + k * 8, LH - bh + 6 + r * 10, 2.5, 3.5); } });
+    const hz = g.createLinearGradient(0, LH - 60, 0, LH); hz.addColorStop(0, "rgba(230,170,130,0)"); hz.addColorStop(1, "rgba(230,170,130,.35)"); g.fillStyle = hz; g.fillRect(0, LH - 60, LW, 60);
+    return {c: cc, LW, LH, col: l ? "#58698a" : "#8d9bb6"}; });
+  return BGC;
+}
+function skyStrip(alt){
+  const k = Math.round(alt * 40), C = bgCache(); if(C.sky.has(k)) return C.sky.get(k);
+  const a = k / 40, c = document.createElement("canvas"); c.width = 1; c.height = 256; const g = c.getContext("2d"), gr = g.createLinearGradient(0, 0, 0, 256);
+  gr.addColorStop(0, `rgb(${Math.round(36 - a * 20)},${Math.round(56 - a * 26)},${Math.round(98 - a * 30)})`);
+  gr.addColorStop(.6, `rgb(${Math.round(104 - a * 50)},${Math.round(120 - a * 50)},${Math.round(160 - a * 40)})`);
+  gr.addColorStop(1, `rgb(${Math.round(236 - a * 110)},${Math.round(170 - a * 70)},${Math.round(124 - a * 30)})`);
+  g.fillStyle = gr; g.fillRect(0, 0, 1, 256); const d = g.getImageData(0, 255, 1, 1).data; c.bottom = `rgb(${d[0]},${d[1]},${d[2]})`;
+  C.sky.set(k, c); return c;
+}
+let BGF = null;
+function backgroundCached(t){
+  const key = [Math.round(camY * Z * 2), Math.round(camX * 2), Math.round(Z * 1000), Math.floor(t * 3), W, H].join(",");
+  if(!BGF || BGF.W !== W || BGF.H !== H){ const [c, g] = off(W, H); BGF = {c, g, W, H, key: ""}; }
+  if(BGF.key !== key){ const keep = cx; cx = BGF.g; cx.setTransform(DPR, 0, 0, DPR, 0, 0); background(t); cx = keep; BGF.key = key; }
+  cx.drawImage(BGF.c, 0, 0, W, H);
+}
 function background(t){
-  const alt = clamp(camY / (S * 45), 0, 1), gy = scrY(0);
-  const g = cx.createLinearGradient(0, 0, 0, Math.max(gy, H * .4));
-  g.addColorStop(0, `rgb(${Math.round(36 - alt * 20)},${Math.round(56 - alt * 26)},${Math.round(98 - alt * 30)})`);
-  g.addColorStop(.6, `rgb(${Math.round(104 - alt * 50)},${Math.round(120 - alt * 50)},${Math.round(160 - alt * 40)})`);
-  g.addColorStop(1, `rgb(${Math.round(236 - alt * 110)},${Math.round(170 - alt * 70)},${Math.round(124 - alt * 30)})`);
-  cx.fillStyle = g; cx.fillRect(0, 0, W, H);
-  // sole basso all'orizzonte
-  const sy = Math.min(gy, H) - 40 * Z, sg = cx.createRadialGradient(W * .18, sy, 0, W * .18, sy, W * .7);
-  sg.addColorStop(0, "rgba(255,214,150,.55)"); sg.addColorStop(.25, "rgba(255,170,110,.18)"); sg.addColorStop(1, "rgba(255,170,110,0)"); cx.fillStyle = sg; cx.fillRect(0, 0, W, H);
-  // nuvole sfumate, scorrono lente
-  CLOUDS.forEach(c => { const x = (((c.x + t * .004) % 1.5) - .2) * W, y = H - (c.y - camY * .35) * Z; if(y < -60 || y > H + 60) return;
-    const cg = cx.createRadialGradient(x, y, 0, x, y, c.w * W * .5); cg.addColorStop(0, "rgba(255,236,220,.35)"); cg.addColorStop(1, "rgba(255,236,220,0)");
-    cx.save(); cx.translate(x, y); cx.scale(1, c.h / (c.w * W * .5)); cx.translate(-x, -y); cx.fillStyle = cg; cx.beginPath(); cx.arc(x, y, c.w * W * .5, 0, 7); cx.fill(); cx.restore(); });
-  // città lontana nella foschia, due piani di profondità
-  CITY.forEach((layer, l) => { const par = l ? .55 : .3, base = H - (0 - camY * par) * Z - (l ? 0 : 6);
-    if(base - H * .4 > H) return;
-    layer.forEach(b => { const bh = b.h * H * (l ? 1.1 : .9), bx = ((b.x - camX * .0004 * (l + 1)) % 1 + 1) % 1 * W * 1.1 - W * .05;
-      cx.fillStyle = l ? "#58698a" : "#8d9bb6"; cx.fillRect(bx, base - bh, b.w * W, bh + H);
-      if(l && b.lit > .3){ cx.fillStyle = "rgba(255,205,140,.55)"; for(let r = 0; r < bh / 10; r++) for(let k = 0; k < b.w * W / 8; k++) if(((r * 7 + k * 3 + Math.floor(b.lit * 9)) % 7) === 0) cx.fillRect(bx + 3 + k * 8, base - bh + 6 + r * 10, 2.5, 3.5); } });
-    const hz = cx.createLinearGradient(0, base - 60, 0, base); hz.addColorStop(0, "rgba(230,170,130,0)"); hz.addColorStop(1, "rgba(230,170,130,.35)"); cx.fillStyle = hz; cx.fillRect(0, base - 60, W, 60);
+  const C = bgCache(), alt = clamp(camY / (S * 45), 0, 1), gy = scrY(0), sh = Math.max(gy, H * .4), sk = skyStrip(alt);
+  cx.imageSmoothingEnabled = true;
+  cx.drawImage(sk, 0, 0, W, sh); if(sh < H){ cx.fillStyle = sk.bottom; cx.fillRect(0, sh, W, H - sh); }
+  const sy = Math.min(gy, H) - 40 * Z; cx.drawImage(C.sun, W * .18 - W * .7, sy - W * .7, W * 1.4, W * 1.4);
+  CLOUDS.forEach((c, i) => { const x = (((c.x + t * .004) % 1.5) - .2) * W, y = H - (c.y - camY * .35) * Z; if(y < -60 || y > H + 60) return; const k = C.clouds[i]; cx.drawImage(k.c, x - k.w / 2, y - k.h / 2, k.w, k.h); });
+  C.city.forEach((L, l) => { const par = l ? .55 : .3, base = H - (0 - camY * par) * Z - (l ? 0 : 6);
+    if(base - L.LH > H) return;
+    const ox = -((((camX * .0004 * (l + 1)) % 1) + 1) % 1) * L.LW - W * .05;
+    cx.drawImage(L.c, ox, base - L.LH, L.LW, L.LH); cx.drawImage(L.c, ox + L.LW, base - L.LH, L.LW, L.LH);
+    if(base < H){ cx.fillStyle = L.col; cx.fillRect(0, base, W, H - base); }
   });
-  // strada
   if(gy < H + 20){
     cx.fillStyle = "#9a978f"; cx.fillRect(0, gy, W, 12 * Z + 2); cx.fillStyle = "#6c6a65"; cx.fillRect(0, gy + 12 * Z, W, 3);
     cx.fillStyle = "#34363b"; cx.fillRect(0, gy + 12 * Z + 3, W, H);
     cx.fillStyle = "rgba(255,255,255,.6)"; const st = 70 * Z; for(let x = -((camX * Z) % st) - st; x < W; x += st) cx.fillRect(x, gy + 46 * Z, st * .45, 3 * Z);
-    // ombra del palazzo sul marciapiede
     const og = cx.createRadialGradient(scrX(0), gy + 4, 0, scrX(0), gy + 4, S * Z * 1.3); og.addColorStop(0, "rgba(0,0,0,.35)"); og.addColorStop(1, "rgba(0,0,0,0)"); cx.fillStyle = og; cx.fillRect(scrX(0) - S * Z * 1.4, gy - 4, S * Z * 2.8, 20);
   }
 }
 function crane(now){
   if(G.crumble) return;
   const py = pivotY(), jy = py - 36, jh = 24;
-  const jg = cx.createLinearGradient(0, jy, 0, jy + jh); jg.addColorStop(0, "#f2c14b"); jg.addColorStop(1, "#b9861b");
-  cx.fillStyle = jg; cx.fillRect(0, jy, W, 4); cx.fillRect(0, jy + jh - 5, W, 5);
-  cx.strokeStyle = "#d39d26"; cx.lineWidth = 2.4; cx.beginPath();
-  for(let x = -((camX * .3) % 24) - 24; x < W + 24; x += 24){ cx.moveTo(x, jy + jh - 3); cx.lineTo(x + 12, jy + 3); cx.lineTo(x + 24, jy + jh - 3); } cx.stroke();
-  cx.fillStyle = "rgba(0,0,0,.25)"; cx.fillRect(0, jy + jh, W, 2);
+  const C = bgCache();
+  if(!C.jib){ const [jc, g] = off(W + 48, jh + 3), jg = g.createLinearGradient(0, 0, 0, jh); jg.addColorStop(0, "#f2c14b"); jg.addColorStop(1, "#b9861b");
+    g.fillStyle = jg; g.fillRect(0, 0, W + 48, 4); g.fillRect(0, jh - 5, W + 48, 5);
+    g.strokeStyle = "#d39d26"; g.lineWidth = 2.4; g.beginPath(); for(let x = 0; x < W + 48; x += 24){ g.moveTo(x, jh - 3); g.lineTo(x + 12, 3); g.lineTo(x + 24, jh - 3); } g.stroke();
+    g.fillStyle = "rgba(0,0,0,.25)"; g.fillRect(0, jh, W + 48, 2); C.jib = jc; }
+  cx.drawImage(C.jib, -(((camX * .3) % 24) + 24) % 24 - 24, jy, W + 48, jh + 3);
   cx.fillStyle = "#3a3f4d"; rr(W / 2 - 18, jy + jh + 1, 36, 12, 3); cx.fill();
   cx.fillStyle = "#1d2029"; [-10, 10].forEach(dx => { cx.beginPath(); cx.arc(W / 2 + dx, jy + jh + 1, 4, 0, 7); cx.fill(); });
   if(!G.hang) return;
@@ -620,7 +643,7 @@ function crane(now){
 }
 function draw(now){
   const t = (now - t0) / 1000;
-  background(t);
+  backgroundCached(t);
   if(!G) return;
   const fl0 = G.floors[0];
   cx.save(); cx.translate(scrX(0), scrY(0)); cx.scale(Z, Z); drawMod(modOf(fl0), fl0.x, 0); cx.restore();
