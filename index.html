@@ -11,6 +11,16 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
+<!-- anteprima del link (WhatsApp, Telegram...): logo con i puntini SOPRA la scritta -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AfterDinner">
+<meta property="og:title" content="AfterDinner">
+<meta property="og:description" content="Giochi per la serata con gli amici">
+<meta property="og:image" content="https://samufarenga.github.io/Afterdinner/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="AfterDinner">
+<meta name="twitter:card" content="summary_large_image">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <title>AfterDinner</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -314,7 +324,10 @@ html:has(.modal),html:has(.modal) body{overflow:hidden}
 #info-btn{width:auto;border-radius:999px;padding:0 12px 0 6px;display:inline-flex;gap:6px;align-items:center;font:600 .9rem var(--body);height:44px}
 #info-btn .rq{width:26px;height:26px;border-radius:50%;background:var(--mango);color:var(--ink);display:grid;place-items:center;font:700 .95rem var(--display)}
 @media (max-width:400px){header.top .logo{font-size:1.25rem}header.top .hright,header.top .hleft{gap:5px}#snd-btn,#host-btn,#back-btn{width:38px!important;height:38px!important}#info-btn{height:38px;padding:0 9px 0 4px;gap:5px;font-size:.82rem}#info-btn .rq{width:24px;height:24px;font-size:.85rem}}
-@media (max-width:350px){header.top .logo>span:last-child{display:none}}
+@media (max-width:350px){header.top .logo{font-size:1.05rem;gap:3px}header.top .logo .dots{gap:5px}header.top .logo .dots i{width:9px;height:9px}}
+/* logo: sempre i puntini SOPRA la scritta, mai di lato; la scritta non va mai a capo */
+.logo,#showcase .sc-logo{flex-direction:column!important;align-items:center!important}
+.logo .lname,#showcase .sc-logo .lname{white-space:nowrap}
 /* in partita: pallini e scritta AfterDinner al centro, pulsanti bilanciati ai lati (l'host esce toccando il logo) */
 html.mpmode header.top{min-height:44px;column-gap:6px}
 html.mpmode header.top .logo{font-size:1.12rem;gap:3px}
@@ -326,13 +339,19 @@ html.mpmode #back-btn{display:none!important}
 /* mentre si disegna: in alto solo il logo, piccolo e centrato, al posto della banda vuota */
 html.drawmode header.top{display:flex!important;justify-content:center;min-height:0;padding-block:0 6px}
 html.drawmode header.top .hleft,html.drawmode header.top .hright{display:none}
-html.drawmode header.top .logo{flex-direction:row;align-items:center;gap:8px;font-size:1rem;pointer-events:none}
-html.drawmode header.top .logo .dots i{width:8px;height:8px}
 @media (max-width:350px){header.top .hright,header.top .hleft{gap:4px}#snd-btn,#host-btn,#back-btn{width:36px!important;height:36px!important}#info-btn{height:36px}}
 #snd-btn svg{width:22px;height:22px}
 #snd-btn[aria-pressed="false"]{color:var(--muted)}
 #snd-btn[hidden]{display:none}
 #info-btn svg{width:24px;height:24px}
+#board-btn svg{display:none;width:22px;height:22px}
+/* Punteggi e Regole insieme non stanno ai lati del logo verticale: diventano due tasti tondi (podio e ?) */
+header.top .hright:has(#board-btn:not([hidden])):has(#info-btn:not([hidden])) #board-btn{width:44px;height:44px;border-radius:50%;padding:0;display:grid;place-items:center}
+header.top .hright:has(#board-btn:not([hidden])):has(#info-btn:not([hidden])) #board-btn svg{display:block}
+header.top .hright:has(#board-btn:not([hidden])):has(#info-btn:not([hidden])) #board-btn .bl{display:none}
+header.top .hright:has(#board-btn:not([hidden])):has(#info-btn:not([hidden])) #info-btn{width:44px;padding:0;justify-content:center;font-size:0;gap:0}
+@media (max-width:400px){header.top .hright:has(#board-btn:not([hidden])):has(#info-btn:not([hidden])) #board-btn,header.top .hright:has(#board-btn:not([hidden])):has(#info-btn:not([hidden])) #info-btn{width:38px;height:38px}}
+@media (max-width:350px){header.top .hright:has(#board-btn:not([hidden])):has(#info-btn:not([hidden])) #board-btn,header.top .hright:has(#board-btn:not([hidden])):has(#info-btn:not([hidden])) #info-btn{width:36px;height:36px}}
 .rulesheet .sheet{gap:14px}
 .rulesheet h3{margin:4px 0 0;font:600 1.05rem var(--display);color:var(--mango)}
 .rulesheet ol,.rulesheet ul{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px;line-height:1.45}
@@ -362,7 +381,7 @@ html.drawmode header.top .logo .dots i{width:8px;height:8px}
 #showcase::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(120% 60% at 50% 0%,rgba(143,99,255,.25),transparent 70%)}
 #showcase.out{opacity:0;transition:opacity .25s}
 #showcase .sc-bar{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 12px;background:linear-gradient(to bottom,var(--night) 75%,transparent)}
-#showcase .sc-logo{display:flex;align-items:center;gap:8px;font:700 1.05rem var(--display);color:var(--paper)}
+#showcase .sc-logo{display:flex;flex-direction:column;align-items:center;gap:3px;line-height:1;font:700 1.05rem var(--display);color:var(--paper)}
 #showcase .sc-back{padding:10px 16px;font-size:.95rem}
 #showcase .sc-in{max-width:520px;margin:0 auto;padding:0 16px calc(28px + env(safe-area-inset-bottom,0px));animation:none}
 html.showcasing,html.showcasing body{overflow:hidden}
@@ -836,7 +855,7 @@ html.gwaitmode .iconbtn{background:rgba(20,23,63,.35);border-color:rgba(255,255,
   <header class="top">
     <button class="logo" id="home-btn" aria-label="Torna alla home"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="lname">After<span class="ld">D</span>inner</span></button>
     <div class="hright">
-    <button class="iconbtn" id="board-btn" hidden>Punteggi</button>
+    <button class="iconbtn" id="board-btn" hidden aria-label="Punteggi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18M5 20v-6h4v6M10 20V7h4v13M15 20v-9h4v9"/></svg><span class="bl">Punteggi</span></button>
     <button class="iconbtn" id="info-btn" hidden aria-label="Regole del gioco"><span class="rq">?</span>Regole</button>
     <button class="iconbtn" id="menu-btn" aria-label="Impostazioni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>
     </div>
