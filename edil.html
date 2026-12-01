@@ -87,7 +87,7 @@ h1,h2{font-family:var(--display);font-weight:600;margin:0;line-height:1.1;text-w
 #pop small{display:block;font-size:.95rem;font-weight:600;color:var(--amber)}
 @keyframes pop{0%{opacity:0;transform:translate(-50%,-30%) scale(.7)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}30%{transform:translate(-50%,-50%) scale(1)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-80%)}}
 #tip{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);z-index:3;transform:translateX(-50%);pointer-events:none;
-  font:600 .9rem var(--display);color:var(--muted);padding:6px 14px;border-radius:99px;background:rgba(13,16,51,.5);transition:opacity .4s}
+  font:600 .9rem var(--display);color:var(--muted);padding:6px 14px;white-space:nowrap;border-radius:99px;background:rgba(13,16,51,.5);transition:opacity .4s}
 @media (prefers-reduced-motion: reduce){ .card,#pop.go{animation-duration:.01s} }
 </style>
 </head>
@@ -124,7 +124,7 @@ const ls = {
 /* ---------- regole del gioco (tutti i numeri in un posto solo) ---------- */
 const R = {
   lives: 3,            // piani di scorta: si perde uno quando il piano manca il palazzo
-  perfect: .07,        // scarto massimo (in larghezze di piano) per un «Perfetto»
+  perfect: .025,       // scarto massimo (in larghezze di piano) per un «Perfetto»: pochi pixel, sotto si incastra preciso
   miss: .7,            // oltre questo scarto il piano scivola giù
   wobble: .62,         // quanta oscillazione aggiunge un piano storto (per larghezza di scarto)
   calm: .1,            // quanto calma il palazzo un «Perfetto»
@@ -210,7 +210,7 @@ function resize(){
 }
 addEventListener("resize", resize); resize();
 
-const PAL = ["#2ee6c8", "#ff5d6c", "#ffc24d", "#8f63ff", "#3d8bff", "#ff8a3d", "#ff6fcf", "#9be21c"];
+const PAL = ["#d9825b", "#e8d3a9", "#9fb3c8", "#e0a95f", "#c9ced6", "#b5654c", "#f0e2c8", "#8fa89c"]; // intonaci veri: terracotta, sabbia, grigio azzurro, ocra...
 const STARS = Array.from({length: 90}, () => ({x: Math.random(), y: Math.random() * 2.4, r: Math.random() * 1.3 + .3, p: Math.random() * 6}));
 const SKY = Array.from({length: 14}, (_, i) => ({w: .07 + Math.random() * .08, h: .06 + Math.random() * .16, x: i / 14 + Math.random() * .02}));
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -223,7 +223,7 @@ function newGame(){
         swayPh: 0, hang: null, fall: null, lost: [], over: false, crumble: null, creakT: 0, hangSince: 0 };
   newHang(); camY = targetCam(); camX = 0;
 }
-function winMask(){ return Array.from({length: 6}, () => Math.random() < .62); }
+function winMask(){ return Array.from({length: 4}, () => Math.random() < .55); }
 function newHang(){ G.hang = { c: PAL[G.floors.length % PAL.length], win: winMask(), grow: 0 }; G.hangSince = performance.now(); }
 const n = () => G.floors.length;
 /* la gru: ampiezza e velocità crescono col palazzo */
@@ -232,9 +232,11 @@ const swingW = () => Math.min(1.9 + n() * .035, 3.6);
 const ropeL = () => H * .22;
 const pivotY = () => SAFE + 136;
 /* oscillazione del palazzo: più è storto, più ondeggia, e in alto ondeggia di più */
-const swayAmp = () => BW * G.osc * .6 * Math.min(1, n() / 6) + Math.min(n(), 60) * .12;
-const swayAt = i => swayAmp() * Math.sin(G.swayPh) * Math.pow(i / Math.max(1, n() - 1), 1.4);
-const targetCam = () => Math.max(-H * .14, n() * BH - H * .3);
+/* il palazzo è un corpo unico: ondeggia tutto insieme ruotando sulla base */
+const tilt = () => G.crumble ? G.crumble.a : (G.osc * .055 * Math.min(1, n() / 5) + Math.min(n(), 60) * .0004) * Math.sin(G.swayPh);
+// punto del palazzo (x locale, altezza h dalla base) nel mondo, con l'inclinazione attuale
+function atTower(x, h){ const a = tilt(), c = Math.cos(a), s = Math.sin(a); return {x: x * c + h * s, y: -x * s + h * c}; }
+const targetCam = () => G.crumble ? -H * .14 : Math.max(-H * .14, n() * BH - H * .3);
 const scrY = wy => H - (wy - camY);
 const scrX = wx => W / 2 + (wx - camX);
 
@@ -249,12 +251,12 @@ function release(){
   if(mode !== "play" || paused || !G.hang || G.fall || G.crumble || G.hang.grow < 1) return;
   const p = hangPos(performance.now());
   // il piano cade dritto e si porta dietro metà della spinta della gru
-  G.fall = { wx: camX + (p.sx - W / 2), wy: camY + (H - (p.sy + 14 + BH)), vx: p.vx * .5, vy: 0, rot: 0, vr: 0, c: G.hang.c, win: G.hang.win, missed: false };
+  G.fall = { wx: camX + (p.sx - W / 2), wy: camY + (H - (p.sy + 18 + BH)), vx: p.vx * .5, vy: 0, rot: 0, vr: 0, c: G.hang.c, win: G.hang.win, missed: false };
   G.hang = null; SND.play("drop"); hideTip();
 }
 function landed(f){
-  const top = G.floors[n() - 1], topX = top.x + swayAt(n() - 1);
-  let d = f.wx - topX;
+  const top = G.floors[n() - 1], P = atTower(top.x, n() * BH), topX = P.x;
+  let d = (f.wx - topX) / Math.cos(tilt()); // scarto continuo, al pixel
   if(Math.abs(d) >= BW * R.miss){ // manca il palazzo: scivola giù
     f.missed = true; f.vr = Math.sign(d || 1) * rnd(2, 4); f.vx = Math.sign(d || 1) * Math.max(Math.abs(f.vx), 60);
     G.lives--; G.streak = 0; G.osc = Math.min(1.2, G.osc + R.missWobble); SND.play("miss"); dust(scrX(topX + d / 2), scrY(n() * BH), 8);
@@ -274,7 +276,7 @@ function landed(f){
   const ms = (n() - 1) % R.milestone === 0;
   if(ms) pts += R.ptsMilestone;
   G.score += pts;
-  const sx = scrX(top.x + d + swayAt(n() - 1)), sy = scrY((n() - 1) * BH);
+  const Q = atTower(top.x + d, (n() - 1) * BH), sx = scrX(Q.x), sy = scrY(Q.y);
   SND.play("land", n()); dust(sx, sy, perfect ? 6 : 10);
   if(perfect){ SND.play("perfect", G.streak); sparkle(sx, sy - BH / 2); pop(G.streak > 1 ? `Perfetto ×${G.streak}` : "Perfetto!", `+${pts}`, "#2ee6c8"); }
   if(ms){ setTimeout(() => SND.play("milestone"), 180); pop(`${n() - 1} piani!`, `+${pts}`, "#ffc24d"); }
@@ -286,10 +288,11 @@ function landed(f){
 function collapse(){
   if(G.crumble) return;
   const dir = Math.sign(Math.sin(G.swayPh)) || 1;
-  G.crumble = { t: performance.now() };
-  G.floors.forEach((fl, i) => { if(i === 0) return; fl.fx = fl.x + swayAt(i); fl.fy = i * BH; fl.vx = dir * rnd(40, 140) * (.4 + i / n()); fl.vy = rnd(-20, 60); fl.rot = 0; fl.vr = dir * rnd(.6, 2.4) * (.5 + i / n()); fl.delay = (n() - i) * 40 + rnd(0, 60); });
+  // prima il palazzo si piega tutto intero, poi si spezza e i piani cadono
+  const a0 = tilt();
+  G.crumble = { t: performance.now(), a: a0, w: dir * .25, dir, broken: false };
   G.hang = null; SND.play("collapse"); pop("Crollo!", "", "#ff5d6c"); hud();
-  setTimeout(() => gameOver("collapse"), 2300);
+  setTimeout(() => gameOver("collapse"), 3000);
 }
 function gameOver(why){
   if(mode !== "play") return;
@@ -376,30 +379,58 @@ function update(dt, now){
   if(!G) return;
   G.swayPh += dt * (2 * Math.PI * (.55 + Math.min(n(), 40) * .006));
   if(G.hang && G.hang.grow < 1) G.hang.grow = Math.min(1, G.hang.grow + dt * 3.2);
-  camY += (targetCam() - camY) * Math.min(1, dt * 3);
+  camY += (targetCam() - camY) * Math.min(1, dt * (G.crumble ? 1.6 : 3));
   const topX = G.floors[n() - 1].x; camX += (topX * .7 - camX) * Math.min(1, dt * 1.5);
+  if(G.fall && G.crumble){ G.lost.push(G.fall); G.fall = null; }
   const f = G.fall;
-  if(f){ f.vy -= 2600 * dt; f.wx += f.vx * dt; f.wy += f.vy * dt; if(f.wy <= n() * BH) { f.wy = n() * BH; landed(f); } }
+  if(f){ f.vy -= 2600 * dt; f.wx += f.vx * dt; f.wy += f.vy * dt; const top = G.floors[n() - 1], ty = atTower(top.x, n() * BH).y; if(f.wy <= ty) { f.wy = ty; landed(f); } }
   G.lost.forEach(l => { l.vy -= 2600 * dt; l.wx += l.vx * dt; l.wy += l.vy * dt; l.rot += l.vr * dt; });
   G.lost = G.lost.filter(l => scrY(l.wy) < H + 300);
-  if(G.crumble){ const el = now - G.crumble.t; G.floors.forEach((fl, i) => { if(i === 0 || el < fl.delay) return; fl.vy -= 1800 * dt; fl.fx += fl.vx * dt; fl.fy += fl.vy * dt; fl.rot += fl.vr * dt; }); }
+  if(G.crumble){
+    const c = G.crumble;
+    if(!c.broken){
+      c.w += c.dir * (1.2 + 7 * Math.abs(Math.sin(c.a))) * dt; c.a += c.w * dt;
+      if(Math.abs(c.a) > .3){ c.broken = true;
+        G.floors.forEach((fl, i) => { if(i === 0) return; const q = atTower(fl.x, (i + .5) * BH);
+          fl.fx = q.x; fl.fy = q.y - BH / 2; fl.rot = c.a; fl.vx = c.w * q.y * rnd(.8, 1.1); fl.vy = -c.w * q.x + rnd(-20, 40); fl.vr = c.w * rnd(.6, 1.6); });
+        SND.play("thud"); }
+    } else G.floors.forEach((fl, i) => { if(i === 0) return;
+      fl.vy -= 1500 * dt; fl.fx += fl.vx * dt; fl.fy += fl.vy * dt; fl.rot += fl.vr * dt;
+      if(fl.fy < 0){ fl.fy = 0; fl.vy *= -.25; fl.vx *= .55; fl.vr *= .4; } });
+  }
   else if(mode === "play" && G.osc > .6 && now - G.creakT > 1600 - G.osc * 700){ G.creakT = now; SND.play("creak"); }
   parts.forEach(p => { p.age += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 120 * dt; }); parts = parts.filter(p => p.age < p.life);
 }
 function rr(x, y, w, h, r){ cx.beginPath(); cx.moveTo(x + r, y); cx.arcTo(x + w, y, x + w, y + h, r); cx.arcTo(x + w, y + h, x, y + h, r); cx.arcTo(x, y + h, x, y, r); cx.arcTo(x, y, x + w, y, r); cx.closePath(); }
+/* facciata di un piano: intonaco con luce dall'alto, fianco in ombra, cornicione, finestre con telaio e davanzale */
+const shade = (hex, k) => { const n = parseInt(hex.slice(1), 16); let r = n >> 16, g = n >> 8 & 255, b = n & 255;
+  const f = v => Math.round(k < 0 ? v * (1 + k) : v + (255 - v) * k); return `rgb(${f(r)},${f(g)},${f(b)})`; };
 function block(x, y, c, win, base, alpha){
   // x,y = centro in basso del piano, sullo schermo
-  const l = x - BW / 2, t = y - BH;
+  const l = x - BW / 2, t = y - BH, side = BW * .1;
   cx.globalAlpha = alpha ?? 1;
-  rr(l, t, BW, BH, 7); cx.fillStyle = c; cx.fill();
-  cx.fillStyle = "rgba(0,0,0,.16)"; cx.fillRect(l + 4, y - 6, BW - 8, 4);
-  cx.fillStyle = "rgba(255,255,255,.22)"; cx.fillRect(l + 6, t + 3, BW - 12, 3);
-  const cols = 3, ww = BW * .17, wh = BH * .36, gap = (BW - cols * ww) / (cols + 1), wy = t + BH * .26;
+  const g = cx.createLinearGradient(0, t, 0, y); g.addColorStop(0, shade(c, .12)); g.addColorStop(1, shade(c, -.1));
+  cx.fillStyle = g; cx.fillRect(l, t, BW, BH);
+  cx.fillStyle = "rgba(0,0,0,.18)"; cx.fillRect(l + BW - side, t, side, BH);               // fianco in ombra
+  cx.fillStyle = "rgba(255,255,255,.06)"; for(let k = 0; k < 4; k++) cx.fillRect(l, t + BH * (.12 + k * .2), BW - side, 1); // giunti dell'intonaco
+  cx.fillStyle = shade(c, -.35); cx.fillRect(l - 2, y - 5, BW + 4, 5);                       // solaio / cornicione
+  cx.fillStyle = "rgba(255,255,255,.35)"; cx.fillRect(l - 2, y - 5, BW + 4, 1);
+  const cols = base ? 3 : 4, ww = BW * (base ? .22 : .14), wh = BH * (base ? .55 : .42), gap = (BW - side - cols * ww) / (cols + 1), wy = t + BH * (base ? .2 : .2);
   for(let i = 0; i < cols; i++){
     const wx = l + gap + i * (ww + gap);
-    if(base && i === 1){ rr(wx - 2, t + BH * .3, ww + 4, BH * .7 - 4, 4); cx.fillStyle = "#14173f"; cx.fill(); continue; }
-    rr(wx, wy, ww, wh, 3); cx.fillStyle = win && win[i] ? "#fff1b8" : "rgba(20,23,63,.7)"; cx.fill();
+    if(base && i === 1){ // portone
+      cx.fillStyle = "#3b2a22"; cx.fillRect(wx, t + BH * .22, ww, BH * .78 - 5); cx.fillStyle = "rgba(255,220,150,.55)"; cx.fillRect(wx + 3, t + BH * .22 + 3, ww - 6, BH * .3);
+      cx.fillStyle = "#d8b35a"; cx.fillRect(wx + ww * .72, t + BH * .62, 2, 5); continue; }
+    const lit = win && win[i];
+    cx.fillStyle = "#f4efe6"; cx.fillRect(wx - 2, wy - 2, ww + 4, wh + 4);                  // telaio
+    if(lit){ const wg = cx.createLinearGradient(0, wy, 0, wy + wh); wg.addColorStop(0, "#ffe6a3"); wg.addColorStop(1, "#ffb95c"); cx.fillStyle = wg; }
+    else cx.fillStyle = "#2a3350";
+    cx.fillRect(wx, wy, ww, wh);
+    cx.fillStyle = lit ? "rgba(120,70,20,.35)" : "rgba(255,255,255,.12)"; cx.fillRect(wx + ww / 2 - .75, wy, 1.5, wh); // montante
+    if(!lit){ cx.fillStyle = "rgba(255,255,255,.1)"; cx.beginPath(); cx.moveTo(wx, wy + wh * .7); cx.lineTo(wx + ww * .6, wy); cx.lineTo(wx + ww, wy); cx.lineTo(wx, wy + wh); cx.fill(); }
+    cx.fillStyle = shade(c, -.3); cx.fillRect(wx - 3, wy + wh + 2, ww + 6, 3);              // davanzale
   }
+  if(base){ cx.fillStyle = "#c0392b"; for(let k = 0; k < 6; k++){ cx.fillStyle = k % 2 ? "#f4efe6" : "#c0392b"; cx.fillRect(l + k * (BW - side) / 6, t + 2, (BW - side) / 6, 7); } }
   cx.globalAlpha = 1;
 }
 function draw(now){
@@ -418,38 +449,47 @@ function draw(now){
   const gy = scrY(0);
   if(gy < H + 200){
     const sy = H + camY * .55;
-    SKY.forEach((b, i) => { const bx = b.x * W, bw = b.w * W, bh = b.h * H * 1.6; cx.fillStyle = "#1c1f55"; cx.fillRect(bx, sy - bh, bw, bh + 400);
-      cx.fillStyle = "rgba(255,241,184,.35)"; for(let k = 0; k < 4; k++) if((i * 7 + k * 3) % 5 < 2) cx.fillRect(bx + bw * .25, sy - bh + 10 + k * 14, 3, 5); });
-    cx.fillStyle = "#262a6e"; cx.fillRect(0, gy, W, H - gy + 400);
-    cx.fillStyle = "#2ee6c8"; cx.globalAlpha = .25; cx.fillRect(0, gy, W, 3); cx.globalAlpha = 1;
+    SKY.forEach((b, i) => { const bx = b.x * W, bw = b.w * W, bh = b.h * H * 1.6; cx.fillStyle = "#1b2047"; cx.fillRect(bx, sy - bh, bw, bh + 400);
+      cx.fillStyle = "rgba(255,214,140,.45)"; for(let r = 0; r < bh / 12; r++) for(let k = 0; k < bw / 9; k++) if((i * 13 + r * 7 + k * 5) % 9 < 2) cx.fillRect(bx + 4 + k * 9, sy - bh + 8 + r * 12, 3, 4); });
+    const fog = cx.createLinearGradient(0, gy - 120, 0, gy); fog.addColorStop(0, "rgba(60,70,130,0)"); fog.addColorStop(1, "rgba(60,70,130,.45)"); cx.fillStyle = fog; cx.fillRect(0, gy - 120, W, 120);
+    cx.fillStyle = "#8d8f99"; cx.fillRect(0, gy, W, 10);                         // marciapiede
+    cx.fillStyle = "#5d5f69"; cx.fillRect(0, gy + 10, W, 3);
+    cx.fillStyle = "#2b2d36"; cx.fillRect(0, gy + 13, W, H - gy + 400);          // asfalto
+    cx.fillStyle = "rgba(255,255,255,.55)"; for(let x = -((camX) % 60) - 60; x < W; x += 60) cx.fillRect(x, gy + 40, 30, 3);
   }
   if(G){
     // palazzo
-    G.floors.forEach((fl, i) => {
-      if(G.crumble && i > 0){ cx.save(); cx.translate(scrX(fl.fx), scrY(fl.fy) - BH / 2); cx.rotate(fl.rot); block(0, BH / 2, fl.c, fl.win, false); cx.restore(); return; }
-      const sx = scrX(fl.x + swayAt(i)), sy = scrY(i * BH);
-      if(sy - BH > H || sy < -BH) return;
-      block(sx, sy, fl.c, fl.win, fl.base);
-    });
+    if(G.crumble && G.crumble.broken){
+      block(scrX(G.floors[0].x), scrY(0), G.floors[0].c, G.floors[0].win, true);
+      G.floors.forEach((fl, i) => { if(i === 0) return; cx.save(); cx.translate(scrX(fl.fx), scrY(fl.fy) - BH / 2); cx.rotate(fl.rot); block(0, BH / 2, fl.c, fl.win, false); cx.restore(); });
+    } else {
+      // tutto il palazzo nello stesso sistema ruotato: i piani non scorrono mai tra loro
+      cx.save(); cx.translate(scrX(0), scrY(0)); cx.rotate(tilt());
+      G.floors.forEach((fl, i) => { const by = -i * BH, sy = scrY(0) + by; if(sy - BH > H + BW || sy < -BH - BW) return; block(fl.x, by, fl.c, fl.win, fl.base); });
+      cx.restore();
+    }
     G.lost.forEach(l => { cx.save(); cx.translate(scrX(l.wx), scrY(l.wy) - BH / 2); cx.rotate(l.rot); block(0, BH / 2, l.c, l.win); cx.restore(); });
-    // gru: braccio in alto, carrello, fune, piano appeso
-    const py = pivotY();
-    cx.strokeStyle = "#ffc24d"; cx.lineWidth = 3;
-    cx.fillStyle = "#ffc24d"; cx.fillRect(0, py - 14, W, 6); cx.fillRect(0, py - 30, W, 4);
-    cx.lineWidth = 2; cx.beginPath(); for(let x = -((camX * .3) % 24); x < W; x += 24){ cx.moveTo(x, py - 26); cx.lineTo(x + 12, py - 10); cx.lineTo(x + 24, py - 26); } cx.stroke();
-    rr(W / 2 - 16, py - 12, 32, 14, 4); cx.fillStyle = "#e0a12e"; cx.fill();
+    // gru: braccio a traliccio, carrello con ruote, fune d'acciaio, bozzello e gancio, due brache al piano
+    const py = pivotY(), jy = py - 34, jh = 22;
+    cx.fillStyle = "#e3a21a"; cx.fillRect(0, jy, W, 4); cx.fillRect(0, jy + jh - 4, W, 5);
+    cx.strokeStyle = "#e3a21a"; cx.lineWidth = 2.5; cx.beginPath();
+    const off = -((camX * .3) % 22) - 22; for(let x = off; x < W + 22; x += 22){ cx.moveTo(x, jy + jh - 2); cx.lineTo(x + 11, jy + 2); cx.lineTo(x + 22, jy + jh - 2); } cx.stroke();
+    cx.fillStyle = "rgba(0,0,0,.25)"; cx.fillRect(0, jy + jh, W, 2);
+    cx.fillStyle = "#3a3f4d"; rr(W / 2 - 18, jy + jh + 1, 36, 12, 3); cx.fill();
+    cx.fillStyle = "#1d2029"; [-10, 10].forEach(dx => { cx.beginPath(); cx.arc(W / 2 + dx, jy + jh + 1, 4, 0, 7); cx.fill(); });
     if(G.hang){
-      const p = hangPos(now);
-      cx.strokeStyle = "rgba(230,235,255,.85)"; cx.lineWidth = 2; cx.beginPath(); cx.moveTo(W / 2, py); cx.lineTo(p.sx, p.sy); cx.stroke();
+      const p = hangPos(now), hk = 16;
+      cx.strokeStyle = "#9aa1ad"; cx.lineWidth = 1.6; cx.beginPath(); cx.moveTo(W / 2 - 2, py - 8); cx.lineTo(p.sx - 2, p.sy - hk); cx.moveTo(W / 2 + 2, py - 8); cx.lineTo(p.sx + 2, p.sy - hk); cx.stroke();
       cx.save(); cx.translate(p.sx, p.sy);
-      cx.beginPath(); cx.moveTo(0, 0); cx.lineTo(-BW * .42, 14); cx.moveTo(0, 0); cx.lineTo(BW * .42, 14); cx.stroke();
-      cx.fillStyle = "#ffc24d"; cx.beginPath(); cx.arc(0, 0, 5, 0, 7); cx.fill();
-      block(0, 14 + BH, G.hang.c, G.hang.win, false);
+      cx.fillStyle = "#e3a21a"; rr(-9, -hk - 6, 18, 14, 3); cx.fill(); cx.fillStyle = "#1d2029"; cx.fillRect(-9, -hk + 2, 18, 3);
+      cx.strokeStyle = "#5b616e"; cx.lineWidth = 3; cx.beginPath(); cx.arc(0, -2, 5, -Math.PI * .5, Math.PI * .9); cx.stroke();
+      cx.strokeStyle = "#7f8693"; cx.lineWidth = 1.5; cx.beginPath(); cx.moveTo(0, 2); cx.lineTo(-BW * .4, 18); cx.moveTo(0, 2); cx.lineTo(BW * .4, 18); cx.stroke();
+      block(0, 18 + BH, G.hang.c, G.hang.win, false);
       cx.restore();
     }
     if(G.fall){ const f = G.fall; block(scrX(f.wx), scrY(f.wy), f.c, f.win); }
     // guida discreta: dove sta il tetto
-    if(mode === "play" && !G.crumble && G.hang){ const top = G.floors[n() - 1], tx = scrX(top.x + swayAt(n() - 1)), ty = scrY(n() * BH); cx.strokeStyle = "rgba(255,255,255,.18)"; cx.setLineDash([4, 6]); cx.beginPath(); cx.moveTo(tx, ty - 4); cx.lineTo(tx, ty - 26); cx.stroke(); cx.setLineDash([]); }
+    if(mode === "play" && !G.crumble && G.hang){ const top = G.floors[n() - 1], P = atTower(top.x, n() * BH), tx = scrX(P.x), ty = scrY(P.y); cx.strokeStyle = "rgba(255,255,255,.18)"; cx.setLineDash([4, 6]); cx.beginPath(); cx.moveTo(tx, ty - 4); cx.lineTo(tx, ty - 26); cx.stroke(); cx.setLineDash([]); }
   }
   parts.forEach(p => { cx.globalAlpha = 1 - p.age / p.life; cx.fillStyle = p.c; cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 7); cx.fill(); });
   cx.globalAlpha = 1;
