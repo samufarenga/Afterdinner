@@ -144,7 +144,7 @@ h1,h2,h3{font-family:var(--display);font-weight:600;margin:0;line-height:1.1;tex
 .pole .ic{width:16px;height:16px;flex:none;opacity:.8}
 .pole.l{justify-self:start;text-align:left;transform-origin:left bottom;opacity:calc(.55 + (1 - var(--t)) * .9);transform:scale(calc(.94 + (1 - var(--t)) * .12))}
 .pole.r{justify-self:end;text-align:right;transform-origin:right bottom;opacity:calc(.55 + var(--t) * .9);transform:scale(calc(.94 + var(--t) * .12))}
-.wrot,.wknob{transition:transform .18s cubic-bezier(.2,.9,.3,1.25)}
+.wrot,.wknob,.needle{will-change:transform}
 .gwrap.pop .seg{animation:segIn .55s cubic-bezier(.2,1.5,.4,1) both;animation-delay:calc(var(--k)*45ms + 250ms);transform-origin:160px 160px}
 @keyframes segIn{from{opacity:0;transform:scale(.55)}to{opacity:1;transform:none}}
 .gwrap.pop .wknob circle,.gwrap.pop .wknob text{animation:segIn .6s cubic-bezier(.2,1.6,.4,1) both .2s;transform-origin:160px 31px}
@@ -214,6 +214,39 @@ h1,h2,h3{font-family:var(--display);font-weight:600;margin:0;line-height:1.1;tex
 .vs .side span{font:600 .86rem var(--display);text-align:center}
 .vs .x{font:700 1rem var(--display);color:var(--muted)}
 .crown{width:30px;height:30px;color:var(--sun);animation:float 2.4s ease-in-out infinite}
+
+/* ---------- Bulbo, la mascotte ---------- */
+.vrow{display:flex;align-items:center;justify-content:center;gap:12px;min-height:96px}
+.vrow .verdict{text-align:left}
+.bwrap{width:84px;flex:none}
+.bulbo{display:block;width:100%;height:auto;overflow:visible}
+.bulbo .body{transform-origin:50px 106px}
+.bulbo .merc{transform-origin:50px 52px;animation:merc 1.1s cubic-bezier(.2,1.2,.4,1) both .25s}
+@keyframes merc{from{transform:scaleY(.15)}}
+.vrow.late{animation:vIn .6s cubic-bezier(.2,1.5,.4,1) both 1.2s}
+.vrow.late .merc{animation-delay:1.45s}
+@keyframes vIn{from{opacity:0;transform:translateY(22px) scale(.7)}}
+.bulbo.m0 .body{animation:slump 2.4s ease-in-out infinite}
+@keyframes slump{0%,100%{transform:scale(1.02,.96)}50%{transform:scale(.98,1.02) rotate(-3deg)}}
+.bulbo .tear{animation:tear 1.6s ease-in infinite}
+@keyframes tear{0%{transform:translateY(-4px);opacity:0}20%{opacity:1}100%{transform:translateY(14px);opacity:0}}
+.bulbo.m1 .body,.bulbo.m2 .body{animation:sway 2.6s ease-in-out infinite}
+@keyframes sway{50%{transform:rotate(4deg)}}
+.bulbo.m3 .body{animation:hop 1.3s ease-in-out infinite}
+.bulbo.m4 .body{animation:hop .9s ease-in-out infinite}
+@keyframes hop{0%,100%{transform:translateY(0) scale(1.03,.97)}45%{transform:translateY(-9px) scale(.98,1.03)}}
+.bulbo.m5 .body{animation:jump .7s cubic-bezier(.3,0,.4,1) infinite}
+@keyframes jump{0%,100%{transform:translateY(0) scale(1.06,.92)}40%{transform:translateY(-16px) scale(.96,1.05)}}
+.bulbo.m6 .body{animation:party 1.4s cubic-bezier(.3,0,.4,1) infinite}
+@keyframes party{0%,100%{transform:translateY(0) scale(1.07,.92)}30%{transform:translateY(-22px) rotate(-8deg)}60%{transform:translateY(-22px) rotate(8deg)}80%{transform:translateY(0) scale(1.07,.92)}}
+.bulbo .arm{animation:wave .35s ease-in-out infinite alternate}
+.bulbo .arm.l{transform-origin:22px 78px}.bulbo .arm.r{transform-origin:78px 78px;animation-delay:-.17s}
+@keyframes wave{to{transform:rotate(-16deg)}}
+.bulbo .stars{animation:twinkle2 .9s ease-in-out infinite alternate}
+@keyframes twinkle2{from{opacity:.3;transform:scale(.85)}to{opacity:1}}
+.bulbo .blink{transform-origin:50px 70px;animation:blink 3.6s infinite}
+@keyframes blink{0%,94%,100%{transform:none}97%{transform:scaleY(.1)}}
+@media (max-height:700px){.bwrap{width:68px}.vrow{min-height:80px}}
 
 /* ---------- effetti (niente vibrazione) ---------- */
 #fx{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
@@ -285,7 +318,7 @@ h1,h2,h3{font-family:var(--display);font-weight:600;margin:0;line-height:1.1;tex
 </head>
 <body>
 <div id="bg" aria-hidden="true"><div class="blob"></div><div class="blob"></div><div class="blob"></div></div>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><clipPath id="tclip" clipPathUnits="userSpaceOnUse"><path id="tclipp" d=""/></clipPath></defs></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><radialGradient id="bulboShade" cx="35%" cy="30%" r="80%"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#2a1060" stop-opacity=".22"/></radialGradient><clipPath id="tclip" clipPathUnits="userSpaceOnUse"><path id="tclipp" d=""/></clipPath></defs></svg>
 <main id="app"></main>
 <div id="fx" aria-hidden="true"></div>
 <script src="termometro-frasi.js"></script>
@@ -501,30 +534,92 @@ function gaugeHTML(o){
 }
 const hubText = (txt, color) => `<text x="${CX}" y="${CY + 2}" text-anchor="middle" dominant-baseline="central" class="hubpts" fill="${color || "#fff"}">${txt}</text>`;
 
-/* trascinamento: la posizione si calcola dall'angolo rispetto al centro della raggiera */
-let dragEl = null, lastTick = -1;
-function pFromEvent(el, e){
-  const svg = el.querySelector("svg"), r = svg.getBoundingClientRect();
+/* trascinamento fluido: il dito dà la destinazione, a ogni fotogramma la ruota ci va incontro come una molla
+   (niente transizioni CSS che ripartono a ogni movimento, misure dello schermo prese una volta sola) */
+let dragEl = null, lastTick = -1, dragRect = null;
+const SPR = {el:null, kind:"t", cur:.5, tgt:.5, vel:0, raf:0};
+function pFromEvent(e){
+  const r = dragRect;
   const x = (e.clientX - r.left) / r.width * 320 - CX, y = (e.clientY - r.top) / r.height * 300 - CY;
   let a = Math.atan2(x, -y) * 180 / Math.PI;
   if(a > 135) a = 135; if(a < -135) a = -135;
   return Math.round((a + 135) / 270 * 10000) / 10000;
 }
+function sprApply(){
+  const el = SPR.el; if(!el || !el.isConnected){ SPR.raf = 0; return false; }
+  const rot = `rotate(${ang(SPR.cur).toFixed(2)}deg)`;
+  if(SPR.kind === "t") el.querySelectorAll(".wrot,.wknob").forEach(g => g.style.transform = rot);
+  else { const n = el.querySelector("#ndl"); if(n) n.style.transform = rot; }
+  el.style.setProperty("--t", SPR.cur.toFixed(4));
+  return true;
+}
+function sprLoop(){
+  const d = SPR.tgt - SPR.cur;
+  SPR.vel = SPR.vel * .55 + d * .32;               // molla morbida, appena un filo di rimbalzo
+  SPR.cur += SPR.vel;
+  if(Math.abs(d) < .0004 && Math.abs(SPR.vel) < .0004){ SPR.cur = SPR.tgt; SPR.vel = 0; sprApply(); SPR.raf = 0; return; }
+  if(!sprApply()) return;
+  SPR.raf = requestAnimationFrame(sprLoop);
+}
 function dragTo(el, e){
-  const p = pFromEvent(el, e), kind = el.dataset.drag;
+  const p = pFromEvent(e), kind = el.dataset.drag;
   const tk = Math.floor(p * 40); if(tk !== lastTick){ lastTick = tk; sfx("tick"); }
-  if(kind === "t"){ UI.t = p; const first = !UI.touched; UI.touched = true; el.querySelectorAll(".wrot,.wknob").forEach(g => g.style.transform = `rotate(${ang(p).toFixed(2)}deg)`); if(first) el.classList.add("touched"); }
-  else { UI.g = p; UI.touched = true; const n = el.querySelector("#ndl"); if(n){ n.classList.remove("anim"); n.style.transform = `rotate(${ang(p).toFixed(2)}deg)`; } }
-  el.style.setProperty("--t", p);
+  if(SPR.el !== el){ SPR.el = el; SPR.kind = kind; SPR.cur = kind === "t" ? UI.t : UI.g; SPR.vel = 0; }
+  SPR.tgt = p;
+  if(kind === "t"){ UI.t = p; if(!UI.touched){ UI.touched = true; el.classList.add("touched"); } }
+  else UI.g = p, UI.touched = true;
+  if(!SPR.raf) SPR.raf = requestAnimationFrame(sprLoop);
   const gh = el.querySelector(".ghint"); if(gh) gh.classList.add("gone");
   const ok = app.querySelector("[data-needs-touch]"); if(ok) ok.disabled = false;
 }
 document.addEventListener("pointerdown", e => {
   const el = e.target.closest("[data-drag]"); if(!el || UI.closing) return;
-  dragEl = el; try{ el.setPointerCapture(e.pointerId); }catch(_){} dragTo(el, e); e.preventDefault();
+  dragEl = el; dragRect = el.querySelector("svg").getBoundingClientRect();
+  try{ el.setPointerCapture(e.pointerId); }catch(_){} dragTo(el, e); e.preventDefault();
 });
-document.addEventListener("pointermove", e => { if(dragEl) dragTo(dragEl, e); });
+document.addEventListener("pointermove", e => { if(!dragEl) return; const ev = e.getCoalescedEvents ? e.getCoalescedEvents() : []; dragTo(dragEl, ev.length ? ev[ev.length - 1] : e); }, {passive:true});
 ["pointerup","pointercancel"].forEach(ev => document.addEventListener(ev, () => { dragEl = null; }));
+
+/* =====================================================================
+   BULBO: la mascotte del Termometro (personaggio nostro: un bulbo di termometro morbido,
+   col mercurio che sale coi punti). 7 umori, da 0 (triste) a 6 (al settimo cielo)
+   ===================================================================== */
+function bulboSVG(pts, h){
+  const lvl = pts / 6, sad = pts === 0, top = 48 - 34 * lvl;
+  const body = sad ? "#b9c8ff" : "#fff3d6", merc = sad ? "#7f9cff" : `hsl(${h} 90% 58%)`;
+  const eyes = pts === 6
+    ? `<path d="M36 64l2.4 4.6 5 .7-3.6 3.4.9 5-4.7-2.4-4.6 2.4.9-5-3.7-3.4 5.1-.7z M64 64l2.4 4.6 5 .7-3.6 3.4.9 5-4.7-2.4-4.6 2.4.9-5-3.7-3.4 5.1-.7z" fill="#ffb800" stroke="#5a2a00" stroke-width="1.2" stroke-linejoin="round"/>`
+    : pts === 5 ? `<path d="M32 71q4.5-6 9 0M59 71q4.5-6 9 0" fill="none" stroke="#2a1040" stroke-width="3" stroke-linecap="round"/>`
+    : sad ? `<g fill="#2a1040"><ellipse cx="37" cy="71" rx="3.4" ry="4"/><ellipse cx="63" cy="71" rx="3.4" ry="4"/></g><path d="M31 66l10-4M69 66l-10-4" stroke="#2a1040" stroke-width="2.4" stroke-linecap="round"/>`
+    : `<g class="blink"><ellipse cx="37" cy="70" rx="${3.4 + pts * .25}" ry="${4.4 + pts * .3}" fill="#2a1040"/><ellipse cx="63" cy="70" rx="${3.4 + pts * .25}" ry="${4.4 + pts * .3}" fill="#2a1040"/><circle cx="38.4" cy="68" r="1.4" fill="#fff"/><circle cx="64.4" cy="68" r="1.4" fill="#fff"/></g>`;
+  const mouth = [
+    `<path d="M41 88q9-7 18 0" fill="none" stroke="#2a1040" stroke-width="3" stroke-linecap="round"/>`,
+    `<path d="M42 85q8 2.5 16-1.5" fill="none" stroke="#2a1040" stroke-width="3" stroke-linecap="round"/>`,
+    `<path d="M42 83q8 4.5 16 0" fill="none" stroke="#2a1040" stroke-width="3" stroke-linecap="round"/>`,
+    `<path d="M40 82q10 8 20 0" fill="none" stroke="#2a1040" stroke-width="3.2" stroke-linecap="round"/>`,
+    `<path d="M39 81q11 0 22 0q-2 11-11 11t-11-11z" fill="#2a1040"/><path d="M44 87q6 4 12 0q-2 4-6 4t-6-4z" fill="#ff6f91"/>`,
+    `<path d="M37 80q13 0 26 0q-2 14-13 14t-13-14z" fill="#2a1040"/><path d="M43 88q7 5 14 0q-2 5-7 5t-7-5z" fill="#ff6f91"/>`,
+    `<path d="M36 80q14 0 28 0q-1 16-14 16t-14-16z" fill="#2a1040"/><path d="M42 89q8 6 16 0q-2 6-8 6t-8-6z" fill="#ff6f91"/>`
+  ][pts];
+  const arms = pts >= 5 ? `<path class="arm l" d="M22 78q-10-6-12-18" /><path class="arm r" d="M78 78q10-6 12-18"/>`
+    : sad ? `<path d="M22 82q-7 6-8 14M78 82q7 6 8 14"/>` : `<path d="M21 80q-9 3-11 11M79 80q9 3 11 11"/>`;
+  return `<svg class="bulbo m${pts}" viewBox="0 0 100 112" aria-hidden="true">
+    <ellipse class="shadow" cx="50" cy="108" rx="24" ry="3.5" fill="rgba(10,0,40,.35)"/>
+    <g class="body">
+      <g fill="none" stroke="${body}" stroke-width="6" stroke-linecap="round">${arms}</g>
+      <rect x="39" y="6" width="22" height="46" rx="11" fill="${body}"/>
+      <rect class="merc" x="45" y="${top.toFixed(1)}" width="10" height="${(52 - top).toFixed(1)}" rx="5" fill="${merc}" style="--from:${(52 - 14).toFixed(1)}px"/>
+      <circle cx="50" cy="76" r="30" fill="${body}"/>
+      <circle cx="50" cy="76" r="30" fill="url(#bulboShade)"/>
+      <path d="M30 64q3-10 13-14" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" opacity=".8"/>
+      ${pts >= 4 ? `<ellipse cx="29" cy="80" rx="5" ry="3" fill="#ff8fb0" opacity=".7"/><ellipse cx="71" cy="80" rx="5" ry="3" fill="#ff8fb0" opacity=".7"/>` : ""}
+      ${eyes}${mouth}
+      ${sad ? `<path class="tear" d="M66 77q3 5 0 7q-3-2 0-7z" fill="#7fd0ff"/>` : ""}
+    </g>
+    ${pts === 6 ? `<g class="stars" fill="#ffd21f"><path d="M12 22l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="M88 16l1.6 4 4 1.6-4 1.6-1.6 4-1.6-4-4-1.6 4-1.6z"/><path d="M84 46l1.2 3 3 1.2-3 1.2-1.2 3-1.2-3-3-1.2 3-1.2z"/></g>` : ""}
+  </svg>`;
+}
+
 
 /* =====================================================================
    PARTITA (sull'host)
@@ -971,7 +1066,7 @@ function playBody(){
       const first = !UI.revealed[T.key], hubC = T.pts ? "#ffd21f" : "#ff8aa8";
       return `${cardHTML(c)}
         ${gaugeHTML({h, t:T.t, g:T.g, cover:first ? 1 : 0, domId:"gg", poles:poles(c), hit:first ? null : T.pts, hub:first ? hubText("?", `hsl(${h} 90% 80%)`) : hubText(T.pts ? "+" + T.pts : "0", hubC)})}
-        <div class="verdict ${first ? "late" : ""} in" style="--d:3"><b>${VERDICT[T.pts]}</b><small>${T.pts ? `+${T.pts} ${G.teams.length > 1 ? "ai " + team.n : "per voi due"}` : "Nessun punto stavolta"}</small></div>
+        <div class="vrow ${first ? "late" : ""}"><div class="bwrap">${bulboSVG(T.pts, h)}</div><div class="verdict"><b>${VERDICT[T.pts]}</b><small>${T.pts ? `+${T.pts} ${G.teams.length > 1 ? "ai " + team.n : "per voi due"}` : "Nessun punto stavolta"}</small></div></div>
         <div class="grow"></div>${nxBox()}`;
     }
   }
