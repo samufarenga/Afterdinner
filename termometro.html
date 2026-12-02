@@ -138,11 +138,11 @@ h1,h2,h3{font-family:var(--display);font-weight:600;margin:0;line-height:1.1;tex
 .gwrap{position:relative;width:min(100%,420px,calc((100dvh - 390px)*1.16));min-width:230px;margin:0 auto;touch-action:none}
 .gwrap svg{display:block;width:100%;height:auto;overflow:visible}
 .gwrap.drag{cursor:grab}
-.gwrap.rv{width:min(100%,420px,calc((100dvh - 430px)*1.16))}
+.gwrap.rv{width:min(100%,420px,calc((100dvh - 480px)*1.16))}
 .mid{flex:1;display:flex;flex-direction:column;gap:14px}
 .mid::before{content:"";flex:.45 1 0}
 .mid > .grow{flex:1 1 0}
-@media (max-height:700px){.mid{gap:10px}}
+@media (max-height:820px){.mid{gap:9px}.screen{gap:10px}.vrow{min-height:64px}.bwrap,.pbadge{width:60px;height:60px}.card{padding:11px 14px 12px}.card .q{font-size:1.12rem}.mid .hint{font-size:.84rem}}
 .poles{position:absolute;left:0;right:0;bottom:0;display:grid;grid-template-columns:1fr 1fr;gap:34px;pointer-events:none}
 .pole{display:inline-flex;align-items:center;gap:6px;font:700 1.02rem var(--display);line-height:1.12;padding:8px 12px;border-radius:14px;max-width:100%;text-wrap:balance;color:#fff;
   background:hsl(var(--h) 70% 30% / .75);box-shadow:inset 0 0 0 1.5px hsl(var(--h) 90% 72% / .55);transition:transform .25s,opacity .25s}
@@ -221,6 +221,8 @@ h1,h2,h3{font-family:var(--display);font-weight:600;margin:0;line-height:1.1;tex
 .crown{width:30px;height:30px;color:var(--sun);animation:float 2.4s ease-in-out infinite}
 
 /* ---------- esito del turno: punti in un tondo che rimbalza (posto pronto per la mascotte dell'app) ---------- */
+.mbox{margin:0 auto;flex:none}
+@media (max-height:700px){.mbox.endm{width:72px!important}.bigscore{font-size:3.6rem}}.mbox svg{display:block;width:100%;height:auto;overflow:visible}
 .vrow{display:flex;align-items:center;justify-content:center;gap:14px;min-height:88px}
 .vrow .verdict{text-align:left}
 .bwrap{width:76px;flex:none}
@@ -317,6 +319,7 @@ h1,h2,h3{font-family:var(--display);font-weight:600;margin:0;line-height:1.1;tex
 <main id="app"></main>
 <div id="fx" aria-hidden="true"></div>
 <script src="termometro-frasi.js"></script>
+<script src="mascotte.js"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -891,6 +894,11 @@ function cardHTML(c, swap){
   return `<div class="card in" style="--d:2;--h:${th.h}"><span class="tag">${esc(th.n)}</span><p class="q">${esc(c.q)}</p>${swap ? `<button class="swap" data-a="swap" aria-label="Cambia frase">${I.refresh}</button>` : ""}</div>`;
 }
 const poles = c => [c.l, c.r];
+/* mascotte dell'app (mascotte.js): Pepe nel gioco normale, Lola nell'Hot */
+const hasM = () => typeof window.mascotSVG === "function";
+const MAIN = () => (G && G.hot) || ROOM_HOT ? "lola" : "pepe";
+const mas = (mood, w, cls) => hasM() ? `<div class="mbox ${cls || ""}" style="width:${w}px">${window.mascotSVG(MAIN(), mood)}</div>` : "";
+const trio = (mood, w) => typeof window.mascotTrio === "function" ? `<div class="mbox" style="width:${w}px">${window.mascotTrio(mood)}</div>` : "";
 const LOGO = `<div class="adlogo" role="img" aria-label="AfterDinner"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="lname">After<span class="ld">D</span>inner</span></div>`;
 
 const VIEWS = {
@@ -971,15 +979,15 @@ const VIEWS = {
     <div class="grow"></div>
     <button class="btn ${hot ? "pink" : ""} pulse in" style="--d:4" data-a="join">${hot ? "Ho almeno 18 anni e accetto" : "Entro"} ${I.arrow}</button>
   </div>`; },
-  connecting: () => `<div class="screen center"><div class="grow"></div><div class="emblem in">${I.gauge}</div>
+  connecting: () => `<div class="screen center"><div class="grow"></div>${hasM() ? `<div class="in">${NET.status === "reconnecting" ? trio("titubante", 220) : mas("attesa", 120)}</div>` : `<div class="emblem in">${I.gauge}</div>`}
     <h2 class="in" style="--d:1">${NET.status === "reconnecting" ? "Mi ricollego" : "Entro nella stanza"}<span class="dots"></span></h2>
     <p class="lead in" style="--d:2">${NET.slow ? "Il collegamento non parte, ci riprovo da solo. Se continua, mettetevi sullo stesso Wi-Fi." : "Tieni il telefono acceso e l'app aperta."}</p><div class="grow"></div></div>`,
   netmsg: () => { const M = {noroom:["Stanza non trovata","Il QR è vecchio o l'host ha chiuso l'app. Chiedi quello nuovo."], full:["Stanza piena","La partita è già al completo."], closed:["Partita chiusa","L'host ha chiuso la stanza. Grazie di aver giocato!"], lost:["Connessione persa","Non riesco più a raggiungere l'host."]}[NET.status];
-    return `<div class="screen center"><div class="grow"></div><div class="emblem in">${I.gauge}</div><h2 class="in" style="--d:1">${M[0]}</h2><p class="lead in" style="--d:2">${M[1]}</p><div class="grow"></div>
+    return `<div class="screen center"><div class="grow"></div>${hasM() ? `<div class="in">${NET.status === "closed" ? mas("ciao", 120) : NET.status === "full" ? mas("uffa", 120) : trio("arrabbiata", 220)}</div>` : `<div class="emblem in">${I.gauge}</div>`}<h2 class="in" style="--d:1">${M[0]}</h2><p class="lead in" style="--d:2">${M[1]}</p><div class="grow"></div>
     ${NET.status === "closed" || NET.status === "full" ? "" : `<button class="btn in" style="--d:3" data-a="retry">Riprova</button>`}</div>`; },
   wait: () => `<div class="screen">
     ${topbar()}<div class="grow"></div>
-    <div class="emblem ${G.hot ? "hot" : ""} in">${G.hot ? I.flame : I.gauge}</div>
+    ${hasM() ? `<div class="in">${mas("attesa", 120)}</div>` : `<div class="emblem ${G.hot ? "hot" : ""} in">${G.hot ? I.flame : I.gauge}</div>`}
     <div class="in" style="--d:1;text-align:center"><span class="eyebrow">${G.n === 2 ? "In due" : "In quattro"} · ${G.rounds} round</span><h1 class="big" style="margin-top:6px">Sei dentro, ${esc(P(NET.me).name)}</h1></div>
     <p class="hint in" style="--d:2">Aspettiamo che ${nm(G.host)} dia il via<span class="dots"></span></p>
     <div class="waits in" style="--d:3">${G.players.map(p => `<span class="wt ok">${av(p)}${esc(p.name)}</span>`).join("")}</div>
@@ -995,7 +1003,7 @@ function playBody(){
   const pl = nm(T.placer), gu = nm(T.guesser), iPlace = one || T.placer === NET.me, iGuess = one || T.guesser === NET.me;
   const who = `<p class="hint in" style="--d:1">${G.teams.length > 1 ? `<b style="color:${team.c}">${team.n}</b> · ` : ""}piazza <b>${pl}</b>, indovina <b>${gu}</b></p>`;
   switch(T.ph){
-    case "hand1": return `<div class="grow"></div><div class="emblem in" style="--d:1">${I.eyeoff}</div>
+    case "hand1": return `<div class="grow"></div>${hasM() ? `<div class="in" style="--d:1">${mas("ciao", 120)}</div>` : `<div class="emblem in" style="--d:1">${I.eyeoff}</div>`}
       <div class="in" style="--d:2;text-align:center"><span class="eyebrow" style="color:${team.c}">${G.teams.length > 1 ? team.n : "Nuovo turno"}</span><h1 class="big" style="margin-top:6px">Passa il telefono a ${pl}</h1></div>
       <p class="hint in" style="--d:3">${gu} non deve guardare lo schermo!</p><div class="grow"></div>
       <button class="btn pulse in" style="--d:4" data-a="show">Sono ${pl}, vedo la frase ${I.eye}</button>`;
@@ -1008,7 +1016,7 @@ function playBody(){
         <div class="grow"></div>
         <button class="btn in" style="--d:5" data-a="place" data-needs-touch ${UI.touched ? "" : "disabled"}>Ho deciso, chiudi il termometro ${I.lock}</button>`;
       }
-      return `${cardHTML(c)}${gaugeHTML({h, cover:1, poles:poles(c)})}${who}<div class="grow"></div><p class="hint in" style="--d:4">${pl} sta piazzando gli spicchi<span class="dots"></span></p>`;
+      return `${cardHTML(c)}${gaugeHTML({h, cover:1, poles:poles(c)})}${who}<div class="grow"></div><div class="in" style="--d:4;display:flex;align-items:center;justify-content:center;gap:10px">${mas("attesa", 56)}<p class="hint" style="margin:0">${pl} sta piazzando gli spicchi<span class="dots"></span></p></div>`;
     case "hand2": return `<div class="grow"></div><div class="in">${gaugeHTML({h, cover:1, cls:"sc-mini", hub:hubText("?", `hsl(${h} 90% 80%)`)})}</div>
       <div class="in" style="--d:2;text-align:center"><span class="eyebrow" style="color:${team.c}">Termometro chiuso</span><h1 class="big" style="margin-top:6px">Passa il telefono a ${gu}</h1></div>
       <div class="grow"></div><button class="btn pulse in" style="--d:4" data-a="show">Sono ${gu}, tocca a me ${I.hand}</button>`;
@@ -1022,7 +1030,7 @@ function playBody(){
         <button class="btn in" style="--d:5" data-a="guess">Confermo qui ${I.check}</button>`;
       }
       if(T.placer === NET.me) return `${cardHTML(c)}${gaugeHTML({h, t:T.t, poles:poles(c)})}${who}<div class="grow"></div><p class="hint in" style="--d:4">Hai deciso. Ora ${gu} cerca il tuo punto<span class="dots"></span></p>`;
-      return `${cardHTML(c)}${gaugeHTML({h, cover:1, poles:poles(c)})}${who}<div class="grow"></div><p class="hint in" style="--d:4">${gu} sta cercando il punto<span class="dots"></span></p>`;
+      return `${cardHTML(c)}${gaugeHTML({h, cover:1, poles:poles(c)})}${who}<div class="grow"></div><div class="in" style="--d:4;display:flex;align-items:center;justify-content:center;gap:10px">${mas("attesa", 56)}<p class="hint" style="margin:0">${gu} sta cercando il punto<span class="dots"></span></p></div>`;
     case "lock":
       return `${cardHTML(c)}${gaugeHTML({h, cover:1, g:T.g, poles:poles(c), hub:hubText("?", `hsl(${h} 90% 80%)`)})}
         <p class="hint in" style="--d:3">${gu} ha scelto. Pronti?</p><div class="grow"></div>
@@ -1031,7 +1039,7 @@ function playBody(){
       const first = !UI.revealed[T.key], hubC = T.pts ? "#ffd21f" : "#ff8aa8";
       return `${cardHTML(c)}
         ${gaugeHTML({h, t:T.t, g:T.g, cover:first ? 1 : 0, domId:"gg", cls:"rv", poles:poles(c), hit:first ? null : T.pts, hub:first ? hubText("?", `hsl(${h} 90% 80%)`) : hubText(T.pts ? "+" + T.pts : "0", hubC)})}
-        <div class="vrow ${first ? "late" : ""}"><div class="bwrap">${typeof window.mascotSVG === "function" ? window.mascotSVG("termometro", T.pts) : `<div class="pbadge p${T.pts}" style="--h:${h}"><b>${T.pts ? "+" + T.pts : "0"}</b></div>`}</div><div class="verdict"><b>${VERDICT[T.pts]}</b><small>${T.pts ? `+${T.pts} ${G.teams.length > 1 ? "ai " + team.n : "per voi due"}` : "Nessun punto stavolta"}</small></div></div>
+        <div class="vrow ${first ? "late" : ""}"><div class="bwrap">${hasM() ? window.mascotSVG(MAIN(), T.pts) : `<div class="pbadge p${T.pts}" style="--h:${h}"><b>${T.pts ? "+" + T.pts : "0"}</b></div>`}</div><div class="verdict"><b>${VERDICT[T.pts]}</b><small>${T.pts ? `+${T.pts} ${G.teams.length > 1 ? "ai " + team.n : "per voi due"}` : "Nessun punto stavolta"}</small></div></div>
         <div class="grow"></div>${nxBox()}`;
     }
   }
@@ -1043,7 +1051,7 @@ function nxBox(){
   const R = T.nx || {}, need = G.players.filter(online), missing = need.filter(p => !R[p.id]);
   return `<div class="in" style="--d:5;display:flex;flex-direction:column;gap:8px">
     <div class="waits">${need.map(p => `<span class="wt ${R[p.id] ? "ok" : ""}">${av(p)}${p.id === NET.me ? "Tu" : esc(p.name)}</span>`).join("")}</div>
-    ${R[NET.me] ? `<button class="btn ghost" disabled>${I.check} Pronto, aspettiamo gli altri</button>` : `<button class="btn" data-a="nx">Pronto: ${label.toLowerCase()} ${I.arrow}</button>`}
+    ${R[NET.me] && missing.length ? trio("titubante", 150) : ""}${R[NET.me] ? `<button class="btn ghost" disabled>${I.check} Pronto, aspettiamo gli altri</button>` : `<button class="btn" data-a="nx">Pronto: ${label.toLowerCase()} ${I.arrow}</button>`}
     ${amHost() && missing.length && Object.keys(R).length ? `<button class="link" data-a="next">Parti lo stesso</button>` : ""}</div>`;
 }
 function endView(){
@@ -1053,12 +1061,14 @@ function endView(){
     const pts = G.teams[0].pts, pc = pts / max;
     const title = pc >= .8 ? "Telepatici" : pc >= .6 ? "Affiatati" : pc >= .4 ? "Sulla buona strada" : pc >= .2 ? "Ma vi conoscete?" : "Due sconosciuti";
     body = `<div class="in" style="text-align:center"><span class="eyebrow">Fine partita · ${G.players.map(p => esc(p.name)).join(" e ")}</span><h1 class="big" style="margin-top:6px">${title}</h1></div>
-      <div class="bigscore">${pts}</div><p class="hint in" style="--d:2">punti su ${max}</p>
+      ${hasM() ? `<div class="in" style="--d:1">${mas(Math.round(pc * 6), 96, "endm")}</div>` : ""}<div class="bigscore">${pts}</div><p class="hint in" style="--d:2">punti su ${max}</p>
       <div class="panel in" style="--d:3;text-align:center">${G.newRec ? `<b style="font-family:var(--display);font-size:1.2rem;color:var(--sun)">${I.trophy} Nuovo record!</b><p class="hint" style="margin-top:4px">${G.rec ? `Il vecchio era ${G.rec}.` : "Il primo della serie."}</p>`
         : `<b style="font-family:var(--display)">Record da battere: ${Math.max(G.rec, pts)}</b><p class="hint" style="margin-top:4px">Con ${G.rounds} round, su questo telefono.</p>`}</div>`;
   } else {
-    const [a, b] = G.teams, win = a.pts === b.pts ? -1 : a.pts > b.pts ? 0 : 1;
+    const [a, b] = G.teams, win = a.pts === b.pts ? -1 : a.pts > b.pts ? 0 : 1, mine = G.mode === "all" ? teamOf(NET.me) : -1;
+    const mood = win < 0 ? "wow" : mine >= 0 && mine !== win ? "uffa" : "festa";
     body = `<div class="in" style="text-align:center"><span class="eyebrow">Fine partita</span><h1 class="big" style="margin-top:6px">${win < 0 ? "Pareggio!" : `Vincono i ${TEAMS[win].n}`}</h1></div>
+      ${hasM() ? `<div class="in" style="--d:1">${mas(mood, 104, "endm")}</div>` : ""}
       <div class="vs in" style="--d:2">${[0, 1].map(i => `${i ? `<span class="x">vs</span>` : ""}<div class="side ${win === i ? "win" : ""}" style="--c:${TEAMS[i].c}">${win === i ? `<span class="crown">${I.crown}</span>` : ""}<b>${G.teams[i].pts}</b><span>${G.teams[i].ids.map(nm).join(" e ")}</span></div>`).join("")}</div>`;
   }
   return `<div class="screen">${topbar()}<div class="grow"></div><div class="in" style="text-align:center">${LOGO}</div>${body}<div class="grow"></div>
@@ -1103,7 +1113,7 @@ function readyBox(){
   const R = G.ready || {}, me = R[NET.me], missing = G.players.filter(p => online(p) && !R[p.id]);
   return `<div class="waits">${G.players.map(p => `<span class="wt ${R[p.id] ? "ok" : ""} ${online(p) ? "" : "off"}">${av(p)}${p.id === NET.me ? "Tu" : esc(p.name)}</span>`).join("")}</div>
     <p class="hint" style="margin:10px 0">${missing.length ? `Si parte quando siete tutti pronti: ${missing.length === 1 ? "ne manca 1" : `ne mancano ${missing.length}`}.` : "Tutti pronti!"}</p>
-    ${me ? `<button class="btn ghost" disabled>${I.check} Pronto, aspettiamo gli altri</button>` : `<button class="btn ${end ? "pulse" : "ghost"}" data-a="ready">Sono pronto a giocare</button>`}
+    ${me && missing.length ? trio("titubante", 150) : ""}${me ? `<button class="btn ghost" disabled>${I.check} Pronto, aspettiamo gli altri</button>` : `<button class="btn ${end ? "pulse" : "ghost"}" data-a="ready">Sono pronto a giocare</button>`}
     ${amHost() && missing.length && Object.keys(R).length ? `<button class="link" data-a="go-anyway" style="display:block;margin:6px auto 0">Parti lo stesso</button>` : ""}`;
 }
 let sceneT = null;
