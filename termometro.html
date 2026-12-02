@@ -100,7 +100,7 @@ h1,h2,h3{font-family:var(--display);font-weight:600;margin:0;line-height:1.1;tex
 .btn.ghost{background:var(--glass);color:var(--paper);box-shadow:inset 0 0 0 1.5px var(--line)}
 .btn.pink{background:linear-gradient(180deg,#ff7ab4,#ff2f86);color:#fff;box-shadow:0 12px 26px -12px rgba(255,60,140,.9),inset 0 1px 0 rgba(255,255,255,.4)}
 .btn.danger{color:#ffb3c8;background:var(--glass);box-shadow:inset 0 0 0 1.5px rgba(255,90,140,.5)}
-.btn[disabled]{opacity:.4;filter:saturate(.4);pointer-events:none}
+.btn[disabled]{opacity:.45!important;filter:saturate(.4);pointer-events:none}
 .btn.pulse{animation:pulse 1.8s ease-in-out infinite}
 @keyframes pulse{50%{box-shadow:0 12px 36px -4px rgba(255,200,0,1),inset 0 1px 0 rgba(255,255,255,.6);transform:scale(1.015)}}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -138,17 +138,28 @@ h1,h2,h3{font-family:var(--display);font-weight:600;margin:0;line-height:1.1;tex
 .gwrap{position:relative;width:min(100%,360px,calc((100dvh - 390px)*1.16));min-width:230px;margin:0 auto;touch-action:none}
 .gwrap svg{display:block;width:100%;height:auto;overflow:visible}
 .gwrap.drag{cursor:grab}
-.poles{position:absolute;left:0;right:0;bottom:0;display:grid;grid-template-columns:1fr 1fr;gap:56px;pointer-events:none}
-.pole{font:600 .78rem var(--display);line-height:1.15;padding:5px 10px;border-radius:12px;background:rgba(20,5,50,.55);box-shadow:inset 0 0 0 1.5px var(--line);max-width:100%;text-wrap:balance}
-.pole.l{justify-self:start;text-align:left}
-.pole.r{justify-self:end;text-align:right}
+.poles{position:absolute;left:0;right:0;bottom:0;display:grid;grid-template-columns:1fr 1fr;gap:34px;pointer-events:none}
+.pole{display:inline-flex;align-items:center;gap:6px;font:700 1.02rem var(--display);line-height:1.12;padding:8px 12px;border-radius:14px;max-width:100%;text-wrap:balance;color:#fff;
+  background:hsl(var(--h) 70% 30% / .75);box-shadow:inset 0 0 0 1.5px hsl(var(--h) 90% 72% / .55);transition:transform .25s,opacity .25s}
+.pole .ic{width:16px;height:16px;flex:none;opacity:.8}
+.pole.l{justify-self:start;text-align:left;transform-origin:left bottom;opacity:calc(.55 + (1 - var(--t)) * .9);transform:scale(calc(.94 + (1 - var(--t)) * .12))}
+.pole.r{justify-self:end;text-align:right;transform-origin:right bottom;opacity:calc(.55 + var(--t) * .9);transform:scale(calc(.94 + var(--t) * .12))}
+.wrot,.wknob{transition:transform .18s cubic-bezier(.2,.9,.3,1.25)}
+.gwrap.pop .seg{animation:segIn .55s cubic-bezier(.2,1.5,.4,1) both;animation-delay:calc(var(--k)*45ms + 250ms);transform-origin:160px 160px}
+@keyframes segIn{from{opacity:0;transform:scale(.55)}to{opacity:1;transform:none}}
+.gwrap.pop .wknob circle,.gwrap.pop .wknob text{animation:segIn .6s cubic-bezier(.2,1.6,.4,1) both .2s;transform-origin:160px 31px}
+.kpulse{transform-origin:160px 31px;animation:kpulse 1.6s ease-out infinite}
+.gwrap.touched .kpulse{display:none}
+@keyframes kpulse{from{transform:scale(1);opacity:.8}to{transform:scale(2);opacity:0}}
 .needle{transition:none}
 .needle.anim{transition:transform .5s cubic-bezier(.2,1.3,.4,1)}
 .cov{transition:stroke-dashoffset 1.05s cubic-bezier(.65,0,.35,1)}
 .hit{animation:hit 1s ease-in-out 3}
-@keyframes hit{50%{filter:brightness(1.5) drop-shadow(0 0 8px #fff)}}
-.hubpts{font:700 34px var(--display)}
-.ghint{position:absolute;left:50%;top:75%;transform:translate(-50%,-50%);pointer-events:none;font:600 .78rem var(--display);color:var(--muted);white-space:nowrap}
+@keyframes hit{50%{filter:brightness(1.35) drop-shadow(0 0 10px #fff)}}
+.hubpts{font:700 30px var(--display)}
+.ghint{position:absolute;left:50%;top:73%;transform:translate(-50%,-50%);pointer-events:none;font:600 .8rem var(--display);color:var(--muted);white-space:nowrap;animation:hintb 1.6s ease-in-out infinite;transition:opacity .3s}
+.ghint.gone{opacity:0}
+@keyframes hintb{50%{transform:translate(-50%,-50%) translateY(-3px)}}
 
 /* ---------- attesa ---------- */
 .emblem{width:120px;height:120px;margin:0 auto;border-radius:50%;display:grid;place-items:center;position:relative;
@@ -245,7 +256,7 @@ h1,h2,h3{font-family:var(--display);font-weight:600;margin:0;line-height:1.1;tex
 .sc-up{opacity:0;animation:scUp .5s cubic-bezier(.2,1.5,.4,1) forwards;animation-delay:var(--at,0s)}
 @keyframes scUp{from{opacity:0;transform:translateY(14px) scale(.8)}to{opacity:1;transform:none}}
 .sc-poles{display:flex;justify-content:space-between;width:100%;max-width:290px;margin-top:10px;gap:10px}
-.sc-poles .pole{font-size:.8rem}
+.sc-poles .pole{font-size:.86rem;opacity:1;transform:none}
 .sc-close .cov{animation:scCov 1.2s cubic-bezier(.65,0,.35,1) forwards .6s}
 @keyframes scCov{to{stroke-dashoffset:0}}
 .sc-swing .needle{animation:scSwing 3.4s ease-in-out forwards .3s}
@@ -274,6 +285,7 @@ h1,h2,h3{font-family:var(--display);font-weight:600;margin:0;line-height:1.1;tex
 </head>
 <body>
 <div id="bg" aria-hidden="true"><div class="blob"></div><div class="blob"></div><div class="blob"></div></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><clipPath id="tclip" clipPathUnits="userSpaceOnUse"><path id="tclipp" d=""/></clipPath></defs></svg>
 <main id="app"></main>
 <div id="fx" aria-hidden="true"></div>
 <script src="termometro-frasi.js"></script>
@@ -430,54 +442,60 @@ function sndToggle(){ const on = !sndOn(); asSave("sfx", on); if(on && !AS().vol
    IL TERMOMETRO: disegno SVG
    scala p da 0 (estremo sinistro) a 1 (destro) = angolo da -135° a +135° (0° = in alto)
    ===================================================================== */
-const CX = 160, CY = 160, R0 = 46, R1 = 146;
+const CX = 160, CY = 160, R0 = 104, R1 = 154, RM = 129, RH = 40; // fascia degli spicchi tra R0 e R1, mozzo RH
 const ang = p => -135 + 270 * p;
 const P2 = (r, a) => { const rad = a * Math.PI / 180; return [(CX + r * Math.sin(rad)).toFixed(2), (CY - r * Math.cos(rad)).toFixed(2)]; };
 function sector(r0, r1, a0, a1){
   const big = a1 - a0 > 180 ? 1 : 0, [x0, y0] = P2(r1, a0), [x1, y1] = P2(r1, a1), [x2, y2] = P2(r0, a1), [x3, y3] = P2(r0, a0);
   return `M${x0} ${y0}A${r1} ${r1} 0 ${big} 1 ${x1} ${y1}L${x2} ${y2}A${r0} ${r0} 0 ${big} 0 ${x3} ${y3}Z`;
 }
-const wedgeCol = (h, v) => `hsl(${h} ${88 + v}% ${84 - v * 6}%)`;
-function wedgesSVG(h, t, hit){
+const arcD = (r, a0, a1) => { const [x0, y0] = P2(r, a0), [x1, y1] = P2(r, a1); return `M${x0} ${y0}A${r} ${r} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${x1} ${y1}`; };
+const wedgeCol = (h, v) => `hsl(${h} ${88 + v}% ${82 - v * 5.5}%)`;
+const WDEG = WEDGE * 270;
+/* gli spicchi sono disegnati attorno allo 0 e ruotati in blocco: si muovono fluidi, e la parte oltre gli estremi è tagliata */
+function wedgesSVG(h, t, hit, knob){
   let s = "";
   for(let k = -SIDE; k <= SIDE; k++){
-    const v = 6 - Math.abs(k), p0 = Math.max(0, t + (k - .5) * WEDGE), p1 = Math.min(1, t + (k + .5) * WEDGE);
-    if(p1 <= p0) continue;
-    s += `<path d="${sector(R0 + 6, R1, ang(p0), ang(p1))}" fill="${wedgeCol(h, v)}" stroke="rgba(20,5,50,.35)" stroke-width="1" ${hit === v ? 'class="hit"' : ""}/>`;
-    const pm = t + k * WEDGE;
-    if(pm > 0.006 && pm < .994){ const [x, y] = P2(R1 - 18, ang(pm)); s += `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-family="Fredoka,system-ui" font-weight="700" font-size="${v === 6 ? 15 : 12}" fill="${v >= 4 ? "#fff" : "rgba(20,5,50,.75)"}" transform="rotate(${ang(pm).toFixed(1)} ${x} ${y})">${v}</text>`; }
+    const v = 6 - Math.abs(k), a = k * WDEG, [x, y] = P2(RM, a);
+    s += `<g class="seg" style="--k:${Math.abs(k)}"><path d="${sector(R0, R1, a - WDEG / 2 + .45, a + WDEG / 2 - .45)}" fill="${wedgeCol(h, v)}" ${hit === v ? 'class="hit"' : ""}/>
+      ${knob && v === 6 ? "" : `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-family="Fredoka,system-ui" font-weight="700" font-size="${v === 6 ? 17 : 13}" fill="${v >= 4 ? "#fff" : "rgba(20,5,50,.7)"}" transform="rotate(${a.toFixed(1)} ${x} ${y})">${v}</text>`}</g>`;
   }
-  return s;
+  const rot = `style="transform-origin:${CX}px ${CY}px;transform:rotate(${ang(t).toFixed(2)}deg)"`;
+  return `<g clip-path="url(#tclip)"><g class="wrot" ${rot}>${s}</g></g>` + (knob ? `<g class="wknob" ${rot}>
+    <circle class="kpulse" cx="${CX}" cy="${CY - RM}" r="21" fill="none" stroke="#fff" stroke-width="2"/>
+    <circle cx="${CX}" cy="${CY - RM}" r="21" fill="#fff" style="filter:drop-shadow(0 4px 10px rgba(10,0,40,.45))"/>
+    <text x="${CX}" y="${CY - RM + 1}" text-anchor="middle" dominant-baseline="central" font-family="Fredoka,system-ui" font-weight="700" font-size="19" fill="hsl(${h} 85% 45%)">6</text></g>` : "");
 }
 function ticksSVG(){
   let s = "";
-  for(let i = 0; i <= 20; i++){ const a = ang(i / 20), big = i % 5 === 0, [x0, y0] = P2(R1 + 4, a), [x1, y1] = P2(R1 + (big ? 13 : 9), a);
-    s += `<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="rgba(255,255,255,${big ? .55 : .25})" stroke-width="${big ? 2.4 : 1.4}" stroke-linecap="round"/>`; }
+  for(let i = 0; i <= 20; i++){ const big = i % 5 === 0, [x, y] = P2(R1 + 9, ang(i / 20));
+    s += `<circle cx="${x}" cy="${y}" r="${big ? 2.4 : 1.4}" fill="rgba(255,255,255,${big ? .6 : .28})"/>`; }
   return s;
 }
 const needleSVG = (g, cls) => `<g class="needle ${cls || ""}" id="ndl" style="transform-origin:${CX}px ${CY}px;transform:rotate(${ang(g).toFixed(2)}deg)">
-  <line x1="${CX}" y1="${CY}" x2="${CX}" y2="${CY - R1 - 6}" stroke="rgba(20,5,50,.5)" stroke-width="9" stroke-linecap="round"/>
-  <line x1="${CX}" y1="${CY}" x2="${CX}" y2="${CY - R1 - 6}" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
-  <circle cx="${CX}" cy="${CY - R1 + 14}" r="11" fill="#fff" stroke="#ff2f86" stroke-width="4"/></g>`;
+  <line x1="${CX}" y1="${CY - RH - 4}" x2="${CX}" y2="${CY - R1 - 4}" stroke="#fff" stroke-width="4" stroke-linecap="round" style="filter:drop-shadow(0 2px 6px rgba(10,0,40,.5))"/>
+  <circle cx="${CX}" cy="${CY - RM}" r="13" fill="#fff" style="filter:drop-shadow(0 4px 10px rgba(10,0,40,.45))"/><circle cx="${CX}" cy="${CY - RM}" r="6" fill="#ff2f86"/></g>`;
+document.getElementById("tclipp").setAttribute("d", sector(R0 - 3, R1 + 3, -135, 135));
 let gid = 0;
-/* o: {h, t (null = niente spicchi), g (null = niente lancetta), cover 0..1, hub html, hit, drag ("t"|"g"), cls, ncls, poles:[l,r]} */
+/* o: {h, t (null = niente spicchi), g (null = niente lancetta), cover 0..1, hub html, hit, drag ("t"|"g"), cls, poles:[l,r], pop} */
 function gaugeHTML(o){
-  const id = "g" + (++gid), h = o.h ?? 46;
+  const id = "g" + (++gid), h = o.h ?? 46, t0 = o.t ?? o.g ?? .5;
   const hub = o.hub ?? `<g transform="translate(${CX - 15} ${CY - 15}) scale(1.25)" color="hsl(${h} 90% 80%)">${I.gauge.replace('class="ic"', 'width="24" height="24"')}</g>`;
-  return `<div class="gwrap ${o.drag ? "drag" : ""} ${o.cls || ""}" ${o.drag ? `data-drag="${o.drag}"` : ""} id="${o.domId || ""}">
+  return `<div class="gwrap ${o.drag ? "drag" : ""} ${o.pop ? "pop" : ""} ${o.cls || ""}" ${o.drag ? `data-drag="${o.drag}"` : ""} id="${o.domId || ""}" style="--t:${t0}">
   <svg viewBox="0 0 320 300" aria-hidden="true">
-    <defs><radialGradient id="${id}b" cx="50%" cy="53%" r="50%"><stop offset="0" stop-color="hsl(${h} 60% 30%)"/><stop offset="1" stop-color="hsl(${h} 70% 16%)"/></radialGradient>
-    <linearGradient id="${id}c" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(${h} 70% 34%)"/><stop offset="1" stop-color="hsl(${h + 30} 70% 22%)"/></linearGradient></defs>
-    <path d="${sector(R0, R1 + 4, -137, 137)}" fill="url(#${id}b)" stroke="rgba(255,255,255,.18)" stroke-width="1.5"/>
+    <defs><linearGradient id="${id}c" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a2f9e"/><stop offset="1" stop-color="#2a1668"/></linearGradient></defs>
+    <path d="${arcD(RM, -135, 135)}" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="${R1 - R0}"/>
+    <path d="${arcD(R0 - 1, -135, 135)}" fill="none" stroke="hsl(${h} 90% 75% / .35)" stroke-width="1.5"/>
+    <path d="${arcD(R1 + 1, -135, 135)}" fill="none" stroke="hsl(${h} 90% 75% / .35)" stroke-width="1.5"/>
     ${ticksSVG()}
-    <g id="${o.domId ? o.domId + "-w" : ""}">${o.t == null ? "" : wedgesSVG(h, o.t, o.hit)}</g>
-    <path class="cov" id="${o.domId ? o.domId + "-c" : ""}" d="M${P2((R0 + R1 + 4) / 2, -136).join(" ")}A${(R0 + R1 + 4) / 2} ${(R0 + R1 + 4) / 2} 0 1 1 ${P2((R0 + R1 + 4) / 2, 136).join(" ")}"
-      fill="none" stroke="url(#${id}c)" stroke-width="${R1 + 5 - R0}" pathLength="100" stroke-dasharray="100 100" style="stroke-dashoffset:${(100 * (1 - (o.cover || 0))).toFixed(2)}"/>
+    <g id="${o.domId ? o.domId + "-w" : ""}">${o.t == null ? "" : wedgesSVG(h, o.t, o.hit, o.drag === "t")}</g>
+    <path class="cov" id="${o.domId ? o.domId + "-c" : ""}" d="${arcD(RM, -135.5, 135.5)}"
+      fill="none" stroke="url(#${id}c)" stroke-width="${R1 - R0 + 3}" pathLength="100" stroke-dasharray="100 100" style="stroke-dashoffset:${(100 * (1 - (o.cover || 0))).toFixed(2)}"/>
     ${o.g == null ? "" : needleSVG(o.g, o.ncls)}
-    <circle cx="${CX}" cy="${CY}" r="${R0 - 6}" fill="hsl(${h} 70% 14%)" stroke="rgba(255,255,255,.25)" stroke-width="2"/>
+    <circle cx="${CX}" cy="${CY}" r="${RH}" fill="rgba(255,255,255,.06)" stroke="hsl(${h} 90% 75% / .4)" stroke-width="1.5"/>
     <g id="${o.domId ? o.domId + "-h" : ""}">${hub}</g>
   </svg>
-  ${o.poles ? `<div class="poles"><span class="pole l">${esc(o.poles[0])}</span><span class="pole r">${esc(o.poles[1])}</span></div>` : ""}
+  ${o.poles ? `<div class="poles"><span class="pole l" style="--h:${h}">${I.arrow.replace("<svg", '<svg style="transform:scaleX(-1)"')}${esc(o.poles[0])}</span><span class="pole r" style="--h:${h}">${esc(o.poles[1])}${I.arrow}</span></div>` : ""}
   ${o.ghint ? `<span class="ghint">${o.ghint}</span>` : ""}
 </div>`;
 }
@@ -495,9 +513,10 @@ function pFromEvent(el, e){
 function dragTo(el, e){
   const p = pFromEvent(el, e), kind = el.dataset.drag;
   const tk = Math.floor(p * 40); if(tk !== lastTick){ lastTick = tk; sfx("tick"); }
-  if(kind === "t"){ UI.t = p; UI.touched = true; const w = document.getElementById(el.id + "-w"); if(w) w.innerHTML = wedgesSVG(curH(), p); }
+  if(kind === "t"){ UI.t = p; const first = !UI.touched; UI.touched = true; el.querySelectorAll(".wrot,.wknob").forEach(g => g.style.transform = `rotate(${ang(p).toFixed(2)}deg)`); if(first) el.classList.add("touched"); }
   else { UI.g = p; UI.touched = true; const n = el.querySelector("#ndl"); if(n){ n.classList.remove("anim"); n.style.transform = `rotate(${ang(p).toFixed(2)}deg)`; } }
-  const gh = el.querySelector(".ghint"); if(gh) gh.remove();
+  el.style.setProperty("--t", p);
+  const gh = el.querySelector(".ghint"); if(gh) gh.classList.add("gone");
   const ok = app.querySelector("[data-needs-touch]"); if(ok) ok.disabled = false;
 }
 document.addEventListener("pointerdown", e => {
@@ -924,7 +943,7 @@ function playBody(){
       if(iPlace){
         if(UI.tKey !== T.key){ UI.tKey = T.key; UI.t = .5; UI.touched = false; }
         return `${cardHTML(c, true)}
-        ${gaugeHTML({h, t:UI.t, drag:"t", domId:"gg", poles:poles(c), ghint:UI.touched ? "" : "Trascina gli spicchi"})}
+        ${gaugeHTML({h, t:UI.t, drag:"t", domId:"gg", pop:UI.popKey !== T.key && (UI.popKey = T.key), cls:UI.touched ? "touched" : "", poles:poles(c), ghint:UI.touched ? "" : "Trascina il 6"})}
         <p class="hint in" style="--d:4">Metti il 6 dove secondo te sta la frase. ${gu} dovrà indovinarlo.</p>
         <div class="grow"></div>
         <button class="btn in" style="--d:5" data-a="place" data-needs-touch ${UI.touched ? "" : "disabled"}>Ho deciso, chiudi il termometro ${I.lock}</button>`;
@@ -993,7 +1012,7 @@ const SCENES = [
   {t:"Una frase, due estremi", d:"Ogni frase ha la sua scala, da un estremo all'altro.",
    v:() => `<div style="display:flex;flex-direction:column;align-items:center;width:100%">${cardHTML(SC_CARD).replace('class="card in"', 'class="card sc-card sc-up"')}<div class="sc-poles"><span class="pole l sc-up" style="--at:.8s">${esc(SC_CARD.l)}</span><span class="pole r sc-up" style="--at:1.2s">${esc(SC_CARD.r)}</span></div></div>`},
   {t:"Chi piazza decide", d:"Mette gli spicchi dove la pensa: 6 al centro, poi 5, 4, 3, 2, 1.",
-   v:() => gaugeHTML({h:145, t:.74, cls:"sc-up"})},
+   v:() => gaugeHTML({h:145, t:.74, pop:true})},
   {t:"Il termometro si chiude", d:"Il compagno non vede dove sono gli spicchi.",
    v:() => gaugeHTML({h:145, t:.74, cover:0, cls:"sc-close"})},
   {t:"Il compagno indovina", d:"Piazza la lancetta dove pensa che l'abbia messa l'altro.",
