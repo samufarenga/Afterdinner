@@ -1633,7 +1633,7 @@ const RULES = {
     <p class="hint" style="margin:0">Ognuno gioca con il proprio telefono. Consigliato da 4 a 8 giocatori.</p>
     <h3>Prima di iniziare</h3><ol>
       <li>Chi organizza apre Scarabocchi di gruppo e mostra il QR, oppure manda il link. Gli altri lo inquadrano, scrivono il nome ed entrano. Non serve installare niente.</li>
-      <li>L'host sceglie la difficoltà delle parole, il tempo per disegnare (1, 2 o 3 minuti), la modalità Sprint e il numero di giri.</li></ol>
+      <li>L'host sceglie la difficoltà delle parole, il tempo per disegnare (30 secondi, 1 o 2 minuti), la modalità Sprint e il numero di giri.</li></ol>
     <h3>Il turno</h3><ol>
       <li>A turno, uno di voi <b>indovina</b> e non vede la parola.</li>
       <li>Prima di ogni turno c'è una pausa: chi indovina preme <b>Sono pronto a indovinare</b>, gli altri <b>Sono pronto a disegnare</b>. Si parte quando siete pronti tutti.</li>
@@ -1651,8 +1651,8 @@ const RULES = {
       <li>A fine turno tutti vedono la classifica aggiornata. In alto ognuno vede sempre il suo nome, i suoi punti e la sua posizione.</li>
       <li>Inviare per primi conviene, ma uno scarabocchio frettoloso rischia di sprecare il tentativo.</li></ul>
     <h3>Modalità Sprint</h3><ul>
-      <li>Con Sprint attivo, quando arriva il primo disegno, chi sta ancora disegnando ha <b>30 secondi</b> per finire.</li>
-      <li>Se mancavano già meno di 30 secondi, il tempo non cambia.</li>
+      <li>Con Sprint attivo, quando arriva il primo disegno, chi sta ancora disegnando ha <b>10 secondi</b> per finire se il tempo era di 30 secondi, <b>15 secondi</b> se era di 1 o 2 minuti.</li>
+      <li>Se mancava già meno tempo, il tempo non cambia.</li>
       <li>Senza Sprint, tutti hanno il tempo scelto all'inizio.</li></ul>
     <h3>Se qualcuno si scollega</h3><ul>
       <li>La partita va avanti. Chi si scollega rientra da solo appena torna la connessione.</li>
@@ -1762,7 +1762,7 @@ new MutationObserver(list => list.forEach(r => r.addedNodes.forEach(m => {
 ["gesturestart","gesturechange","gestureend"].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), {passive:false}));
 document.addEventListener("touchmove", e => { if(e.touches.length > 1 || (e.scale && e.scale !== 1)) e.preventDefault(); }, {passive:false});
 /* versione dell'app: se online ce n'è una più nuova, lo dico e si aggiorna con un tocco */
-const APP_VERSION = "08.12 · 00:53";
+const APP_VERSION = "08.12 · 00:57";
 /* aggiornamento vero: aggiorna il service worker, svuota le cache e riapre la pagina saltando la cache */
 function hardReload(){
   let gone = false;
@@ -2376,9 +2376,10 @@ function hostReceive(pid, msg){
     case "send": // un disegnatore ha finito e invia il disegno
       if((M.phase === "turn" || M.phase === "reveal") && pid !== guesserId() && !M.queue.includes(pid) && typeof msg.img === "string" && msg.img.length < 400000){
         MD[pid] = msg.img; M.queue.push(pid);
-        if(M.sprint && M.queue.length === 1){ // Sprint: dal primo disegno restano 30 secondi a tutti
-          if(M.paused != null) M.paused = Math.min(M.paused, 30000);
-          else if(M.endsAt - Date.now() > 30000){ M.endsAt = Date.now() + 30000; armTurnTimer(); }
+        if(M.sprint && M.queue.length === 1){ // Sprint: dal primo disegno restano 10 s (turno da 30 s) o 15 s (1 e 2 min) a tutti
+          const sp = sprintSecs(M.seconds) * 1000;
+          if(M.paused != null) M.paused = Math.min(M.paused, sp);
+          else if(M.endsAt - Date.now() > sp){ M.endsAt = Date.now() + sp; armTurnTimer(); }
         }
         if(M.phase === "turn") turnCheck(); // se hanno inviato tutti si passa subito alle risposte
         mpBroadcast({t:"draw1", id:pid, img:msg.img}); onDrawings(); publish(); // solo il disegno nuovo: messaggi piccoli, niente cadute di connessione
@@ -2488,10 +2489,12 @@ function analysisIntro(s){
   const close = () => { o.classList.add("out"); setTimeout(() => o.remove(), 350); };
   o.addEventListener("click", close); setTimeout(close, 2400);
 }
+const sprintSecs = secs => secs <= 30 ? 10 : 15;
+const GROUP_SECS = [30, 60, 120];
 function sprintAlert(){
   sfx("sprint"); buzz([40,60,40]);
   const x = document.createElement("div"); x.className = "xfail sprint"; x.setAttribute("aria-live","assertive");
-  x.innerHTML = `<p>Primo disegno arrivato: 30 secondi!</p>`;
+  x.innerHTML = `<p>Primo disegno arrivato: ${sprintSecs(M ? M.seconds : 60)} secondi!</p>`;
   document.body.appendChild(x); setTimeout(() => x.remove(), 1600);
 }
 const XLONG = 5000;
@@ -3228,8 +3231,8 @@ function mpView(){
           <div><span class="eyebrow">Nella stanza (${online})</span>${mpPlayersChips()}${botBtnHTML()}</div>
           ${isDuo() ? duoSetupHTML(online) : `<div class="opts">
             <div class="opt"><label>Difficoltà delle parole</label><div class="seg">${LEVELS.map(([k,l]) => `<button data-mpset="level" data-v="${k}" aria-pressed="${M.level===k}">${l}</button>`).join("")}</div></div>
-            <div class="opt"><label>Tempo per disegnare</label>${seg("seconds",[60,120,180],v=>`${v/60} min`)}<p class="hint" style="margin-top:6px">Un disegno non inviato entro il tempo non vale.</p></div>
-            <div class="opt"><label>Quando arriva il primo disegno</label><div class="seg"><button data-mpset="sprint" data-v="0" aria-pressed="${!M.sprint}">Nessuna fretta</button><button data-mpset="sprint" data-v="1" aria-pressed="${!!M.sprint}">Sprint: 30 s</button></div><p class="hint" style="margin-top:6px">${M.sprint ? "Quando arriva il primo disegno, chi sta ancora disegnando ha 30 secondi per finire." : "Il tempo resta uguale per tutti fino alla fine."}</p></div>
+            <div class="opt"><label>Tempo per disegnare</label>${seg("seconds",GROUP_SECS,v=>v < 60 ? `${v} s` : `${v/60} min`)}<p class="hint" style="margin-top:6px">Un disegno non inviato entro il tempo non vale.</p></div>
+            <div class="opt"><label>Quando arriva il primo disegno</label><div class="seg"><button data-mpset="sprint" data-v="0" aria-pressed="${!M.sprint}">Nessuna fretta</button><button data-mpset="sprint" data-v="1" aria-pressed="${!!M.sprint}">Sprint: ${sprintSecs(M.seconds)} s</button></div><p class="hint" style="margin-top:6px">${M.sprint ? `Quando arriva il primo disegno, chi sta ancora disegnando ha ${sprintSecs(M.seconds)} secondi per finire.` : "Il tempo resta uguale per tutti fino alla fine."}</p></div>
             <div class="opt"><label>Giri (quante volte indovina ognuno)</label>${(() => { const n = Math.max(online, 3), est = r => estMin(n * r, GROUP_TURN(M.seconds)), rec = recRounds();
               return `<div class="seg">${[1,2,3].map(r => `<button data-mpset="rounds" data-v="${r}" aria-pressed="${M.rounds===r}" class="est">${r} ${r === 1 ? "giro" : "giri"}<small>${Math.max(online, 2) * r} turni</small><small>≈ ${est(r)} min</small>${r===rec?`<small class="rec">consigliato</small>`:""}</button>`).join("")}</div>`; })()}</div>
           </div>
@@ -3449,7 +3452,7 @@ view.addEventListener("click", e => {
   const b = e.target.closest("button"); if(!b) return;
   const id = b.id, d = b.dataset;
   if(d.mpset){ M[d.mpset] = d.mpset === "level" ? d.v : d.mpset === "sprint" ? d.v === "1" : +d.v; if(d.mpset === "rounds") M.roundsManual = true; publish(); }
-  else if(id === "mp-start"){ if(isDuo()){ if(M.players.filter(p => p.on).length !== 2) return; M.seconds = 60; if(![3,5,8].includes(M.rounds)) M.rounds = 5; Object.assign(M, {team:0, hits:0, hitSecs:0, recDone:false, record:null, newRecord:false}); } usedNewGame(); M.players = M.players.filter(p => p.on); M.order = shuffle(M.players.map(p => p.id)); M.scores = {}; M.players.forEach(p => M.scores[p.id] = 0); M.turn = 0; M.round = 1; if(M.introDone) M.phase = "ready"; else { M.phase = "intro"; M.ready = {}; M.players.forEach(p => { if(isBot(p.id)) M.ready[p.id] = true; }); } publish(); }
+  else if(id === "mp-start"){ if(isDuo()){ if(M.players.filter(p => p.on).length !== 2) return; M.seconds = 60; if(![3,5,8].includes(M.rounds)) M.rounds = 5; Object.assign(M, {team:0, hits:0, hitSecs:0, recDone:false, record:null, newRecord:false}); } else if(!GROUP_SECS.includes(M.seconds)) M.seconds = 120; usedNewGame(); M.players = M.players.filter(p => p.on); M.order = shuffle(M.players.map(p => p.id)); M.scores = {}; M.players.forEach(p => M.scores[p.id] = 0); M.turn = 0; M.round = 1; if(M.introDone) M.phase = "ready"; else { M.phase = "intro"; M.ready = {}; M.players.forEach(p => { if(isBot(p.id)) M.ready[p.id] = true; }); } publish(); }
   else if(id === "bot-add"){ botAdd(); }
   else if(id === "bot-del"){ botRemoveAll(); }
   else if(id === "mp-go"){ act({t:"start"}); }
