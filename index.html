@@ -1357,7 +1357,7 @@ function render(){
   const html = screens[S.screen](), k = S.screen + "|" + (S.screen === "mp" ? mpKey : "");
   if(html !== view._html){ // stessa schermata aggiornata: niente animazione di entrata, niente scatti
     const same = view._k === k, typed = {}, act = document.activeElement && document.activeElement.id;
-    view.querySelectorAll("input[id]").forEach(i => { if(i.value) typed[i.id] = [i.value, i.selectionStart]; }); // ciò che stai scrivendo non si cancella
+    view.querySelectorAll("input[id]").forEach(i => { if(i.value && !i.disabled && (same || i.id !== "gtxt")) typed[i.id] = [i.value, i.selectionStart]; }); // una risposta già data non passa al disegno dopo // ciò che stai scrivendo non si cancella
     view.innerHTML = html; view._html = html; view._k = k;
     Object.entries(typed).forEach(([id, [v, c]]) => { const i = document.getElementById(id); if(i && i.type !== "range" && !i.value){ i.value = v; if(id === act){ i.focus({preventScroll:true}); try{ i.setSelectionRange(c, c); }catch(_){} } } });
     if(same && view.firstElementChild) view.firstElementChild.classList.add("still");
@@ -1752,7 +1752,7 @@ new MutationObserver(list => list.forEach(r => r.addedNodes.forEach(m => {
 ["gesturestart","gesturechange","gestureend"].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), {passive:false}));
 document.addEventListener("touchmove", e => { if(e.touches.length > 1 || (e.scale && e.scale !== 1)) e.preventDefault(); }, {passive:false});
 /* versione dell'app: se online ce n'è una più nuova, lo dico e si aggiorna con un tocco */
-const APP_VERSION = "07.12 · 14:46";
+const APP_VERSION = "07.12 · 15:01";
 /* aggiornamento vero: aggiorna il service worker, svuota le cache e riapre la pagina saltando la cache */
 function hardReload(){
   let gone = false;
@@ -1927,7 +1927,7 @@ function guestConnect(){
       if(NET.conn !== conn) return;
       clearTimeout(NET.dialT); NET.slow = 0; NET.status = "open"; NET.lostAt = 0; NET.lastHost = Date.now(); NET.wasIn = NET.wasIn || !!NET.name;
       NET.toHost({t:"peek"}); if(NET.name) NET.toHost({t:"hello", name:NET.name});
-      NET.outbox.splice(0).forEach(m => { try{ conn.send(m); }catch(e){} });
+      NET.outbox.splice(0).forEach(m => { if(m.t !== "send") try{ conn.send(m); }catch(e){} }); if(NET.pend) sendRetry(); // il disegno lo rimanda sendRetry
       M ? (mpNotes(), mpRender()) : mpRender(true);
     });
     conn.on("data", m => { NET.lastHost = Date.now(); guestReceive(m); });
@@ -2005,6 +2005,23 @@ function roomSave(){
 function roomLoad(){ try{ const r = JSON.parse(localStorage.getItem(ROOM_KEY) || "null"); return r && r.M && Date.now() - r.at < ROOM_TTL && r.M.phase !== "final" ? r : null; }catch(e){ return null; } }
 function roomClear(){ try{ localStorage.removeItem(ROOM_KEY); }catch(e){} }
 /* un'azione del giocatore: sull'host va diretta, sugli altri telefoni parte verso l'host */
+/* invio del disegno: finché l'host non lo conferma (il mio disegno entra in coda) lo rimando da solo ogni 2,5 s.
+   Se la connessione sembra aperta ma non risponde, dopo 3 tentativi mi ricollego da capo. */
+function sendDrawing(img){
+  NET.pend = {img, key:mpKey, n:0};
+  const b = $("#b-send"); if(b){ b.textContent = "Invio…"; b.disabled = true; }
+  sendRetry();
+}
+function sendRetry(){
+  clearTimeout(NET.pendT); const p = NET.pend;
+  if(!p || !M || p.key !== mpKey || (M.queue || []).includes(NET.myId) || !["turn","reveal"].includes(M.phase)){ NET.pend = null; return; }
+  if(NET.role === "guest" && !USE_LOCAL && NET.status === "open" && p.n === 3){ // connessione mezza morta: ricomincio
+    const c = NET.conn; NET.conn = null; try{ c && c.close(); }catch(e){} guestLost(false); clearTimeout(NET.retryT); NET.retryT = setTimeout(guestConnect, 300);
+  }
+  if(NET.role !== "guest" || NET.status === "open"){ p.n++; act({t:"send", img:p.img}); }
+  const b = $("#b-send"); if(b && !b.disabled){ b.textContent = "Invio…"; b.disabled = true; } // la pagina è stata ridisegnata nel frattempo
+  NET.pendT = setTimeout(sendRetry, 2500);
+}
 function act(msg){ if(NET.role === "host") hostReceive(NET.myId, {...msg, pid:NET.myId}); else NET.toHost(msg); }
 
 /* ---------- host: regole e stato ---------- */
@@ -2469,10 +2486,19 @@ function showX(text, who, img){
   const v = $(".viewer"); if(v){ v.classList.remove("shake"); void v.offsetWidth; v.classList.add("shake"); }
 }
 /* avvisi in basso: connessione persa, pausa, giocatori da togliere */
+/* tasto indietro del telefono (o gesto dal bordo) durante una partita: non si esce, compare solo un avviso piccolo */
+const inMatch = () => S.screen === "mp" && !!NET.role && !!M && M.phase !== "final";
+function backGuard(){ if(inMatch() && !(history.state && history.state.adGuard)) try{ history.pushState({adGuard:1}, ""); }catch(_){} }
+window.addEventListener("popstate", () => {
+  if(!inMatch()) return;
+  try{ history.pushState({adGuard:1}, ""); }catch(_){}
+  NET.backNote = Date.now() + 2500; mpNotes(); setTimeout(mpNotes, 2600);
+});
 function mpNotes(){
   let box = document.getElementById("mpnote");
   const items = [];
   if(S.screen === "mp" && NET.role && M){
+    if(NET.backNote > Date.now()) items.push(`<div class="note"><span>Sei ancora in partita</span></div>`);
     const host = mpPlayer(M.host);
     if(NET.role === "guest" && NET.status === "reconnecting") items.push(`<div class="note"><i class="spin" aria-hidden="true"></i><span>Rete debole, mi ricollego…</span></div>`);
     if(NET.role === "guest" && NET.status === "lost") items.push(`<div class="note act"><span>Non riesco a collegarmi con ${esc(host ? host.name : "l'host")}</span><div class="nbtns"><button id="g-retry">Riprova</button></div></div>`);
@@ -3364,7 +3390,7 @@ function mpRender(force){
   render();
 }
 function mpAfterRender(){
-  gameMusicSync();
+  gameMusicSync(); backGuard();
   if(S.screen !== "mp") return;
   $("#board-btn").hidden = true;
   if(NET.role === "guest"){ $("#back-btn").hidden = true; $("#menu-btn").hidden = true; }
@@ -3408,7 +3434,7 @@ view.addEventListener("click", e => {
   else if(id === "mp-reveal"){ b.disabled = true; sfx("pop"); act({t:"reveal"}); }
   else if(id === "mp-skip"){ act({t:"start", skip:true}); }
   else if(id === "mp-adv"){ b.disabled = true; act({t:"advance", view:M.view}); }
-  else if(id === "b-send"){ const img = boardSnapshot(); if(!img){ b.textContent = "Disegna prima"; return; } if(NET.role === "guest" && NET.status !== "open"){ b.textContent = "In attesa…"; b.disabled = true; } sfx("send"); buzz(15); act({t:"send", img}); }
+  else if(id === "b-send"){ const img = boardSnapshot(); if(!img){ b.textContent = "Disegna prima"; setTimeout(() => { if(b.isConnected && !b.disabled) b.textContent = "Invia"; }, 1600); return; } sfx("send"); buzz(15); sendDrawing(img); }
   else if(id === "mp-pass"){ act({t:"pass"}); }
   else if(id === "mp-next"){ act({t:"next"}); }
   else if(d.zoom){ zoomDrawing(d.zoom); }
