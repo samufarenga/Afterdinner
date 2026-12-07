@@ -1752,7 +1752,7 @@ new MutationObserver(list => list.forEach(r => r.addedNodes.forEach(m => {
 ["gesturestart","gesturechange","gestureend"].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), {passive:false}));
 document.addEventListener("touchmove", e => { if(e.touches.length > 1 || (e.scale && e.scale !== 1)) e.preventDefault(); }, {passive:false});
 /* versione dell'app: se online ce n'è una più nuova, lo dico e si aggiorna con un tocco */
-const APP_VERSION = "07.12 · 19:15";
+const APP_VERSION = "07.12 · 21:01";
 /* aggiornamento vero: aggiorna il service worker, svuota le cache e riapre la pagina saltando la cache */
 function hardReload(){
   let gone = false;
@@ -2572,7 +2572,7 @@ function boardInit(){
       x = Math.min(0, Math.max(w - w*z, x)); y = Math.min(0, Math.max(h - h*z, y));
       BOARD.view = {z, x, y}; boardRedraw(); boardZoomUI(); return;
     }
-    if(BOARD.cur && BOARD.cur.id === e.pointerId){ BOARD.cur.p.push(toBoard(pos(e))); boardRedraw(); }
+    if(BOARD.cur && BOARD.cur.id === e.pointerId){ BOARD.cur.p.push(toBoard(pos(e))); boardSeg(BOARD.cur); } // solo il pezzetto nuovo: ridisegnare tutto a ogni movimento rallenta man mano che il disegno cresce
   };
   cv.onpointerup = cv.onpointercancel = cv.onlostpointercapture = e => {
     if(!BOARD.pts.has(e.pointerId) && !(BOARD.cur && BOARD.cur.id === e.pointerId)) return;
@@ -2654,6 +2654,13 @@ function boardPaint(g, w, h, strokes, view){
   g.restore();
 }
 function boardRedraw(){ if(BOARD) boardPaint(BOARD.g, BOARD.w, BOARD.h, BOARD.strokes, BOARD.view); }
+function boardSeg(st){
+  const p = st.p, n = p.length; if(!BOARD || n < 2) return;
+  const g = BOARD.g, w = BOARD.w, h = BOARD.h, v = BOARD.view;
+  g.save(); if(v && v.z > 1){ g.translate(v.x, v.y); g.scale(v.z, v.z); }
+  g.strokeStyle = st.c; g.lineWidth = st.s * (w/340); g.beginPath(); g.moveTo(p[n-2][0]*w, p[n-2][1]*h); g.lineTo(p[n-1][0]*w, p[n-1][1]*h); g.stroke();
+  g.restore();
+}
 function boardSnapshot(){
   if(!BOARD || !BOARD.strokes.length) return null;
   const c = document.createElement("canvas"), W = 300, H = Math.round(300 * BOARD.h / BOARD.w);
