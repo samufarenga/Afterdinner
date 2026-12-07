@@ -442,6 +442,9 @@ html.showcasing,html.showcasing body{overflow:hidden}
 .gcard .gname{position:absolute;left:0;right:0;bottom:0;padding:3px 6px;background:rgba(27,30,58,.88);color:var(--paper);font:600 .75rem var(--body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gcard.win{box-shadow:0 0 0 3px var(--mint)}
 .gcard.win .gname{background:var(--mint);color:var(--ink)}
+.gcard .gtry{position:absolute;left:0;right:0;top:0;padding:3px 6px;font:700 .72rem var(--body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:rgba(255,61,114,.9);color:#fff}
+.gcard .gtry.ok{background:var(--mint);color:var(--ink)}
+.gcard .gtry .gly{width:.9em;height:.9em;vertical-align:-.1em}
 .outcome.intro .oc-title{font-size:clamp(1.8rem,8vw,2.4rem);max-width:12em;background:linear-gradient(90deg,var(--mango),var(--pink),var(--mint));-webkit-background-clip:text;background-clip:text;color:transparent}
 .intro-top{font:700 .9rem var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--ink);background:var(--mint);border-radius:999px;padding:6px 14px;animation:popin .4s cubic-bezier(.3,1.6,.5,1)}
 .intro-icon{font-size:4.5rem;line-height:1;animation:sweep 1.2s ease-in-out .2s both}
@@ -537,6 +540,7 @@ img.mine.small{width:auto;max-width:40%;max-height:24vh;opacity:.9;transform:rot
 .outcome.ko .oc-pts{color:var(--pink);text-shadow:0 10px 50px rgba(255,61,114,.4)}
 .oc-title{font:700 1.9rem/1.1 var(--display)}
 .oc-sub{color:var(--muted);font-size:1.05rem}
+.oc-try{font-weight:600;font-size:1.05rem;color:var(--mint)}.oc-try.ko{color:var(--pink)}
 .oc-word{font:700 1.4rem var(--display);background:var(--paper);color:var(--ink);border-radius:14px;padding:6px 16px;margin-top:6px}
 .outcome img{width:auto;max-width:min(56vw,220px);max-height:34vh;object-fit:contain;border-radius:16px;margin-top:6px;animation:popin .6s .2s both}
 @keyframes fadein{from{opacity:0}}
@@ -1752,7 +1756,7 @@ new MutationObserver(list => list.forEach(r => r.addedNodes.forEach(m => {
 ["gesturestart","gesturechange","gestureend"].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), {passive:false}));
 document.addEventListener("touchmove", e => { if(e.touches.length > 1 || (e.scale && e.scale !== 1)) e.preventDefault(); }, {passive:false});
 /* versione dell'app: se online ce n'è una più nuova, lo dico e si aggiorna con un tocco */
-const APP_VERSION = "08.12 · 00:42";
+const APP_VERSION = "08.12 · 00:43";
 /* aggiornamento vero: aggiorna il service worker, svuota le cache e riapre la pagina saltando la cache */
 function hardReload(){
   let gone = false;
@@ -2402,7 +2406,8 @@ function hostReceive(pid, msg){
         M.scores[g] += pts; M.scores[helper] = (M.scores[helper] || 0) + pts;
         mpEndTurn({reason:"guess", helper, pts, pos:M.view, text});
       } else {
-        M.tries.push({text, on:helper}); M.view++; turnCheck();
+        M.tries.push({text, on:helper}); M.view++;
+        if(turnCheck() && M.last) M.last.text = text; // ultimo disegno sbagliato: il tentativo resta nell'esito
       }
       publish(); break;
     }
@@ -2442,12 +2447,13 @@ function onState(s){
   if(s.phase === "turn" && prevPhase !== "turn"){ NET.lastQ = 0; NET.lastTry = s.tryN || 0;
     NET.prevScores = {...s.scores}; NET.prevOrder = [...s.players].sort((a,b) => (s.scores[b.id]||0) - (s.scores[a.id]||0) || a.name.localeCompare(b.name)).map(p => p.id); }
   const showResult = s.phase === "result" && (prevPhase === "turn" || prevPhase === "reveal");
-  if(s.phase === "reveal" && s.tries && s.tries.length > (NET.lastTry||0)){ const t = s.tries[s.tries.length-1]; NET.lastTry = s.tries.length; const prevImg = MD[t.on]; if(amGuesser()) showX(t.text, null, prevImg); else showX(t.text, mpPlayer(s.order[s.turn]), prevImg); NET.holdUntil = Date.now() + (amGuesser() ? 1300 : 2400); }
+  let outDelay = 0; // anche l'ultimo tentativo sbagliato (che chiude il turno) si vede a tutti prima dell'esito
+  if((s.phase === "reveal" || (s.phase === "result" && prevPhase === "reveal")) && s.tries && s.tries.length > (NET.lastTry||0)){ const t = s.tries[s.tries.length-1]; NET.lastTry = s.tries.length; const prevImg = MD[t.on]; if(amGuesser()) showX(t.text, null, prevImg); else showX(t.text, mpPlayer(s.order[s.turn]), prevImg); const hold = amGuesser() ? 1300 : 2400; if(s.phase === "reveal") NET.holdUntil = Date.now() + hold; else outDelay = hold; }
   if(s.phase === "turn" && s.sprint && s.queue && s.queue.length === 1 && (NET.lastQ||0) === 0 && !amGuesser() && s.queue[0] !== NET.myId){ sprintAlert(); }
   if(s.phase === "turn" && s.queue && s.queue.length > (NET.lastQ||0)){ if(amGuesser()){ sfx("pop"); buzz(15); } NET.lastQ = s.queue.length; }
   if(s.phase === "reveal" && prevPhase === "turn"){ sfx("timeUp"); buzz([40,60,40]); analysisIntro(s); }
   if(s.phase === "turn" && prevPhase !== "turn") sfx("go");
-  if(s.phase === "result" && (prevPhase === "turn" || prevPhase === "reveal")){ if(s.last && s.last.reason === "guess") { confetti(); buzz([30,40,30]); sfx("correct"); } else if(s.last && s.last.reason === "pass") sfx("pass"); else sfx("timeUp"); }
+  if(s.phase === "result" && (prevPhase === "turn" || prevPhase === "reveal")) setTimeout(() => { if(s.last && s.last.reason === "guess") { confetti(); buzz([30,40,30]); sfx("correct"); } else if(s.last && s.last.reason === "pass") sfx("pass"); else sfx("timeUp"); }, outDelay);
   if(s.phase === "ready" && prevPhase !== "ready" && (s.game === "coppia" ? s.order.find(id => id !== s.order[s.turn]) === NET.myId : amGuesser())){ buzz([20,40,20]); sfx("join"); }
   if(s.phase !== prevPhase && $("#showcase") && (["intro","ready","turn"].includes(s.phase) || (s.phase === "reveal" && amGuesser()))) closeShowcase(); // si torna alla partita quando c'è da fare
   const enteringFinal = s.phase === "final" && prevPhase !== "final";
@@ -2458,7 +2464,7 @@ function onState(s){
   mpNotes();
   if(NET.holdUntil && Date.now() < NET.holdUntil && s.phase === "reveal"){ clearTimeout(NET.holdT); NET.holdT = setTimeout(() => { NET.holdUntil = 0; mpRender(); }, NET.holdUntil - Date.now()); } // la X resta sul disegno provato, poi arriva il prossimo
   else mpRender();
-  if(showResult) showOutcome(s); else if(s.phase === "result") animateLB();
+  if(showResult){ if(outDelay) setTimeout(() => { if(M && M.phase === "result") showOutcome(M); }, outDelay); else showOutcome(s); } else if(s.phase === "result") animateLB();
 }
 function onDrawings(){ if(!M) return; if(M.phase === "result") mpRender(true); else if(M.phase === "reveal") mpRender(); }
 /* passaggio tra disegno e scoperta, su tutti i telefoni */
@@ -3006,8 +3012,8 @@ function peekNext(){
 function galleryHTML(){
   const ids = Object.keys(MD).filter(id => MD[id]); if(!ids.length) return "";
   const order = [...M.queue.filter(id => MD[id]), ...ids.filter(id => !M.queue.includes(id))];
-  return `<div class="gstrip" role="list">${order.map((id, i) => { const p = mpPlayer(id), win = M.last && M.last.helper === id;
-    return `<button class="gcard ${win ? "win" : ""}" data-zoom="${id}" role="listitem" style="animation-delay:${2.4 + i*.12}s"><img src="${MD[id]}" alt="Disegno di ${esc(p ? p.name : "")}"><span class="gname">${win ? GLY.star + " " : ""}${id === NET.myId ? "Tu" : esc(p ? p.name : "")}</span></button>`; }).join("")}</div>`;
+  return `<div class="gstrip" role="list">${order.map((id, i) => { const p = mpPlayer(id), win = M.last && M.last.helper === id, tr = win && M.last.reason === "guess" ? M.last.text : ((M.tries || []).find(x => x.on === id) || {}).text;
+    return `<button class="gcard ${win ? "win" : ""}" data-zoom="${id}" role="listitem" style="animation-delay:${2.4 + i*.12}s"><img src="${MD[id]}" alt="Disegno di ${esc(p ? p.name : "")}"><span class="gname">${win ? GLY.star + " " : ""}${id === NET.myId ? "Tu" : esc(p ? p.name : "")}</span>${tr ? `<span class="gtry ${win ? "ok" : "ko"}">${win ? "" : GLY.no + " "}«${esc(tr)}»</span>` : ""}</button>`; }).join("")}</div>`;
 }
 function zoomDrawing(id){
   const p = mpPlayer(id); if(!MD[id]) return;
@@ -3030,9 +3036,9 @@ function showOutcome(s){
   const L = s.last || {}, g = mpPlayer(s.order[s.turn]), h = mpPlayer(L.helper);
   const o = document.createElement("div"); o.className = "outcome " + (L.reason === "guess" ? "ok" : "ko"); o.setAttribute("role","status");
   o.innerHTML = L.reason === "guess"
-    ? s.game === "coppia" ? `<div class="oc-in"><div class="oc-pts">+${L.pts}</div><div class="oc-title">Indovinata in ${L.secs} s!</div><div class="oc-sub">+${L.pts}pt per la coppia</div><div class="oc-word">${esc(L.word)}</div></div>`
-    : `<div class="oc-in"><div class="oc-pts">+${L.pts}</div><div class="oc-title">${esc(g ? g.name : "")} ha indovinato!</div>${h ? `<div class="oc-sub">+${L.pts} anche a ${esc(h.name)}</div>` : ""}${h && MD[h.id] ? `<img src="${MD[h.id]}" alt="">` : ""}<div class="oc-word">${esc(L.word)}</div></div>`
-    : `<div class="oc-in"><div class="oc-pts">0</div><div class="oc-title">${L.reason === "skip" ? "Turno saltato" : L.reason === "pass" ? "Passo" : L.reason === "nodraw" ? "Nessun disegno" : L.reason === "time" ? "Tempo scaduto" : "Nessuno ha indovinato"}</div><div class="oc-sub">La parola era</div><div class="oc-word">${esc(L.word)}</div></div>`;
+    ? s.game === "coppia" ? `<div class="oc-in"><div class="oc-pts">+${L.pts}</div><div class="oc-title">Indovinata in ${L.secs} s!</div>${L.text ? `<div class="oc-try">ha scritto «${esc(L.text)}»</div>` : ""}<div class="oc-sub">+${L.pts}pt per la coppia</div><div class="oc-word">${esc(L.word)}</div></div>`
+    : `<div class="oc-in"><div class="oc-pts">+${L.pts}</div><div class="oc-title">${esc(g ? g.name : "")} ha indovinato!</div>${L.text ? `<div class="oc-try">ha scritto «${esc(L.text)}»</div>` : ""}${h ? `<div class="oc-sub">+${L.pts} anche a ${esc(h.name)}</div>` : ""}${h && MD[h.id] ? `<img src="${MD[h.id]}" alt="">` : ""}<div class="oc-word">${esc(L.word)}</div></div>`
+    : `<div class="oc-in"><div class="oc-pts">0</div><div class="oc-title">${L.reason === "skip" ? "Turno saltato" : L.reason === "pass" ? "Passo" : L.reason === "nodraw" ? "Nessun disegno" : L.reason === "time" ? "Tempo scaduto" : "Nessuno ha indovinato"}</div>${L.text ? `<div class="oc-try ko">ultimo tentativo «${esc(L.text)}»</div>` : ""}<div class="oc-sub">La parola era</div><div class="oc-word">${esc(L.word)}</div></div>`;
   document.body.appendChild(o);
   const close = () => { o.classList.add("out"); setTimeout(() => o.remove(), 350); animateLB(); };
   o.addEventListener("click", close); setTimeout(close, L.reason === "guess" ? 2300 : 1700);
@@ -3314,7 +3320,7 @@ function mpView(){
     }
     case "result": {
       const L = M.last || {}, helper = mpPlayer(L.helper);
-      const line = L.reason === "guess" ? `<b>${esc(g ? g.name : "")}</b> ha indovinato${helper ? ` col disegno di <b>${esc(helper.name)}</b>` : ""}`
+      const line = L.reason === "guess" ? `<b>${esc(g ? g.name : "")}</b> ha indovinato${L.text ? ` con «${esc(L.text)}»` : ""}${helper ? ` col disegno di <b>${esc(helper.name)}</b>` : ""}`
         : L.reason === "skip" ? "Turno saltato dall'host" : L.reason === "pass" ? `${esc(g ? g.name : "")} ha passato` : L.reason === "nodraw" ? "Nessun disegno inviato" : "Nessuno ha indovinato";
       const nx = mpPlayer(peekNext()), lastTurn = !nx;
       const canNext = lastTurn ? (amGuesser() || NET.role === "host") : (nx.id === NET.myId || (NET.role === "host" && !nx.on));
