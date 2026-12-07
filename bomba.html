@@ -272,8 +272,8 @@ button.sylpad:active{transform:scale(.97);background:rgba(255,255,255,.18)}
 .sc-phone.ok{background:radial-gradient(circle,#4af09a,#0a5a2e);opacity:0;animation:okshow 3.6s ease forwards}
 @keyframes okshow{0%,45%{opacity:0;transform:scale(.8)}55%,100%{opacity:1;transform:none}}
 .sc-phone .ic-wrap .ic{width:44px;height:44px;color:#fff}
-.sc-mini{font:700 1.6rem var(--display)}
-.sc-tap{position:absolute;left:50%;top:70%;width:34px;height:34px;margin:-17px;border-radius:50%;background:rgba(255,255,255,.7);animation:tap 3.6s ease infinite}
+.sc-mini{font:700 1.4rem var(--display);width:62px;height:62px;display:grid;place-items:center;border-radius:12px;box-shadow:inset 0 0 0 2px #fff;background:rgba(70,20,0,.25)}
+.sc-tap{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px;border-radius:50%;background:rgba(255,255,255,.7);animation:tap 3.6s ease infinite}
 @keyframes tap{0%,30%{transform:scale(0);opacity:0}38%{transform:scale(1);opacity:1}50%{transform:scale(2.2);opacity:0}100%{opacity:0}}
 .sc-bomb{width:120px;height:120px}
 .sc-bomb .bombsvg{width:100%;height:100%;animation:shake .4s linear infinite;--amp:3}
@@ -1071,6 +1071,7 @@ function sylHTML(){
   return `<div class="rule">${POS[G.pos || "m"].t}</div>
     <div class="sylrow ${G.syl.length > 3 ? "long" : ""}">${n[0] ? gap(n[0]) : ""}<span class="syl">${esc(G.syl)}</span>${n[1] ? gap(n[1]) : ""}</div>`;
 }
+const TAP_HINT = "ad.bomba.tapHint"; // la scritta d'aiuto nel riquadro si vede solo finché non hai passato la bomba la prima volta
 function playView(){
   const mine = G.holder === NET.me && UI.passed !== G.turn;
   const holder = P(G.holder);
@@ -1080,7 +1081,7 @@ function playView(){
     return `<div class="screen play">${band()}
       ${TURN_BANNER ? `<div class="turnban me">Tocca a te</div>` : ""}
       <div class="stage2">
-        <button class="sylpad" data-a="pass" aria-label="Passa la bomba">${sylHTML()}<span class="padcta">${I.tap} Detta? Tocca qui</span></button>
+        <button class="sylpad" data-a="pass" aria-label="Passa la bomba">${sylHTML()}${ls.get(TAP_HINT, false) ? "" : `<span class="padcta">${I.tap} Detta la parola? Tocca qui</span>`}</button>
         ${pzBtn}
       </div>
       <p class="foot">${nx ? `Passa a ${esc(nx.name)}` : "Passa a qualcuno a caso"}</p>
@@ -1125,7 +1126,7 @@ function wheelMark(){ const w = $("#wheel"); if(!w) return; w.querySelectorAll("
 const SCENES = [
   {t:"Una sillaba per tutti", d:"Trova una parola che la contiene, nel punto indicato.",
    v:() => `<div class="sc-rule">Alla fine della parola</div><div class="sc-syl"><span class="gap"><i></i><i></i><i></i></span><b>STA</b></div><div class="sc-words"><span>pasta</span><span>festa</span><span>pista</span></div>`},
-  {t:"Schermo arancione? Tocca a te", d:"Di' la parola ad alta voce e tocca il riquadro.",
+  {t:"Schermo arancione? Tocca a te", d:"Di' la parola ad alta voce, poi tocca il riquadro della sillaba: la bomba passa.",
    v:() => `<div class="sc-phone hot"><div class="sc-mini">STA</div><span class="sc-tap"></span></div><div class="sc-phone ok"><span class="ic-wrap">${I.check}</span></div>`},
   {t:"Timer nascosto", d:"Può esplodere in qualsiasi momento.",
    v:() => `<div class="sc-bomb">${bombSVG()}</div><div class="sc-q">?</div>`},
@@ -1451,7 +1452,7 @@ app.addEventListener("pointercancel", endDrag);
 function doPass(){
   if(!G || G.phase !== "play" || G.holder !== NET.me || UI.passed === G.turn) return;
   if(Date.now() - UI.holdAt < 500) return;                 // niente passaggi per sbaglio
-  UI.passed = G.turn; okFlash(); SND.tickSync(false); SND.play("pass");
+  UI.passed = G.turn; ls.set(TAP_HINT, true); okFlash(); SND.tickSync(false); SND.play("pass");
   if(amHost()) send("pass", G.turn); else { send("pass", G.turn); render(); }
 }
 document.addEventListener("pointerdown", e => { if(e.target.closest('[data-a="pass"]')){ e.preventDefault(); doPass(); } }, {passive:false});
