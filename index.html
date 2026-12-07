@@ -585,6 +585,12 @@ img.mine.small{width:auto;max-width:40%;max-height:24vh;opacity:.9;transform:rot
 .xfail.watch .xwho{color:var(--muted);font:600 1.1rem var(--body)}
 .xfail.watch .xword{font:700 clamp(2rem,11vw,3.4rem)/1.05 var(--display);color:var(--ink);background:var(--paper);border-radius:18px;padding:8px 20px;max-width:100%;overflow-wrap:anywhere;animation:popin .45s cubic-bezier(.3,1.5,.5,1)}
 .xfail.watch .xno{color:var(--pink);font:700 1.6rem var(--display)}
+.xfail.long{pointer-events:auto;cursor:pointer;animation:fadein .25s}
+.xfail.long svg{animation:popin .45s cubic-bezier(.3,1.5,.5,1)}
+.xfail.long p{animation:none}
+.xfail.long:not(.watch){background:rgba(10,12,28,.82)}
+.xfail.long .xtap{position:absolute;bottom:max(28px,env(safe-area-inset-bottom));left:0;right:0;text-align:center;background:none;color:var(--muted);font:500 .95rem var(--body)}
+.xfail.out{animation:fadeout .3s forwards}
 .xfail.sprint p{background:var(--mango);color:var(--ink);font-size:1.25rem;animation-duration:1.6s}
 @keyframes shake{20%{transform:translateX(-10px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
 .tries{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:0;padding:0;list-style:none}
@@ -2448,12 +2454,17 @@ function onState(s){
     NET.prevScores = {...s.scores}; NET.prevOrder = [...s.players].sort((a,b) => (s.scores[b.id]||0) - (s.scores[a.id]||0) || a.name.localeCompare(b.name)).map(p => p.id); }
   const showResult = s.phase === "result" && (prevPhase === "turn" || prevPhase === "reveal");
   let outDelay = 0; // anche l'ultimo tentativo sbagliato (che chiude il turno) si vede a tutti prima dell'esito
-  if((s.phase === "reveal" || (s.phase === "result" && prevPhase === "reveal")) && s.tries && s.tries.length > (NET.lastTry||0)){ const t = s.tries[s.tries.length-1]; NET.lastTry = s.tries.length; const prevImg = MD[t.on]; if(amGuesser()) showX(t.text, null, prevImg); else showX(t.text, mpPlayer(s.order[s.turn]), prevImg); const hold = amGuesser() ? 1300 : 2400; if(s.phase === "reveal") NET.holdUntil = Date.now() + hold; else outDelay = hold; }
+  if((s.phase === "reveal" || (s.phase === "result" && prevPhase === "reveal")) && s.tries && s.tries.length > (NET.lastTry||0)){
+    const t = s.tries[s.tries.length-1], ended = s.phase === "result", long = ended || !amGuesser(); NET.lastTry = s.tries.length;
+    // chi guarda (e chi indovina, sull'ultimo tentativo) vede la X per 5 s, o finché non tocca lo schermo
+    const done = ended ? () => { if(M && M.phase === "result"){ sfx("timeUp"); showOutcome(M); } } : () => { if(NET.holdUntil){ clearTimeout(NET.holdT); NET.holdUntil = 0; mpRender(); } };
+    showX(t.text, amGuesser() ? null : mpPlayer(s.order[s.turn]), MD[t.on], long, long ? done : null);
+    const hold = long ? XLONG : 1300; if(ended) outDelay = hold; else NET.holdUntil = Date.now() + hold; }
   if(s.phase === "turn" && s.sprint && s.queue && s.queue.length === 1 && (NET.lastQ||0) === 0 && !amGuesser() && s.queue[0] !== NET.myId){ sprintAlert(); }
   if(s.phase === "turn" && s.queue && s.queue.length > (NET.lastQ||0)){ if(amGuesser()){ sfx("pop"); buzz(15); } NET.lastQ = s.queue.length; }
   if(s.phase === "reveal" && prevPhase === "turn"){ sfx("timeUp"); buzz([40,60,40]); analysisIntro(s); }
   if(s.phase === "turn" && prevPhase !== "turn") sfx("go");
-  if(s.phase === "result" && (prevPhase === "turn" || prevPhase === "reveal")) setTimeout(() => { if(s.last && s.last.reason === "guess") { confetti(); buzz([30,40,30]); sfx("correct"); } else if(s.last && s.last.reason === "pass") sfx("pass"); else sfx("timeUp"); }, outDelay);
+  if(s.phase === "result" && (prevPhase === "turn" || prevPhase === "reveal") && !outDelay){ if(s.last && s.last.reason === "guess") { confetti(); buzz([30,40,30]); sfx("correct"); } else if(s.last && s.last.reason === "pass") sfx("pass"); else sfx("timeUp"); }
   if(s.phase === "ready" && prevPhase !== "ready" && (s.game === "coppia" ? s.order.find(id => id !== s.order[s.turn]) === NET.myId : amGuesser())){ buzz([20,40,20]); sfx("join"); }
   if(s.phase !== prevPhase && $("#showcase") && (["intro","ready","turn"].includes(s.phase) || (s.phase === "reveal" && amGuesser()))) closeShowcase(); // si torna alla partita quando c'è da fare
   const enteringFinal = s.phase === "final" && prevPhase !== "final";
@@ -2464,7 +2475,7 @@ function onState(s){
   mpNotes();
   if(NET.holdUntil && Date.now() < NET.holdUntil && s.phase === "reveal"){ clearTimeout(NET.holdT); NET.holdT = setTimeout(() => { NET.holdUntil = 0; mpRender(); }, NET.holdUntil - Date.now()); } // la X resta sul disegno provato, poi arriva il prossimo
   else mpRender();
-  if(showResult){ if(outDelay) setTimeout(() => { if(M && M.phase === "result") showOutcome(M); }, outDelay); else showOutcome(s); } else if(s.phase === "result") animateLB();
+  if(showResult){ if(!outDelay) showOutcome(s); } else if(s.phase === "result") animateLB();
 }
 function onDrawings(){ if(!M) return; if(M.phase === "result") mpRender(true); else if(M.phase === "reveal") mpRender(); }
 /* passaggio tra disegno e scoperta, su tutti i telefoni */
@@ -2483,12 +2494,15 @@ function sprintAlert(){
   x.innerHTML = `<p>Primo disegno arrivato: 30 secondi!</p>`;
   document.body.appendChild(x); setTimeout(() => x.remove(), 1600);
 }
-function showX(text, who, img){
+const XLONG = 5000;
+function showX(text, who, img, long, done){
   sfx("wrong"); buzz(who ? 20 : [60,40,60]);
   document.querySelector(".xfail")?.remove();
   const x = document.createElement("div"); x.className = "xfail" + (who ? " watch" : ""); x.setAttribute("aria-live","assertive");
-  x.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>${who ? `<p class="xwho">${esc(who.name)} ha provato</p><div class="xword">${esc(text)}</div><p class="xno">Sbagliato!</p>` : `<p>«${esc(text)}» non è giusta</p>`}`;
-  document.body.appendChild(x); setTimeout(() => x.remove(), who ? 2600 : 1400);
+  x.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>${who ? `<p class="xwho">${esc(who.name)} ha provato</p><div class="xword">${esc(text)}</div><p class="xno">Sbagliato!</p>` : `<p>«${esc(text)}» non è giusta</p>`}${long ? `<p class="xtap">Tocca per continuare</p>` : ""}`;
+  document.body.appendChild(x);
+  if(long){ x.classList.add("long"); let shut = false; const close = () => { if(shut || !x.isConnected) return; shut = true; clearTimeout(t); x.classList.add("out"); setTimeout(() => x.remove(), 300); if(done) done(); }; const t = setTimeout(close, XLONG); x.addEventListener("click", close); }
+  else setTimeout(() => x.remove(), who ? 2600 : 1400);
   const v = $(".viewer"); if(v){ v.classList.remove("shake"); void v.offsetWidth; v.classList.add("shake"); }
 }
 /* avvisi in basso: connessione persa, pausa, giocatori da togliere */
