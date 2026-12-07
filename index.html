@@ -446,7 +446,14 @@ html.showcasing,html.showcasing body{overflow:hidden}
 .intro-top{font:700 .9rem var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--ink);background:var(--mint);border-radius:999px;padding:6px 14px;animation:popin .4s cubic-bezier(.3,1.6,.5,1)}
 .intro-icon{font-size:4.5rem;line-height:1;animation:sweep 1.2s ease-in-out .2s both}
 @keyframes sweep{0%{transform:translateX(-40px) rotate(-15deg);opacity:0}40%{opacity:1}60%{transform:translateX(30px) rotate(10deg)}100%{transform:none}}
-.outcome.zoomd img{width:auto;max-width:86vw;max-height:66vh;border-radius:18px}
+.outcome.zoomd .zbox{position:relative;overflow:hidden;border-radius:18px;line-height:0;background:var(--board)}
+.outcome.zoomd .zsz{width:auto;max-width:86vw;max-height:66vh;visibility:hidden;margin:0;animation:none}
+.outcome.zoomd .zimg{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border-radius:0;animation:none}
+/* lente per ingrandire i disegni: piccola, in un angolo, mai sopra i tasti */
+.zlens{position:absolute;top:8px;right:8px;z-index:2;display:flex;align-items:center;gap:6px;border:0;border-radius:999px;width:36px;height:36px;padding:0;justify-content:center;background:rgba(27,30,58,.72);color:var(--paper);font:600 .85rem var(--body);box-shadow:0 4px 12px rgba(0,0,0,.25);cursor:pointer}
+.zlens svg{width:18px;height:18px}
+.zlens.on{width:auto;padding:8px 12px;background:rgba(27,30,58,.92);animation:popin .3s}
+.liveview.empty .zlens{display:none}
 .still,.still .watchhead,.still .rhead,.still .sentok,.still .big-av,.still .dword,.still .viewer img,.still .sentlist li,.still .gcard,.still .lb li,.still .ldelta{animation:none!important}
 /* chi ha già disegnato: countdown, chi sta guardando, esito */
 .sentok{font:700 .95rem var(--display);color:var(--ink);background:var(--mint);border-radius:999px;padding:6px 14px;animation:popin .45s cubic-bezier(.3,1.6,.5,1)}
@@ -1745,7 +1752,7 @@ new MutationObserver(list => list.forEach(r => r.addedNodes.forEach(m => {
 ["gesturestart","gesturechange","gestureend"].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), {passive:false}));
 document.addEventListener("touchmove", e => { if(e.touches.length > 1 || (e.scale && e.scale !== 1)) e.preventDefault(); }, {passive:false});
 /* versione dell'app: se online ce n'è una più nuova, lo dico e si aggiorna con un tocco */
-const APP_VERSION = "03.12 · 16:34";
+const APP_VERSION = "07.12 · 14:46";
 /* aggiornamento vero: aggiorna il service worker, svuota le cache e riapre la pagina saltando la cache */
 function hardReload(){
   let gone = false;
@@ -2589,7 +2596,9 @@ function liveDraw(){
     const dpr = Math.min(devicePixelRatio || 1, 2);
     if(cv.width !== Math.round(w*dpr) || cv.height !== Math.round(h*dpr)){ cv.width = Math.round(w*dpr); cv.height = Math.round(h*dpr); cv.style.width = w + "px"; cv.style.height = h + "px"; }
     const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.lineCap = "round"; g.lineJoin = "round";
-    boardPaint(g, w, h, LIVE.s);
+    const zk = "live|" + LIVE.key + "|" + (box.classList.contains("small") ? "s" : "b");
+    if(!cv.dataset.zoomable) zoomable(cv, zk, () => [cv.clientWidth, cv.clientHeight], () => liveDraw(), {host:box, place:l => { l.style.top = (cv.offsetTop + 8) + "px"; l.style.right = (box.clientWidth - cv.offsetLeft - cv.offsetWidth + 8) + "px"; }});
+    boardPaint(g, w, h, LIVE.s, ZOOMS.get(zk));
     box.classList.toggle("empty", !LIVE.s.length);
   });
 }
@@ -2624,7 +2633,75 @@ function boardSnapshot(){
   const c = document.createElement("canvas"), W = 300, H = Math.round(300 * BOARD.h / BOARD.w);
   c.width = W; c.height = H; const g = c.getContext("2d"); g.lineCap = "round"; g.lineJoin = "round";
   boardPaint(g, W, H, BOARD.strokes);
-  return c.toDataURL("image/jpeg", .65);
+  const svg = boardSVG(BOARD.strokes, W, H); // disegno a linee (SVG): chi lo guarda può ingrandirlo e resta nitido
+  return svg.length < 350000 ? svg : c.toDataURL("image/jpeg", .65);
+}
+function boardSVG(strokes, W, H){
+  const n = v => Math.round(v * 10) / 10, k = W / 340;
+  const paths = strokes.map(st => { if(!st.p.length) return "";
+    const d = st.p.map(([x,y], i) => (i ? "L" : "M") + n(x*W) + " " + n(y*H)).join("") + (st.p.length === 1 ? "l.1 0" : "");
+    return `<path d="${d}" stroke="${/^#[0-9a-f]{3,8}$/i.test(st.c) ? st.c : "#1d1b2e"}" stroke-width="${n(st.s*k) || .1}"/>`; }).join("");
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><rect width="100%" height="100%" fill="${PAPER}"/><g fill="none" stroke-linecap="round" stroke-linejoin="round">${paths}</g></svg>`;
+  return "data:image/svg+xml;base64," + btoa(svg);
+}
+
+/* ---------- ingrandire un disegno (chi guarda) ----------
+   Due dita per ingrandire e spostare, doppio tocco per ingrandire lì, la lente in alto a destra.
+   Si ridisegna alla grandezza vera (SVG o lavagna dal vivo): le linee restano nitide. */
+const ZOOMS = new Map(), ZMAX = 5;
+const ZLENS = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5M10.5 8v5M8 10.5h5"/></svg>`;
+function zoomable(el, key, size, apply, opt = {}){
+  if(!el || el.dataset.zoomable) return; el.dataset.zoomable = 1;
+  if(!ZOOMS.has(key)){ if(ZOOMS.size > 30) ZOOMS.clear(); ZOOMS.set(key, {z:1, x:0, y:0}); }
+  const host = opt.host || el, lens = document.createElement("button");
+  lens.type = "button"; lens.className = "zlens"; lens.setAttribute("aria-label", "Ingrandisci il disegno"); host.appendChild(lens);
+  const pts = new Map(); let g = null, lastTap = null, tapT = 0;
+  const v = () => ZOOMS.get(key);
+  const clamp = (z, x, y) => { const [w, h] = size(); z = Math.min(ZMAX, Math.max(1, z)); if(z <= 1.01) return {z:1, x:0, y:0};
+    return {z, x:Math.min(0, Math.max(w - w*z, x)), y:Math.min(0, Math.max(h - h*z, y))}; };
+  const set = nv => { ZOOMS.set(key, clamp(nv.z, nv.x, nv.y)); paint(); };
+  const paint = () => { const z = v().z; apply(v()); lens.classList.toggle("on", z > 1);
+    lens.innerHTML = z > 1 ? TICONS.fit : ZLENS; lens.setAttribute("aria-label", z > 1 ? "Torna al disegno intero" : "Ingrandisci il disegno"); if(opt.place) opt.place(lens); };
+  const zoomAt = (px, py, z) => { const o = v(), cx = (px - o.x) / o.z, cy = (py - o.y) / o.z; set({z, x:px - cx*z, y:py - cy*z}); };
+  const loc = e => { const r = el.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  const two = () => { const [a, b] = [...pts.values()]; return {d:Math.hypot(a[0]-b[0], a[1]-b[1]) || 1, m:[(a[0]+b[0])/2, (a[1]+b[1])/2]}; };
+  lens.addEventListener("click", e => { e.stopPropagation(); const [w, h] = size(); if(v().z > 1) set({z:1, x:0, y:0}); else zoomAt(w/2, h/2, 2.5); });
+  lens.addEventListener("pointerdown", e => e.stopPropagation());
+  el.style.touchAction = "none";
+  el.addEventListener("pointerdown", e => {
+    try{ el.setPointerCapture(e.pointerId); }catch(_){}
+    pts.set(e.pointerId, loc(e));
+    if(pts.size === 2){ const t = two(); g = {pinch:true, d0:t.d, m0:t.m, v0:{...v()}}; }
+    else if(pts.size === 1) g = {p0:loc(e), v0:{...v()}, t0:Date.now(), moved:false};
+  });
+  el.addEventListener("pointermove", e => {
+    if(!pts.has(e.pointerId) || !g) return; pts.set(e.pointerId, loc(e));
+    if(g.pinch && pts.size >= 2){ const {d, m} = two(), z = Math.min(ZMAX, Math.max(1, g.v0.z * d / g.d0)), cx = (g.m0[0] - g.v0.x) / g.v0.z, cy = (g.m0[1] - g.v0.y) / g.v0.z;
+      set({z, x:m[0] - cx*z, y:m[1] - cy*z}); return; }
+    if(!g.pinch){ const p = loc(e), dx = p[0] - g.p0[0], dy = p[1] - g.p0[1]; if(Math.hypot(dx, dy) > 8) g.moved = true;
+      if(g.moved && v().z > 1) set({z:v().z, x:g.v0.x + dx, y:g.v0.y + dy}); }
+  });
+  const up = e => {
+    if(!pts.has(e.pointerId)) return; pts.delete(e.pointerId);
+    if(g && !g.pinch && !g.moved && Date.now() - g.t0 < 350 && e.type === "pointerup"){ const p = loc(e), now = Date.now();
+      if(lastTap && now - lastTap.t < 320 && Math.hypot(p[0]-lastTap.p[0], p[1]-lastTap.p[1]) < 40){ clearTimeout(tapT); lastTap = null;
+        if(v().z > 1) set({z:1, x:0, y:0}); else zoomAt(p[0], p[1], 2.5); }
+      else { lastTap = {t:now, p}; if(opt.onTap){ clearTimeout(tapT); tapT = setTimeout(() => { if(v().z <= 1) opt.onTap(); }, 330); } }
+    }
+    if(pts.size === 1){ const [p] = [...pts.values()]; g = {p0:p, v0:{...v()}, t0:0, moved:true}; } else if(!pts.size) g = null;
+  };
+  el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up);
+  el.addEventListener("click", e => { if(opt.onTap) e.stopPropagation(); });
+  el.addEventListener("wheel", e => { e.preventDefault(); const [px, py] = loc(e); zoomAt(px, py, v().z * (e.deltaY < 0 ? 1.15 : 1/1.15)); }, {passive:false});
+  set(v());
+}
+/* un'immagine (SVG) dentro un riquadro: si ridimensiona davvero, così il browser la ridisegna nitida */
+function zoomImg(box, img, key, opt){
+  if(!box || !img) return;
+  zoomable(box, key, () => [box.clientWidth, box.clientHeight], o => {
+    if(o.z <= 1){ img.style.left = img.style.top = img.style.width = img.style.height = ""; return; }
+    img.style.left = o.x + "px"; img.style.top = o.y + "px"; img.style.width = box.clientWidth * o.z + "px"; img.style.height = box.clientHeight * o.z + "px";
+  }, opt);
 }
 
 /* ---------- bot di prova (solo per lo sviluppatore) ----------
@@ -2902,8 +2979,10 @@ function galleryHTML(){
 function zoomDrawing(id){
   const p = mpPlayer(id); if(!MD[id]) return;
   const o = document.createElement("div"); o.className = "outcome zoomd";
-  o.innerHTML = `<div class="oc-in"><div class="oc-title">${id === NET.myId ? "Il tuo disegno" : `Disegno di ${esc(p ? p.name : "")}`}</div><img src="${MD[id]}" alt=""><div class="oc-sub">Tocca per chiudere</div></div>`;
-  o.addEventListener("click", () => { o.classList.add("out"); setTimeout(() => o.remove(), 300); }); document.body.appendChild(o);
+  o.innerHTML = `<div class="oc-in"><div class="oc-title">${id === NET.myId ? "Il tuo disegno" : `Disegno di ${esc(p ? p.name : "")}`}</div><div class="zbox"><img class="zsz" src="${MD[id]}" alt=""><img class="zimg" src="${MD[id]}" alt=""></div><div class="oc-sub">Tocca per chiudere · due dita per ingrandire</div></div>`;
+  const close = () => { o.classList.add("out"); setTimeout(() => o.remove(), 300); };
+  o.addEventListener("click", close); document.body.appendChild(o);
+  zoomImg(o.querySelector(".zbox"), o.querySelector(".zimg"), "zd|" + id + "|" + Date.now(), {onTap:close});
 }
 function lbHTML(){
   const sc = id => M.scores[id] || 0, prev = NET.prevScores || {};
@@ -3299,6 +3378,7 @@ function mpAfterRender(){
   }
   if($("#board")) boardInit();
   if($("#livecv")) liveDraw();
+  { const vw = $(".guessview .viewer"), vi = vw && vw.querySelector("img"); if(vi && vi.getAttribute("src")) zoomImg(vw, vi, ["md", M.turn, M.round, M.queue[M.view]].join("|")); } // il disegno da indovinare si può ingrandire
   if($("#scene")){ scBind(); if(!SC.on){ SC.on = true; scTick(); } }
   clearInterval(mpTick); mpTick = null;
   if(M && M.phase === "turn"){
