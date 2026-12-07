@@ -170,8 +170,6 @@ body[data-heat="0"] .hero{--amp:1.5}body[data-heat="1"] .hero{--amp:3}body[data-
 body[data-mode="hot"] .sylbox{background:rgba(70,20,0,.28);box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
 .say{text-align:center;font:600 1.15rem var(--display);margin:0}
 .say small{display:block;font:500 .92rem var(--body);opacity:.85;margin-top:4px}
-.tapzone{position:fixed;inset:0;z-index:2;border:0;background:transparent;padding:0;outline:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.tapzone:focus,.tapzone:focus-visible{outline:none}
 .play{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .cd{position:relative;height:10rem;width:100%}
 .cd span{position:absolute;inset:0;display:grid;place-items:center;font:700 9rem var(--display);color:var(--paper);text-shadow:0 8px 0 rgba(122,14,4,.8),0 0 50px rgba(255,90,31,.7);opacity:0;animation:cd 1s cubic-bezier(.2,1.4,.4,1) both;animation-delay:calc(var(--k)*1s)}
@@ -194,7 +192,7 @@ body[data-mode="hot"] .mark span{color:#fff3c4}
 .mine small{font-size:.72rem;opacity:.75;white-space:nowrap;margin-left:3px}
 .mine .st{display:inline-flex;align-items:baseline;gap:2px}
 .mine .st .ic{align-self:center;margin-right:3px}
-@media (max-width:350px){.mine{padding:5px 9px;gap:4px}.mark{font-size:.9rem}.mine small{font-size:.66rem}}
+@media (max-width:350px){.mine{padding:5px 9px;gap:4px}.mark{font-size:.9rem}.mine small{display:none}.bandr .snd{width:38px;height:38px}}
 .pz{justify-self:end;width:42px;height:42px;color:#fff;background:radial-gradient(circle at 50% 35%,#ff4b4b,#d71920 70%);box-shadow:0 0 0 2px rgba(255,255,255,.9),0 0 0 5px rgba(215,25,32,.35),0 6px 14px -4px rgba(120,0,0,.8),inset 0 -3px 0 rgba(0,0,0,.22)}
 .pz:active{transform:scale(.92)}
 .bandr{justify-self:end;display:flex;align-items:center}
@@ -208,8 +206,22 @@ body[data-mode="hot"] .mark span{color:#fff3c4}
 .hitem.danger.armed{background:rgba(215,25,32,.25);box-shadow:inset 0 0 0 2px #ff4b4b}
 .hitem em{font:600 .8rem var(--display);font-style:normal;color:var(--amber);margin-top:2px}
 .pz .ic{width:23px;height:23px;margin-top:-2px}
-.pz.ghosted{opacity:0}
+.bandr .snd{width:42px;height:42px;background:rgba(255,255,255,.08)}
 .stagec{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding-bottom:6vh}
+/* gioco: riquadro della sillaba (si tocca solo lì per passare) + pausa grande al centro */
+.stage2{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;gap:18px;padding:12px 0 4px}
+.sylpad{position:relative;width:100%;min-height:clamp(210px,40vh,340px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:22px 12px 18px;border:0;border-radius:32px;color:#fff;
+  background:rgba(20,8,2,.28);box-shadow:inset 0 0 0 2px rgba(255,255,255,.16);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;outline:none;touch-action:manipulation;transition:transform .12s,background .2s,box-shadow .2s}
+button.sylpad{cursor:pointer;background:rgba(70,20,0,.3);box-shadow:inset 0 0 0 3px rgba(255,255,255,.85),0 0 0 6px rgba(255,255,255,.14),0 18px 40px -18px rgba(60,10,0,.8);animation:padglow var(--spd) ease-in-out infinite}
+@keyframes padglow{50%{box-shadow:inset 0 0 0 3px #fff,0 0 0 9px rgba(255,255,255,.2),0 18px 40px -18px rgba(60,10,0,.8)}}
+button.sylpad:active{transform:scale(.97);background:rgba(255,255,255,.18)}
+.sylpad .padcta{display:inline-flex;align-items:center;gap:8px;font:600 1.02rem var(--display);padding:8px 16px;border-radius:99px;background:#fff;color:#a33a06;box-shadow:0 6px 16px -8px rgba(60,10,0,.8)}
+.sylpad .padcta .ic{width:20px;height:20px}
+.sylpad .rule{white-space:nowrap;font-size:clamp(.74rem,3.7vw,.95rem);letter-spacing:.1em}
+.pzbig{display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:none;padding:0;color:#fff;font:600 .95rem var(--display);touch-action:manipulation}
+.pzbig span{display:grid;place-items:center;width:clamp(78px,22vw,96px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 35%,#ff4b4b,#d71920 70%);box-shadow:0 0 0 3px rgba(255,255,255,.9),0 0 0 8px rgba(215,25,32,.3),0 12px 30px -8px rgba(120,0,0,.9),inset 0 -4px 0 rgba(0,0,0,.22);transition:transform .12s}
+.pzbig .ic{width:46%;height:46%;margin-top:-4%}
+.pzbig:active span{transform:scale(.92)}
 .rule{font:600 .95rem var(--display);letter-spacing:.14em;text-transform:uppercase;padding:7px 16px;border-radius:99px;background:rgba(20,8,2,.3);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.22)}
 .sylrow{display:flex;align-items:baseline;justify-content:center;gap:.14em;font:700 clamp(3.2rem,20vw,7rem) var(--display);line-height:1;max-width:100%}
 .sylrow.long{font-size:clamp(2.4rem,14vw,5.4rem)}
@@ -1047,11 +1059,11 @@ const VIEWS = {
 
 function myRank(){ const me = P(NET.me); return me ? 1 + G.players.filter(p => p.bombs < me.bombs).length : 0; }
 /* banda in alto durante il gioco: AfterDinner, mini recap personale, pausa */
-function band(pause){
+function band(){
   const me = P(NET.me), b = me ? me.bombs : 0;
   return `<header class="band"><div class="mark">After<span>D</span>inner</div>
     <div class="mine"><span class="st" title="Le tue bombe">${I.bomb}<b>${b}</b><small>${b === 1 ? "bomba" : "bombe"}</small></span><i></i><span class="st" title="La tua posizione"><b>${myRank()}°</b><small>posto</small></span></div>
-    <div class="bandr">${amHost() ? `<button class="ib bmore" data-a="menu" aria-label="Comandi dell'host">${I.more}</button>` : ""}${pause ? `<button class="ib pz" data-a="pause" aria-label="Pausa">${I.pause}</button>` : `<span class="ib pz ghosted">${I.pause}</span>`}</div></header>`;
+    <div class="bandr">${amHost() ? `<button class="ib bmore" data-a="menu" aria-label="Comandi dell'host">${I.more}</button>` : ""}${soundBtn()}</div></header>`;
 }
 const gap = n => `<span class="gap">${"<i></i>".repeat(n)}</span>`;
 function sylHTML(){
@@ -1062,26 +1074,32 @@ function sylHTML(){
 function playView(){
   const mine = G.holder === NET.me && UI.passed !== G.turn;
   const holder = P(G.holder);
+  const pzBtn = `<button class="pzbig" data-a="pause" aria-label="Pausa"><span>${I.pause}</span>Pausa</button>`;
   if(mine){
     const nx = G.order === "rand" ? null : P(nextOf(G.holder));
-    return `<div class="screen play">${band(true)}
+    return `<div class="screen play">${band()}
       ${TURN_BANNER ? `<div class="turnban me">Tocca a te</div>` : ""}
-      <div class="stagec">${sylHTML()}</div>
-      <p class="foot">Dilla ad alta voce e tocca ovunque${nx ? `<br><small>Passa a ${esc(nx.name)}</small>` : ""}</p>
-      <button class="tapzone" data-a="pass" aria-label="Passa la bomba"></button>
+      <div class="stage2">
+        <button class="sylpad" data-a="pass" aria-label="Passa la bomba">${sylHTML()}<span class="padcta">${I.tap} Detta? Tocca qui</span></button>
+        ${pzBtn}
+      </div>
+      <p class="foot">${nx ? `Passa a ${esc(nx.name)}` : "Passa a qualcuno a caso"}</p>
     </div>`;
   }
   const amNext = G.order !== "rand" && nextOf(G.holder) === NET.me;
-  return `<div class="screen play">${band(true)}
+  return `<div class="screen play">${band()}
     ${TURN_BANNER ? `<div class="turnban ${amNext ? "soon" : ""}">${amNext ? "Sta per arrivare il tuo turno" : `Tocca a <b>${holder ? esc(holder.name) : ""}</b>`}</div>` : ""}
-    <div class="stagec">${sylHTML()}</div>
+    <div class="stage2">
+      <div class="sylpad">${sylHTML()}</div>
+      ${pzBtn}
+    </div>
     <p class="foot ${amNext ? "ready" : ""}">${TURN_BANNER ? "" : amNext ? "Preparati: tocca a te!" : `${I.bomb} ${holder ? esc(holder.name) : ""}`}</p>
   </div>`;
 }
 function pauseView(){
   const by = P(G.pausedBy);
   if(UI.wheel == null || !P(UI.wheel)) UI.wheel = G.last && P(G.last.id) ? G.last.id : G.holder;
-  return `<div class="screen play">${band(false)}
+  return `<div class="screen play">${band()}
     <div class="in" style="text-align:center;margin-top:8px"><span class="pbig">${I.pause}</span>
       <h1 class="big" style="margin-top:10px">Pausa</h1><p class="lead">${by ? `L'ha chiesta ${by.id === NET.me ? "tu" : esc(by.name)}` : ""}. Il timer è fermo.</p><button class="link" data-a="sound" style="margin-top:2px">${SND.on() ? "Spegni l'audio" : "Accendi l'audio"}</button></div>
     ${amHost() ? `<div class="in" style="--d:1;margin-top:18px"><p class="lbl" style="text-align:center">A chi torna la bomba?</p>
@@ -1107,7 +1125,7 @@ function wheelMark(){ const w = $("#wheel"); if(!w) return; w.querySelectorAll("
 const SCENES = [
   {t:"Una sillaba per tutti", d:"Trova una parola che la contiene, nel punto indicato.",
    v:() => `<div class="sc-rule">Alla fine della parola</div><div class="sc-syl"><span class="gap"><i></i><i></i><i></i></span><b>STA</b></div><div class="sc-words"><span>pasta</span><span>festa</span><span>pista</span></div>`},
-  {t:"Schermo arancione? Tocca a te", d:"Di' la parola ad alta voce e tocca ovunque.",
+  {t:"Schermo arancione? Tocca a te", d:"Di' la parola ad alta voce e tocca il riquadro.",
    v:() => `<div class="sc-phone hot"><div class="sc-mini">STA</div><span class="sc-tap"></span></div><div class="sc-phone ok"><span class="ic-wrap">${I.check}</span></div>`},
   {t:"Timer nascosto", d:"Può esplodere in qualsiasi momento.",
    v:() => `<div class="sc-bomb">${bombSVG()}</div><div class="sc-q">?</div>`},
@@ -1347,7 +1365,7 @@ function showSheet(kind){
   if(kind === "rules") h = `<h2>Bomba: le regole</h2>
     <ul>
       <li>Ognuno gioca col suo telefono: il telefono non passa mai di mano, passa solo la bomba.</li>
-      <li>Tutti vedono la stessa <b>sillaba</b> e dove va messa nella parola . Sillaba e regola restano le stesse finché la bomba scoppia. Chi ha la bomba dice ad alta voce una parola che la contiene e <b>tocca lo schermo</b>: la bomba passa al prossimo.</li>
+      <li>Tutti vedono la stessa <b>sillaba</b> e dove va messa nella parola . Sillaba e regola restano le stesse finché la bomba scoppia. Chi ha la bomba dice ad alta voce una parola che la contiene e <b>tocca il riquadro della sillaba</b>: la bomba passa al prossimo.</li>
       <li>Vietato ripetere una parola già detta durante la stessa bomba.</li>
       <li>Decide il tavolo: se qualcuno grida <b>«non vale!»</b>, bisogna trovare un'altra parola prima di passare.</li>
       <li>Il timer è <b>nascosto</b>: ogni bomba esplode quando vuole: di solito tra 15 e 60 secondi, ogni tanto dopo appena 5. La bomba trema sempre di più, ma non dice quanto manca.</li>
