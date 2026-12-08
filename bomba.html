@@ -1273,7 +1273,7 @@ function okFlash(){ fxEl("okflash", I.check, null, 800); }
 
 /* ---------- suoni: sintetizzati al volo, niente file. Il ticchettio è costante: non accelera mai e non dice quanto manca ---------- */
 const SND = (() => {
-  let ac = null, unlocked = false, tickT = null, tickN = 0, idleT = null;
+  let ac = null, unlocked = false, tickT = null, tickN = 0, idleT = null, mus = null;
   const on = () => ls.get("ad.bomba.sound", true) !== false;
   const gst = () => { try{ return JSON.parse(localStorage.getItem("dopocena.v1"))?.settings || {}; }catch(e){ return {}; } };
   const vol = () => { const v = gst().volume; return typeof v === "number" ? Math.max(0, Math.min(1, v / 100)) : .8; };
@@ -1281,7 +1281,7 @@ const SND = (() => {
   const session = () => { try{ if(navigator.audioSession) navigator.audioSession.type = gst().silentOk ? "playback" : "ambient"; }catch(e){} };
   function unlock(){ if(unlocked || !on()) return; session(); try{ const a = ctx(), b = a.createBuffer(1, 1, 22050), src = a.createBufferSource(); src.buffer = b; src.connect(a.destination); src.start(0); unlocked = true; }catch(e){} }
   ["pointerdown","touchend","keydown"].forEach(ev => document.addEventListener(ev, unlock, {passive:true, capture:true}));
-  function idle(ms){ clearTimeout(idleT); idleT = setTimeout(() => { if(!tickT && ac && ac.state === "running") ac.suspend().catch(() => {}); }, ms); }
+  function idle(ms){ clearTimeout(idleT); idleT = setTimeout(() => { if(!tickT && !mus && ac && ac.state === "running") ac.suspend().catch(() => {}); }, ms); }
   function tone(f, at, dur, o = {}){
     const a = ac, t = a.currentTime + at, osc = a.createOscillator(), g = a.createGain();
     osc.type = o.type || "triangle"; osc.frequency.setValueAtTime(f, t); if(o.to) osc.frequency.exponentialRampToValueAtTime(o.to, t + dur);
@@ -1317,8 +1317,42 @@ const SND = (() => {
     if(want && on() && !document.hidden){ if(tickT) return; tickN = 0; try{ ctx(); }catch(e){} tickT = setInterval(() => { try{ ctx(); FX[tickN++ % 2 ? "tock" : "tick"](); }catch(e){} }, 500); }
     else if(tickT){ clearInterval(tickT); tickT = null; idle(800); }
   }
-  document.addEventListener("visibilitychange", () => { if(document.hidden){ tickSync(false); try{ ac && ac.suspend(); }catch(e){} } });
-  return { play, tickSync, on, set(v){ ls.set("ad.bomba.sound", !!v); if(v){ unlocked = false; unlock(); play("ok"); } else tickSync(false); } };
+  /* base musicale: tesa ma sempre uguale, a tempo fisso (120 bpm, come il tic-tac). Non sa nulla della miccia:
+     non accelera e non cambia mai, così non fa capire quando scoppia. Suoni bassi e morbidi, il tic-tac resta in primo piano. */
+  const MUS = { step:.125, roots:[45,45,41,41,38,38,40,40],      // 8 battute: La-, La-, Fa, Fa, Re-, Re-, Mi, Mi (note MIDI del basso)
+    chord:[[57,60,64],[57,60,64],[53,57,60],[53,57,60],[50,53,57],[50,53,57],[52,56,59],[52,56,59]],
+    bass:[0,null,0,null,12,null,0,null,0,null,0,7,12,null,7,null] };
+  const hz = m => 440 * Math.pow(2, (m - 69) / 12);
+  function mnote(f, t, dur, o){
+    const a = ac, osc = a.createOscillator(), g = a.createGain(), fl = a.createBiquadFilter();
+    osc.type = o.type; osc.frequency.setValueAtTime(f, t); if(o.to) osc.frequency.exponentialRampToValueAtTime(o.to, t + dur);
+    if(o.det) osc.detune.value = o.det;
+    fl.type = "lowpass"; fl.frequency.value = o.lp || 900;
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(o.gain + .0001, t + (o.attack || .01)); g.gain.setValueAtTime(o.gain + .0001, t + Math.max(o.attack || .01, dur * (o.hold || 0))); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    osc.connect(fl).connect(g).connect(mus.g); osc.start(t); osc.stop(t + dur + .05);
+  }
+  function mstep(k, t){
+    const bar = Math.floor(k / 16) % 8, s = k % 16, root = MUS.roots[bar];
+    const b = MUS.bass[s]; if(b != null) mnote(hz(root + b), t, .2, {type:"sawtooth", gain:.075, lp:420, attack:.008});
+    if(s === 0 || s === 3 || s === 8 || s === 11) mnote(s % 8 ? 52 : 64, t, .22, {type:"sine", gain:s % 8 ? .16 : .24, to:34, attack:.004});   // battito: tum-tum
+    if(s === 0) MUS.chord[bar].forEach((m, i) => { mnote(hz(m), t, 2.05, {type:"triangle", gain:.022, lp:800, attack:.5, hold:.6, det:i % 2 ? 7 : -7}); });
+    if(s === 14 && bar % 2) mnote(hz(MUS.chord[bar][2] + 12), t, .5, {type:"sine", gain:.018, lp:1400, attack:.05});
+  }
+  function musicSync(want){
+    if(want && on() && !document.hidden){
+      if(mus) return;
+      try{ const a = ctx(); const g = a.createGain(); g.gain.setValueAtTime(.0001, a.currentTime); g.gain.exponentialRampToValueAtTime(.55 * vol() + .0001, a.currentTime + 1.5); g.connect(a.destination);
+        mus = {g, k:0, t:a.currentTime + .1};
+        mus.timer = setInterval(() => { if(!mus) return; try{ while(mus.t < ac.currentTime + .3){ mstep(mus.k++, mus.t); mus.t += MUS.step; } }catch(e){} }, 80);
+      }catch(e){ mus = null; }
+    } else if(mus){
+      const m = mus; mus = null; clearInterval(m.timer);
+      try{ const n = ac.currentTime; m.g.gain.cancelScheduledValues(n); m.g.gain.setValueAtTime(Math.max(m.g.gain.value, .0001), n); m.g.gain.exponentialRampToValueAtTime(.0001, n + .35); setTimeout(() => { try{ m.g.disconnect(); }catch(e){} }, 800); }catch(e){}
+      idle(1200);
+    }
+  }
+  document.addEventListener("visibilitychange", () => { if(document.hidden){ tickSync(false); musicSync(false); try{ ac && ac.suspend(); }catch(e){} } });
+  return { play, tickSync, musicSync, on, set(v){ ls.set("ad.bomba.sound", !!v); if(v){ unlocked = false; unlock(); play("ok"); } else { tickSync(false); musicSync(false); } } };
 })();
 /* suoni legati ai cambi di fase */
 let sndPhase = null;
@@ -1326,6 +1360,7 @@ function soundSync(){
   if(!G) return;
   const ph = G.phase;
   SND.tickSync(ph === "play" && G.holder === NET.me && UI.passed !== G.turn);
+  SND.musicSync(ph === "play");                 // la base gira finché la bomba è accesa, uguale per tutti
   if(ph === sndPhase) return;
   const prev = sndPhase; sndPhase = ph;
   if(prev == null) return;
