@@ -180,6 +180,8 @@ h2{font-size:1.6rem}
 
 /* regole */
 .rules{background:var(--night-2);border-radius:var(--r);padding:18px;display:flex;flex-direction:column;gap:12px}
+.howto{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}.howto-t{font:700 clamp(1.75rem,8vw,2.15rem)/1.05 var(--display);margin:0;color:var(--mango);letter-spacing:.01em}@media (max-height:700px){.howto{gap:2px}.howto-t{font-size:1.6rem}}
+.rules summary.howsum{font:700 1.45rem/1.1 var(--display);color:var(--mango);cursor:pointer}
 .rules ol{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px}
 .modes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .modes div{border-radius:14px;padding:10px 12px;color:var(--ink);font-size:.85rem;line-height:1.3}
@@ -818,7 +820,7 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:50;width:100%
 @media (min-height:880px){.sc-vis{height:240px}.scene{min-height:390px}}
 @media (max-height:700px){.screen.intro{gap:8px}.scene{min-height:228px;padding:10px 12px 12px;gap:4px}.sc-vis{height:122px}.intro .rdyhint{margin:4px 0}.pchips.rdy li{padding:2px 10px 2px 2px}.pchips.rdy li .av{width:24px;height:24px}.spts,.steam{transform:scale(.9)}.sp{height:100px;width:58px}.sp.big{height:118px;width:76px}.scard{width:56px;height:74px}.sfig .av{width:48px;height:48px}.scene h2{font-size:1.3rem}}
 @media (max-height:600px){.screen.intro{gap:4px}.intro .scnav{margin-top:2px}.intro .schint{font-size:.76rem}.intro .pchips.rdy{gap:6px}.intro .pchips.rdy li{padding:2px}.intro .pchips.rdy li>span:not(.av),.intro .pchips.rdy li .gly{display:none}.intro .rdyhint{font-size:.8rem;margin:2px 0}}
-@media (max-width:360px){.intro .eyebrow{font-size:.62rem;letter-spacing:.08em;white-space:nowrap}}
+@media (max-width:360px){.intro .howto-t{font-size:1.5rem}.intro .eyebrow{font-size:.62rem;letter-spacing:.08em;white-space:nowrap}}
 
 /* ---------- partita: schermate che riempiono il telefono, senza bande vuote ---------- */
 html.mpmode #view{flex:1;display:flex;flex-direction:column}
@@ -1047,7 +1049,7 @@ const screens = {
         <div class="opt"><label>Secondi per turno</label>${seg("seconds",[45,60,90],v=>v+"s")}</div>
       </div>
       <details class="rules">
-        <summary><b>Come si gioca</b></summary>
+        <summary class="howsum">Come si gioca</summary>
         <ol>
           <li>Il telefono passa a un giocatore alla volta. Solo lui guarda lo schermo.</li>
           <li>Esce una parola e il modo in cui farla indovinare.</li>
@@ -1762,7 +1764,7 @@ new MutationObserver(list => list.forEach(r => r.addedNodes.forEach(m => {
 ["gesturestart","gesturechange","gestureend"].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), {passive:false}));
 document.addEventListener("touchmove", e => { if(e.touches.length > 1 || (e.scale && e.scale !== 1)) e.preventDefault(); }, {passive:false});
 /* versione dell'app: se online ce n'è una più nuova, lo dico e si aggiorna con un tocco */
-const APP_VERSION = "08.12 · 14:07";
+const APP_VERSION = "08.12 · 14:15";
 /* aggiornamento vero: aggiorna il service worker, svuota le cache e riapre la pagina saltando la cache */
 function hardReload(){
   let gone = false;
@@ -2085,7 +2087,7 @@ function scNavHTML(){
 function introView(){
   const s = trailer()[Math.min(SC.k, trailer().length - 1)];
   return `<section class="screen intro">
-    <div style="text-align:center"><span class="eyebrow">${gameName(M.game)} · come si gioca</span></div>
+    <div class="howto"><span class="eyebrow">${gameName(M.game)}</span><h1 class="howto-t">Come si gioca</h1></div>
     <div class="scene" id="scene"><div class="sc-vis" id="scvis">${s.v()}</div><h2 id="sct">${s.t}</h2><p class="lead" id="scd">${s.d}</p></div>
     <div class="scnav" id="scnav">${scNavHTML()}</div>
     <p class="hint schint" id="schint">${scFree() ? "Scorri per rivedere" : "Tocca per andare avanti"}</p>
@@ -3191,7 +3193,7 @@ function duoSetupHTML(online){
             <div class="opt"><label>Difficoltà delle parole</label><div class="seg">${LEVELS.map(([k,l]) => `<button data-mpset="level" data-v="${k}" aria-pressed="${M.level===k}">${l}</button>`).join("")}</div></div>
             <div class="opt"><label>Turni (ognuno disegna la metà delle volte)</label><div class="seg">${[3,5,8].map(r => `<button data-mpset="rounds" data-v="${r}" aria-pressed="${M.rounds===r}" class="est">${r*2} turni<small>≈ ${estMin(r*2, DUO_TURN)} min</small>${r===5?`<small class="rec">consigliato</small>`:""}</button>`).join("")}</div></div>
           </div>
-          <details class="rules"><summary><b>Come si gioca</b></summary><ol>
+          <details class="rules"><summary class="howsum">Come si gioca</summary><ol>
             <li>${M.rounds*2} turni, i ruoli si scambiano: uno disegna, l'altro indovina. 60 secondi a turno.</li>
             <li>Chi indovina vede il disegno in diretta e può scrivere tutte le risposte che vuole.</li>
             <li>Si gioca in squadra: indovinata entro 20 secondi 3pt, entro 40 2pt, entro 60 1pt per la coppia. A fine partita c'è il record da battere.</li></ol><p class="hint">Regole complete: tasto <b>Regole</b> in alto a destra.</p></details>
@@ -3236,7 +3238,7 @@ function mpView(){
             <div class="opt"><label>Giri (quante volte indovina ognuno)</label>${(() => { const n = Math.max(online, 3), est = r => estMin(n * r, GROUP_TURN(M.seconds)), rec = recRounds();
               return `<div class="seg">${[1,2,3].map(r => `<button data-mpset="rounds" data-v="${r}" aria-pressed="${M.rounds===r}" class="est">${r} ${r === 1 ? "giro" : "giri"}<small>${Math.max(online, 2) * r} turni</small><small>≈ ${est(r)} min</small>${r===rec?`<small class="rec">consigliato</small>`:""}</button>`).join("")}</div>`; })()}</div>
           </div>
-          <details class="rules"><summary><b>Come si gioca</b></summary><ol>
+          <details class="rules"><summary class="howsum">Come si gioca</summary><ol>
             <li>A turno uno di voi indovina. Gli altri vedono la parola e la disegnano sul loro telefono, in silenzio. Niente lettere né numeri.</li>
             <li>Chi ha finito preme Invia. Chi indovina vede solo il timer.</li>
             <li>Finito il tempo, scopre i disegni uno alla volta, nell'ordine di invio. Da qui non c'è più tempo.</li>

@@ -294,6 +294,7 @@ h1,h2,h3{font-family:var(--display);font-weight:600;margin:0;line-height:1.1;tex
 
 /* ---------- trailer: come si gioca, prima della prima carta (come in Bomba e negli Scarabocchi) ---------- */
 .screen.intro{gap:12px}
+.howto{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}.howto-t{font:700 clamp(1.75rem,8vw,2.15rem)/1.05 var(--display);margin:0;color:var(--pink);letter-spacing:.01em}@media (max-height:700px){.howto{gap:2px}.howto-t{font-size:1.6rem}}
 .scene{border-radius:28px;padding:18px 16px 18px;background:rgba(40,4,16,.55);box-shadow:inset 0 0 0 1.5px var(--line);text-align:center;cursor:pointer;min-height:300px;display:flex;flex-direction:column;align-items:center;gap:10px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .scene.swap{animation:scIn .42s cubic-bezier(.2,.9,.3,1)}
 .scene.back{animation:scBack .42s cubic-bezier(.2,.9,.3,1)}
@@ -981,7 +982,7 @@ function startIntro(){
 function introView(){
   const S = scenes(), k = Math.min(UI.scene || 0, S.length - 1), sc = S[k];
   return `<div class="screen intro">
-    <div style="text-align:center"><span class="eyebrow">Porcellino · come si gioca</span></div>
+    <div class="howto"><span class="eyebrow">Porcellino</span><h1 class="howto-t">Come si gioca</h1></div>
     <div class="scene" data-a="scene-tap" id="scene">
       <div class="sc-vis" id="scvis">${sc.v()}</div>
       <h2 id="sct">${sc.t}</h2><p class="lead" id="scd">${sc.d}</p>
