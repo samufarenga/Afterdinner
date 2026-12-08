@@ -566,7 +566,7 @@ function dragTo(el, e){
   if(SPR.el !== el){ SPR.el = el; SPR.kind = kind; SPR.cur = kind === "t" ? UI.t : UI.g; SPR.vel = 0; }
   SPR.tgt = p;
   if(kind === "t"){ UI.t = p; if(!UI.touched){ UI.touched = true; el.classList.add("touched"); } }
-  else UI.g = p, UI.touched = true;
+  else { UI.g = p; UI.touched = true; aimSend(p); }
   if(!SPR.raf) SPR.raf = requestAnimationFrame(sprLoop);
   const gh = el.querySelector(".ghint"); if(gh) gh.classList.add("gone");
   const ok = app.querySelector("[data-needs-touch]"); if(ok) ok.disabled = false;
@@ -577,7 +577,34 @@ document.addEventListener("pointerdown", e => {
   try{ el.setPointerCapture(e.pointerId); }catch(_){} dragTo(el, e); e.preventDefault();
 });
 document.addEventListener("pointermove", e => { if(!dragEl) return; const ev = e.getCoalescedEvents ? e.getCoalescedEvents() : []; dragTo(dragEl, ev.length ? ev[ev.length - 1] : e); }, {passive:true});
-["pointerup","pointercancel"].forEach(ev => document.addEventListener(ev, () => { dragEl = null; }));
+["pointerup","pointercancel"].forEach(ev => document.addEventListener(ev, () => { if(dragEl && dragEl.dataset.drag === "g") aimSend(UI.g, true); dragEl = null; }));
+
+/* lancetta in diretta: chi indovina la manda agli altri mentre la sposta (al massimo ~16 volte al secondo),
+   gli altri la vedono scorrere con la stessa molla morbida */
+let aimLast = 0, aimT = null;
+function aimSend(p, now){
+  if(!G || G.mode !== "all") return;
+  clearTimeout(aimT);
+  const go = () => { aimLast = Date.now(); send("aim", p); };
+  const wait = 60 - (Date.now() - aimLast);
+  if(now || wait <= 0) go(); else aimT = setTimeout(go, wait);
+}
+const VAIM = {key:"", cur:.5, tgt:.5, vel:0, raf:0};
+const aimNow = T => VAIM.key === T.key ? VAIM.cur : (T.aim ?? .5);
+function aimView(key, v){
+  if(VAIM.key !== key){ VAIM.key = key; VAIM.cur = v; VAIM.vel = 0; }
+  VAIM.tgt = v;
+  if(!VAIM.raf) VAIM.raf = requestAnimationFrame(aimLoop);
+}
+function aimLoop(){
+  const d = VAIM.tgt - VAIM.cur;
+  VAIM.vel = VAIM.vel * .55 + d * .28; VAIM.cur += VAIM.vel;
+  const done = Math.abs(d) < .0004 && Math.abs(VAIM.vel) < .0004; if(done){ VAIM.cur = VAIM.tgt; VAIM.vel = 0; }
+  const el = document.getElementById("gv"), n = el && el.querySelector("#ndl");
+  if(n) n.style.transform = `rotate(${ang(VAIM.cur).toFixed(2)}deg)`;
+  if(el) el.style.setProperty("--t", VAIM.cur.toFixed(4));
+  VAIM.raf = done ? 0 : requestAnimationFrame(aimLoop);
+}
 
 
 
@@ -669,6 +696,12 @@ function hostAct(pid, a, v){
       if(T.ph !== "place" || !can(T.placer)) return;
       const t = Math.max(0, Math.min(1, +v)); if(!isFinite(t)) return;
       T.t = t; T.ph = one ? "hand2" : "guess"; commit(); break; }
+    case "aim": { // la lancetta in diretta: niente salvataggio né stato intero, solo un messaggio leggero a tutti
+      if(T.ph !== "guess" || !can(T.guesser)) return;
+      const g = Math.max(0, Math.min(1, +v)); if(!isFinite(g)) return;
+      T.aim = g; aimView(T.key, g);
+      if(NET.sendTo) G.players.forEach(p => { if(p.id !== NET.me && p.id !== pid && !isBot(p.id)) NET.sendTo(p.id, {t:"aim", k:T.key, v:g}); });
+      return; }
     case "guess": {
       if(T.ph !== "guess" || !can(T.guesser)) return;
       const g = Math.max(0, Math.min(1, +v)); if(!isFinite(g)) return;
@@ -700,7 +733,13 @@ setInterval(() => {
   const T = G.turn, now = Date.now(), k = T.key + T.ph;
   const later = (ms, fn) => { if(!BOT[k]) BOT[k] = now + ms; else if(now >= BOT[k]){ BOT[k] = Infinity; fn(); } };
   if(T.ph === "place" && isBot(T.placer)) later(2500, () => hostAct(T.placer, "place", Math.random()));
-  else if(T.ph === "guess" && isBot(T.guesser)) later(3000, () => hostAct(T.guesser, "guess", Math.max(0, Math.min(1, T.t + (Math.random() - .5) * .3))));
+  else if(T.ph === "guess" && isBot(T.guesser)){
+    const fin = BOT[k + "f"] ?? (BOT[k + "f"] = Math.max(0, Math.min(1, T.t + (Math.random() - .5) * .3)));
+    if(!BOT[k + "s"]) BOT[k + "s"] = now;
+    const e = Math.min(1, (now - BOT[k + "s"]) / 2600);
+    hostAct(T.guesser, "aim", .5 + (fin - .5) * e + Math.sin(e * 9) * .08 * (1 - e));
+    later(3200, () => hostAct(T.guesser, "guess", fin));
+  }
   else if(T.ph === "lock" && isBot(T.guesser)) later(1500, () => hostAct(T.guesser, "open"));
 }, 400);
 
@@ -831,6 +870,7 @@ function guestReceive(m){
   else if(m.t === "need18"){ UI.joined = false; UI.need18 = true; render(); }
   else if(m.t === "closed"){ NET.status = "closed"; G = null; render(); }
   else if(m.t === "rehello"){ hello(); }
+  else if(m.t === "aim"){ if(G && G.turn && G.turn.key === m.k) G.turn.aim = m.v; aimView(m.k, m.v); }
 }
 /* battito: ogni 3 s, dopo 10 s di silenzio si è offline */
 setInterval(() => {
@@ -1030,8 +1070,8 @@ function playBody(){
         <div class="grow"></div>
         <button class="btn in" style="--d:5" data-a="guess">Confermo qui ${I.check}</button>`;
       }
-      if(T.placer === NET.me) return `${cardHTML(c)}${gaugeHTML({h, t:T.t, poles:poles(c)})}${who}<div class="grow"></div><p class="hint in" style="--d:4">Hai deciso. Ora ${gu} cerca il tuo punto<span class="dots"></span></p>`;
-      return `${cardHTML(c)}${gaugeHTML({h, cover:1, poles:poles(c)})}${who}<div class="grow"></div><div class="in" style="--d:4;display:flex;align-items:center;justify-content:center;gap:10px">${mas("attesa", 56)}<p class="hint" style="margin:0">${gu} sta cercando il punto<span class="dots"></span></p></div>`;
+      if(T.placer === NET.me) return `${cardHTML(c)}${gaugeHTML({h, t:T.t, g:aimNow(T), domId:"gv", poles:poles(c)})}${who}<div class="grow"></div><p class="hint in" style="--d:4">Hai deciso. Ora ${gu} cerca il tuo punto<span class="dots"></span></p>`;
+      return `${cardHTML(c)}${gaugeHTML({h, cover:1, g:aimNow(T), domId:"gv", poles:poles(c), hub:hubText("?", `hsl(${h} 90% 80%)`)})}${who}<div class="grow"></div><div class="in" style="--d:4;display:flex;align-items:center;justify-content:center;gap:10px">${mas("attesa", 56)}<p class="hint" style="margin:0">${gu} sta cercando il punto<span class="dots"></span></p></div>`;
     case "lock":
       return `${cardHTML(c)}${gaugeHTML({h, cover:1, g:T.g, poles:poles(c), hub:hubText("?", `hsl(${h} 90% 80%)`)})}
         <p class="hint in" style="--d:3">${gu} ha scelto. Pronti?</p><div class="grow"></div>
