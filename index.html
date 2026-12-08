@@ -645,9 +645,15 @@ img.mine.small{width:auto;max-width:40%;max-height:24vh;opacity:.9;transform:rot
 #mpnote .spin{width:13px;height:13px;border-width:2px}
 .spin{display:block;box-sizing:border-box;width:18px;height:18px;flex:0 0 auto!important;border-radius:50%;border:3px solid var(--night-3);border-top-color:var(--mango);animation:spin 1s linear infinite;flex:none}
 @keyframes spin{to{transform:rotate(360deg)}}
-.invite{gap:18px}
 .invite-line{margin:6px 0 0;font-size:clamp(1.8rem,8vw,2.4rem);line-height:1.1}
-.invite .qrbox{width:min(72vw,280px,max(150px,calc(100dvh - 420px)))}
+.invite{gap:14px}
+.invite .qrbox{width:min(58vw,220px,max(140px,calc(100dvh - 500px)));margin:0 auto;border-radius:24px;padding:12px;box-shadow:0 0 0 6px rgba(255,164,27,.35),0 24px 50px -18px rgba(255,164,27,.7)}
+.invite .code{font-size:1.3rem;text-align:center;margin-top:-2px}
+.invite .row>.btn{flex:1 1 0;min-width:0}
+.invite .lbl{font:600 .95rem var(--display);margin:0 0 8px}
+.invite .pchips{margin-top:0}
+.invite .grow{flex:1}
+.invite .stickybtn{background:linear-gradient(180deg,transparent,var(--night) 40%);padding-top:12px;margin-top:-12px}
 .sharebtns{display:flex;gap:10px;width:100%;flex-wrap:wrap}
 .sharebtns .btn{flex:1 1 130px}
 .qrcard{background:var(--night-2);border-radius:var(--r);padding:20px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
@@ -1764,7 +1770,7 @@ new MutationObserver(list => list.forEach(r => r.addedNodes.forEach(m => {
 ["gesturestart","gesturechange","gestureend"].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), {passive:false}));
 document.addEventListener("touchmove", e => { if(e.touches.length > 1 || (e.scale && e.scale !== 1)) e.preventDefault(); }, {passive:false});
 /* versione dell'app: se online ce n'è una più nuova, lo dico e si aggiorna con un tocco */
-const APP_VERSION = "08.12 · 14:15";
+const APP_VERSION = "08.12 · 14:33";
 /* aggiornamento vero: aggiorna il service worker, svuota le cache e riapre la pagina saltando la cache */
 function hardReload(){
   let gone = false;
@@ -3218,14 +3224,17 @@ function mpView(){
         const seg = (key, vals, fmt) => `<div class="seg">${vals.map(v => `<button data-mpset="${key}" data-v="${v}" aria-pressed="${M[key]===v}">${fmt(v)}</button>`).join("")}</div>`;
         let qr = "";
         if(NET.status === "open") qr = `<div class="qrbox" id="qrbox"></div><div class="code" aria-label="Codice stanza">${NET.code}</div>
-            <div class="sharebtns">${navigator.share ? `<button class="btn" id="share-link">Condividi il link</button>` : ""}<button class="btn ghost" id="copy-link">Copia il link</button></div>`;
+            <div class="row"><button class="btn ghost" id="copy-link">Copia link</button><button class="btn ghost" id="share-link">Condividi</button></div>`;
         else if(NET.status === "error") qr = `<p class="hint">Non riesco ad aprire la stanza. Il gioco con più telefoni funziona dall'app pubblicata sul tuo link, non da questa anteprima.</p><button class="btn ghost" id="mp-retry">Riprova</button>`;
         else qr = `<div class="qrbox"><i class="spin" style="width:34px;height:34px" aria-hidden="true"></i></div><p class="hint">Apro la stanza…</p>`;
         if(NET.lobbyStep !== 2) return `<section class="screen invite">
-          <div style="text-align:center"><span class="eyebrow">${gameName(M.game)}</span><h1 class="invite-line">${INVITE_LINES[NET.inviteN % INVITE_LINES.length]}</h1><p class="lead" style="margin:6px 0 0">Inquadrate il QR con la fotocamera, oppure mandate il link nel gruppo.</p></div>
-          <div class="qrcard">${qr}</div>
-          <div><span class="eyebrow">Già dentro (${online})</span>${mpPlayersChips()}${botBtnHTML()}</div>
-          <button class="btn pink stickybtn" id="mp-setup">${online < 2 ? "Imposta la partita" : `Ci siamo tutti: imposta la partita`}</button>
+          <div style="text-align:center"><span class="eyebrow">${gameName(M.game)}</span><h1 class="invite-line">${INVITE_LINES[NET.inviteN % INVITE_LINES.length]}</h1></div>
+          ${qr}
+          <div><p class="lbl">Il tuo nome</p><div class="field hostme"><button class="selfiebtn" data-selfie="1" aria-label="${PH[me.id] ? "Cambia il selfie" : "Aggiungi un selfie"}">${PH[me.id] ? av(me) : CAM_ICON}</button><input id="host-name" maxlength="18" value="${esc(me.name)}" aria-label="Il tuo nome" placeholder="Il tuo nome"></div></div>
+          <div>${mpPlayersChips()}${botBtnHTML()}</div>
+          <div class="grow"></div>
+          <p class="hint" style="text-align:center">${online < 2 ? (isDuo() ? "Aspettiamo il tuo avversario." : "Aspettiamo almeno un amico.") : (isDuo() ? "Ci siete tutti!" : `Siete in ${online}: quando ci siete tutti, si parte.`)}</p>
+          <div class="row stickybtn"><button class="btn ghost" id="mp-back">Indietro</button><button class="btn pink" id="mp-setup">Avanti ›</button></div>
         </section>`;
         return `<section class="screen">
           <div class="drawhead"><div><span class="eyebrow">${gameName(M.game)}</span><h2 style="margin:0">Impostazioni</h2></div><button class="iconbtn" id="mp-showqr">Mostra QR</button></div>
@@ -3479,7 +3488,9 @@ view.addEventListener("click", e => {
   else if(id === "g-retry"){ location.reload(); }
   else if(id === "mp-setup"){ NET.lobbyStep = 2; render(); window.scrollTo(0, 0); }
   else if(id === "mp-showqr"){ NET.lobbyStep = 1; render(); window.scrollTo(0, 0); }
-  else if(id === "share-link"){ navigator.share({title:"AfterDinner", text:`Vieni a giocare a ${gameName(M.game)} con ${mpPlayer(M.host).name}!`, url:joinUrl()}).catch(() => {}); }
+  else if(id === "share-link" && navigator.share){ navigator.share({title:"AfterDinner", text:`Vieni a giocare a ${gameName(M.game)} con ${mpPlayer(M.host).name}!`, url:joinUrl()}).catch(() => {}); }
+  else if(id === "mp-back"){ $("#home-btn").click(); }
+  else if(id === "share-link" && !navigator.share){ const u = joinUrl(); navigator.clipboard?.writeText(u).then(() => { b.textContent = "Link copiato"; }, () => { b.textContent = u; }); }
   else if(id === "copy-link"){ const u = joinUrl(); navigator.clipboard?.writeText(u).then(() => { b.textContent = "Link copiato"; }, () => { b.textContent = u; }); }
   else if(d.ink){ BOARD.ink = d.ink; BOARD.eraser = false; $("#b-eraser").setAttribute("aria-pressed", false); view.querySelectorAll(".ink").forEach(x => x.setAttribute("aria-pressed", x === b)); }
   else if(id === "b-eraser"){ BOARD.eraser = !BOARD.eraser; b.setAttribute("aria-pressed", BOARD.eraser); view.querySelectorAll(".ink").forEach(x => x.setAttribute("aria-pressed", !BOARD.eraser && x.dataset.ink === BOARD.ink)); }
