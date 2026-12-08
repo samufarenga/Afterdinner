@@ -332,8 +332,8 @@ function newGame(){
 function newHang(){ G.hang = { v: Math.floor(Math.random() * 8), grow: 0 }; }
 const n = () => G.floors.length;
 /* gru: dondola sempre allo stesso modo, un po' più svelta man mano che si sale */
-const swingAmp = () => .34 + Math.min(n(), 40) * .004;
-const swingW = () => Math.min(1.7 + n() * .025, 3);
+const swingAmp = () => Math.min(.52 + n() * .008, .8);
+const swingW = () => Math.min(2.1 + n() * .035, 3.4);
 const ropeL = () => H * .2;
 const pivotY = () => SAFE + 136;
 /* il palazzo (dal secondo piano in su) è un corpo unico che ruota sopra il piano terra */
