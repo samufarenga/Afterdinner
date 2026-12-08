@@ -239,9 +239,9 @@ h1,h2,h3{font-family:var(--display);font-weight:600;margin:0;line-height:1.1;tex
 
 /* ---------- logo di AfterDinner: sempre verticale, puntini sopra la scritta ---------- */
 .adlogo{display:flex;flex-direction:column;align-items:center;gap:4px;line-height:1;font:700 1.25rem var(--display);color:var(--paper)}
-.adlogo .dots{display:flex;gap:6px}
-.adlogo .dots i{width:10px;height:10px;border-radius:50%;display:block}
-.adlogo .dots i:nth-child(1){background:#ffa41b}.adlogo .dots i:nth-child(2){background:#ff3d72}.adlogo .dots i:nth-child(3){background:#14d494}
+.adlogo .ldots{display:flex;gap:6px}
+.adlogo .ldots i{width:10px;height:10px;border-radius:50%;display:block}
+.adlogo .ldots i:nth-child(1){background:#ffa41b}.adlogo .ldots i:nth-child(2){background:#ff3d72}.adlogo .ldots i:nth-child(3){background:#14d494}
 .adlogo .ld{color:#ffa41b}
 .adlogo .lname{white-space:nowrap}
 
@@ -899,7 +899,7 @@ const hasM = () => typeof window.mascotSVG === "function";
 const MAIN = () => (G && G.hot) || ROOM_HOT ? "lola" : "pepe";
 const mas = (mood, w, cls) => hasM() ? `<div class="mbox ${cls || ""}" style="width:${w}px">${window.mascotSVG(MAIN(), mood)}</div>` : "";
 const trio = (mood, w) => typeof window.mascotTrio === "function" ? `<div class="mbox" style="width:${w}px">${window.mascotTrio(mood)}</div>` : "";
-const LOGO = `<div class="adlogo" role="img" aria-label="AfterDinner"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="lname">After<span class="ld">D</span>inner</span></div>`;
+const LOGO = `<div class="adlogo" role="img" aria-label="AfterDinner"><span class="ldots" aria-hidden="true"><i></i><i></i><i></i></span><span class="lname">After<span class="ld">D</span>inner</span></div>`;
 
 const VIEWS = {
   boot: () => `<div class="screen"></div>`,
