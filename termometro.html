@@ -402,7 +402,7 @@ function loadScript(src, globalName){
 let G = null;
 const CLASSIC = Object.keys(TERM_TEMI).filter(k => !TERM_TEMI[k].hot);
 const UI = { scr:"boot", n:ls.get("ad.term.n", 2), mode:ls.get("ad.term.mode", "one"), rounds:ls.get("ad.term.rounds", 6), hot:false,
-  temi:ls.get("ad.term.temi", CLASSIC), names:ls.get("ad.term.names", ["", "", "", ""]), ok:{}, err:"", joined:false, sheet:null,
+  temi:(() => { let t = ls.get("ad.term.temi", CLASSIC).filter(k => CLASSIC.includes(k)); if(!ls.get("ad.term.temi.v3", false)){ ["assurdo","gente"].forEach(k => t.includes(k) || t.push(k)); ls.set("ad.term.temi.v3", true); ls.set("ad.term.temi", t); } return t; })(), names:ls.get("ad.term.names", ["", "", "", ""]), ok:{}, err:"", joined:false, sheet:null,
   t:.5, g:.5, touched:false, revealed:{}, closing:false };
 const NET = { role:null, code:null, me:myPid(), name:"", peer:null, conns:new Map(), conn:null, bc:null, status:"idle", seen:{}, lastHost:0, lostAt:0, retryT:null };
 
