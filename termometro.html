@@ -135,7 +135,7 @@ h1,h2,h3{font-family:var(--display);font-weight:600;margin:0;line-height:1.1;tex
 @keyframes deal{0%{transform:translateY(-30px) rotate(-4deg) scale(.85);opacity:0}100%{transform:none;opacity:1}}
 
 /* ---------- il termometro (raggiera a 3/4) ---------- */
-.gwrap{position:relative;width:min(100%,420px,calc((100dvh - 390px)*1.16));min-width:230px;margin:0 auto;touch-action:none}
+.gwrap{position:relative;width:min(100%,420px,calc((100dvh - 394px)*1.16));min-width:230px;margin:0 auto;touch-action:none}
 .gwrap svg{display:block;width:100%;height:auto;overflow:visible}
 .gwrap.drag{cursor:grab}
 .gwrap.rv{width:min(100%,420px,calc((100dvh - 480px)*1.16))}
@@ -179,8 +179,12 @@ h1,h2,h3{font-family:var(--display);font-weight:600;margin:0;line-height:1.1;tex
 .wt .av{width:22px;height:22px;font-size:.7rem;box-shadow:none}
 .wt.ok{background:rgba(255,210,31,.22);box-shadow:inset 0 0 0 1.5px var(--sun)}
 .wt.off{opacity:.4;text-decoration:line-through}
-.dots::after{content:"";animation:dots 1.4s steps(4) infinite}
-@keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+/* attesa: i tre puntini dell'app che ondeggiano, come all'avvio */
+.wdots{display:inline-flex;gap:5px;margin-left:8px;vertical-align:middle}
+.wdots i{width:8px;height:8px;border-radius:50%;display:block;animation:wdot 1.2s ease-in-out infinite}
+.wdots i:nth-child(1){background:#ffa41b}.wdots i:nth-child(2){background:#ff3d72;animation-delay:.12s}.wdots i:nth-child(3){background:#14d494;animation-delay:.24s}
+h2 .wdots i{width:10px;height:10px}
+@keyframes wdot{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-7px)}}
 .panel{border-radius:var(--r);padding:16px;background:rgba(20,5,50,.5);box-shadow:inset 0 0 0 1.5px var(--line)}
 .field{width:100%;min-height:54px;border-radius:16px;border:0;padding:0 16px;font:600 1.05rem var(--display);color:var(--paper);background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1.5px var(--line);outline:none;transition:box-shadow .2s}
 .field:focus{box-shadow:inset 0 0 0 2px var(--sun),0 0 0 4px rgba(255,210,31,.18)}
@@ -222,6 +226,7 @@ h1,h2,h3{font-family:var(--display);font-weight:600;margin:0;line-height:1.1;tex
 
 /* ---------- esito del turno: punti in un tondo che rimbalza (posto pronto per la mascotte dell'app) ---------- */
 .mbox{margin:0 auto;flex:none}
+.mbox.still *{animation:none!important}
 @media (max-height:700px){.mbox.endm{width:72px!important}.bigscore{font-size:3.6rem}}.mbox svg{display:block;width:100%;height:auto;overflow:visible}
 .vrow{display:flex;align-items:center;justify-content:center;gap:14px;min-height:88px}
 .vrow .verdict{text-align:left}
@@ -244,6 +249,34 @@ h1,h2,h3{font-family:var(--display);font-weight:600;margin:0;line-height:1.1;tex
 .adlogo .ldots i:nth-child(1){background:#ffa41b}.adlogo .ldots i:nth-child(2){background:#ff3d72}.adlogo .ldots i:nth-child(3){background:#14d494}
 .adlogo .ld{color:#ffa41b}
 .adlogo .lname{white-space:nowrap}
+
+/* ---------- tutto in uno schermo, senza scorrere ---------- */
+.temibtn{display:flex;align-items:center;gap:10px;width:100%;min-height:50px;border:0;border-radius:16px;padding:8px 14px;background:var(--glass);box-shadow:inset 0 0 0 1.5px var(--line);font-family:var(--display);text-align:left}
+.temibtn b{flex:1;font-weight:600}
+.temibtn .tch{display:inline-flex;align-items:center;gap:4px;color:var(--sun);font-weight:600;font-size:.88rem}
+.temibtn .tch .ic{width:16px;height:16px}
+.tdots{display:flex}.tdots i{width:14px;height:14px;border-radius:50%;background:hsl(var(--th) 92% 66%);box-shadow:0 0 0 2px var(--bg0)}.tdots i+i{margin-left:-5px}
+.sheet .temi{margin:6px 0}
+.consent.two{display:grid;grid-template-columns:1fr 1fr}
+.cs{min-height:48px}.csn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.emblem.cem{width:64px;height:64px;margin-top:16px}
+.row.sm{grid-template-columns:1fr auto 1fr;align-items:center}
+.row.sm .btn{min-height:44px;font-size:.95rem}
+.row.sm .code{font-size:1.05rem;letter-spacing:.18em}
+.qr{width:clamp(112px,calc(100dvh - 560px),220px)}
+@media (max-height:700px){.qr{padding:8px;border-radius:18px}}
+.botrow{font-size:.82rem;margin-top:2px}.botrow .link{padding:4px;font-size:.82rem}
+.gwrap.rvm{width:min(100%,350px,max(170px,calc((100dvh - 530px)*1.16)));min-width:0}
+.gwrap.rvm .poles{left:50%;right:auto;width:min(calc(100vw - 32px),420px);transform:translateX(-50%)}
+.waits.one{flex-wrap:nowrap}.waits.one .wt.me{flex-shrink:0}.waits.one .wt{min-width:0;font-size:.78rem;padding-right:8px}.wn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wready{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;border-radius:18px;background:var(--glass);font-family:var(--display);color:var(--muted);font-size:.95rem}.wready .ic{width:18px;height:18px}
+.botrow .link:disabled{opacity:.4}
+@media (max-height:740px){
+  .setup .opt small{display:none}.setup .opt{min-height:48px}.setup{gap:8px}.setup .lbl{margin-bottom:4px;font-size:.88rem}
+  .setup .adlogo{font-size:1rem}.setup .adlogo .ldots i{width:8px;height:8px}.setup .big{font-size:1.5rem}
+  .rules li{padding:7px 10px;font-size:.84rem}.screen{gap:9px}.big{font-size:1.55rem}
+  .teamcol{padding:7px}.teams{gap:8px}
+}
 
 /* ---------- effetti (niente vibrazione) ---------- */
 #fx{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
@@ -938,13 +971,13 @@ const poles = c => [c.l, c.r];
 /* mascotte dell'app (mascotte.js): Pepe nel gioco normale, Lola nell'Hot */
 const hasM = () => typeof window.mascotSVG === "function";
 const MAIN = () => (G && G.hot) || ROOM_HOT ? "lola" : "pepe";
-const mas = (mood, w, cls) => hasM() ? `<div class="mbox ${cls || ""}" style="width:${w}px">${window.mascotSVG(MAIN(), mood)}</div>` : "";
+const mas = (mood, w, cls, still) => hasM() ? `<div class="mbox ${cls || ""} ${still ? "still" : ""}" style="width:${w}px">${window.mascotSVG(MAIN(), mood, still ? {anim:false} : {})}</div>` : "";
 const trio = (mood, w) => typeof window.mascotTrio === "function" ? `<div class="mbox" style="width:${w}px">${window.mascotTrio(mood)}</div>` : "";
 const LOGO = `<div class="adlogo" role="img" aria-label="AfterDinner"><span class="ldots" aria-hidden="true"><i></i><i></i><i></i></span><span class="lname">After<span class="ld">D</span>inner</span></div>`;
 
 const VIEWS = {
   boot: () => `<div class="screen"></div>`,
-  opening: () => `<div class="screen center"><div class="emblem in">${I.gauge}</div><h2 class="in" style="--d:1">Apro la stanza<span class="dots"></span></h2></div>`,
+  opening: () => `<div class="screen center"><div class="emblem in">${I.gauge}</div><h2 class="in" style="--d:1">Apro la stanza<span class="wdots" aria-hidden="true"><i></i><i></i><i></i></span></h2></div>`,
   resume: () => { const sv = ls.get(SAVE_KEY, null), g = sv && sv.G;
     return `<div class="screen center"><div class="grow"></div><div class="emblem in">${I.gauge}</div>
     <h2 class="in" style="--d:1">C'è una partita in corso</h2>
@@ -965,7 +998,7 @@ const VIEWS = {
     <div class="in" style="--d:4"><p class="lbl">Frasi</p><div class="seg">
       <button class="opt ${!UI.hot ? "on" : ""}" data-set="hot" data-v="0">${I.sparkle}<b>Classiche</b><small>Per tutti</small></button>
       <button class="opt hot ${UI.hot ? "on" : ""}" data-set="hot" data-v="1">${I.flame}<b>Hot 18+</b><small>Esplicite, tra adulti</small></button></div></div>
-    ${UI.hot ? "" : `<div class="in" style="--d:5"><p class="lbl">Temi</p><div class="temi">${CLASSIC.map(k => `<button class="tema ${UI.temi.includes(k) ? "on" : ""}" style="--th:${TERM_TEMI[k].h}" data-tema="${k}">${esc(TERM_TEMI[k].n)}</button>`).join("")}</div></div>`}
+    ${UI.hot ? "" : `<div class="in" style="--d:5"><p class="lbl">Temi</p><button class="temibtn" data-a="temi"><span class="tdots">${CLASSIC.filter(k => UI.temi.includes(k)).map(k => `<i style="--th:${TERM_TEMI[k].h}"></i>`).join("")}</span><b>${UI.temi.length === CLASSIC.length ? "Tutti i temi" : UI.temi.length ? `${UI.temi.length} temi su ${CLASSIC.length}` : "Nessun tema"}</b><span class="tch">Cambia ${I.arrow}</span></button></div>`}
     <div class="grow"></div>
     <div class="row stick"><button class="btn ghost" data-a="exit">Esci</button><button class="btn" data-a="setup-go" ${UI.hot || UI.temi.length ? "" : "disabled"}>Avanti ${I.arrow}</button></div>
   </div>`,
@@ -981,15 +1014,15 @@ const VIEWS = {
   </div>`; },
   consent: () => { const list = UI.consentList || [], all = list.length && list.every(x => UI.ok[x]);
     return `<div class="screen">
-    <div class="in" style="text-align:center"><div class="emblem hot" style="width:76px;height:76px">${I.flame}<span class="b18">18+</span></div></div>
+    <div class="in" style="text-align:center"><div class="emblem hot cem">${I.flame}<span class="b18">18+</span></div></div>
     <div class="in" style="--d:1;text-align:center"><span class="eyebrow" style="color:#ff7aa8">Modalità Hot</span><h1 class="big" style="margin-top:6px">Prima, una cosa seria</h1></div>
     <ul class="rules in" style="--d:2">
       <li><div>Le frasi parlano di sesso in modo <b>esplicito</b>, tra adulti consenzienti.</div></li>
       <li><div>Si gioca solo se <b>tutti</b> hanno almeno 18 anni e accettano di partecipare.</div></li>
       <li><div>Una frase non va? Chi piazza la cambia. Chiunque può fermare il gioco quando vuole.</div></li>
     </ul>
-    <p class="lbl in" style="--d:3;text-align:center;margin:4px 0 0">Ognuno tocca il suo nome</p>
-    <div class="consent in" style="--d:4">${list.map(x => `<button class="cs ${UI.ok[x] ? "on" : ""}" data-ok="${esc(x)}">${esc(x)}: ho almeno 18 anni e accetto<span class="ck">${UI.ok[x] ? I.check : ""}</span></button>`).join("")}</div>
+    <p class="lbl in" style="--d:3;text-align:center;margin:2px 0 0">Ognuno tocca il suo nome per dire<br><span style="color:#ff9cc0">«ho almeno 18 anni e accetto»</span></p>
+    <div class="consent ${list.length > 1 ? "two" : ""} in" style="--d:4">${list.map(x => `<button class="cs ${UI.ok[x] ? "on" : ""}" data-ok="${esc(x)}"><span class="csn">${esc(x)}</span><span class="ck">${UI.ok[x] ? I.check : ""}</span></button>`).join("")}</div>
     <div class="grow"></div>
     <div class="row stick"><button class="btn ghost" data-a="back-setup">Indietro</button><button class="btn pink" data-a="consent-go" ${all ? "" : "disabled"}>Si gioca ${I.flame}</button></div>
   </div>`; },
@@ -998,13 +1031,12 @@ const VIEWS = {
     ${topbar()}
     <div class="in" style="text-align:center"><span class="eyebrow">${G.n === 2 ? "In due" : "In quattro"} · ${G.rounds} round${G.hot ? " · Hot 18+" : ""}</span><h1 class="big" style="margin-top:6px">Inquadrate il QR</h1></div>
     <div class="qr in" style="--d:1" id="qrbox"></div>
-    <div class="code in" style="--d:1">${NET.code}</div>
-    <div class="row in" style="--d:2"><button class="btn ghost" data-a="copy">Copia link</button><button class="btn ghost" data-a="share">Condividi</button></div>
-    <div class="in" style="--d:3"><p class="lbl">Il tuo nome</p><input class="field" id="hname" value="${esc(me.name)}" maxlength="14" placeholder="Il tuo nome" autocomplete="off"></div>
+    <div class="row sm in" style="--d:2"><button class="btn ghost" data-a="copy">Copia link</button><span class="code">${NET.code}</span><button class="btn ghost" data-a="share">Condividi</button></div>
+    <div class="in" style="--d:3"><input class="field" id="hname" aria-label="Il tuo nome" value="${esc(me.name)}" maxlength="14" placeholder="Il tuo nome" autocomplete="off"></div>
     <div class="in" style="--d:4">${G.n === 4 ? `<div class="teams">${[0, 1].map(i => `<div class="teamcol" style="--c:${TEAMS[i].c}"><b>${TEAMS[i].n}</b>${(G.teams[i] ? G.teams[i].ids : []).map(id => `<span>${av(P(id))}${nm(id)}</span>`).join("") || `<span style="color:var(--muted)">…</span>`}</div>`).join("")}</div>
-      ${full ? `<button class="link" data-a="shuffle" style="display:block;margin:4px auto 0">Cambia le coppie</button>` : ""}`
+`
       : `<div class="waits">${G.players.map(p => `<span class="wt ok">${av(p)}${esc(p.name)}</span>`).join("")}</div>`}
-      <div class="row" style="margin-top:10px"><button class="btn ghost" data-a="bot-add" ${full ? "disabled" : ""}>+ Bot</button>${G.players.some(p => isBot(p.id)) ? `<button class="btn ghost" data-a="bot-del">Togli i bot</button>` : `<span></span>`}</div><p class="hint" style="margin-top:4px">Bot: solo per le prove</p></div>
+      <p class="hint botrow">${G.n === 4 && full ? `<button class="link" data-a="shuffle">Cambia le coppie</button> · ` : ""}Prove: <button class="link" data-a="bot-add" ${full ? "disabled" : ""}>+ Bot</button>${G.players.some(p => isBot(p.id)) ? ` · <button class="link" data-a="bot-del">Togli i bot</button>` : ""}</p></div>
     <div class="grow"></div>
     <p class="hint">${full ? "Ci siete tutti!" : `Aspettiamo ${G.n - n === 1 ? "ancora 1 giocatore" : `ancora ${G.n - n} giocatori`}.`}</p>
     <div class="row stick"><button class="btn ghost" data-a="lobby-back">Indietro</button><button class="btn" data-a="lobby-go" ${full ? "" : "disabled"}>Si comincia ${I.arrow}</button></div>
@@ -1020,17 +1052,17 @@ const VIEWS = {
     <div class="grow"></div>
     <button class="btn ${hot ? "pink" : ""} pulse in" style="--d:4" data-a="join">${hot ? "Ho almeno 18 anni e accetto" : "Entro"} ${I.arrow}</button>
   </div>`; },
-  connecting: () => `<div class="screen center"><div class="grow"></div>${hasM() ? `<div class="in">${NET.status === "reconnecting" ? trio("titubante", 220) : mas("attesa", 120)}</div>` : `<div class="emblem in">${I.gauge}</div>`}
-    <h2 class="in" style="--d:1">${NET.status === "reconnecting" ? "Mi ricollego" : "Entro nella stanza"}<span class="dots"></span></h2>
+  connecting: () => `<div class="screen center"><div class="grow"></div>${hasM() ? `<div class="in">${NET.status === "reconnecting" ? trio("titubante", 220) : mas("attesa", 120, "", true)}</div>` : `<div class="emblem in">${I.gauge}</div>`}
+    <h2 class="in" style="--d:1">${NET.status === "reconnecting" ? "Mi ricollego" : "Entro nella stanza"}<span class="wdots" aria-hidden="true"><i></i><i></i><i></i></span></h2>
     <p class="lead in" style="--d:2">${NET.slow ? "Il collegamento non parte, ci riprovo da solo. Se continua, mettetevi sullo stesso Wi-Fi." : "Tieni il telefono acceso e l'app aperta."}</p><div class="grow"></div></div>`,
   netmsg: () => { const M = {noroom:["Stanza non trovata","Il QR è vecchio o l'host ha chiuso l'app. Chiedi quello nuovo."], full:["Stanza piena","La partita è già al completo."], closed:["Partita chiusa","L'host ha chiuso la stanza. Grazie di aver giocato!"], lost:["Connessione persa","Non riesco più a raggiungere l'host."]}[NET.status];
     return `<div class="screen center"><div class="grow"></div>${hasM() ? `<div class="in">${NET.status === "closed" ? mas("ciao", 120) : NET.status === "full" ? mas("uffa", 120) : trio("arrabbiata", 220)}</div>` : `<div class="emblem in">${I.gauge}</div>`}<h2 class="in" style="--d:1">${M[0]}</h2><p class="lead in" style="--d:2">${M[1]}</p><div class="grow"></div>
     ${NET.status === "closed" || NET.status === "full" ? "" : `<button class="btn in" style="--d:3" data-a="retry">Riprova</button>`}</div>`; },
   wait: () => `<div class="screen">
     ${topbar()}<div class="grow"></div>
-    ${hasM() ? `<div class="in">${mas("attesa", 120)}</div>` : `<div class="emblem ${G.hot ? "hot" : ""} in">${G.hot ? I.flame : I.gauge}</div>`}
+    ${hasM() ? `<div class="in">${mas("attesa", 120, "", true)}</div>` : `<div class="emblem ${G.hot ? "hot" : ""} in">${G.hot ? I.flame : I.gauge}</div>`}
     <div class="in" style="--d:1;text-align:center"><span class="eyebrow">${G.n === 2 ? "In due" : "In quattro"} · ${G.rounds} round</span><h1 class="big" style="margin-top:6px">Sei dentro, ${esc(P(NET.me).name)}</h1></div>
-    <p class="hint in" style="--d:2">Aspettiamo che ${nm(G.host)} dia il via<span class="dots"></span></p>
+    <p class="hint in" style="--d:2">Aspettiamo che ${nm(G.host)} dia il via<span class="wdots" aria-hidden="true"><i></i><i></i><i></i></span></p>
     <div class="waits in" style="--d:3">${G.players.map(p => `<span class="wt ok">${av(p)}${esc(p.name)}</span>`).join("")}</div>
     <div class="grow"></div></div>`,
   intro: () => introView(),
@@ -1057,7 +1089,7 @@ function playBody(){
         <div class="grow"></div>
         <button class="btn in" style="--d:5" data-a="place" data-needs-touch ${UI.touched ? "" : "disabled"}>Ho deciso, chiudi il termometro ${I.lock}</button>`;
       }
-      return `${cardHTML(c)}${gaugeHTML({h, cover:1, poles:poles(c)})}${who}<div class="grow"></div><div class="in" style="--d:4;display:flex;align-items:center;justify-content:center;gap:10px">${mas("attesa", 56)}<p class="hint" style="margin:0">${pl} sta piazzando gli spicchi<span class="dots"></span></p></div>`;
+      return `${cardHTML(c)}${gaugeHTML({h, cover:1, poles:poles(c)})}${who}<div class="grow"></div><div class="in" style="--d:4;display:flex;align-items:center;justify-content:center;gap:10px">${mas("attesa", 56, "", true)}<p class="hint" style="margin:0">${pl} sta piazzando gli spicchi<span class="wdots" aria-hidden="true"><i></i><i></i><i></i></span></p></div>`;
     case "hand2": return `<div class="grow"></div><div class="in">${gaugeHTML({h, cover:1, cls:"sc-mini", hub:hubText("?", `hsl(${h} 90% 80%)`)})}</div>
       <div class="in" style="--d:2;text-align:center"><span class="eyebrow" style="color:${team.c}">Termometro chiuso</span><h1 class="big" style="margin-top:6px">Passa il telefono a ${gu}</h1></div>
       <div class="grow"></div><button class="btn pulse in" style="--d:4" data-a="show">Sono ${gu}, tocca a me ${I.hand}</button>`;
@@ -1070,8 +1102,8 @@ function playBody(){
         <div class="grow"></div>
         <button class="btn in" style="--d:5" data-a="guess">Confermo qui ${I.check}</button>`;
       }
-      if(T.placer === NET.me) return `${cardHTML(c)}${gaugeHTML({h, t:T.t, g:aimNow(T), domId:"gv", poles:poles(c)})}${who}<div class="grow"></div><p class="hint in" style="--d:4">Hai deciso. Ora ${gu} cerca il tuo punto<span class="dots"></span></p>`;
-      return `${cardHTML(c)}${gaugeHTML({h, cover:1, g:aimNow(T), domId:"gv", poles:poles(c), hub:hubText("?", `hsl(${h} 90% 80%)`)})}${who}<div class="grow"></div><div class="in" style="--d:4;display:flex;align-items:center;justify-content:center;gap:10px">${mas("attesa", 56)}<p class="hint" style="margin:0">${gu} sta cercando il punto<span class="dots"></span></p></div>`;
+      if(T.placer === NET.me) return `${cardHTML(c)}${gaugeHTML({h, t:T.t, g:aimNow(T), domId:"gv", poles:poles(c)})}${who}<div class="grow"></div><p class="hint in" style="--d:4">Hai deciso. Ora ${gu} cerca il tuo punto<span class="wdots" aria-hidden="true"><i></i><i></i><i></i></span></p>`;
+      return `${cardHTML(c)}${gaugeHTML({h, cover:1, g:aimNow(T), domId:"gv", poles:poles(c), hub:hubText("?", `hsl(${h} 90% 80%)`)})}${who}<div class="grow"></div><div class="in" style="--d:4;display:flex;align-items:center;justify-content:center;gap:10px">${mas("attesa", 56, "", true)}<p class="hint" style="margin:0">${gu} sta cercando il punto<span class="wdots" aria-hidden="true"><i></i><i></i><i></i></span></p></div>`;
     case "lock":
       return `${cardHTML(c)}${gaugeHTML({h, cover:1, g:T.g, poles:poles(c), hub:hubText("?", `hsl(${h} 90% 80%)`)})}
         <p class="hint in" style="--d:3">${gu} ha scelto. Pronti?</p><div class="grow"></div>
@@ -1079,7 +1111,7 @@ function playBody(){
     case "reveal": {
       const first = !UI.revealed[T.key], hubC = T.pts ? "#ffd21f" : "#ff8aa8";
       return `${cardHTML(c)}
-        ${gaugeHTML({h, t:T.t, g:T.g, cover:first ? 1 : 0, domId:"gg", cls:"rv", poles:poles(c), hit:first ? null : T.pts, hub:first ? hubText("?", `hsl(${h} 90% 80%)`) : hubText(T.pts ? "+" + T.pts : "0", hubC)})}
+        ${gaugeHTML({h, t:T.t, g:T.g, cover:first ? 1 : 0, domId:"gg", cls:G.mode === "all" ? "rv rvm" : "rv", poles:poles(c), hit:first ? null : T.pts, hub:first ? hubText("?", `hsl(${h} 90% 80%)`) : hubText(T.pts ? "+" + T.pts : "0", hubC)})}
         <div class="vrow ${first ? "late" : ""}"><div class="bwrap">${hasM() ? window.mascotSVG(MAIN(), T.pts) : `<div class="pbadge p${T.pts}" style="--h:${h}"><b>${T.pts ? "+" + T.pts : "0"}</b></div>`}</div><div class="verdict"><b>${VERDICT[T.pts]}</b><small>${T.pts ? `+${T.pts} ${G.teams.length > 1 ? "ai " + team.n : "per voi due"}` : "Nessun punto stavolta"}</small></div></div>
         <div class="grow"></div>${nxBox()}`;
     }
@@ -1091,8 +1123,8 @@ function nxBox(){
   if(G.mode === "one") return `<button class="btn in" style="--d:5" data-a="nx">${label} ${I.arrow}</button>`;
   const R = T.nx || {}, need = G.players.filter(online), missing = need.filter(p => !R[p.id]);
   return `<div class="in" style="--d:5;display:flex;flex-direction:column;gap:8px">
-    <div class="waits">${need.map(p => `<span class="wt ${R[p.id] ? "ok" : ""}">${av(p)}${p.id === NET.me ? "Tu" : esc(p.name)}</span>`).join("")}</div>
-    ${R[NET.me] && missing.length ? trio("titubante", 150) : ""}${R[NET.me] ? `<button class="btn ghost" disabled>${I.check} Pronto, aspettiamo gli altri</button>` : `<button class="btn" data-a="nx">Pronto: ${label.toLowerCase()} ${I.arrow}</button>`}
+    <div class="waits one">${need.map(p => `<span class="wt ${R[p.id] ? "ok" : ""} ${p.id === NET.me ? "me" : ""}">${av(p)}<span class="wn">${p.id === NET.me ? "Tu" : esc(p.name)}</span></span>`).join("")}</div>
+    ${R[NET.me] ? `<div class="wready">${missing.length ? trio("titubante", 76) : ""}<span>${missing.length ? "Pronto, aspettiamo gli altri" : `${I.check} Pronti tutti`}</span></div>` : `<button class="btn" data-a="nx">Pronto: ${label.toLowerCase()} ${I.arrow}</button>`}
     ${amHost() && missing.length && Object.keys(R).length ? `<button class="link" data-a="next">Parti lo stesso</button>` : ""}</div>`;
 }
 function endView(){
@@ -1254,12 +1286,15 @@ function showSheet(kind){
       <li>Chi piazza può cambiare la frase col tasto ${I.refresh} sulla carta.</li>
       <li>Tra un turno e l'altro si va avanti solo quando premete voi.</li>
     </ul><button class="btn" data-close>Ho capito</button>`;
+  else if(kind === "temi") h = `<h2>Temi delle frasi</h2><p style="margin:0">Tocca per accendere o spegnere un tema.</p>
+    <div class="temi">${CLASSIC.map(k => `<button class="tema ${UI.temi.includes(k) ? "on" : ""}" style="--th:${TERM_TEMI[k].h}" data-tema="${k}">${esc(TERM_TEMI[k].n)}</button>`).join("")}</div>
+    <button class="btn" data-close>Fatto</button>`;
   else if(kind === "menu") h = `<h2>Menu dell'host</h2>
     <button class="btn ghost" data-a="skip" data-close>Salta questo turno</button><button class="btn danger" data-a="end" data-close>Termina la partita</button><button class="btn" data-close>Chiudi</button>`;
   else if(kind === "exit") h = `<h2>Uscire dalla partita?</h2><p>${G && G.mode === "all" ? "La stanza si chiude per tutti." : "La partita finisce qui."}</p>
     <div class="row"><button class="btn ghost" data-close>Resto</button><button class="btn" data-a="exit" data-close>Esci</button></div>`;
   bg.innerHTML = `<div class="sheet">${h}</div>`;
-  bg.addEventListener("click", e => { if(e.target === bg || e.target.closest("[data-close]")){ UI.sheet = null; bg.remove(); } });
+  bg.addEventListener("click", e => { if(e.target === bg || e.target.closest("[data-close]")){ UI.sheet = null; bg.remove(); if(kind === "temi") render(); } });
   document.body.appendChild(bg);
   UI.sheet = null;
 }
@@ -1273,7 +1308,7 @@ document.addEventListener("click", async e => {
   if(st){ const k = st.dataset.set, v = st.dataset.v; UI[k] = k === "mode" ? v : k === "hot" ? v === "1" : +v;
     if(k !== "hot") ls.set("ad.term." + k, UI[k]); render(); return; }
   const tm = e.target.closest("[data-tema]");
-  if(tm){ const k = tm.dataset.tema; UI.temi = UI.temi.includes(k) ? UI.temi.filter(x => x !== k) : [...UI.temi, k]; ls.set("ad.term.temi", UI.temi); render(); return; }
+  if(tm){ const k = tm.dataset.tema; UI.temi = UI.temi.includes(k) ? UI.temi.filter(x => x !== k) : [...UI.temi, k]; ls.set("ad.term.temi", UI.temi); tm.classList.toggle("on", UI.temi.includes(k)); if(!tm.closest(".sheet")) render(); return; }
   const okb = e.target.closest("[data-ok]");
   if(okb){ const k = okb.dataset.ok; UI.ok[k] = !UI.ok[k]; if(UI.ok[k]) sfx("ready"); render(); return; }
   const dt = e.target.closest("[data-scene]"); if(dt && UI.introDone){ goScene(+dt.dataset.scene); return; }
@@ -1283,6 +1318,7 @@ document.addEventListener("click", async e => {
     case "exit": closeRoom(); ls.del(SAVE_KEY); location.href = "./"; break;
     case "exit-ask": UI.sheet = "exit"; render(); break;
     case "rules": UI.sheet = "rules"; render(); break;
+    case "temi": UI.sheet = "temi"; render(); break;
     case "menu": UI.sheet = "menu"; render(); break;
     case "snd": sndToggle(); break;
     case "back-setup": UI.scr = "setup"; render(); break;
