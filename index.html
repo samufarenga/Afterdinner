@@ -1658,7 +1658,7 @@ const RULES = {
     <h3>Il turno</h3><ol>
       <li>A turno, uno di voi <b>indovina</b> e non vede la parola.</li>
       <li>Prima di ogni turno c'è una pausa: chi indovina preme <b>Sono pronto a indovinare</b>, gli altri <b>Sono pronto a disegnare</b>. Si parte quando siete pronti tutti.</li>
-      <li>Tutti gli altri vedono la parola e la <b>disegnano</b> sul proprio telefono, in silenzio. Niente lettere, numeri, gesti o suoni.</li>
+      <li>Tutti gli altri vedono la parola e la <b>disegnano</b> sul proprio telefono, in silenzio. Niente lettere, numeri, gesti o suoni. Le frecce invece si possono usare.</li>
       <li>Chi ha finito preme <b>Invia</b>. Un disegno non inviato entro il tempo non vale.</li>
       <li>Mentre gli altri disegnano, chi indovina vede solo un grande timer.</li>
       <li>Quando il tempo finisce, o quando hanno inviato tutti, chi indovina preme <b>Scopri i disegni</b>. Da qui non c'è più tempo.</li>
@@ -1687,7 +1687,7 @@ const RULES = {
       <li>L'host sceglie la difficoltà delle parole e il numero di turni.</li></ol>
     <h3>Il turno</h3><ol>
       <li>Prima di iniziare l'host sceglie quanti turni: <b>6, 10 o 16</b> (circa 10, 15 o 25 minuti, contando anche le pause tra un turno e l'altro). A ogni turno ci si scambia i ruoli, quindi ognuno disegna e indovina lo stesso numero di volte.</li>
-      <li>Prima di ogni turno c'è una pausa: ognuno preme <b>Sono pronto</b>. Quando siete pronti tutti e due, chi <b>disegna</b> vede la parola e ha <b>60 secondi</b>. Niente lettere, numeri, gesti o suoni.</li>
+      <li>Prima di ogni turno c'è una pausa: ognuno preme <b>Sono pronto</b>. Quando siete pronti tutti e due, chi <b>disegna</b> vede la parola e ha <b>60 secondi</b>. Niente lettere, numeri, gesti o suoni. Le frecce invece si possono usare.</li>
       <li>Chi <b>indovina</b> vede il disegno <b>in diretta</b>, tratto per tratto, mentre nasce.</li>
       <li>Si possono scrivere <b>tutte le risposte che si vuole</b> finché c'è tempo. Ogni risposta sbagliata compare anche sul telefono di chi disegna, così può correggere il tiro.</li>
       <li>Valgono i sinonimi stretti (cornetto o brioche) e un piccolo errore di battitura, ma singolare e plurale contano.</li>
@@ -1783,7 +1783,7 @@ new MutationObserver(list => list.forEach(r => r.addedNodes.forEach(m => {
 ["gesturestart","gesturechange","gestureend"].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), {passive:false}));
 document.addEventListener("touchmove", e => { if(e.touches.length > 1 || (e.scale && e.scale !== 1)) e.preventDefault(); }, {passive:false});
 /* versione dell'app: se online ce n'è una più nuova, lo dico e si aggiorna con un tocco */
-const APP_VERSION = "10.12 · 22:35";
+const APP_VERSION = "11.12 · 00:45";
 /* aggiornamento vero: aggiorna il service worker, svuota le cache e riapre la pagina saltando la cache */
 function hardReload(){
   let gone = false;
@@ -2074,7 +2074,7 @@ const TRAILER = {
   scarabocchi: [
     {t:"Uno indovina", d:"Gli altri vedono la parola e la disegnano.",
      v:() => `<div class="sp"><div class="scr"><b class="sq">?</b></div></div><div class="sp"><div class="scr"><b class="scw">GATTO</b></div></div><div class="sp"><div class="scr"><b class="scw">GATTO</b></div></div>`},
-    {t:"Disegnate in silenzio", d:"Niente lettere né numeri. Poi premi Invia.",
+    {t:"Disegnate in silenzio", d:"Niente lettere né numeri, le frecce sì. Poi premi Invia.",
      v:() => `<div class="sp big"><div class="scr">${scCat()}</div><span class="spill" style="--at:2s">Invia</span></div>`},
     {t:"Si scoprono uno a uno", d:"Nell'ordine di invio: una risposta per disegno.",
      v:() => [0,1,2].map(k => `<div class="scard" style="--d:${k}"><b>${k+1}</b>${scCat(1)}</div>`).join("")},
@@ -3273,7 +3273,7 @@ function mpView(){
               return `<div class="seg">${[1,2,3].map(r => `<button data-mpset="rounds" data-v="${r}" aria-pressed="${M.rounds===r}" class="est">${r} ${r === 1 ? "giro" : "giri"}<small>${Math.max(online, 2) * r} turni</small><small>≈ ${est(r)} min</small>${r===rec?`<small class="rec">consigliato</small>`:""}</button>`).join("")}</div>`; })()}</div>
           </div>
           <details class="rules"><summary class="howsum">Come si gioca</summary><ol>
-            <li>A turno uno di voi indovina. Gli altri vedono la parola e la disegnano sul loro telefono, in silenzio. Niente lettere né numeri.</li>
+            <li>A turno uno di voi indovina. Gli altri vedono la parola e la disegnano sul loro telefono, in silenzio. Niente lettere né numeri, le frecce sì.</li>
             <li>Chi ha finito preme Invia. Chi indovina vede solo il timer.</li>
             <li>Finito il tempo, scopre i disegni uno alla volta, nell'ordine di invio. Da qui non c'è più tempo.</li>
             <li>Chi indovina guarda un disegno e <b>scrive una sola risposta</b>. Giusta: punti e turno finito. Sbagliata: compare una X e arriva il disegno successivo. I disegni già visti non tornano.</li>
