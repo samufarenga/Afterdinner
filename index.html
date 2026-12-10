@@ -437,7 +437,8 @@ html.showcasing,html.showcasing body{overflow:hidden}
 .dwait.big{background:transparent;color:#7a6f8f;font-size:1rem;text-align:center;padding:20px;aspect-ratio:auto}
 .guessview{gap:10px}
 .guessview .row .btn{padding:12px 16px}
-.gstrip{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 8px;margin:0 -2px;scrollbar-width:none;flex:none}
+.gstrip{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:4px 3px 8px;flex:none;overflow:hidden} /* tutti i disegni visibili, 4 per riga, ultima riga centrata */
+.gstrip .gcard{width:calc((100% - 30px)/4);height:auto;aspect-ratio:96/132}
 .gstrip::-webkit-scrollbar{display:none}
 .gcard{flex:none;scroll-snap-align:start;position:relative;width:96px;height:132px;padding:0;border:0;border-radius:14px;background:var(--board);box-shadow:0 0 0 2px var(--night-3);overflow:hidden;cursor:pointer;animation:cardin .45s both cubic-bezier(.2,1.1,.4,1)}
 .gcard img{width:100%;height:100%;object-fit:contain;display:block}
@@ -1781,7 +1782,7 @@ new MutationObserver(list => list.forEach(r => r.addedNodes.forEach(m => {
 ["gesturestart","gesturechange","gestureend"].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), {passive:false}));
 document.addEventListener("touchmove", e => { if(e.touches.length > 1 || (e.scale && e.scale !== 1)) e.preventDefault(); }, {passive:false});
 /* versione dell'app: se online ce n'è una più nuova, lo dico e si aggiorna con un tocco */
-const APP_VERSION = "08.12 · 17:59";
+const APP_VERSION = "10.12 · 22:21";
 /* aggiornamento vero: aggiorna il service worker, svuota le cache e riapre la pagina saltando la cache */
 function hardReload(){
   let gone = false;
