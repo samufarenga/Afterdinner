@@ -90,6 +90,16 @@ h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;line-height:1.05;te
 .opt{border:0;border-radius:10px;min-height:40px;background:transparent;font-weight:500;font-size:.95rem;color:var(--ink)}
 .opt.on{background:var(--card2);box-shadow:0 1px 4px rgba(59,51,45,.15)}
 .opt[disabled]{cursor:default}
+.mode{display:flex;align-items:center;gap:14px;width:100%;min-height:84px;padding:14px 16px;border-radius:20px;border:1px solid var(--line);background:var(--card);text-align:left;color:var(--ink);transition:border-color .2s,box-shadow .2s}
+.mode.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);background:var(--card2)}
+.mode .mi{width:46px;height:46px;border-radius:50%;background:var(--soft);display:grid;place-items:center;flex:none}
+.mode .mi .ic{width:24px;height:24px}
+.mode b{display:block;font:700 1.45rem var(--display);line-height:1.1}
+.mode small{display:block;color:var(--muted);font-size:.86rem;line-height:1.3;margin-top:2px}
+.stepper{display:flex;align-items:center;justify-content:space-between;padding:4px;border-radius:14px;background:var(--soft)}
+.stepper b{font:700 1.8rem var(--display)}
+.stepper .ib{background:var(--card2);border:0;font:500 1.3rem var(--body)}
+.stepper .ib:disabled{opacity:.35}
 .setrow{display:grid;grid-template-columns:64px 1fr;align-items:center;gap:8px}
 
 /* stanza QR */
@@ -276,6 +286,7 @@ const RES = {ok:{t:"Indovinata", p:1, c:"#4F6A45"}, pass:{t:"Passata", p:0, c:"#
 /* ---------- icone ---------- */
 const sv = body => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
 const I = {
+  phones: sv('<rect x="3" y="4.5" width="8" height="15" rx="2"/><rect x="13" y="4.5" width="8" height="15" rx="2"/>'),
   phone: sv('<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>'),
   check: sv('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
   arrow: sv('<path d="M5 12h14M13 6l6 6-6 6"/>'),
@@ -300,7 +311,8 @@ function myPid(){
 }
 const cleanName = n => String(n || "").replace(/\s+/g, " ").trim().slice(0, 14);
 const newCode = () => Array.from({length:4}, () => "ABCDEFGHJKLMNPQRSTUVWXYZ"[Math.floor(Math.random() * 24)]).join("");
-const joinUrl = () => location.origin + location.pathname + "?room=" + NET.code + (USE_LOCAL ? "&local" : "");
+const joinUrl = () => location.origin + location.pathname + "?room=" + NET.code + (G && G.mode === "duo" ? "&m=2" : "") + (USE_LOCAL ? "&local" : "");
+const ROOM_DUO = QS.get("m") === "2";
 function loadScript(src, globalName){
   if(window[globalName]) return Promise.resolve();
   return new Promise((res, rej) => { const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = () => rej(new Error(src)); document.head.appendChild(s); });
@@ -312,7 +324,7 @@ const helpSeen = k => { if(!HELP[k]){ HELP[k] = 1; ls.set("ad.sd.help", HELP); }
 
 /* ---------- stato ---------- */
 let G = null;
-const UI = { scr:"boot", err:"", joined:false, sheet:null, endLocal:0 };
+const UI = { scr:"boot", err:"", joined:false, sheet:null, endLocal:0, mode:ls.get("ad.sd.mode", "duo"), n:ls.get("ad.sd.n", 6) };
 const NET = { role:null, code:null, me:myPid(), name:"", peer:null, conns:new Map(), conn:null, bc:null, status:"idle", seen:{}, lastHost:0, lostAt:0, retryT:null };
 
 /* ---------- audio: lounge morbida ed effetti sintetizzati, stesse impostazioni di AfterDinner ---------- */
@@ -383,6 +395,9 @@ function sndToggle(){ const on = !sndOn(); asSave("sfx", on); if(on && !AS().vol
    PARTITA (sull'host)
    ===================================================================== */
 const P = id => G && G.players.find(p => p.id === id);
+const DUO = () => G && G.mode === "duo";
+/* con 2 telefoni la squadra è il telefono: il suo nome è il nome della squadra */
+const tName = i => DUO() && G.teams[i] && P(G.teams[i].ids[0]) ? P(G.teams[i].ids[0]).name : TEAMS[i].n;
 const amHost = () => NET.role !== "guest";
 const online = p => p.on !== false;
 const isBot = id => typeof id === "string" && id.startsWith("bot-");
@@ -408,7 +423,8 @@ function shuffleTeams(){
   const ds = devs().sort(() => Math.random() - .5).sort((a, b) => devPlayers(b).length - devPlayers(a).length);
   ds.forEach(placeDev);
 }
-function teamsOk(){ return G.players.length >= MIN_PLAYERS && G.teams.every(t => t.ids.length >= 2); }
+function teamsOk(){ return DUO() ? G.teams.every(t => t.ids.length === 1) : G.players.length >= MIN_PLAYERS && G.teams.every(t => t.ids.length >= 2); }
+const full = () => devs().length >= G.n;
 /* niente carte ripetute: si ricordano le parole delle ultime 3 partite (più quella in corso) */
 const PAST_KEY = "ad.sd.past", PAST_GAMES = 3;
 function drawCard(){
@@ -468,7 +484,7 @@ function hostAct(dev, a, v){
   if(G.phase === "lobby" || G.phase === "teams"){
     switch(a){
       case "addname": {
-        const n = cleanName(v); if(!n || G.players.length >= MAX_PLAYERS || G.phase !== "lobby") return;
+        const n = cleanName(v); if(!n || DUO() || G.players.length >= MAX_PLAYERS || G.phase !== "lobby") return;
         const id = dev + "~" + Math.random().toString(36).slice(2, 6);
         G.players.push(newPlayer(id, uniqueName(n, id), dev)); placeDev(dev); commit(); return; }
       case "delname": { const p = P(v); if(!p || p.id === p.dev || (p.dev !== dev && !isHost)) return; G.players = G.players.filter(x => x.id !== v); cleanTeams(); commit(); return; }
@@ -478,7 +494,7 @@ function hostAct(dev, a, v){
       case "move": { const p = P(v); if(!p) return; const ids = devPlayers(p.dev).map(x => x.id), from = teamOf(p.id); G.teams[from].ids = G.teams[from].ids.filter(x => !ids.includes(x)); G.teams[1 - from].ids.push(...ids); commit(); return; }
       case "shuffle": shuffleTeams(); commit(); return;
       case "set": { const [k, x] = String(v).split(":"); if(k === "dur" && DURS.includes(+x)) G.dur = +x; if(k === "rounds" && ROUNDS.includes(+x)) G.rounds = +x; if(k === "lvl" && LVLS.some(l => l[0] === x)) G.lvl = x; ls.set("ad.sd.cfg", {dur:G.dur, rounds:G.rounds, lvl:G.lvl}); commit(); return; }
-      case "to-teams": if(G.players.length >= MIN_PLAYERS){ G.phase = "teams"; commit(); } return;
+      case "to-teams": if(full()){ G.phase = "teams"; commit(); } return;
       case "to-lobby": G.phase = "lobby"; commit(); return;
       case "start": if(teamsOk()) startIntro(false); return;
     }
@@ -534,8 +550,8 @@ setInterval(() => {
 const BOT_NAMES = ["Bot Pino", "Bot Gina", "Bot Rocco", "Bot Lia", "Bot Ugo", "Bot Bea", "Bot Teo", "Bot Ada", "Bot Ezio", "Bot Noa", "Bot Ivo"];
 const BOT = {};
 function botAdd(){
-  if(!G || G.phase !== "lobby" || G.players.length >= MAX_PLAYERS) return;
-  const name = BOT_NAMES.find(n => !G.players.some(p => p.name === n)) || "Bot";
+  if(!G || G.phase !== "lobby" || full()) return;
+  const name = DUO() ? TEAMS.map(t => t.n).find(n => !G.players.some(p => p.name === n)) || "Bot" : BOT_NAMES.find(n => !G.players.some(p => p.name === n)) || "Bot";
   const id = "bot-" + Math.random().toString(36).slice(2, 7);
   G.players.push(newPlayer(id, name)); placeDev(id); commit();
 }
@@ -596,12 +612,12 @@ function hostReceive(pid, msg){
   if(msg.t === "hb"){ if(setDevOn(pid, true)) commit(); return; }
   switch(msg.t){
     case "hello": {
-      const name = cleanName(msg.name) || "Ospite";
+      const name = cleanName(msg.name) || (DUO() ? TEAMS[1].n : "Ospite");
       if(!p){
         const ghost = G.players.find(x => x.id === x.dev && x.on === false && x.name.toLowerCase() === name.toLowerCase());
         if(ghost){ swapDev(ghost.dev, pid); setDevOn(pid, true); }
         else {
-          if(G.phase !== "lobby" || G.players.length >= MAX_PLAYERS){ NET.sendTo(pid, {t:"full"}); return; }
+          if(G.phase !== "lobby" || full()){ NET.sendTo(pid, {t:"full"}); return; }
           G.players.push(newPlayer(pid, uniqueName(name, pid))); placeDev(pid); toast(`${esc(uniqueName(name, pid))} è entrato`); sfx("join");
         }
       } else { setDevOn(pid, true); if(G.phase === "lobby") p.name = uniqueName(name, pid); }
@@ -737,7 +753,7 @@ function topbar(){
 }
 function scoreBar(){
   const T = G.turn;
-  return `<div class="score">${G.teams.map((t, i) => `<div class="tm ${T && T.team === i ? "on" : ""}" data-team="${i}" style="--c:${TEAMS[i].c}"><i></i><span>${TEAMS[i].n}</span><b>${t.pts}</b></div>`).join("")}</div>`;
+  return `<div class="score">${G.teams.map((t, i) => `<div class="tm ${T && T.team === i ? "on" : ""}" data-team="${i}" style="--c:${TEAMS[i].c}"><i></i><span>${esc(tName(i))}</span><b>${t.pts}</b></div>`).join("")}</div>`;
 }
 const chip = (p, cls, x) => `<span class="wt ${cls || ""}">${esc(p.name)}${x ? `<button class="x" data-a="delname" data-v="${esc(p.id)}" aria-label="Togli ${esc(p.name)}">×</button>` : ""}</span>`;
 function phoneChips(){
@@ -745,13 +761,14 @@ function phoneChips(){
     return `<span class="wt ${on ? "" : "off"}">${I.phone}${ps.map(p => `${esc(p.name)}${p.id !== p.dev && (amHost() || d === NET.me) && G.phase === "lobby" ? `<button class="x" data-a="delname" data-v="${esc(p.id)}" aria-label="Togli ${esc(p.name)}">×</button>` : ""}`).join(" + ")}</span>`; }).join("")}</div>`;
 }
 function addRow(){
+  return ""; // più persone su un telefono = modalità due telefoni, con i nomi delle squadre
   if(G.phase !== "lobby" || G.players.length >= MAX_PLAYERS) return "";
   return UI.adding ? `<div class="addrow"><input class="field" id="addn" maxlength="14" placeholder="Nome di chi gioca con te" autocomplete="off" enterkeyhint="done"><button class="btn" data-a="addname">Aggiungi</button></div>`
     : `<p class="hint">Più persone su questo telefono? <button class="link" data-a="addopen">+ Un altro nome</button></p>`;
 }
 function teamsHTML(edit){
-  return `<div class="teams">${G.teams.map((t, i) => `<div class="teamcol" style="--c:${TEAMS[i].c}"><span class="bar"></span><b>${TEAMS[i].n}</b>
-    ${t.ids.map(id => { const p = P(id); if(!p) return ""; const shared = devPlayers(p.dev).length > 1;
+  return `<div class="teams">${G.teams.map((t, i) => `<div class="teamcol" style="--c:${TEAMS[i].c}"><span class="bar"></span><b>${esc(tName(i))}</b>
+    ${DUO() ? `<span class="pl">${I.phone}<span>un telefono</span></span>` : t.ids.map(id => { const p = P(id); if(!p) return ""; const shared = devPlayers(p.dev).length > 1;
       return edit ? `<button class="pl mv ${online(p) ? "" : "off"}" data-a="move" data-v="${esc(id)}">${shared ? I.phone : ""}<span>${esc(p.name)}</span></button>` : `<span class="pl ${online(p) ? "" : "off"}">${shared ? I.phone : ""}<span>${esc(p.name)}</span></span>`; }).join("") || `<span class="hint">…</span>`}</div>`).join("")}</div>`;
 }
 const estMin = () => Math.round(G.rounds * 2 * (G.dur + 45) / 60);
@@ -760,32 +777,45 @@ const VIEWS = {
   boot: () => `<div class="screen"></div>`,
   opening: () => `<div class="screen center"><div class="in">${LOGO}</div><h2 class="in" style="--d:1">Apro la stanza${WD}</h2></div>`,
   error: () => `<div class="screen center"><div class="grow"></div><div class="in">${LOGO}</div><h2 class="in">Qualcosa non va</h2><p class="lead">${esc(UI.err || "")}</p><div class="grow"></div>
-    <div class="row eq"><button class="btn ghost" data-a="exit">Esci</button><button class="btn" data-a="newroom">Riprova</button></div></div>`,
+    <div class="row eq"><button class="btn ghost" data-a="exit">Esci</button><button class="btn" data-a="open">Riprova</button></div></div>`,
   resume: () => { const s = ls.get(SAVE_KEY, null), g = s && s.G;
     return `<div class="screen center"><div class="grow"></div><div class="in">${LOGO}</div>
     <h2 class="in big" style="--d:1">C'è una partita in corso</h2>
     <p class="lead in" style="--d:2">${g ? `${g.players.length} giocatori${g.phase === "play" ? `, turno ${Math.min(g.i + 1, g.rounds * 2)} di ${g.rounds * 2}` : ""}.` : ""}</p>
     <div class="grow"></div>
     <div class="row eq in" style="--d:3"><button class="btn ghost" data-a="newgame">Nuova</button><button class="btn" data-a="resume">Riprendi</button></div></div>`; },
-  lobby: () => { const n = G.players.length, me = P(NET.me), ok = n >= MIN_PLAYERS && devs().length >= 2;
+  setup: () => { const duo = UI.mode === "duo";
+    return `<div class="screen">
+    <div class="in" style="text-align:center;margin-top:6px">${LOGO}<span class="eyebrow" style="display:block;margin-top:14px">Senza dire</span><h1 class="big" style="margin-top:4px">Come giochiamo?</h1></div>
+    <div class="grow"></div>
+    <div class="in" style="--d:1;display:flex;flex-direction:column;gap:10px">
+      <button class="mode ${duo ? "on" : ""}" data-a="mode" data-v="duo"><span class="mi">${I.phones}</span><span><b>Due telefoni</b><small>Uno per squadra, ve lo passate in squadra. Basta il nome delle squadre.</small></span></button>
+      <button class="mode ${duo ? "" : "on"}" data-a="mode" data-v="all"><span class="mi">${I.phone}</span><span><b>Un telefono a testa</b><small>Ognuno entra col suo nome, le squadre le fa l'app.</small></span></button>
+    </div>
+    ${duo ? "" : `<div class="in setrow" style="--d:2"><span class="lbl">Telefoni</span><div class="stepper"><button class="ib" data-a="nminus" aria-label="Meno" ${UI.n <= MIN_PLAYERS ? "disabled" : ""}>−</button><b>${UI.n}</b><button class="ib" data-a="nplus" aria-label="Più" ${UI.n >= MAX_PLAYERS ? "disabled" : ""}>+</button></div></div>`}
+    <p class="hint in" style="--d:3">${duo ? "Il QR aspetta il telefono dell'altra squadra." : `Il QR aspetta ${UI.n} telefoni, da 4 a 12.`}</p>
+    <div class="grow"></div>
+    <div class="row"><button class="btn ghost" data-a="exit">Esci</button><button class="btn" data-a="open">Apri la stanza ${I.arrow}</button></div>
+  </div>`; },
+  lobby: () => { const me = P(NET.me), duo = DUO(), have = devs().length, ok = full();
     return `<div class="screen">
     ${topbar()}
-    <div class="in" style="text-align:center"><span class="eyebrow">Senza dire · a squadre</span><h1 class="big" style="margin-top:4px">Inquadrate il QR</h1></div>
+    <div class="in" style="text-align:center"><span class="eyebrow">${duo ? "Due telefoni · uno per squadra" : `${G.n} telefoni · uno a testa`}</span><h1 class="big" style="margin-top:4px">Inquadrate il QR</h1></div>
     <div class="qr in" style="--d:1" id="qrbox"></div>
     <div class="row sm in" style="--d:2"><button class="btn ghost" data-a="copy">Copia link</button><span class="code">${NET.code}</span><button class="btn ghost" data-a="share">Condividi</button></div>
-    <div class="in" style="--d:3"><input class="field" id="hname" aria-label="Il tuo nome" value="${esc(me.name)}" maxlength="14" placeholder="Il tuo nome" autocomplete="off"></div>
-    <div class="in" style="--d:4;display:flex;flex-direction:column;gap:8px">${phoneChips()}${addRow()}
-      <p class="hint">Prove: <button class="link" data-a="bot-add" ${n >= MAX_PLAYERS ? "disabled" : ""}>+ Bot</button>${G.players.some(p => isBot(p.dev)) ? ` · <button class="link" data-a="bot-del">Togli i bot</button>` : ""}</p></div>
+    <div class="in" style="--d:3"><input class="field" id="hname" aria-label="${duo ? "Il nome della vostra squadra" : "Il tuo nome"}" value="${esc(me.name)}" maxlength="14" placeholder="${duo ? "Il nome della vostra squadra" : "Il tuo nome"}" autocomplete="off"></div>
+    <div class="in" style="--d:4;display:flex;flex-direction:column;gap:8px">${phoneChips()}
+      <p class="hint">Prove: <button class="link" data-a="bot-add" ${ok ? "disabled" : ""}>+ Bot</button>${G.players.some(p => isBot(p.dev)) ? ` · <button class="link" data-a="bot-del">Togli i bot</button>` : ""}</p></div>
     <div class="grow"></div>
-    <p class="hint">${ok ? `${n} giocatori su ${devs().length} telefoni. Ci siete tutti?` : n < MIN_PLAYERS ? `Servono almeno ${MIN_PLAYERS} giocatori: ${MIN_PLAYERS - n === 1 ? "ne manca 1" : `ne mancano ${MIN_PLAYERS - n}`}.` : "Servono almeno 2 telefoni, uno per squadra."}</p>
-    <div class="row"><button class="btn ghost" data-a="lobby-back">Indietro</button><button class="btn" data-a="to-teams" ${ok ? "" : "disabled"}>Le squadre ${I.arrow}</button></div>
+    <p class="hint">${ok ? (duo ? "Ci sono tutte e due le squadre!" : "Ci siete tutti!") : duo ? "Aspettiamo il telefono dell'altra squadra." : `Aspettiamo ${G.n - have === 1 ? "ancora 1 telefono" : `ancora ${G.n - have} telefoni`}.`}</p>
+    <div class="row"><button class="btn ghost" data-a="lobby-back">Indietro</button><button class="btn" data-a="to-teams" ${ok ? "" : "disabled"}>${duo ? "Avanti" : "Le squadre"} ${I.arrow}</button></div>
   </div>`; },
   join: () => `<div class="screen center">
     <div class="in" style="margin-top:8px">${LOGO}</div>
     <div class="grow"></div>
     <div class="in" style="--d:1"><span class="eyebrow">Stai entrando in un fantastico mondo…</span><h1 class="big" style="margin-top:8px">Senza dire</h1></div>
-    <p class="lead in" style="--d:2">Fai indovinare la parola alla tua squadra senza dire le cinque vietate.</p>
-    <input class="field in" style="--d:3;text-align:center" id="jname" value="${esc(rawName())}" maxlength="14" placeholder="Come ti chiami?" autocomplete="off" enterkeyhint="go">
+    <p class="lead in" style="--d:2">${ROOM_DUO ? "Questo è il telefono della tua squadra: dategli un nome." : "Fai indovinare la parola alla tua squadra senza dire le cinque vietate."}</p>
+    <input class="field in" style="--d:3;text-align:center" id="jname" value="${ROOM_DUO ? "" : esc(rawName())}" maxlength="14" placeholder="${ROOM_DUO ? "Il nome della vostra squadra" : "Come ti chiami?"}" autocomplete="off" enterkeyhint="go">
     <div class="grow"></div>
     <button class="btn in" style="--d:4" data-a="join">Entro ${I.arrow}</button>
   </div>`,
@@ -798,24 +828,24 @@ const VIEWS = {
   wait: () => `<div class="screen">
     ${topbar()}<div class="grow"></div>
     ${mas("attesa", 100, true)}
-    <div class="in" style="--d:1;text-align:center"><span class="eyebrow">Senza dire · a squadre</span><h1 class="big" style="margin-top:4px">Sei dentro, ${nm(NET.me)}</h1></div>
-    <p class="hint in" style="--d:2">Aspettiamo che ${nm(G.host)} faccia le squadre${WD}</p>
-    <div class="in" style="--d:3;display:flex;flex-direction:column;gap:8px">${phoneChips()}${addRow()}</div>
+    <div class="in" style="--d:1;text-align:center"><span class="eyebrow">Senza dire · a squadre</span><h1 class="big" style="margin-top:4px">${DUO() ? `Squadra ${nm(NET.me)}, ci siete` : `Sei dentro, ${nm(NET.me)}`}</h1></div>
+    <p class="hint in" style="--d:2">Aspettiamo che ${DUO() ? "l'altra squadra dia il via" : `${nm(G.host)} faccia le squadre`}${WD}</p>
+    <div class="in" style="--d:3">${phoneChips()}</div>
     <div class="grow"></div></div>`,
   teams: () => { const h = amHost(), ok = teamsOk();
     const seg = (k, list) => `<div class="seg">${list.map(([v, l]) => `<button class="opt ${String(G[k]) === String(v) ? "on" : ""}" ${h ? `data-a="set" data-v="${k}:${v}"` : "disabled"}>${l}</button>`).join("")}</div>`;
     return `<div class="screen">
     ${topbar()}
-    <div class="in" style="text-align:center"><span class="eyebrow">${G.players.length} giocatori · ${devs().length} telefoni</span><h1 class="big" style="margin-top:4px">Le squadre</h1></div>
-    <div class="in" style="--d:1">${teamsHTML(h)}</div>
-    <p class="hint in" style="--d:2">${h ? "Tocca un nome per cambiarlo di squadra. Chi divide un telefono resta insieme." : "Chi divide un telefono resta nella stessa squadra."}</p>
+    <div class="in" style="text-align:center"><span class="eyebrow">${DUO() ? "Due telefoni · uno per squadra" : `${G.players.length} giocatori · ${devs().length} telefoni`}</span><h1 class="big" style="margin-top:4px">Le squadre</h1></div>
+    <div class="in" style="--d:1">${teamsHTML(h && !DUO())}</div>
+    <p class="hint in" style="--d:2">${DUO() ? "Ogni squadra gioca col suo telefono: chi parla lo tiene in mano." : h ? "Tocca un nome per cambiarlo di squadra." : "Le squadre le fa l'host."}</p>
     <div class="in" style="--d:3;display:flex;flex-direction:column;gap:8px">
       <div class="setrow"><span class="lbl">Turno</span>${seg("dur", DURS.map(d => [d, d + " s"]))}</div>
       <div class="setrow"><span class="lbl">Giri</span>${seg("rounds", ROUNDS.map(r => [r, String(r)]))}</div>
       <div class="setrow"><span class="lbl">Parole</span>${seg("lvl", LVLS)}</div></div>
     <p class="hint in" style="--d:4">Durata stimata: circa ${estMin()} minuti${ok ? "" : ". Servono almeno 2 giocatori per squadra."}</p>
     <div class="grow"></div>
-    ${h ? `<div class="row"><button class="btn ghost" data-a="shuffle">Mescola</button><button class="btn" data-a="start" ${ok ? "" : "disabled"}>Si comincia ${I.arrow}</button></div><button class="link" data-a="to-lobby" style="align-self:center">Torna al QR</button>`
+    ${h ? `<div class="row">${DUO() ? `<button class="btn ghost" data-a="to-lobby">Indietro</button>` : `<button class="btn ghost" data-a="shuffle">Mescola</button>`}<button class="btn" data-a="start" ${ok ? "" : "disabled"}>Si comincia ${I.arrow}</button></div>${DUO() ? "" : `<button class="link" data-a="to-lobby" style="align-self:center">Torna al QR</button>`}`
       : `<p class="hint">Aspettiamo che ${nm(G.host)} dia il via${WD}</p>`}
   </div>`; },
   intro: () => introView(),
@@ -832,7 +862,7 @@ function role(){
 const leftMs = () => { const T = G.turn; if(T.ph !== "go") return T.left; return Math.max(0, amHost() ? T.endAt - Date.now() : UI.endLocal - Date.now()); };
 function timerHTML(){
   const T = G.turn, s = Math.ceil(leftMs() / 1000), pct = leftMs() / (turnDur() * 1000) * 100, pts = T.log.reduce((a, l) => a + RES[l.r].p, 0);
-  return `<div class="timer" style="--tc:${TEAMS[T.team].t}"><span class="tt">${TEAMS[T.team].n} · ${pts > 0 ? "+" : ""}${pts}</span><div class="tb"><i id="tbar" class="${s <= 10 ? "hot" : ""}" style="width:${pct}%"></i></div><span class="tn" id="tleft">${s}</span></div>`;
+  return `<div class="timer" style="--tc:${TEAMS[T.team].t}"><span class="tt">${esc(tName(T.team))} · ${pts > 0 ? "+" : ""}${pts}</span><div class="tb"><i id="tbar" class="${s <= 10 ? "hot" : ""}" style="width:${pct}%"></i></div><span class="tn" id="tleft">${s}</span></div>`;
 }
 function playBody(){
   const T = G.turn, r = role(), sp = P(T.speaker), spName = sp ? esc(sp.name) : "?", team = TEAMS[T.team], other = TEAMS[1 - T.team];
@@ -840,14 +870,14 @@ function playBody(){
   const mateTxt = mates.length > 1 ? mates.slice(0, -1).join(", ") + " e " + mates[mates.length - 1] : mates[0] || "";
   if(T.ph === "pass"){
     const shared = sp && devPlayers(sp.dev).length > 1, spOff = sp && !devOn(sp.dev);
-    return `<div class="in" style="--d:1;text-align:center"><span class="eyebrow" style="color:${team.t}">${team.n}${G.tb && G.i >= G.rounds * 2 ? " · spareggio" : ""}</span><h1 class="big" style="margin-top:4px">Tocca a ${spName}</h1></div>
+    return `<div class="in" style="--d:1;text-align:center"><span class="eyebrow" style="color:${team.t}">${esc(tName(T.team))}${G.tb && G.i >= G.rounds * 2 ? " · spareggio" : ""}</span><h1 class="big" style="margin-top:4px">${DUO() ? `Tocca a ${spName}` : `Tocca a ${spName}`}</h1></div>
       <div class="grow"></div>
       <div class="ring in" style="--d:2"><b>${turnDur()}</b><small>secondi</small></div>
       <div class="grow"></div>
-      <div class="who in" style="--d:3"><span><b>${spName}</b> descrive la parola.</span><span>Indovinano ${mateTxt}.</span><span>${other.n} guarda la carta: chi vede un fallo tocca il vigile.</span></div>
+      <div class="who in" style="--d:3">${DUO() ? `<span>Chi parla prende il telefono e descrive.</span><span>Gli altri di ${spName} indovinano.</span>` : `<span><b>${spName}</b> descrive la parola.</span><span>Indovinano ${mateTxt}.</span>`}<span>${esc(tName(1 - T.team))} guarda la carta: chi vede un fallo tocca il vigile.</span></div>
       <div class="lola" aria-hidden="true"></div>
-      ${r === "speaker" ? `<button class="btn in" style="--d:4" data-a="go">${shared ? `${spName}, prendi il telefono: via!` : "Sono pronto, via!"}</button>`
-        : `<p class="hint">Parte quando ${spName} è pronto${WD}</p>${amHost() && (spOff || isBot(sp && sp.dev)) ? "" : ""}${amHost() && spOff ? `<button class="btn ghost" data-a="go">Parti lo stesso</button>` : ""}`}`;
+      ${r === "speaker" ? `<button class="btn in" style="--d:4" data-a="go">${DUO() ? "Chi parla ha il telefono: via!" : "Sono pronto, via!"}</button>`
+        : `<p class="hint">Parte quando ${DUO() ? `${spName} è pronta` : `${spName} è pronto`}${WD}</p>${amHost() && (spOff || isBot(sp && sp.dev)) ? "" : ""}${amHost() && spOff ? `<button class="btn ghost" data-a="go">Parti lo stesso</button>` : ""}`}`;
   }
   if(T.ph === "recap") return recapBody();
   const stop = T.ph === "stop";
@@ -878,7 +908,7 @@ function playBody(){
 function recapBody(){
   const T = G.turn, pts = T.log.reduce((a, l) => a + RES[l.r].p, 0), sp = P(T.speaker), canFix = amHost() || (sp && sp.dev === NET.me);
   const last = G.i + 1 >= totalTurns() && !(G.teams[0].pts + (T.team === 0 ? pts : 0) === G.teams[1].pts + (T.team === 1 ? pts : 0) && (G.tb || 0) < 2);
-  return `<div class="in" style="text-align:center"><span class="eyebrow" style="color:${TEAMS[T.team].t}">Tempo! · ${TEAMS[T.team].n}</span><h1 class="big" style="margin-top:4px">${pts > 0 ? "+" : pts < 0 ? "−" : ""}${Math.abs(pts)} ${Math.abs(pts) === 1 ? "punto" : "punti"}</h1></div>
+  return `<div class="in" style="text-align:center"><span class="eyebrow" style="color:${TEAMS[T.team].t}">Tempo! · ${esc(tName(T.team))}</span><h1 class="big" style="margin-top:4px">${pts > 0 ? "+" : pts < 0 ? "−" : ""}${Math.abs(pts)} ${Math.abs(pts) === 1 ? "punto" : "punti"}</h1></div>
     <div class="grow"></div><div class="log in" style="--d:1">${T.log.map((l, i) => `<${canFix ? `button class="lg fx" data-a="fix" data-v="${i}"` : `span class="lg"`} style="--c:${RES[l.r].c}">${esc(l.w)}<em>${RES[l.r].t}</em></${canFix ? "button" : "span"}>`).join("") || `<p class="hint">Nessuna carta giocata.</p>`}</div>
     ${T.log.length && canFix ? `<p class="hint">Toccato male? Tocca una carta per correggerla.</p>` : ""}
     <div class="grow"></div>
@@ -897,10 +927,10 @@ function endView(){
   const best = st.sort((x, y) => y[1].ok - x[1].ok)[0], fouls = st.slice().sort((x, y) => y[1].foul - x[1].foul)[0];
   const mood = win < 0 ? "wow" : mine >= 0 && mine !== win ? "uffa" : "festa";
   return `<div class="screen">${topbar()}<div class="grow"></div><div class="in" style="text-align:center">${LOGO}</div>
-    <div class="in" style="text-align:center"><span class="eyebrow">Fine partita</span><h1 class="big" style="margin-top:4px">${win < 0 ? "Pareggio" : `Vince ${TEAMS[win].n}`}</h1></div>
+    <div class="in" style="text-align:center"><span class="eyebrow">Fine partita</span><h1 class="big" style="margin-top:4px">${win < 0 ? "Pareggio" : `Vince ${esc(tName(win))}`}</h1></div>
     ${mas(mood, 92)}
-    <div class="vs in" style="--d:2">${[0, 1].map(i => `<div class="side ${win === i ? "win" : ""}" style="--c:${TEAMS[i].c}"><i></i><span>${TEAMS[i].n}</span><b>${G.teams[i].pts}</b><small>${G.teams[i].ids.map(nm).join(", ")}</small></div>`).join("")}</div>
-    <div class="stats in" style="--d:3">${best && best[1].ok ? `<div><span>Miglior parlatore</span><b>${nm(best[0])} · ${best[1].ok} ${best[1].ok === 1 ? "parola" : "parole"}</b></div>` : ""}${fouls && fouls[1].foul ? `<div><span>Più falli</span><b>${nm(fouls[0])} · ${fouls[1].foul}</b></div>` : ""}</div>
+    <div class="vs in" style="--d:2">${[0, 1].map(i => `<div class="side ${win === i ? "win" : ""}" style="--c:${TEAMS[i].c}"><i></i><span>${esc(tName(i))}</span><b>${G.teams[i].pts}</b>${DUO() ? "" : `<small>${G.teams[i].ids.map(nm).join(", ")}</small>`}</div>`).join("")}</div>
+    <div class="stats in" style="--d:3">${DUO() ? "" : `${best && best[1].ok ? `<div><span>Miglior parlatore</span><b>${nm(best[0])} · ${best[1].ok} ${best[1].ok === 1 ? "parola" : "parole"}</b></div>` : ""}${fouls && fouls[1].foul ? `<div><span>Più falli</span><b>${nm(fouls[0])} · ${fouls[1].foul}</b></div>` : ""}`}</div>
     <div class="grow"></div>
     ${amHost() ? `<div class="row in" style="--d:5"><button class="btn ghost" data-a="exit-ask">Esci</button><button class="btn" data-a="again">Rivincita ${I.arrow}</button></div>` : `<p class="hint">Grazie di aver giocato! La rivincita la fa partire ${nm(G.host)}.</p>`}</div>`;
 }
@@ -908,8 +938,8 @@ function endView(){
 /* ---------- come si gioca: 5 s per scena, un tocco va avanti, col dito si scorre ---------- */
 const SCENE_MS = 5000;
 const SCENES = [
-  {t:"Due squadre", d:"Sabbia contro Ardesia. Si gioca un turno a testa.",
-   v:() => `<div class="teams" style="width:100%;max-width:280px">${TEAMS.map(t => `<div class="teamcol" style="--c:${t.c}"><span class="bar"></span><b>${t.n}</b></div>`).join("")}</div>`},
+  {t:"Due squadre", d:"Si gioca un turno a testa: chi parla cambia ogni volta.",
+   v:() => `<div class="teams" style="width:100%;max-width:280px">${TEAMS.map((t, i) => `<div class="teamcol" style="--c:${t.c}"><span class="bar"></span><b>${esc(tName(i))}</b></div>`).join("")}</div>`},
   {t:"Chi parla vede la carta", d:"Fa indovinare la parola ai compagni, che la carta non la vedono.",
    v:() => `<div class="sc-card"><div class="s">SPIAGGIA</div><div class="v"><span>sabbia</span><span>mare</span><span>ombrellone</span><span>estate</span><span>asciugamano</span></div></div>`},
   {t:"Senza dire le cinque", d:"Le parole sotto sono vietate, anche a pezzi o in un'altra lingua. Niente gesti.",
@@ -1024,7 +1054,7 @@ function showSheet(kind){
   let h = "";
   if(kind === "rules") h = `<h2>Senza dire: le regole</h2>
     <ul>
-      <li>Due squadre, <b>Sabbia</b> e <b>Ardesia</b>, da 4 a 12 giocatori. Ognuno col suo telefono o più persone sullo stesso; chi divide un telefono sta nella stessa squadra.</li>
+      <li>Due squadre. Si gioca con <b>due telefoni</b>, uno per squadra (si sceglie solo il nome delle squadre), oppure con <b>un telefono a testa</b>, da 4 a 12.</li>
       <li>A turno uno della squadra è <b>chi parla</b>: vede la parola e le <b>5 vietate</b> e la fa indovinare ai compagni, che la carta non la vedono.</li>
       <li>Vietato dire le 5 parole, anche a pezzi o in un'altra lingua, e vietati gesti e mimi.</li>
       <li>Gli avversari vedono la stessa carta. Chiunque tocca il <b>vigile</b> ferma il tempo: se ne parla e l'host decide (fallo, tutto regolare, cambia carta, annulla l'ultimo tocco, rifai o chiudi il turno).</li>
@@ -1045,7 +1075,7 @@ function showSheet(kind){
 /* ---------- tocchi ---------- */
 function newGame(players){
   const cfg = ls.get("ad.sd.cfg", {});
-  return {phase:"lobby", host:NET.me, players, teams:[{ids:[], pts:0}, {ids:[], pts:0}], dur:DURS.includes(cfg.dur) ? cfg.dur : 60, rounds:ROUNDS.includes(cfg.rounds) ? cfg.rounds : 5, lvl:cfg.lvl || "m", i:0, si:[0, 0], turn:null, stats:{}};
+  return {phase:"lobby", mode:UI.mode, n:UI.mode === "duo" ? 2 : UI.n, host:NET.me, players, teams:[{ids:[], pts:0}, {ids:[], pts:0}], dur:DURS.includes(cfg.dur) ? cfg.dur : 60, rounds:ROUNDS.includes(cfg.rounds) ? cfg.rounds : 5, lvl:cfg.lvl || "m", i:0, si:[0, 0], turn:null, stats:{}};
 }
 function addName(){
   const el = $("#addn"), n = cleanName(el && el.value);
@@ -1063,7 +1093,11 @@ document.addEventListener("click", async e => {
     case "menu": UI.sheet = "menu"; render(); break;
     case "snd": sndToggle(); break;
     case "newroom": await hostRoom(); break;
-    case "lobby-back": closeRoom(); ls.del(SAVE_KEY); location.href = "./"; break;
+    case "mode": UI.mode = v === "duo" ? "duo" : "all"; ls.set("ad.sd.mode", UI.mode); render(); break;
+    case "nminus": UI.n = Math.max(MIN_PLAYERS, UI.n - 1); ls.set("ad.sd.n", UI.n); render(); break;
+    case "nplus": UI.n = Math.min(MAX_PLAYERS, UI.n + 1); ls.set("ad.sd.n", UI.n); render(); break;
+    case "open": await hostRoom(); break;
+    case "lobby-back": closeRoom(); ls.del(SAVE_KEY); G = null; UI.scr = "setup"; render(); break;
     case "bot-add": botAdd(); break;
     case "bot-del": botRemoveAll(); break;
     case "addopen": UI.adding = true; render(); break;
@@ -1076,7 +1110,7 @@ document.addEventListener("click", async e => {
     case "ready": b.disabled = true; sfx("ready"); send("ready"); break;
     case "nx": b.disabled = true; sfx("ready"); send("nx"); break;
     case "ok": case "pass": if(G && G.turn) send(a, G.turn.n); break;
-    case "newgame": ls.del(SAVE_KEY); await hostRoom(); break;
+    case "newgame": ls.del(SAVE_KEY); UI.scr = "setup"; render(); break;
     case "resume": {
       const s = ls.get(SAVE_KEY, null); if(!s){ await hostRoom(); break; }
       G = s.G; NET.code = s.code;
@@ -1087,8 +1121,8 @@ document.addEventListener("click", async e => {
     }
     case "join": {
       const n = cleanName($("#jname")?.value);
-      if(!n){ $("#jname")?.focus(); toast("Scrivi il tuo nome"); break; }
-      storeName(n); NET.name = n; UI.joined = true;
+      if(!n && !ROOM_DUO){ $("#jname")?.focus(); toast("Scrivi il tuo nome"); break; }
+      if(!ROOM_DUO) storeName(n); NET.name = n; UI.joined = true;
       if(NET.toHost && NET.status === "open"){ hello(); render(); } else guestOpen();
       break;
     }
@@ -1101,11 +1135,11 @@ document.addEventListener("click", async e => {
   }
 });
 async function hostRoom(){
-  G = newGame([newPlayer(NET.me, cleanName(rawName()) || "Host")]); placeDev(NET.me);
+  G = newGame([newPlayer(NET.me, UI.mode === "duo" ? TEAMS[0].n : cleanName(rawName()) || "Host")]); placeDev(NET.me);
   if(await openRoom(false)) commit(); else G = null;
 }
 document.addEventListener("input", e => {
-  if(e.target.id === "hname" && G && amHost()){ const p = P(NET.me), v = cleanName(e.target.value); if(v){ p.name = uniqueName(v, NET.me); storeName(v); save(); publish(); } }
+  if(e.target.id === "hname" && G && amHost()){ const p = P(NET.me), v = cleanName(e.target.value); if(v){ p.name = uniqueName(v, NET.me); if(!DUO()) storeName(v); save(); publish(); } }
 });
 document.addEventListener("keydown", e => {
   if(e.key !== "Enter") return;
@@ -1149,7 +1183,7 @@ function adSplash(){
   NET.role = "host";
   const s = ls.get(SAVE_KEY, null);
   if(s && s.G && Date.now() - s.at < SAVE_TTL){ UI.scr = "resume"; render(); }
-  else hostRoom();
+  else { UI.scr = "setup"; render(); }
 })();
 window.addEventListener("pagehide", () => { if(NET.role === "guest" && NET.toHost) NET.toHost({t:"bye"}); });
 </script>
