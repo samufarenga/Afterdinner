@@ -961,7 +961,7 @@ const CATALOG = [
   {id:"coppia", name:"Scarabocchi di coppia", icon:"duo", color:"#ff3d72", ready:true, players:"2", mins:"10-25", phones:"all", desc:"Uno contro uno: disegni in diretta, l'altro indovina contro il tempo."},
   {id:"edil", name:"Edil", icon:"bricks", color:"#2ee6c8", ready:true, players:"1", mins:"5-15", phones:"one", desc:"Sgancia i piani dalla gru e tira su il palazzo più alto, senza farlo crollare."},
   {id:"lampo", name:"Lampo", icon:"bolt", color:"#ffa41b", ready:false, players:"3-10", mins:"20-40", phones:"one", desc:"Mima, descrivi o disegna la parola prima che scada il tempo."},
-  {id:"senzadire", name:"Senza dire", icon:"nosay", color:"#ff3d72", players:"4-12", mins:"20-30", phones:"one", desc:"Fai indovinare la parola senza usare le cinque vietate."},
+  {id:"senzadire", name:"Senza dire", icon:"nosay", color:"#B8916A", ready:true, players:"4-12", mins:"15-30", phones:"all", desc:"A squadre: fai indovinare la parola senza dire le cinque vietate. Il vigile controlla."},
   {id:"intruso", name:"L'Intruso", icon:"mask", color:"#8f63ff", players:"4-10", mins:"10-15", phones:"both", desc:"Tutti conoscono il luogo segreto, tranne uno. Scovalo."},
   {id:"catena", name:"Disegno a catena", icon:"pencil", color:"#14d494", players:"4-10", mins:"15-20", phones:"all", desc:"Frase, disegno, frase: guarda come si deforma il messaggio."},
   {id:"bomba", name:"Bomba", icon:"bomb", color:"#ff7a2e", ready:true, players:"3-12", mins:"10-25", phones:"all", desc:"Una sillaba, una parola detta al volo, un tocco: la bomba passa al prossimo prima che esploda."},
@@ -1509,7 +1509,7 @@ let pressT = null, suppressClick = false;
 function openGame(id){
   document.getElementById("preview")?.remove();
   const g = CATALOG.find(x=>x.id===id), tile = document.querySelector(`.gtile[data-game="${id}"]`);
-  const dest = () => { if(id==="lampo") go("players"); else if(id==="porcellino") location.href = "porcellino.html"; else if(id==="bomba") location.href = "bomba.html"; else if(id==="edil") location.href = "edil.html"; else if(id==="termometro") location.href = "termometro.html"; else if(id==="scarabocchi" || id==="coppia"){ const sv = roomLoad(); sv && (sv.M.game || "scarabocchi") === id ? mpResumeAsk(sv, true) : mpHostStart(id); } };
+  const dest = () => { if(id==="lampo") go("players"); else if(id==="porcellino") location.href = "porcellino.html"; else if(id==="bomba") location.href = "bomba.html"; else if(id==="edil") location.href = "edil.html"; else if(id==="termometro") location.href = "termometro.html"; else if(id==="senzadire") location.href = "senzadire.html"; else if(id==="scarabocchi" || id==="coppia"){ const sv = roomLoad(); sv && (sv.M.game || "scarabocchi") === id ? mpResumeAsk(sv, true) : mpHostStart(id); } };
   if(!tile || matchMedia("(prefers-reduced-motion: reduce)").matches){ dest(); return; }
   const r = tile.getBoundingClientRect();
   const z = document.createElement("div");
@@ -1614,6 +1614,17 @@ const RULES = {
     <h3>Punti</h3><ol>
       <li>A chi esplode in mano prende <b>una bomba</b> e riaccende la prossima. Nessuno viene eliminato.</li>
       <li>Dopo l'ultima bomba <b>chi ha più bombe perde</b>, chi ne ha meno vince.</li>
+    </ol>`,
+  senzadire: () => `<h2>Senza dire: le regole</h2>
+    <p class="hint" style="margin:0">A squadre, da 4 a 12. Ognuno col suo telefono o più persone sullo stesso (chi divide un telefono sta nella stessa squadra).</p>
+    <h3>Il turno</h3><ol>
+      <li><b>Chi parla</b> vede la parola e le <b>5 vietate</b> e la fa indovinare ai compagni, che la carta non la vedono.</li>
+      <li>Vietato dire le 5 parole, anche a pezzi o in un'altra lingua, e vietati gesti e mimi.</li>
+      <li>Gli avversari vedono la carta. Chiunque tocca il <b>vigile</b> ferma il tempo e l'host decide.</li>
+    </ol>
+    <h3>Punti</h3><ol>
+      <li>Indovinata +1, fallo −1, passo 0. Tre passi per turno.</li>
+      <li>Vince chi ha più punti dopo l'ultimo giro. Pareggio: un giro di spareggio da 30 secondi.</li>
     </ol>`,
   termometro: () => `<h2>Termometro: le regole</h2>
     <p class="hint" style="margin:0">In 2 giocate insieme contro il vostro record, in 4 coppia contro coppia. Un telefono che gira o ognuno il suo.</p>

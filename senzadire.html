@@ -1,0 +1,1157 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#EFE8E1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="robots" content="noindex">
+<title>Senza dire · AfterDinner</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<!-- anteprima del link (WhatsApp, Telegram...): logo con i puntini SOPRA la scritta -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AfterDinner">
+<meta property="og:title" content="Senza dire · AfterDinner">
+<meta property="og:description" content="Giochi per la serata con gli amici">
+<meta property="og:image" content="https://samufarenga.github.io/Afterdinner/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="AfterDinner">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Jost:wght@400;500;600&display=swap">
+<style>
+/* Senza dire ha una grafica sua: seria, toni nude e tortora, Cormorant Garamond + Jost */
+:root{
+  --bg:#EFE8E1; --card:#F8F4EF; --card2:#FBF8F4; --soft:#E4DBD2; --line:#DCD1C6; --line2:#CFC3B8;
+  --ink:#3B332D; --ink2:#4E443C; --muted:#6B5F56; --red:#A4543F; --ok:#4F6A45;
+  --sab:#B8916A; --sabt:#86613F; --ard:#5F6B73; --ardt:#4F5A62;
+  --display:"Cormorant Garamond",Georgia,serif; --body:"Jost",system-ui,sans-serif; --g:18px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{font-variant-numeric:lining-nums;margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.45}
+body{overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input{-webkit-user-select:text;user-select:text}
+button{font:inherit;color:inherit;cursor:pointer}
+h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;line-height:1.05;text-wrap:balance}
+[hidden]{display:none!important}
+#app{position:relative;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;max-width:520px;margin:0 auto;
+  padding:calc(env(safe-area-inset-top,0px) + 10px) var(--g) calc(env(safe-area-inset-bottom,0px) + 16px)}
+.screen{flex:1;display:flex;flex-direction:column;gap:14px;min-height:0}
+.center{justify-content:center;text-align:center}
+.grow{flex:1}
+#app[data-fresh="1"] .in{animation:enter .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--d,0)*60ms)}
+@keyframes enter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+/* barra in alto */
+.top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;min-height:44px}
+.brand{font-family:var(--display);font-weight:700;font-size:1.25rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tools{display:flex;justify-content:flex-end;gap:6px}
+.ib{width:40px;height:40px;border-radius:50%;border:1px solid var(--line2);background:transparent;display:grid;place-items:center;font:600 1rem var(--display);color:var(--ink);transition:transform .15s}
+.ib:active{transform:scale(.92)}
+.ib .ic{width:20px;height:20px}
+.round{text-align:center;line-height:1}
+.round b{display:block;font:700 1.35rem var(--display)}
+.round small{font-size:.62rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+
+/* logo: sempre verticale, puntini sopra la scritta */
+.adlogo{display:flex;flex-direction:column;align-items:center;gap:5px;line-height:1;font:700 1.7rem var(--display);color:var(--ink)}
+.adlogo .ldots{display:flex;gap:6px}
+.adlogo .ldots i{width:10px;height:10px;border-radius:50%;display:block}
+.adlogo .ldots i:nth-child(1){background:#ffa41b}.adlogo .ldots i:nth-child(2){background:#ff3d72}.adlogo .ldots i:nth-child(3){background:#14d494}
+.adlogo .lname{white-space:nowrap}
+
+/* testi */
+.eyebrow{font-weight:600;font-size:.74rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.big{font-size:clamp(2rem,10vw,2.7rem)}
+.lead{color:var(--muted);margin:0}
+.hint{color:var(--muted);font-size:.86rem;margin:0;text-align:center}
+.lbl{font-weight:600;font-size:.86rem;color:var(--muted);margin:0}
+
+/* pulsanti */
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:10px 18px;border:0;border-radius:27px;width:100%;
+  font-family:var(--body);font-weight:600;font-size:1.02rem;color:#F8F4EF;background:var(--ink);transition:transform .15s,opacity .2s}
+.btn:active{transform:scale(.97)}
+.btn .ic{width:19px;height:19px}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line2);font-weight:500}
+.btn.red{background:var(--red);color:#FBF8F4}
+.btn.ok{background:var(--ok)}
+.btn[disabled]{opacity:.4;pointer-events:none}
+.row{display:grid;grid-template-columns:1fr 1.4fr;gap:10px}
+.row.eq{grid-template-columns:1fr 1fr}
+.link{background:none;border:0;color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:3px;padding:6px 4px;font-size:.86rem}
+.link:disabled{opacity:.4}
+
+/* scelte */
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:14px;background:var(--soft)}
+.opt{border:0;border-radius:10px;min-height:40px;background:transparent;font-weight:500;font-size:.95rem;color:var(--ink)}
+.opt.on{background:var(--card2);box-shadow:0 1px 4px rgba(59,51,45,.15)}
+.opt[disabled]{cursor:default}
+.setrow{display:grid;grid-template-columns:64px 1fr;align-items:center;gap:8px}
+
+/* stanza QR */
+.qr{width:clamp(120px,calc(100dvh - 560px),220px);width:min(58vw,220px,max(120px,calc(100dvh - 560px)));aspect-ratio:1;margin:0 auto;border-radius:20px;background:#FFFDF9;padding:12px;
+  box-shadow:0 0 0 1px #E4DBD2,0 0 0 7px rgba(255,253,249,.75),0 14px 40px rgba(255,248,236,.95),0 6px 22px rgba(59,51,45,.14);display:grid;place-items:center}
+.qr svg{width:100%;height:100%}
+.row.sm{grid-template-columns:1fr auto 1fr;align-items:center}
+.row.sm .btn{min-height:44px;font-size:.95rem}
+.code{font:700 1.5rem var(--display);letter-spacing:.16em;text-align:center}
+.field{width:100%;min-height:50px;border-radius:14px;border:1px solid var(--line2);padding:0 16px;font:500 1.05rem var(--body);color:var(--ink);background:var(--card);outline:none}
+.field:focus{border-color:var(--ink)}
+.addrow{display:grid;grid-template-columns:1fr auto;gap:8px}
+.addrow .btn{min-height:46px;width:auto;padding:0 16px;font-size:.92rem}
+.addrow .field{min-height:46px}
+.waits{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.wt{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:16px;background:var(--card);border:1px solid var(--line);font-size:.88rem;max-width:100%}
+.wt .ic{width:13px;height:13px;color:var(--muted)}
+.wt.ok{border-color:var(--ink)}
+.wt.off{opacity:.45;text-decoration:line-through}
+.wt .x{border:0;background:none;padding:0 0 0 2px;color:var(--muted);font-size:1rem;line-height:1}
+.wdots{display:inline-flex;gap:5px;margin-left:8px;vertical-align:middle}
+.wdots i{width:8px;height:8px;border-radius:50%;display:block;animation:wdot 1.2s ease-in-out infinite}
+.wdots i:nth-child(1){background:#ffa41b}.wdots i:nth-child(2){background:#ff3d72;animation-delay:.12s}.wdots i:nth-child(3){background:#14d494;animation-delay:.24s}
+@keyframes wdot{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-7px)}}
+
+/* squadre */
+.teams{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.teamcol{border-radius:18px;padding:12px 10px;background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column;gap:6px;align-items:center;min-width:0}
+.teamcol .bar{width:30px;height:5px;border-radius:3px;background:var(--c)}
+.teamcol b{font:700 1.5rem var(--display);line-height:1}
+.teamcol .pl{display:flex;align-items:center;justify-content:center;gap:5px;width:100%;border:0;background:none;padding:3px 4px;border-radius:8px;font-size:.98rem;min-width:0}
+.teamcol .pl span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.teamcol .pl .ic{width:12px;height:12px;color:var(--muted);flex:none}
+.teamcol .pl.mv:active{background:var(--soft)}
+.teamcol .pl.off{opacity:.45}
+
+/* punteggio in gioco */
+.score{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tm{display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:14px;background:var(--card);border:1px solid var(--line);min-width:0}
+.tm.on{border-color:var(--c);box-shadow:inset 0 0 0 1px var(--c)}
+.tm i{width:8px;height:22px;border-radius:3px;background:var(--c);flex:none}
+.tm span{flex:1;font:700 1.15rem var(--display);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tm b{font:700 1.5rem var(--display)}
+.tm.bump b{animation:bump .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes bump{30%{transform:scale(1.35)}}
+
+/* tempo */
+.timer{display:flex;align-items:center;gap:12px}
+.timer .tt{font-size:.9rem;font-weight:600;color:var(--tc);white-space:nowrap}
+.timer .tb{flex:1;height:6px;border-radius:3px;background:#DED4CA;overflow:hidden}
+.timer .tb i{display:block;height:100%;background:var(--ink);transition:width .25s linear}
+.timer .tb i.hot{background:var(--red)}
+.timer .tn{font:700 1.7rem var(--display);width:44px;text-align:right}
+
+/* la carta */
+.card{flex:1;display:flex;flex-direction:column;border-radius:22px;background:var(--card2);border:1px solid var(--line);box-shadow:0 8px 28px rgba(59,51,45,.08);overflow:hidden;min-height:0}
+.card .slot{padding:20px 14px 18px;display:flex;flex-direction:column;align-items:center;gap:6px;background:#E9E0D6;border-bottom:1px solid var(--line)}
+.card .slot small,.card .ban small{font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.card .word{font:700 clamp(2.1rem,11vw,3.1rem) var(--display);line-height:1;text-align:center;overflow-wrap:anywhere}
+.card .ban{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(4px,1.2dvh,10px);padding:12px}
+.card .ban small{color:var(--red)}
+.card .ban span{font-size:clamp(1.1rem,5.4vw,1.35rem);color:var(--ink2)}
+#app[data-deal="1"] .card{animation:deal .45s cubic-bezier(.2,1.1,.3,1) both}
+@keyframes deal{from{transform:translateX(30px);opacity:0}to{transform:none;opacity:1}}
+.blind{flex:1;border-radius:22px;border:1px dashed var(--line2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:18px;text-align:center}
+.blind h2{font-size:2.1rem}
+.blind b{font:700 4.2rem var(--display);line-height:1}
+
+/* comandi: Passo · vigile · Indovinata */
+.ctrl{display:grid;grid-template-columns:1fr 66px 1fr;align-items:center;gap:10px}
+.ctrl .btn{min-height:60px;border-radius:30px}
+.vig{width:66px;height:66px;border-radius:50%;border:2px solid var(--ink);background:var(--card2);color:var(--ink);display:grid;place-items:center;padding:0;transition:transform .15s}
+.vig:active{transform:scale(.9)}
+.vig svg{width:36px;height:36px}
+.viglbl{font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);text-align:center;margin-top:-6px}
+.stop{flex:1;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;min-height:0}
+.stop .vbadge{width:62px;height:62px;border-radius:50%;background:var(--ink);color:#F8F4EF;display:grid;place-items:center}
+.stop .vbadge svg{width:34px;height:34px}
+.hcmd{width:100%;display:flex;flex-direction:column;gap:7px}
+.hcmd .btn{min-height:50px}
+.hcmd .g2{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.hcmd .g2 .btn{min-height:46px;font-size:.92rem}
+
+/* turno: chi parla */
+.ring{width:min(170px,26dvh);aspect-ratio:1;border-radius:50%;border:1px solid var(--line2);display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0 auto}
+.ring b{font:700 clamp(3.2rem,9dvh,4.4rem) var(--display);line-height:1}
+.ring small{font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.who{display:flex;flex-direction:column;gap:4px;text-align:center;font-size:1rem}
+.lola{width:22px;height:22px;border-radius:50%;background:#ff3d72;margin:0 auto}
+
+/* riepilogo */
+.log{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;align-content:flex-start}
+.lg{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border-radius:14px;border:1px solid var(--line);background:var(--card);font:700 1.1rem var(--display);color:var(--ink)}
+.lg em{font:600 .78rem var(--body);font-style:normal;color:var(--c)}
+.lg.fx{cursor:pointer}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.vs .side{display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 8px;border-radius:20px;background:var(--card);border:1px solid var(--line)}
+.vs .side.win{border-color:var(--c);box-shadow:inset 0 0 0 1px var(--c)}
+.vs .side i{width:30px;height:5px;border-radius:3px;background:var(--c)}
+.vs .side span{font:700 1.4rem var(--display)}
+.vs .side b{font:700 3.6rem var(--display);line-height:1}
+.vs .side small{font-size:.82rem;color:var(--muted);text-align:center}
+.stats{display:flex;flex-direction:column;gap:6px}
+.stats div{display:flex;justify-content:space-between;gap:10px;padding:10px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:.95rem}
+.stats span{color:var(--muted)}
+.wready{display:flex;align-items:center;justify-content:center;gap:10px;min-height:54px;border-radius:27px;border:1px solid var(--line);color:var(--muted);font-size:.95rem}
+.mbox{margin:0 auto;flex:none}
+.mbox.still *{animation:none!important}
+.mbox svg{display:block;width:100%;height:auto;overflow:visible}
+
+/* avvisi piccoli, mai sopra i tasti */
+#fx{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 58px);transform:translateX(-50%);padding:6px 14px;border-radius:99px;background:rgba(59,51,45,.9);color:#F8F4EF;font:500 .82rem var(--body);animation:toast 2.2s ease forwards;white-space:nowrap}
+@keyframes toast{0%{opacity:0;transform:translate(-50%,-8px)}12%,80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
+.netpill{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 4px);transform:translateX(-50%);z-index:30;padding:2px 10px;border-radius:99px;font:500 .7rem var(--body);background:rgba(59,51,45,.85);color:#F8F4EF}
+.confetti{position:fixed;top:-30px;width:9px;height:13px;border-radius:2px;animation:fall var(--t,3s) linear forwards;animation-delay:var(--dl,0s)}
+@keyframes fall{to{transform:translate(var(--x,0),110vh) rotate(var(--r,360deg))}}
+
+/* fogli */
+.sheetbg{position:fixed;inset:0;z-index:40;background:rgba(40,32,26,.45);display:flex;align-items:flex-end;justify-content:center;animation:fade .25s both}
+@keyframes fade{from{opacity:0}}
+.sheet{width:100%;max-width:520px;max-height:86vh;overflow:auto;border-radius:26px 26px 0 0;padding:22px var(--g) calc(env(safe-area-inset-bottom,0px) + 20px);background:var(--bg);animation:up .35s cubic-bezier(.2,.9,.2,1) both;display:flex;flex-direction:column;gap:10px}
+@keyframes up{from{transform:translateY(100%)}}
+.sheet h2{font-size:1.9rem}
+.sheet p,.sheet li{color:var(--ink2);font-size:.95rem}
+.sheet ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.ic{width:1.15em;height:1.15em;vertical-align:-.22em;display:inline-block;flex:none;overflow:visible}
+
+/* come si gioca: 5 s per scena */
+.howto{text-align:center}.howto h1{font-size:2.2rem}
+.scene{flex:1;max-height:520px;border-radius:24px;padding:16px;background:var(--card);border:1px solid var(--line);text-align:center;cursor:pointer;min-height:280px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;touch-action:pan-y}
+.scene.swap{animation:scIn .4s cubic-bezier(.2,.9,.3,1)}
+.scene.back{animation:scBack .4s cubic-bezier(.2,.9,.3,1)}
+@keyframes scIn{from{opacity:0;transform:translateX(24px)}}
+@keyframes scBack{from{opacity:0;transform:translateX(-24px)}}
+.scene h2{font-size:1.7rem}
+.scene .lead{max-width:30ch}
+.sc-vis{min-height:150px;width:100%;display:flex;align-items:center;justify-content:center}
+.sc-card{width:190px;border-radius:16px;background:var(--card2);border:1px solid var(--line);overflow:hidden}
+.sc-card .s{background:#E9E0D6;padding:10px;font:700 1.6rem var(--display)}
+.sc-card .v{padding:8px;display:flex;flex-direction:column;gap:2px;font-size:.92rem;color:var(--ink2)}
+.sc-card .v s{color:var(--red)}
+.navrow{display:flex;align-items:center;justify-content:center;gap:10px}
+.navrow .ib[disabled]{opacity:.3}
+.dots5{display:flex;justify-content:center;gap:6px}
+.dots5 i{width:8px;height:8px;border-radius:99px;background:var(--line2);transition:all .3s;cursor:pointer}
+.dots5 i.done{background:var(--muted)}
+.dots5 i.on{width:22px;background:var(--ink)}
+@media (max-height:720px){.screen{gap:10px}.big{font-size:1.9rem}.card .slot{padding:12px}.scene{min-height:230px}.ctrl .btn{min-height:54px}.vig{width:58px;height:58px}.ctrl{grid-template-columns:1fr 58px 1fr}}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div id="fx" aria-hidden="true"></div>
+<script src="senzadire-parole.js"></script>
+<script src="mascotte.js"></script>
+<script>
+"use strict";
+/* =====================================================================
+   SENZA DIRE: a squadre, con più telefoni (ognuno il suo, o più persone sullo stesso).
+   Chi parla vede la carta e fa indovinare la parola ai compagni senza dire le 5 vietate.
+   Gli avversari vedono la stessa carta. Chiunque tocca il vigile ferma il tempo e l'host decide.
+   L'host tiene lo stato vero (G) e lo manda agli altri (PeerJS; ?local per provare in più schede).
+   ===================================================================== */
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const QS = new URLSearchParams(location.search);
+const USE_LOCAL = QS.has("local");
+const ROOM = (QS.get("room") || "").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 4);
+const PEER_PREFIX = "afterdinner-sd-v1-";
+const PIN_HASH = "318aee3fed8c9d040d35a7fc1fa776fb31303833aa2de885354ddf3d44d8fb69"; // come in index.html
+const LOCK_ON = !!PIN_HASH && /github\.io$/.test(location.hostname);
+const SAVE_KEY = "ad.sd", SAVE_TTL = 3 * 3600e3;
+const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const app = $("#app");
+
+/* ---------- regole ---------- */
+const TEAMS = [{n:"Sabbia", c:"#B8916A", t:"#86613F"}, {n:"Ardesia", c:"#5F6B73", t:"#4F5A62"}];
+const DURS = [45, 60, 90], ROUNDS = [3, 5, 8], LVLS = [["f","Facili"],["m","Medie"],["t","Toste"]];
+const PASSES = 3, TB_DUR = 30, MIN_PLAYERS = 4, MAX_PLAYERS = 12;
+const RES = {ok:{t:"Indovinata", p:1, c:"#4F6A45"}, pass:{t:"Passata", p:0, c:"#6B5F56"}, foul:{t:"Fallo", p:-1, c:"#A4543F"}};
+
+/* ---------- icone ---------- */
+const sv = body => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
+const I = {
+  phone: sv('<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>'),
+  check: sv('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
+  arrow: sv('<path d="M5 12h14M13 6l6 6-6 6"/>'),
+  more: sv('<circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/>'),
+  swap: sv('<path d="M7 7h11l-3-3M17 17H6l3 3"/>')
+};
+const VIG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 7.5h11"/><path d="M8 7.5l.8-3.2h6.4l.8 3.2"/><circle cx="12" cy="11" r="3"/><path d="M5.5 21c0-3.8 2.9-6.3 6.5-6.3s6.5 2.5 6.5 6.3"/><path d="M12 17.2v2.2"/></svg>`;
+const SPK_ON = sv('<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>');
+const SPK_OFF = sv('<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M16 9.5l5 5M21 9.5l-5 5"/>');
+
+/* ---------- memoria locale ---------- */
+const ls = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} },
+  del(k){ try{ localStorage.removeItem(k); }catch(e){} }
+};
+function rawName(){ try{ return localStorage.getItem("ad.name") || ""; }catch(e){ return ""; } }
+function storeName(n){ try{ localStorage.setItem("ad.name", n); }catch(e){} }
+function myPid(){
+  const mk = () => "u" + Math.random().toString(36).slice(2, 10);
+  try{ const st = USE_LOCAL ? sessionStorage : localStorage; let id = st.getItem("ad.pid"); if(!id){ id = mk(); st.setItem("ad.pid", id); } return id; }catch(e){ return mk(); }
+}
+const cleanName = n => String(n || "").replace(/\s+/g, " ").trim().slice(0, 14);
+const newCode = () => Array.from({length:4}, () => "ABCDEFGHJKLMNPQRSTUVWXYZ"[Math.floor(Math.random() * 24)]).join("");
+const joinUrl = () => location.origin + location.pathname + "?room=" + NET.code + (USE_LOCAL ? "&local" : "");
+function loadScript(src, globalName){
+  if(window[globalName]) return Promise.resolve();
+  return new Promise((res, rej) => { const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = () => rej(new Error(src)); document.head.appendChild(s); });
+}
+/* aiuti solo la prima volta, per telefono */
+const HELP = ls.get("ad.sd.help", {});
+const helpOnce = k => !HELP[k];
+const helpSeen = k => { if(!HELP[k]){ HELP[k] = 1; ls.set("ad.sd.help", HELP); } };
+
+/* ---------- stato ---------- */
+let G = null;
+const UI = { scr:"boot", err:"", joined:false, sheet:null, endLocal:0 };
+const NET = { role:null, code:null, me:myPid(), name:"", peer:null, conns:new Map(), conn:null, bc:null, status:"idle", seen:{}, lastHost:0, lostAt:0, retryT:null };
+
+/* ---------- audio: lounge morbida ed effetti sintetizzati, stesse impostazioni di AfterDinner ---------- */
+const AS = () => { try{ const v = JSON.parse(localStorage.getItem("dopocena.v1") || "null"); return Object.assign({sfx:true, gameMusic:true, volume:70, silentOk:false}, v && v.settings); }catch(e){ return {sfx:true, gameMusic:true, volume:70, silentOk:false}; } };
+function asSave(k, val){ try{ const v = JSON.parse(localStorage.getItem("dopocena.v1") || "null"); if(v && v.settings){ v.settings[k] = val; localStorage.setItem("dopocena.v1", JSON.stringify(v)); } else localStorage.setItem("ad.sd.snd", JSON.stringify({[k]:val})); }catch(e){} }
+const sndOn = () => { const a = AS(); let own = {}; try{ own = JSON.parse(localStorage.getItem("ad.sd.snd") || "{}"); }catch(e){} return (own.sfx ?? a.sfx) !== false && a.volume > 0; };
+let AU = null, auOk = false, musT = null, musStep = 0;
+const vol = () => AS().volume / 100;
+function actx(){ AU = AU || new (window.AudioContext || window.webkitAudioContext)(); if(AU.state !== "running") AU.resume().catch(() => {}); return AU; }
+function auUnlock(){
+  if(auOk) return;
+  try{ if(navigator.audioSession) navigator.audioSession.type = AS().silentOk ? "playback" : "ambient"; }catch(e){}
+  try{ const a = actx(), b = a.createBuffer(1, 1, 22050), src = a.createBufferSource(); src.buffer = b; src.connect(a.destination); src.start(0); auOk = true; }catch(e){}
+  setTimeout(musSync, 50);
+}
+["pointerdown","touchend","keydown"].forEach(ev => document.addEventListener(ev, auUnlock, {passive:true, capture:true}));
+function tone(f, at, dur, o = {}){
+  const a = AU, t = a.currentTime + at, osc = a.createOscillator(), g = a.createGain();
+  osc.type = o.type || "triangle"; osc.frequency.setValueAtTime(f, t); if(o.to) osc.frequency.exponentialRampToValueAtTime(o.to, t + dur);
+  if(o.vib){ const l = a.createOscillator(), lg = a.createGain(); l.frequency.value = o.vib; lg.gain.value = f * .04; l.connect(lg).connect(osc.frequency); l.start(t); l.stop(t + dur + .03); }
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime((o.gain || .14) * vol() + .0001, t + (o.attack || .01)); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  let node = osc; if(o.lp){ const fl = a.createBiquadFilter(); fl.type = "lowpass"; fl.frequency.value = o.lp; osc.connect(fl); node = fl; }
+  node.connect(g).connect(a.destination); osc.start(t); osc.stop(t + dur + .03);
+}
+function noise(at, dur, o = {}){
+  const a = AU, t = a.currentTime + at, n = Math.max(1, Math.floor(a.sampleRate * dur)), buf = a.createBuffer(1, n, a.sampleRate), d = buf.getChannelData(0);
+  for(let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+  const src = a.createBufferSource(), fl = a.createBiquadFilter(), g = a.createGain();
+  src.buffer = buf; fl.type = o.type || "bandpass"; fl.frequency.setValueAtTime(o.from || 800, t); if(o.to) fl.frequency.exponentialRampToValueAtTime(o.to, t + dur); fl.Q.value = o.q || 1;
+  g.gain.setValueAtTime((o.gain || .1) * vol() + .0001, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  src.connect(fl).connect(g).connect(a.destination); src.start(t); src.stop(t + dur);
+}
+const SFX = {
+  tick(){ tone(1500, 0, .035, {type:"square", gain:.03, lp:2600}); },
+  card(){ noise(0, .16, {from:900, to:2600, gain:.06}); },
+  ok(){ tone(880, 0, .12, {type:"sine", gain:.12}); tone(1320, .09, .3, {type:"sine", gain:.11}); },
+  pass(){ noise(0, .3, {from:2400, to:500, gain:.07}); },
+  foul(){ tone(150, 0, .35, {type:"sawtooth", gain:.08, lp:600}); tone(110, .05, .4, {type:"sine", gain:.12}); },
+  whistle(){ tone(2900, 0, .2, {type:"sine", gain:.1, vib:28}); tone(2900, .26, .5, {type:"sine", gain:.11, vib:28}); },
+  gong(){ tone(196, 0, 1.6, {type:"sine", gain:.16}); tone(392, 0, 1.2, {type:"sine", gain:.06}); tone(293.7, .02, 1.4, {type:"sine", gain:.05}); },
+  ready(){ tone(659, 0, .09, {type:"sine", gain:.1}); tone(988, .08, .2, {type:"sine", gain:.1}); },
+  join(){ tone(587, 0, .1, {type:"sine", gain:.11}); tone(880, .09, .18, {type:"sine", gain:.11}); },
+  go(){ [440,554,659,880].forEach((f,i) => tone(f, i*.07, .16, {type:"sine", gain:.1})); },
+  fanfare(){ [[392,0],[494,.14],[587,.28],[784,.42]].forEach(([f,t]) => tone(f, t, .3, {type:"triangle", gain:.08})); [587,740,880].forEach(f => tone(f, .62, 1, {type:"sine", gain:.06})); }
+};
+function sfx(n, v){ if(!sndOn() || !auOk) return; try{ actx(); SFX[n](v); }catch(e){} }
+/* musica: lounge lenta, accordi morbidi in settima e un basso che cammina; volume basso per parlarci sopra */
+const MCH = [[220,261.6,329.6,392],[146.8,220,261.6,349.2],[196,246.9,293.7,349.2],[164.8,246.9,293.7,392]];
+function musTick(){
+  if(!AU || AU.state !== "running") return;
+  const ch = MCH[Math.floor(musStep / 8) % 4], k = musStep % 8, t = .04, v = .022;
+  if(k === 0) ch.forEach((f, i) => tone(f, t + i * .02, 2.1, {type:"sine", gain:v * .9, attack:.25, lp:1400}));
+  if(k % 2 === 0) tone(ch[0] / 2 * (k === 4 ? 1.5 : 1), t, .42, {type:"sine", gain:v * 2});
+  if(k === 3 || k === 7) noise(t, .05, {type:"highpass", from:7000, gain:.008});
+  if(k === 5) tone(ch[3] * 2, t, .5, {type:"sine", gain:v * .5});
+  musStep++;
+}
+function musWants(){ return auOk && sndOn() && AS().gameMusic !== false && document.visibilityState === "visible" && !!G && ["intro","play","end"].includes(G.phase); }
+function musSync(){
+  const want = musWants();
+  if(want && !musT){ try{ actx(); musT = setInterval(musTick, 300); }catch(e){} }
+  else if(!want && musT){ clearInterval(musT); musT = null; }
+}
+document.addEventListener("visibilitychange", () => { musSync(); if(document.visibilityState === "hidden"){ try{ AU && AU.suspend(); }catch(e){} } });
+function sndToggle(){ const on = !sndOn(); asSave("sfx", on); if(on && !AS().volume) asSave("volume", 70); musSync(); if(on) sfx("ready"); render(); }
+
+/* =====================================================================
+   PARTITA (sull'host)
+   ===================================================================== */
+const P = id => G && G.players.find(p => p.id === id);
+const amHost = () => NET.role !== "guest";
+const online = p => p.on !== false;
+const isBot = id => typeof id === "string" && id.startsWith("bot-");
+const teamOf = id => G.teams.findIndex(t => t.ids.includes(id));
+const devs = () => [...new Set(G.players.map(p => p.dev))];
+const devPlayers = d => G.players.filter(p => p.dev === d);
+const devOn = d => devPlayers(d).some(online);
+const devName = d => devPlayers(d).map(p => p.name).join(" + ");
+const myTeam = () => { const p = G.players.find(x => x.dev === NET.me); return p ? teamOf(p.id) : -1; };
+const turnDur = () => G.tb && G.i >= G.rounds * 2 ? TB_DUR : G.dur;
+const totalTurns = () => (G.rounds + (G.tb || 0)) * 2;
+function newPlayer(id, name, dev){ return {id, name, dev:dev || id, on:true}; }
+/* squadre: chi divide un telefono resta insieme; ogni telefono nuovo va nella squadra con meno giocatori */
+function placeDev(d){
+  const ids = devPlayers(d).map(p => p.id);
+  G.teams.forEach(t => t.ids = t.ids.filter(x => !ids.includes(x)));
+  const k = G.teams[0].ids.length <= G.teams[1].ids.length ? 0 : 1;
+  G.teams[k].ids.push(...ids);
+}
+function cleanTeams(){ G.teams.forEach(t => t.ids = t.ids.filter(id => P(id))); G.players.forEach(p => { if(teamOf(p.id) < 0) placeDev(p.dev); }); }
+function shuffleTeams(){
+  G.teams.forEach(t => t.ids = []);
+  const ds = devs().sort(() => Math.random() - .5).sort((a, b) => devPlayers(b).length - devPlayers(a).length);
+  ds.forEach(placeDev);
+}
+function teamsOk(){ return G.players.length >= MIN_PLAYERS && G.teams.every(t => t.ids.length >= 2); }
+/* niente carte ripetute: si ricordano le parole delle ultime 3 partite (più quella in corso) */
+const PAST_KEY = "ad.sd.past", PAST_GAMES = 3;
+function drawCard(){
+  const order = {f:["f","m","t"], m:["m","f","t"], t:["t","m","f"]}[G.lvl] || ["m","f","t"];
+  let past = ls.get(PAST_KEY, []).filter(x => x && Array.isArray(x.w));
+  if(!past.some(x => x.id === G.gid)) past.push({id:G.gid, w:[]});
+  past = past.slice(-(PAST_GAMES + 1));
+  const cur = past.find(x => x.id === G.gid), used = new Set(past.flatMap(x => x.w));
+  let pick = null;
+  for(const lv of order){ const from = SD_CARTE.filter(c => c.lv === lv && !used.has(c.w)); if(from.length){ pick = from[Math.floor(Math.random() * from.length)]; break; } }
+  if(!pick){ const from = SD_CARTE.filter(c => c.lv === order[0] && !cur.w.includes(c.w)); const pool = from.length ? from : SD_CARTE; pick = pool[Math.floor(Math.random() * pool.length)]; }
+  cur.w.push(pick.w); ls.set(PAST_KEY, past);
+  return {w:pick.w, b:pick.b.slice()};
+}
+function pickSpeaker(team){
+  const ids = G.teams[team].ids; if(!ids.length) return null;
+  for(let k = 0; k < ids.length; k++){ const id = ids[(G.si[team] + k) % ids.length]; if(P(id) && online(P(id))){ G.si[team] = (G.si[team] + k) % ids.length; return id; } }
+  return ids[G.si[team] % ids.length];
+}
+function newTurn(){
+  const team = G.i % 2;
+  G.turn = {key:G.i + "-" + Math.random().toString(36).slice(2, 6), team, speaker:pickSpeaker(team), ph:"pass", card:null, n:0, log:[], passes:PASSES, endAt:0, left:turnDur() * 1000, stopBy:"", nx:{}};
+}
+function startGame(){
+  G.teams.forEach(t => t.pts = 0);
+  G.i = 0; G.si = [0, 0]; G.tb = 0; G.stats = {}; G.gid = Date.now().toString(36) + Math.random().toString(36).slice(2, 5); G.phase = "play";
+  newTurn(); commit();
+}
+function startIntro(again){
+  Object.assign(G, {phase:"intro", ready:{}, again:!!again});
+  devs().forEach(d => { if(isBot(d)) G.ready[d] = true; });
+  commit();
+}
+function deal(){ const T = G.turn; T.card = drawCard(); T.n++; }
+function timeUp(){ const T = G.turn; T.ph = "recap"; T.card = null; T.nx = {}; devs().forEach(d => { if(isBot(d)) T.nx[d] = true; }); commit(); }
+function closeTurn(){
+  const T = G.turn, pts = T.log.reduce((a, l) => a + RES[l.r].p, 0);
+  G.teams[T.team].pts += pts;
+  const st = G.stats[T.speaker] = G.stats[T.speaker] || {ok:0, foul:0};
+  T.log.forEach(l => { if(l.r === "ok") st.ok++; if(l.r === "foul") st.foul++; });
+  G.si[T.team]++;
+  G.i++;
+  if(G.i >= totalTurns()){
+    if(G.teams[0].pts === G.teams[1].pts && (G.tb || 0) < 2){ G.tb = (G.tb || 0) + 1; newTurn(); commit(); return; } // spareggio: un giro in più da 30 s
+    return finish();
+  }
+  newTurn(); commit();
+}
+function finish(){ G.phase = "end"; G.turn = null; ls.del(SAVE_KEY); commit(); }
+function commit(){ save(); publish(); render(); }
+function save(){ if(amHost() && G && G.phase !== "end") ls.set(SAVE_KEY, {G, code:NET.code, at:Date.now()}); }
+
+function hostAct(dev, a, v){
+  if(!G) return;
+  const isHost = dev === NET.me, T = G.turn;
+  const who = devPlayers(dev)[0];
+  if(G.phase === "lobby" || G.phase === "teams"){
+    switch(a){
+      case "addname": {
+        const n = cleanName(v); if(!n || G.players.length >= MAX_PLAYERS || G.phase !== "lobby") return;
+        const id = dev + "~" + Math.random().toString(36).slice(2, 6);
+        G.players.push(newPlayer(id, uniqueName(n, id), dev)); placeDev(dev); commit(); return; }
+      case "delname": { const p = P(v); if(!p || p.id === p.dev || (p.dev !== dev && !isHost)) return; G.players = G.players.filter(x => x.id !== v); cleanTeams(); commit(); return; }
+    }
+    if(!isHost) return;
+    switch(a){
+      case "move": { const p = P(v); if(!p) return; const ids = devPlayers(p.dev).map(x => x.id), from = teamOf(p.id); G.teams[from].ids = G.teams[from].ids.filter(x => !ids.includes(x)); G.teams[1 - from].ids.push(...ids); commit(); return; }
+      case "shuffle": shuffleTeams(); commit(); return;
+      case "set": { const [k, x] = String(v).split(":"); if(k === "dur" && DURS.includes(+x)) G.dur = +x; if(k === "rounds" && ROUNDS.includes(+x)) G.rounds = +x; if(k === "lvl" && LVLS.some(l => l[0] === x)) G.lvl = x; ls.set("ad.sd.cfg", {dur:G.dur, rounds:G.rounds, lvl:G.lvl}); commit(); return; }
+      case "to-teams": if(G.players.length >= MIN_PLAYERS){ G.phase = "teams"; commit(); } return;
+      case "to-lobby": G.phase = "lobby"; commit(); return;
+      case "start": if(teamsOk()) startIntro(false); return;
+    }
+    return;
+  }
+  if(a === "ready"){ if(G.phase !== "intro") return; G.ready[dev] = true; if(devs().filter(devOn).every(d => G.ready[d])) startGame(); else commit(); return; }
+  if(a === "go-anyway"){ if(G.phase === "intro" && isHost) startGame(); return; }
+  if(a === "end"){ if(isHost && G.phase === "play") finish(); return; }
+  if(G.phase !== "play" || !T) return;
+  const spDev = P(T.speaker) ? P(T.speaker).dev : null;
+  const canSpeak = dev === spDev || (isHost && (!P(T.speaker) || !devOn(spDev)));
+  switch(a){
+    case "go": // chi parla fa partire il tempo
+      if(T.ph !== "pass" || !(canSpeak || isHost)) return;
+      T.ph = "go"; T.endAt = Date.now() + T.left; deal(); commit(); break;
+    case "ok": case "pass":
+      if(T.ph !== "go" || !canSpeak || +v !== T.n) return;
+      if(a === "pass"){ if(T.passes <= 0) return; T.passes--; }
+      T.log.push({w:T.card.w, r:a}); deal(); commit(); break;
+    case "blow": // il vigile: tempo fermo per tutti
+      if(T.ph !== "go") return;
+      T.left = Math.max(0, T.endAt - Date.now()); T.ph = "stop"; T.stopBy = who ? (dev === spDev ? P(T.speaker).name : who.name) : "?"; commit(); break;
+    case "h-foul": case "h-ok": case "h-skip": case "h-undo": case "h-restart": case "h-end": case "h-resume": {
+      if(!isHost || T.ph !== "stop") return;
+      if(a === "h-foul"){ T.log.push({w:T.card.w, r:"foul"}); deal(); }
+      if(a === "h-ok"){ T.log.push({w:T.card.w, r:"ok"}); deal(); }
+      if(a === "h-skip") deal();
+      if(a === "h-undo"){ const l = T.log.pop(); if(l){ if(l.r === "pass") T.passes++; T.card = SD_CARTE.find(c => c.w === l.w) ? {w:l.w, b:SD_CARTE.find(c => c.w === l.w).b.slice()} : T.card; T.n++; } }
+      if(a === "h-restart"){ T.log = []; T.passes = PASSES; T.left = turnDur() * 1000; T.ph = "pass"; T.card = null; commit(); return; }
+      if(a === "h-end"){ timeUp(); return; }
+      T.ph = "go"; T.endAt = Date.now() + T.left; commit(); break; }
+    case "fix": { // nel riepilogo chi parlava (o l'host) corregge un esito
+      if(T.ph !== "recap" || !(dev === spDev || isHost)) return;
+      const l = T.log[+v]; if(!l) return; l.r = {ok:"pass", pass:"foul", foul:"ok"}[l.r]; T.nx = {}; devs().forEach(d => { if(isBot(d)) T.nx[d] = true; }); commit(); break; }
+    case "nx":
+      if(T.ph !== "recap") return;
+      T.nx[dev] = true;
+      if(devs().filter(devOn).every(d => T.nx[d])) closeTurn(); else commit();
+      break;
+    case "next": if(T.ph === "recap" && isHost) closeTurn(); break;
+    case "skip": if(isHost){ T.log = []; closeTurn(); } break;
+    case "stop": if(isHost && T.ph === "go"){ T.left = Math.max(0, T.endAt - Date.now()); T.ph = "stop"; T.stopBy = who ? who.name : "l'host"; commit(); } break;
+  }
+}
+/* orologio dell'host: scade il tempo */
+setInterval(() => {
+  if(!amHost() || !G || G.phase !== "play" || !G.turn) return;
+  const T = G.turn;
+  if(T.ph === "go" && Date.now() >= T.endAt) timeUp();
+}, 200);
+
+/* ---------- bot (solo per le prove, li aggiunge l'host) ---------- */
+const BOT_NAMES = ["Bot Pino", "Bot Gina", "Bot Rocco", "Bot Lia", "Bot Ugo", "Bot Bea", "Bot Teo", "Bot Ada", "Bot Ezio", "Bot Noa", "Bot Ivo"];
+const BOT = {};
+function botAdd(){
+  if(!G || G.phase !== "lobby" || G.players.length >= MAX_PLAYERS) return;
+  const name = BOT_NAMES.find(n => !G.players.some(p => p.name === n)) || "Bot";
+  const id = "bot-" + Math.random().toString(36).slice(2, 7);
+  G.players.push(newPlayer(id, name)); placeDev(id); commit();
+}
+function botRemoveAll(){ if(G && G.phase === "lobby"){ G.players = G.players.filter(p => !isBot(p.dev)); cleanTeams(); commit(); } }
+setInterval(() => {
+  if(!amHost() || !G || G.phase !== "play" || !G.turn) return;
+  const T = G.turn, now = Date.now(), sp = P(T.speaker); if(!sp || !isBot(sp.dev)) return;
+  const k = T.key + T.ph + T.n;
+  const later = (ms, fn) => { if(!BOT[k]) BOT[k] = now + ms; else if(now >= BOT[k]){ BOT[k] = Infinity; fn(); } };
+  if(T.ph === "pass") later(2200, () => hostAct(sp.dev, "go"));
+  else if(T.ph === "go") later(3500 + Math.random() * 5000, () => hostAct(sp.dev, Math.random() < .2 && T.passes ? "pass" : "ok", T.n));
+}, 300);
+
+/* =====================================================================
+   RETE (come Termometro: PeerJS, ?local con BroadcastChannel)
+   ===================================================================== */
+async function hostOpen(){
+  if(USE_LOCAL){
+    NET.bc = new BroadcastChannel("ads-" + NET.code);
+    NET.bc.onmessage = e => { const d = e.data; if(d.to === "host") hostReceive(d.from, d.msg); };
+    NET.sendTo = (id, msg) => NET.bc.postMessage({from:"host", to:id, msg});
+    NET.bc.postMessage({from:"host", to:"*", msg:{t:"rehello"}});
+    return;
+  }
+  await loadScript("lib/peerjs.min.js", "Peer");
+  await new Promise((res, rej) => {
+    const peer = new Peer(PEER_PREFIX + NET.code); NET.peer = peer; let opened = false;
+    peer.on("open", () => { opened = true; res(); });
+    peer.on("error", e => { if(!opened) rej(e); else console.warn(e); });
+    peer.on("disconnected", () => { try{ peer.reconnect(); }catch(e){} });
+    peer.on("connection", conn => {
+      conn.on("data", msg => { if(msg && msg.pid){ conn._pid = msg.pid; NET.conns.set(msg.pid, conn); } hostReceive(conn._pid, msg); });
+      conn.on("close", () => { if(conn._pid && NET.conns.get(conn._pid) === conn){ NET.conns.delete(conn._pid); hostReceive(conn._pid, {t:"bye"}); } });
+    });
+  });
+  NET.sendTo = (id, msg) => { const c = NET.conns.get(id); if(c && c.open) try{ c.send(msg); }catch(e){} };
+}
+/* chi è nella squadra di turno (e non parla) non riceve la carta */
+function forGuest(dev){
+  const g = JSON.parse(JSON.stringify(G)), T = g.turn;
+  if(T){
+    const sp = G.players.find(p => p.id === T.speaker), mine = G.players.find(p => p.dev === dev);
+    const mate = mine && teamOf(mine.id) === T.team && (!sp || sp.dev !== dev);
+    if(mate && T.card) T.card = {w:"", b:[]};
+    if(T.ph === "go") T.rem = Math.max(0, T.endAt - Date.now());
+  }
+  return g;
+}
+function publish(){
+  if(!amHost() || !G || !NET.sendTo) return;
+  devs().forEach(d => { if(d !== NET.me && !isBot(d)) NET.sendTo(d, {t:"state", G:forGuest(d)}); });
+}
+function setDevOn(d, v){ let ch = false; devPlayers(d).forEach(p => { if(p.on !== v){ p.on = v; ch = true; } }); return ch; }
+function hostReceive(pid, msg){
+  if(!G || !pid || !msg) return;
+  NET.seen[pid] = Date.now();
+  const p = P(pid);
+  if(msg.t === "hb"){ if(setDevOn(pid, true)) commit(); return; }
+  switch(msg.t){
+    case "hello": {
+      const name = cleanName(msg.name) || "Ospite";
+      if(!p){
+        const ghost = G.players.find(x => x.id === x.dev && x.on === false && x.name.toLowerCase() === name.toLowerCase());
+        if(ghost){ swapDev(ghost.dev, pid); setDevOn(pid, true); }
+        else {
+          if(G.phase !== "lobby" || G.players.length >= MAX_PLAYERS){ NET.sendTo(pid, {t:"full"}); return; }
+          G.players.push(newPlayer(pid, uniqueName(name, pid))); placeDev(pid); toast(`${esc(uniqueName(name, pid))} è entrato`); sfx("join");
+        }
+      } else { setDevOn(pid, true); if(G.phase === "lobby") p.name = uniqueName(name, pid); }
+      commit(); break;
+    }
+    case "act": hostAct(pid, msg.a, msg.v); break;
+    case "bye":
+      if(!p) return;
+      if(G.phase === "lobby"){ G.players = G.players.filter(x => x.dev !== pid); cleanTeams(); } else setDevOn(pid, false);
+      commit(); break;
+    default: if(setDevOn(pid, true)) commit();
+  }
+}
+function uniqueName(name, selfId){
+  let n = name, k = 2; const taken = x => G.players.some(p => p.id !== selfId && p.name.toLowerCase() === x.toLowerCase());
+  while(taken(n)) n = name + " " + k++; return n;
+}
+function swapDev(oldDev, newDev){
+  const map = {};
+  G.players.filter(p => p.dev === oldDev).forEach(p => { const nid = p.id === oldDev ? newDev : p.id.replace(oldDev, newDev); map[p.id] = nid; p.id = nid; p.dev = newDev; });
+  G.teams.forEach(t => t.ids = t.ids.map(x => map[x] || x));
+  if(G.turn && map[G.turn.speaker]) G.turn.speaker = map[G.turn.speaker];
+  if(G.stats) for(const k in map) if(G.stats[k]){ G.stats[map[k]] = G.stats[k]; delete G.stats[k]; }
+  if(G.ready && G.ready[oldDev]) G.ready[newDev] = true;
+}
+async function guestOpen(){
+  NET.toHost = msg => {
+    msg = {...msg, pid:NET.me};
+    if(USE_LOCAL){ NET.bc && NET.bc.postMessage({from:NET.me, to:"host", msg}); return; }
+    if(NET.conn && NET.conn.open){ try{ NET.conn.send(msg); }catch(e){} }
+  };
+  NET.status = "connecting"; render();
+  if(USE_LOCAL){
+    NET.bc = new BroadcastChannel("ads-" + NET.code);
+    NET.bc.onmessage = e => { const d = e.data; if(d.to === NET.me || d.to === "*") guestReceive(d.msg); };
+    NET.status = "open"; NET.lastHost = Date.now(); hello(); render(); return;
+  }
+  try{ await loadScript("lib/peerjs.min.js", "Peer"); }catch(e){ NET.status = "lost"; render(); return; }
+  guestConnect();
+}
+const hello = () => NET.toHost({t:"hello", name:NET.name});
+function guestConnect(){
+  clearTimeout(NET.retryT);
+  if(!NET.peer || NET.peer.destroyed){
+    const peer = new Peer(); NET.peer = peer;
+    peer.on("error", e => { if(NET.peer !== peer) return; guestLost(e.type === "peer-unavailable"); });
+    peer.on("disconnected", () => { try{ !peer.destroyed && peer.reconnect(); }catch(e){} });
+  }
+  clearTimeout(NET.dialT);
+  NET.dialT = setTimeout(() => {
+    if((NET.conn && NET.conn.open) || ["noroom","full","closed","lost"].includes(NET.status)) return;
+    if(NET.lostAt && Date.now() - NET.lostAt > 5 * 60e3) return;
+    NET.slow = (NET.slow || 0) + 1;
+    const c = NET.conn, p = NET.peer; NET.conn = null; NET.peer = null;
+    try{ c && c.close(); }catch(e){} try{ p && p.destroy(); }catch(e){}
+    render(); guestConnect();
+  }, 9000);
+  const peer = NET.peer;
+  const dial = () => {
+    try{ NET.conn && NET.conn.close(); }catch(e){}
+    const conn = peer.connect(PEER_PREFIX + NET.code, {reliable:true}); NET.conn = conn;
+    conn.on("open", () => { if(NET.conn !== conn) return; clearTimeout(NET.dialT); NET.slow = 0; NET.status = "open"; NET.lostAt = 0; NET.lastHost = Date.now(); hello(); render(); });
+    conn.on("data", m => { NET.lastHost = Date.now(); guestReceive(m); });
+    conn.on("close", () => { if(NET.conn === conn) guestLost(false); });
+  };
+  if(peer.open) dial(); else peer.once("open", dial);
+}
+function guestLost(noroom){
+  if(["closed","full"].includes(NET.status)) return;
+  if(noroom && !G){ NET.status = "noroom"; render(); return; }
+  if(!NET.lostAt) NET.lostAt = Date.now();
+  if(Date.now() - NET.lostAt > 5 * 60e3){ NET.status = "lost"; render(); return; }
+  if(NET.status !== "reconnecting"){ NET.status = "reconnecting"; render(); }
+  clearTimeout(NET.retryT); NET.retryT = setTimeout(guestConnect, 3000);
+}
+function guestReceive(m){
+  if(!m) return;
+  if(m.t === "state"){ G = m.G; if(G.turn && G.turn.ph === "go") UI.endLocal = Date.now() + (G.turn.rem || 0); NET.status = "open"; render(); }
+  else if(m.t === "full"){ NET.status = "full"; render(); }
+  else if(m.t === "closed"){ NET.status = "closed"; G = null; render(); }
+  else if(m.t === "rehello"){ hello(); }
+}
+/* battito: ogni 3 s, dopo 10 s di silenzio si è offline */
+setInterval(() => {
+  const now = Date.now();
+  if(NET.role === "host" && G && NET.sendTo){
+    let changed = false;
+    devs().forEach(d => { if(d !== NET.me && !isBot(d) && devOn(d) && NET.seen[d] && now - NET.seen[d] > 10000){ setDevOn(d, false); changed = true; } });
+    devs().forEach(d => { if(d !== NET.me && !isBot(d)) NET.sendTo(d, {t:"hb"}); });
+    if(changed) commit();
+  } else if(NET.role === "guest" && UI.joined && NET.toHost){
+    if(NET.status === "open") NET.toHost({t:"hb"});
+    if(!USE_LOCAL && NET.status === "open" && NET.lastHost && now - NET.lastHost > 10000){ const c = NET.conn; NET.conn = null; try{ c && c.close(); }catch(e){} guestLost(false); }
+  }
+}, 3000);
+function send(a, v){ if(amHost()) hostAct(NET.me, a, v); else if(NET.toHost) NET.toHost({t:"act", a, v}); }
+function closeRoom(){
+  if(amHost() && G && NET.sendTo) devs().forEach(d => d !== NET.me && !isBot(d) && NET.sendTo(d, {t:"closed"}));
+  try{ NET.peer && NET.peer.destroy(); }catch(e){}
+  try{ NET.bc && NET.bc.close(); }catch(e){}
+}
+async function openRoom(resume){
+  UI.err = ""; UI.scr = "opening"; render();
+  for(let tries = 0; tries < 3; tries++){
+    try{ if(!resume) NET.code = newCode(); await hostOpen(); UI.scr = null; return true; }
+    catch(e){ console.warn(e); try{ NET.peer && NET.peer.destroy(); }catch(_){} if(resume) break; }
+  }
+  UI.err = "Non riesco ad aprire la stanza. Controlla la connessione e riprova."; UI.scr = "error"; render(); return false;
+}
+
+/* =====================================================================
+   VISTE
+   ===================================================================== */
+const nm = id => { const p = P(id); return p ? esc(p.name) : "?"; };
+const LOGO = `<div class="adlogo" role="img" aria-label="AfterDinner"><span class="ldots" aria-hidden="true"><i></i><i></i><i></i></span><span class="lname">AfterDinner</span></div>`;
+const WD = `<span class="wdots" aria-hidden="true"><i></i><i></i><i></i></span>`;
+/* mascotte: Lola, la furba, è quella di Senza dire */
+const hasM = () => typeof window.mascotSVG === "function";
+const mas = (mood, w, still) => hasM() ? `<div class="mbox ${still ? "still" : ""}" style="width:${w}px">${window.mascotSVG("lola", mood, still ? {anim:false} : {})}</div>` : "";
+const trio = (mood, w) => typeof window.mascotTrio === "function" ? `<div class="mbox" style="width:${w}px">${window.mascotTrio(mood)}</div>` : "";
+function screenName(){
+  if(amHost()){ if(UI.scr) return UI.scr; return G ? G.phase : "error"; }
+  if(!UI.joined) return "join";
+  if(["noroom","full","closed","lost"].includes(NET.status)) return "netmsg";
+  if(!G || !G.players.some(p => p.dev === NET.me)) return "connecting";
+  return G.phase === "lobby" ? "wait" : G.phase;
+}
+function topbar(){
+  const mid = G && G.phase === "play" ? `<div class="round"><b>${G.tb && G.i >= G.rounds * 2 ? "—" : Math.min(Math.floor(G.i / 2) + 1, G.rounds) + "/" + G.rounds}</b><small>${G.tb && G.i >= G.rounds * 2 ? "spareggio" : "giro"}</small></div>` : `<div></div>`;
+  const host = amHost() && G && G.phase === "play";
+  return `<header class="top"><div class="brand">Senza dire</div>${mid}
+    <div class="tools"><button class="ib" data-a="snd" aria-label="${sndOn() ? "Spegni musica ed effetti" : "Accendi musica ed effetti"}">${sndOn() ? SPK_ON : SPK_OFF}</button><button class="ib" data-a="rules" aria-label="Regole">i</button>${host ? `<button class="ib" data-a="menu" aria-label="Menu dell'host">${I.more}</button>` : ""}</div></header>`;
+}
+function scoreBar(){
+  const T = G.turn;
+  return `<div class="score">${G.teams.map((t, i) => `<div class="tm ${T && T.team === i ? "on" : ""}" data-team="${i}" style="--c:${TEAMS[i].c}"><i></i><span>${TEAMS[i].n}</span><b>${t.pts}</b></div>`).join("")}</div>`;
+}
+const chip = (p, cls, x) => `<span class="wt ${cls || ""}">${esc(p.name)}${x ? `<button class="x" data-a="delname" data-v="${esc(p.id)}" aria-label="Togli ${esc(p.name)}">×</button>` : ""}</span>`;
+function phoneChips(){
+  return `<div class="waits">${devs().map(d => { const ps = devPlayers(d), on = ps.some(online);
+    return `<span class="wt ${on ? "" : "off"}">${I.phone}${ps.map(p => `${esc(p.name)}${p.id !== p.dev && (amHost() || d === NET.me) && G.phase === "lobby" ? `<button class="x" data-a="delname" data-v="${esc(p.id)}" aria-label="Togli ${esc(p.name)}">×</button>` : ""}`).join(" + ")}</span>`; }).join("")}</div>`;
+}
+function addRow(){
+  if(G.phase !== "lobby" || G.players.length >= MAX_PLAYERS) return "";
+  return UI.adding ? `<div class="addrow"><input class="field" id="addn" maxlength="14" placeholder="Nome di chi gioca con te" autocomplete="off" enterkeyhint="done"><button class="btn" data-a="addname">Aggiungi</button></div>`
+    : `<p class="hint">Più persone su questo telefono? <button class="link" data-a="addopen">+ Un altro nome</button></p>`;
+}
+function teamsHTML(edit){
+  return `<div class="teams">${G.teams.map((t, i) => `<div class="teamcol" style="--c:${TEAMS[i].c}"><span class="bar"></span><b>${TEAMS[i].n}</b>
+    ${t.ids.map(id => { const p = P(id); if(!p) return ""; const shared = devPlayers(p.dev).length > 1;
+      return edit ? `<button class="pl mv ${online(p) ? "" : "off"}" data-a="move" data-v="${esc(id)}">${shared ? I.phone : ""}<span>${esc(p.name)}</span></button>` : `<span class="pl ${online(p) ? "" : "off"}">${shared ? I.phone : ""}<span>${esc(p.name)}</span></span>`; }).join("") || `<span class="hint">…</span>`}</div>`).join("")}</div>`;
+}
+const estMin = () => Math.round(G.rounds * 2 * (G.dur + 45) / 60);
+
+const VIEWS = {
+  boot: () => `<div class="screen"></div>`,
+  opening: () => `<div class="screen center"><div class="in">${LOGO}</div><h2 class="in" style="--d:1">Apro la stanza${WD}</h2></div>`,
+  error: () => `<div class="screen center"><div class="grow"></div><div class="in">${LOGO}</div><h2 class="in">Qualcosa non va</h2><p class="lead">${esc(UI.err || "")}</p><div class="grow"></div>
+    <div class="row eq"><button class="btn ghost" data-a="exit">Esci</button><button class="btn" data-a="newroom">Riprova</button></div></div>`,
+  resume: () => { const s = ls.get(SAVE_KEY, null), g = s && s.G;
+    return `<div class="screen center"><div class="grow"></div><div class="in">${LOGO}</div>
+    <h2 class="in big" style="--d:1">C'è una partita in corso</h2>
+    <p class="lead in" style="--d:2">${g ? `${g.players.length} giocatori${g.phase === "play" ? `, turno ${Math.min(g.i + 1, g.rounds * 2)} di ${g.rounds * 2}` : ""}.` : ""}</p>
+    <div class="grow"></div>
+    <div class="row eq in" style="--d:3"><button class="btn ghost" data-a="newgame">Nuova</button><button class="btn" data-a="resume">Riprendi</button></div></div>`; },
+  lobby: () => { const n = G.players.length, me = P(NET.me), ok = n >= MIN_PLAYERS && devs().length >= 2;
+    return `<div class="screen">
+    ${topbar()}
+    <div class="in" style="text-align:center"><span class="eyebrow">Senza dire · a squadre</span><h1 class="big" style="margin-top:4px">Inquadrate il QR</h1></div>
+    <div class="qr in" style="--d:1" id="qrbox"></div>
+    <div class="row sm in" style="--d:2"><button class="btn ghost" data-a="copy">Copia link</button><span class="code">${NET.code}</span><button class="btn ghost" data-a="share">Condividi</button></div>
+    <div class="in" style="--d:3"><input class="field" id="hname" aria-label="Il tuo nome" value="${esc(me.name)}" maxlength="14" placeholder="Il tuo nome" autocomplete="off"></div>
+    <div class="in" style="--d:4;display:flex;flex-direction:column;gap:8px">${phoneChips()}${addRow()}
+      <p class="hint">Prove: <button class="link" data-a="bot-add" ${n >= MAX_PLAYERS ? "disabled" : ""}>+ Bot</button>${G.players.some(p => isBot(p.dev)) ? ` · <button class="link" data-a="bot-del">Togli i bot</button>` : ""}</p></div>
+    <div class="grow"></div>
+    <p class="hint">${ok ? `${n} giocatori su ${devs().length} telefoni. Ci siete tutti?` : n < MIN_PLAYERS ? `Servono almeno ${MIN_PLAYERS} giocatori: ${MIN_PLAYERS - n === 1 ? "ne manca 1" : `ne mancano ${MIN_PLAYERS - n}`}.` : "Servono almeno 2 telefoni, uno per squadra."}</p>
+    <div class="row"><button class="btn ghost" data-a="lobby-back">Indietro</button><button class="btn" data-a="to-teams" ${ok ? "" : "disabled"}>Le squadre ${I.arrow}</button></div>
+  </div>`; },
+  join: () => `<div class="screen center">
+    <div class="in" style="margin-top:8px">${LOGO}</div>
+    <div class="grow"></div>
+    <div class="in" style="--d:1"><span class="eyebrow">Stai entrando in un fantastico mondo…</span><h1 class="big" style="margin-top:8px">Senza dire</h1></div>
+    <p class="lead in" style="--d:2">Fai indovinare la parola alla tua squadra senza dire le cinque vietate.</p>
+    <input class="field in" style="--d:3;text-align:center" id="jname" value="${esc(rawName())}" maxlength="14" placeholder="Come ti chiami?" autocomplete="off" enterkeyhint="go">
+    <div class="grow"></div>
+    <button class="btn in" style="--d:4" data-a="join">Entro ${I.arrow}</button>
+  </div>`,
+  connecting: () => `<div class="screen center"><div class="grow"></div>${hasM() ? `<div class="in">${NET.status === "reconnecting" ? trio("titubante", 200) : mas("attesa", 110, true)}</div>` : ""}
+    <h2 class="in" style="--d:1">${NET.status === "reconnecting" ? "Mi ricollego" : "Entro nella stanza"}${WD}</h2>
+    <p class="lead in" style="--d:2">${NET.slow ? "Il collegamento non parte, ci riprovo da solo. Se continua, mettetevi sullo stesso Wi-Fi." : "Tieni il telefono acceso e l'app aperta."}</p><div class="grow"></div></div>`,
+  netmsg: () => { const M = {noroom:["Stanza non trovata","Il QR è vecchio o l'host ha chiuso l'app. Chiedi quello nuovo."], full:["Stanza piena","La partita è già cominciata o al completo."], closed:["Partita chiusa","L'host ha chiuso la stanza. Grazie di aver giocato!"], lost:["Connessione persa","Non riesco più a raggiungere l'host."]}[NET.status];
+    return `<div class="screen center"><div class="grow"></div>${hasM() ? `<div class="in">${NET.status === "closed" ? mas("ciao", 110) : NET.status === "full" ? mas("uffa", 110) : trio("arrabbiata", 200)}</div>` : ""}<h2 class="in big" style="--d:1">${M[0]}</h2><p class="lead in" style="--d:2">${M[1]}</p><div class="grow"></div>
+    ${NET.status === "closed" || NET.status === "full" ? "" : `<button class="btn in" style="--d:3" data-a="retry">Riprova</button>`}</div>`; },
+  wait: () => `<div class="screen">
+    ${topbar()}<div class="grow"></div>
+    ${mas("attesa", 100, true)}
+    <div class="in" style="--d:1;text-align:center"><span class="eyebrow">Senza dire · a squadre</span><h1 class="big" style="margin-top:4px">Sei dentro, ${nm(NET.me)}</h1></div>
+    <p class="hint in" style="--d:2">Aspettiamo che ${nm(G.host)} faccia le squadre${WD}</p>
+    <div class="in" style="--d:3;display:flex;flex-direction:column;gap:8px">${phoneChips()}${addRow()}</div>
+    <div class="grow"></div></div>`,
+  teams: () => { const h = amHost(), ok = teamsOk();
+    const seg = (k, list) => `<div class="seg">${list.map(([v, l]) => `<button class="opt ${String(G[k]) === String(v) ? "on" : ""}" ${h ? `data-a="set" data-v="${k}:${v}"` : "disabled"}>${l}</button>`).join("")}</div>`;
+    return `<div class="screen">
+    ${topbar()}
+    <div class="in" style="text-align:center"><span class="eyebrow">${G.players.length} giocatori · ${devs().length} telefoni</span><h1 class="big" style="margin-top:4px">Le squadre</h1></div>
+    <div class="in" style="--d:1">${teamsHTML(h)}</div>
+    <p class="hint in" style="--d:2">${h ? "Tocca un nome per cambiarlo di squadra. Chi divide un telefono resta insieme." : "Chi divide un telefono resta nella stessa squadra."}</p>
+    <div class="in" style="--d:3;display:flex;flex-direction:column;gap:8px">
+      <div class="setrow"><span class="lbl">Turno</span>${seg("dur", DURS.map(d => [d, d + " s"]))}</div>
+      <div class="setrow"><span class="lbl">Giri</span>${seg("rounds", ROUNDS.map(r => [r, String(r)]))}</div>
+      <div class="setrow"><span class="lbl">Parole</span>${seg("lvl", LVLS)}</div></div>
+    <p class="hint in" style="--d:4">Durata stimata: circa ${estMin()} minuti${ok ? "" : ". Servono almeno 2 giocatori per squadra."}</p>
+    <div class="grow"></div>
+    ${h ? `<div class="row"><button class="btn ghost" data-a="shuffle">Mescola</button><button class="btn" data-a="start" ${ok ? "" : "disabled"}>Si comincia ${I.arrow}</button></div><button class="link" data-a="to-lobby" style="align-self:center">Torna al QR</button>`
+      : `<p class="hint">Aspettiamo che ${nm(G.host)} dia il via${WD}</p>`}
+  </div>`; },
+  intro: () => introView(),
+  play: () => `<div class="screen">${topbar()}${scoreBar()}${playBody()}</div>`,
+  end: () => endView()
+};
+
+/* ---------- il turno ---------- */
+function role(){
+  const T = G.turn, sp = P(T.speaker);
+  if(sp && sp.dev === NET.me) return "speaker";
+  return myTeam() === T.team ? "mate" : "opp";
+}
+const leftMs = () => { const T = G.turn; if(T.ph !== "go") return T.left; return Math.max(0, amHost() ? T.endAt - Date.now() : UI.endLocal - Date.now()); };
+function timerHTML(){
+  const T = G.turn, s = Math.ceil(leftMs() / 1000), pct = leftMs() / (turnDur() * 1000) * 100, pts = T.log.reduce((a, l) => a + RES[l.r].p, 0);
+  return `<div class="timer" style="--tc:${TEAMS[T.team].t}"><span class="tt">${TEAMS[T.team].n} · ${pts > 0 ? "+" : ""}${pts}</span><div class="tb"><i id="tbar" class="${s <= 10 ? "hot" : ""}" style="width:${pct}%"></i></div><span class="tn" id="tleft">${s}</span></div>`;
+}
+function playBody(){
+  const T = G.turn, r = role(), sp = P(T.speaker), spName = sp ? esc(sp.name) : "?", team = TEAMS[T.team], other = TEAMS[1 - T.team];
+  const mates = G.teams[T.team].ids.filter(id => id !== T.speaker).map(nm);
+  const mateTxt = mates.length > 1 ? mates.slice(0, -1).join(", ") + " e " + mates[mates.length - 1] : mates[0] || "";
+  if(T.ph === "pass"){
+    const shared = sp && devPlayers(sp.dev).length > 1, spOff = sp && !devOn(sp.dev);
+    return `<div class="in" style="--d:1;text-align:center"><span class="eyebrow" style="color:${team.t}">${team.n}${G.tb && G.i >= G.rounds * 2 ? " · spareggio" : ""}</span><h1 class="big" style="margin-top:4px">Tocca a ${spName}</h1></div>
+      <div class="grow"></div>
+      <div class="ring in" style="--d:2"><b>${turnDur()}</b><small>secondi</small></div>
+      <div class="grow"></div>
+      <div class="who in" style="--d:3"><span><b>${spName}</b> descrive la parola.</span><span>Indovinano ${mateTxt}.</span><span>${other.n} guarda la carta: chi vede un fallo tocca il vigile.</span></div>
+      <div class="lola" aria-hidden="true"></div>
+      ${r === "speaker" ? `<button class="btn in" style="--d:4" data-a="go">${shared ? `${spName}, prendi il telefono: via!` : "Sono pronto, via!"}</button>`
+        : `<p class="hint">Parte quando ${spName} è pronto${WD}</p>${amHost() && (spOff || isBot(sp && sp.dev)) ? "" : ""}${amHost() && spOff ? `<button class="btn ghost" data-a="go">Parti lo stesso</button>` : ""}`}`;
+  }
+  if(T.ph === "recap") return recapBody();
+  const stop = T.ph === "stop";
+  let mid;
+  if(stop){
+    mid = `<div class="stop"><div class="vbadge">${VIG}</div>
+      <div><span class="eyebrow">Gioco fermo · ${Math.ceil(T.left / 1000)} s rimasti</span><h2 style="font-size:2.1rem;margin-top:4px">Il vigile ha fischiato</h2><p class="hint" style="margin-top:2px">Ha fermato ${esc(T.stopBy)}${T.card && T.card.w ? ` sulla carta ${esc(T.card.w)}` : ""}.</p></div>
+      ${amHost() ? `<div class="grow"></div><div class="hcmd"><button class="btn red" data-a="h-foul">Fallo: −1 e carta nuova</button><button class="btn" data-a="h-resume">Tutto regolare, si riprende</button>
+        <div class="g2"><button class="btn ghost" data-a="h-ok">Era indovinata</button><button class="btn ghost" data-a="h-skip">Cambia carta</button><button class="btn ghost" data-a="h-undo" ${T.log.length ? "" : "disabled"}>Annulla ultimo</button><button class="btn ghost" data-a="h-restart">Rifai il turno</button></div>
+        <button class="link" data-a="h-end" style="align-self:center">Chiudi il turno</button></div>`
+      : `<div class="grow"></div>${trio("titubante", 150)}<p style="margin:0">Parlatene a voce: decide ${nm(G.host)}.</p><div class="grow"></div>`}</div>`;
+  } else if(r === "mate"){
+    const ok = T.log.filter(l => l.r === "ok").length;
+    mid = `<div class="blind"><h2>Ascolta ${spName}<br>e indovina</h2><p class="hint">La carta la vede solo chi parla.</p><b>${ok}</b><span class="eyebrow">indovinate</span></div>`;
+  } else {
+    mid = `<div class="card" id="card"><div class="slot"><small>${r === "speaker" ? "Fai indovinare" : `${spName} fa indovinare`}</small><span class="word">${esc(T.card.w)}</span></div>
+      <div class="ban"><small>Senza dire</small>${T.card.b.map(b => `<span>${esc(b)}</span>`).join("")}</div></div>`;
+  }
+  let hint = "";
+  if(!stop && r === "speaker" && helpOnce("speaker")) hint = "Tocca «Indovinata» quando la squadra dice la parola.";
+  else if(!stop && helpOnce("vigile")) hint = "Qualcosa non va? Chiunque tocca il vigile e il tempo si ferma.";
+  const ctrl = stop ? "" : `${hint ? `<p class="hint">${hint}</p>` : ""}<div class="ctrl">
+      ${r === "speaker" ? `<button class="btn ghost" data-a="pass" ${T.passes > 0 ? "" : "disabled"}>Passo · ${T.passes}</button>` : "<span></span>"}
+      <button class="vig" data-a="blow" aria-label="Vigile: ferma il gioco">${VIG}</button>
+      ${r === "speaker" ? `<button class="btn" data-a="ok">Indovinata</button>` : "<span></span>"}</div><div class="viglbl">Vigile</div>`;
+  return `${timerHTML()}${mid}${ctrl}`;
+}
+function recapBody(){
+  const T = G.turn, pts = T.log.reduce((a, l) => a + RES[l.r].p, 0), sp = P(T.speaker), canFix = amHost() || (sp && sp.dev === NET.me);
+  const last = G.i + 1 >= totalTurns() && !(G.teams[0].pts + (T.team === 0 ? pts : 0) === G.teams[1].pts + (T.team === 1 ? pts : 0) && (G.tb || 0) < 2);
+  return `<div class="in" style="text-align:center"><span class="eyebrow" style="color:${TEAMS[T.team].t}">Tempo! · ${TEAMS[T.team].n}</span><h1 class="big" style="margin-top:4px">${pts > 0 ? "+" : pts < 0 ? "−" : ""}${Math.abs(pts)} ${Math.abs(pts) === 1 ? "punto" : "punti"}</h1></div>
+    <div class="grow"></div><div class="log in" style="--d:1">${T.log.map((l, i) => `<${canFix ? `button class="lg fx" data-a="fix" data-v="${i}"` : `span class="lg"`} style="--c:${RES[l.r].c}">${esc(l.w)}<em>${RES[l.r].t}</em></${canFix ? "button" : "span"}>`).join("") || `<p class="hint">Nessuna carta giocata.</p>`}</div>
+    ${T.log.length && canFix ? `<p class="hint">Toccato male? Tocca una carta per correggerla.</p>` : ""}
+    <div class="grow"></div>
+    ${nxBox(last ? "Vediamo il finale" : "Prossimo turno")}`;
+}
+function nxBox(label){
+  const T = G.turn, R = T.nx || {}, need = devs().filter(devOn), missing = need.filter(d => !R[d]);
+  return `<div class="in" style="--d:3;display:flex;flex-direction:column;gap:8px">
+    <div class="waits">${need.map(d => `<span class="wt ${R[d] ? "ok" : ""}">${d === NET.me ? "Tu" : esc(devName(d))}</span>`).join("")}</div>
+    ${R[NET.me] ? `<div class="wready">${missing.length ? `Pronto, aspettiamo gli altri${WD}` : `${I.check} Pronti tutti`}</div>` : `<button class="btn" data-a="nx">Pronto: ${label.toLowerCase()} ${I.arrow}</button>`}
+    ${amHost() && missing.length && Object.keys(R).length ? `<button class="link" data-a="next" style="align-self:center">Parti lo stesso</button>` : ""}</div>`;
+}
+function endView(){
+  const [a, b] = G.teams, win = a.pts === b.pts ? -1 : a.pts > b.pts ? 0 : 1, mine = myTeam();
+  const st = Object.entries(G.stats || {}).filter(([id]) => P(id));
+  const best = st.sort((x, y) => y[1].ok - x[1].ok)[0], fouls = st.slice().sort((x, y) => y[1].foul - x[1].foul)[0];
+  const mood = win < 0 ? "wow" : mine >= 0 && mine !== win ? "uffa" : "festa";
+  return `<div class="screen">${topbar()}<div class="grow"></div><div class="in" style="text-align:center">${LOGO}</div>
+    <div class="in" style="text-align:center"><span class="eyebrow">Fine partita</span><h1 class="big" style="margin-top:4px">${win < 0 ? "Pareggio" : `Vince ${TEAMS[win].n}`}</h1></div>
+    ${mas(mood, 92)}
+    <div class="vs in" style="--d:2">${[0, 1].map(i => `<div class="side ${win === i ? "win" : ""}" style="--c:${TEAMS[i].c}"><i></i><span>${TEAMS[i].n}</span><b>${G.teams[i].pts}</b><small>${G.teams[i].ids.map(nm).join(", ")}</small></div>`).join("")}</div>
+    <div class="stats in" style="--d:3">${best && best[1].ok ? `<div><span>Miglior parlatore</span><b>${nm(best[0])} · ${best[1].ok} ${best[1].ok === 1 ? "parola" : "parole"}</b></div>` : ""}${fouls && fouls[1].foul ? `<div><span>Più falli</span><b>${nm(fouls[0])} · ${fouls[1].foul}</b></div>` : ""}</div>
+    <div class="grow"></div>
+    ${amHost() ? `<div class="row in" style="--d:5"><button class="btn ghost" data-a="exit-ask">Esci</button><button class="btn" data-a="again">Rivincita ${I.arrow}</button></div>` : `<p class="hint">Grazie di aver giocato! La rivincita la fa partire ${nm(G.host)}.</p>`}</div>`;
+}
+
+/* ---------- come si gioca: 5 s per scena, un tocco va avanti, col dito si scorre ---------- */
+const SCENE_MS = 5000;
+const SCENES = [
+  {t:"Due squadre", d:"Sabbia contro Ardesia. Si gioca un turno a testa.",
+   v:() => `<div class="teams" style="width:100%;max-width:280px">${TEAMS.map(t => `<div class="teamcol" style="--c:${t.c}"><span class="bar"></span><b>${t.n}</b></div>`).join("")}</div>`},
+  {t:"Chi parla vede la carta", d:"Fa indovinare la parola ai compagni, che la carta non la vedono.",
+   v:() => `<div class="sc-card"><div class="s">SPIAGGIA</div><div class="v"><span>sabbia</span><span>mare</span><span>ombrellone</span><span>estate</span><span>asciugamano</span></div></div>`},
+  {t:"Senza dire le cinque", d:"Le parole sotto sono vietate, anche a pezzi o in un'altra lingua. Niente gesti.",
+   v:() => `<div class="sc-card"><div class="s">SPIAGGIA</div><div class="v"><s>sabbia</s><s>mare</s><s>ombrellone</s><s>estate</s><s>asciugamano</s></div></div>`},
+  {t:"Il vigile", d:"Gli avversari vedono la carta. Chiunque tocca il vigile ferma il tempo, e l'host decide.",
+   v:() => `<button class="vig" tabindex="-1" style="width:90px;height:90px">${VIG.replace("<svg", '<svg style="width:50px;height:50px"')}</button>`},
+  {t:"I punti", d:"Indovinata +1, fallo −1, passo 0. Tre passi per turno. Vince chi ne ha di più.",
+   v:() => `<div style="display:flex;gap:10px"><span class="lg" style="--c:#4F6A45">+1<em>Indovinata</em></span><span class="lg" style="--c:#A4543F">−1<em>Fallo</em></span></div>`}
+];
+function introView(){
+  const k = Math.min(UI.scene || 0, SCENES.length - 1), sc = SCENES[k];
+  return `<div class="screen">${topbar()}
+    <div class="howto"><span class="eyebrow">Senza dire</span><h1>Come si gioca</h1></div>
+    <div class="scene" data-a="scene-tap" id="scene"><div class="sc-vis" id="scvis">${sc.v()}</div><h2 id="sct">${sc.t}</h2><p class="lead" id="scd">${sc.d}</p></div>
+    <div id="scnav">${navHTML()}</div>
+    <div id="readybox">${readyBox()}</div></div>`;
+}
+function navHTML(){
+  const k = Math.min(UI.scene || 0, SCENES.length - 1), free = UI.introDone;
+  return `<div class="navrow"><button class="ib nav" data-a="scene-prev" aria-label="Indietro" ${free ? "" : 'style="visibility:hidden"'} ${k ? "" : "disabled"}>${I.arrow.replace("<svg", '<svg style="transform:scaleX(-1)"')}</button>
+    <div class="dots5">${SCENES.map((_, i) => `<i data-scene="${i}" class="${i === k ? "on" : i < k ? "done" : ""}"></i>`).join("")}</div>
+    <button class="ib nav" data-a="scene-next" aria-label="Avanti" ${free ? "" : 'style="visibility:hidden"'} ${k < SCENES.length - 1 ? "" : "disabled"}>${I.arrow}</button></div>`;
+}
+function readyBox(){
+  const R = G.ready || {}, me = R[NET.me], need = devs().filter(devOn), missing = need.filter(d => !R[d]);
+  return `<div class="waits">${devs().map(d => `<span class="wt ${R[d] ? "ok" : ""} ${devOn(d) ? "" : "off"}">${d === NET.me ? "Tu" : esc(devName(d))}</span>`).join("")}</div>
+    <p class="hint" style="margin:8px 0">${missing.length ? `Si parte quando siete tutti pronti: ${missing.length === 1 ? "manca 1 telefono" : `mancano ${missing.length} telefoni`}.` : "Tutti pronti!"}</p>
+    ${me ? `<div class="wready">${I.check} Pronto, aspettiamo gli altri${WD}</div>` : `<button class="btn" data-a="ready">Pronto</button>`}
+    ${amHost() && missing.length && Object.keys(R).length ? `<button class="link" data-a="go-anyway" style="display:block;margin:4px auto 0">Parti lo stesso</button>` : ""}`;
+}
+let sceneT = null;
+function goScene(k){
+  if(k < 0 || k > SCENES.length - 1) return;
+  const back = k < (UI.scene || 0); UI.scene = k;
+  if(back || k === SCENES.length - 1){ UI.introDone = true; clearTimeout(sceneT); }
+  showScene(back); if(!UI.introDone) sceneTick();
+}
+function sceneTick(){ clearTimeout(sceneT); if(!G || G.phase !== "intro" || UI.introDone) return; sceneT = setTimeout(() => goScene((UI.scene || 0) + 1), SCENE_MS); }
+function showScene(back){
+  const k = Math.min(UI.scene || 0, SCENES.length - 1), sc = SCENES[k], box = $("#scene");
+  if(!box){ render(); return; }
+  box.classList.remove("swap", "back"); void box.offsetWidth; box.classList.add(back ? "back" : "swap");
+  $("#scvis").innerHTML = sc.v(); $("#sct").textContent = sc.t; $("#scd").textContent = sc.d;
+  $("#scnav").innerHTML = navHTML(); const rb = $("#readybox"); if(rb) rb.innerHTML = readyBox();
+}
+let swX = null, swY = 0;
+document.addEventListener("pointerdown", e => { if(e.target.closest("#scene")){ swX = e.clientX; swY = e.clientY; } });
+document.addEventListener("pointerup", e => { if(swX == null) return; const dx = e.clientX - swX, dy = e.clientY - swY; swX = null;
+  if(Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)){ UI.swiped = Date.now(); goScene((UI.scene || 0) + (dx < 0 ? 1 : -1)); } });
+
+/* ---------- disegno ---------- */
+let lastKey = "", lastCard = "", lastPh = "", lastPts = {}, lastLog = 0;
+function render(){
+  const scr = screenName();
+  if(scr === "intro" && $("#scene") && !UI.sheet){ const rb = $("#readybox"); if(rb) rb.innerHTML = readyBox(); return; }
+  if(scr !== "intro" && UI.sceneOn){ UI.scene = 0; UI.introDone = false; UI.sceneOn = false; clearTimeout(sceneT); }
+  const T = G && G.turn;
+  const key = scr + "|" + (T ? T.key + T.ph : "") + "|" + (G ? G.phase : "");
+  const fresh = key !== lastKey; lastKey = key;
+  const ck = T && T.card ? T.key + T.n : "", dealt = !!ck && ck !== lastCard && scr === "play" && T.ph === "go"; if(dealt) lastCard = ck;
+  /* suoni dei momenti, su tutti i telefoni */
+  const ph = T ? T.key + T.ph : "";
+  if(T && ph !== lastPh && scr === "play"){
+    if(T.ph === "stop") sfx("whistle");
+    else if(T.ph === "recap") sfx("gong");
+    else if(T.ph === "go" && lastPh === T.key + "pass") sfx("go");
+  }
+  if(T && T.ph === "go" && T.log.length > lastLog && lastPh === ph){ const l = T.log[T.log.length - 1]; sfx(l.r === "ok" ? "ok" : l.r === "foul" ? "foul" : "pass"); }
+  else if(dealt && T.log.length === lastLog) sfx("card");
+  lastPh = ph; lastLog = T ? T.log.length : 0;
+  musSync();
+  const keep = {};
+  app.querySelectorAll("input[id]").forEach(el => keep[el.id] = {v:el.value, f:document.activeElement === el});
+  app.dataset.fresh = fresh ? "1" : "0";
+  app.dataset.deal = dealt && !REDUCED ? "1" : "0";
+  app.innerHTML = VIEWS[scr]();
+  for(const id in keep){ const el = document.getElementById(id); if(el){ if(!fresh || id === "addn") el.value = keep[id].v; if(keep[id].f) el.focus(); } }
+  if(UI.adding && fresh && $("#addn")) $("#addn").focus();
+  if(scr === "lobby") drawQR();
+  if(scr === "intro" && !UI.sceneOn){ UI.sceneOn = true; if(G.again){ UI.introDone = true; const n = $("#scnav"); if(n) n.innerHTML = navHTML(); } else sceneTick(); }
+  if(scr === "play" && T && T.ph === "go"){ const r = role(); if(r === "speaker") helpSeen("speaker"); helpSeen("vigile"); }
+  if(scr === "end" && fresh){ setTimeout(() => sfx("fanfare"), 300); setTimeout(confetti, 400); }
+  if(G && G.teams && scr === "play") G.teams.forEach((t, i) => { if(lastPts[i] !== undefined && t.pts !== lastPts[i]){ const el = app.querySelector(`[data-team="${i}"]`); if(el) el.classList.add("bump"); } lastPts[i] = t.pts; });
+  if(UI.sheet) showSheet(UI.sheet);
+}
+/* il tempo scorre senza ridisegnare tutto */
+let lastSec = -1;
+setInterval(() => {
+  if(!G || G.phase !== "play" || !G.turn || G.turn.ph !== "go") return;
+  const ms = leftMs(), s = Math.ceil(ms / 1000), el = $("#tleft"), bar = $("#tbar");
+  if(el) el.textContent = s;
+  if(bar){ bar.style.width = (ms / (turnDur() * 1000) * 100) + "%"; bar.classList.toggle("hot", s <= 10); }
+  if(s !== lastSec){ if(s <= 10 && s > 0) sfx("tick"); lastSec = s; }
+}, 200);
+function drawQR(){
+  loadScript("lib/qrcode.js", "qrcode").then(() => { const q = qrcode(0, "M"); q.addData(joinUrl()); q.make(); const b = $("#qrbox"); if(b) b.innerHTML = q.createSvgTag(6, 2); }).catch(() => {});
+}
+function fxEl(cls, html, style, life){
+  const d = document.createElement("div"); d.className = cls; d.innerHTML = html;
+  if(style) for(const k in style) d.style.setProperty(k, style[k]);
+  $("#fx").appendChild(d); setTimeout(() => d.remove(), life || 1800); return d;
+}
+function toast(html){ fxEl("toast", html, null, 2300); }
+function confetti(){
+  if(REDUCED) return;
+  const cols = ["#B8916A", "#5F6B73", "#D8CEC4", "#ffa41b", "#ff3d72", "#14d494"];
+  for(let i = 0; i < 40; i++) fxEl("confetti", "", {left:Math.random() * 100 + "vw", background:cols[i % cols.length], "--x":(Math.random() * 140 - 70) + "px", "--r":(Math.random() * 720 - 360) + "deg", "--t":(2.4 + Math.random() * 2) + "s", "--dl":(Math.random() * .8) + "s"}, 5200);
+}
+function showSheet(kind){
+  document.querySelector(".sheetbg")?.remove();
+  const bg = document.createElement("div"); bg.className = "sheetbg";
+  let h = "";
+  if(kind === "rules") h = `<h2>Senza dire: le regole</h2>
+    <ul>
+      <li>Due squadre, <b>Sabbia</b> e <b>Ardesia</b>, da 4 a 12 giocatori. Ognuno col suo telefono o più persone sullo stesso; chi divide un telefono sta nella stessa squadra.</li>
+      <li>A turno uno della squadra è <b>chi parla</b>: vede la parola e le <b>5 vietate</b> e la fa indovinare ai compagni, che la carta non la vedono.</li>
+      <li>Vietato dire le 5 parole, anche a pezzi o in un'altra lingua, e vietati gesti e mimi.</li>
+      <li>Gli avversari vedono la stessa carta. Chiunque tocca il <b>vigile</b> ferma il tempo: se ne parla e l'host decide (fallo, tutto regolare, cambia carta, annulla l'ultimo tocco, rifai o chiudi il turno).</li>
+      <li><b>Indovinata +1</b>, <b>fallo −1</b>, passo 0. Tre passi per turno. Allo scadere la carta in corso non conta.</li>
+      <li>Nel riepilogo chi parlava può correggere un tocco sbagliato. Si va avanti quando siete tutti pronti.</li>
+      <li>Dopo l'ultimo giro vince chi ha più punti. In caso di pareggio, un giro di spareggio da 30 secondi.</li>
+    </ul><button class="btn" data-close>Ho capito</button>`;
+  else if(kind === "menu") h = `<h2>Menu dell'host</h2>
+    <button class="btn ghost" data-a="stop" data-close>Ferma il gioco</button><button class="btn ghost" data-a="skip" data-close>Salta questo turno</button><button class="btn red" data-a="end" data-close>Termina la partita</button><button class="btn" data-close>Chiudi</button>`;
+  else if(kind === "exit") h = `<h2>Uscire dalla partita?</h2><p>La stanza si chiude per tutti.</p>
+    <div class="row eq"><button class="btn ghost" data-close>Resto</button><button class="btn" data-a="exit" data-close>Esci</button></div>`;
+  bg.innerHTML = `<div class="sheet">${h}</div>`;
+  bg.addEventListener("click", e => { if(e.target === bg || e.target.closest("[data-close]")){ UI.sheet = null; bg.remove(); } });
+  document.body.appendChild(bg);
+  UI.sheet = null;
+}
+
+/* ---------- tocchi ---------- */
+function newGame(players){
+  const cfg = ls.get("ad.sd.cfg", {});
+  return {phase:"lobby", host:NET.me, players, teams:[{ids:[], pts:0}, {ids:[], pts:0}], dur:DURS.includes(cfg.dur) ? cfg.dur : 60, rounds:ROUNDS.includes(cfg.rounds) ? cfg.rounds : 5, lvl:cfg.lvl || "m", i:0, si:[0, 0], turn:null, stats:{}};
+}
+function addName(){
+  const el = $("#addn"), n = cleanName(el && el.value);
+  if(!n){ el && el.focus(); return; }
+  UI.adding = false; send("addname", n);
+}
+document.addEventListener("click", async e => {
+  const dt = e.target.closest("[data-scene]"); if(dt && UI.introDone){ goScene(+dt.dataset.scene); return; }
+  const b = e.target.closest("[data-a]"); if(!b) return;
+  const a = b.dataset.a, v = b.dataset.v;
+  switch(a){
+    case "exit": closeRoom(); ls.del(SAVE_KEY); location.href = "./"; break;
+    case "exit-ask": UI.sheet = "exit"; render(); break;
+    case "rules": UI.sheet = "rules"; render(); break;
+    case "menu": UI.sheet = "menu"; render(); break;
+    case "snd": sndToggle(); break;
+    case "newroom": await hostRoom(); break;
+    case "lobby-back": closeRoom(); ls.del(SAVE_KEY); location.href = "./"; break;
+    case "bot-add": botAdd(); break;
+    case "bot-del": botRemoveAll(); break;
+    case "addopen": UI.adding = true; render(); break;
+    case "addname": addName(); break;
+    case "copy": try{ await navigator.clipboard.writeText(joinUrl()); toast("Link copiato"); }catch(_){ toast(esc(joinUrl())); } break;
+    case "share": if(navigator.share) navigator.share({title:"Senza dire", text:"Vieni a giocare a Senza dire", url:joinUrl()}).catch(() => {}); else { try{ await navigator.clipboard.writeText(joinUrl()); toast("Link copiato"); }catch(_){} } break;
+    case "scene-next": goScene((UI.scene || 0) + 1); break;
+    case "scene-prev": goScene((UI.scene || 0) - 1); break;
+    case "scene-tap": if(Date.now() - (UI.swiped || 0) > 300) goScene((UI.scene || 0) + 1); break;
+    case "ready": b.disabled = true; sfx("ready"); send("ready"); break;
+    case "nx": b.disabled = true; sfx("ready"); send("nx"); break;
+    case "ok": case "pass": if(G && G.turn) send(a, G.turn.n); break;
+    case "newgame": ls.del(SAVE_KEY); await hostRoom(); break;
+    case "resume": {
+      const s = ls.get(SAVE_KEY, null); if(!s){ await hostRoom(); break; }
+      G = s.G; NET.code = s.code;
+      G.players.forEach(p => { if(p.dev !== NET.me && !isBot(p.dev)) p.on = false; });
+      if(G.turn && G.turn.ph === "go"){ G.turn.ph = "stop"; G.turn.left = Math.max(1000, G.turn.left); G.turn.stopBy = "la ripresa"; }
+      if(!(await openRoom(true))){ G = null; break; }
+      UI.scr = null; commit(); break;
+    }
+    case "join": {
+      const n = cleanName($("#jname")?.value);
+      if(!n){ $("#jname")?.focus(); toast("Scrivi il tuo nome"); break; }
+      storeName(n); NET.name = n; UI.joined = true;
+      if(NET.toHost && NET.status === "open"){ hello(); render(); } else guestOpen();
+      break;
+    }
+    case "retry": NET.status = "connecting"; NET.lostAt = 0; render(); if(USE_LOCAL) guestOpen(); else guestConnect(); break;
+    case "again": {
+      if(devs().some(d => !devOn(d))){ toast("Manca qualcuno: aspettate che rientri"); break; }
+      sfx("go"); startIntro(true); break;
+    }
+    default: send(a, v); // go, blow, h-*, fix, next, skip, stop, end, move, shuffle, set, to-teams, to-lobby, start, delname, go-anyway
+  }
+});
+async function hostRoom(){
+  G = newGame([newPlayer(NET.me, cleanName(rawName()) || "Host")]); placeDev(NET.me);
+  if(await openRoom(false)) commit(); else G = null;
+}
+document.addEventListener("input", e => {
+  if(e.target.id === "hname" && G && amHost()){ const p = P(NET.me), v = cleanName(e.target.value); if(v){ p.name = uniqueName(v, NET.me); storeName(v); save(); publish(); } }
+});
+document.addEventListener("keydown", e => {
+  if(e.key !== "Enter") return;
+  if(e.target.id === "jname") $('[data-a="join"]')?.click();
+  else if(e.target.id === "addn") addName();
+  else if(e.target.id === "hname") e.target.blur();
+});
+
+/* ---------- animazione di AfterDinner per chi entra dal QR, nella veste di Senza dire ---------- */
+function adSplash(){
+  try{ if(sessionStorage.getItem("ad.splash." + location.pathname)) return; sessionStorage.setItem("ad.splash." + location.pathname, "1"); }catch(_){}
+  const st = document.createElement("style");
+  st.textContent = `#adsplash{position:fixed;inset:0;z-index:200;background:#EFE8E1;display:grid;place-items:center;cursor:pointer;animation:adOut .45s ease-in 2.5s forwards}
+#adsplash .wrap{display:flex;flex-direction:column;align-items:center;gap:20px}
+#adsplash .addots{display:flex;gap:14px}
+#adsplash .addots i{width:24px;height:24px;border-radius:50%;display:block;transform:translateY(-60px) scale(0);animation:adDrop .6s cubic-bezier(.3,1.6,.5,1) forwards,adHop .5s ease-in-out 1.55s 2}
+#adsplash .addots i:nth-child(1){background:#ffa41b;animation-delay:.1s,1.55s}
+#adsplash .addots i:nth-child(2){background:#ff3d72;animation-delay:.25s,1.65s}
+#adsplash .addots i:nth-child(3){background:#14d494;animation-delay:.4s,1.75s}
+#adsplash .name{font:700 clamp(2.8rem,14vw,3.8rem) "Cormorant Garamond",Georgia,serif;color:#3B332D;display:flex}
+#adsplash .name span{display:inline-block;opacity:0;transform:translateY(14px);animation:adLetter .35s ease-out forwards}
+#adsplash .sign{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 34px);display:flex;flex-direction:column;align-items:center;gap:4px;opacity:0;animation:adSignIn .6s ease-out 1.2s forwards}
+#adsplash .sign small{font:500 .6rem Jost,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:#6B5F56}
+#adsplash .sign b{font:600 1.05rem "Cormorant Garamond",serif;letter-spacing:.06em;color:#3B332D}
+@keyframes adSignIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes adDrop{to{transform:none}}@keyframes adHop{50%{transform:translateY(-14px)}}@keyframes adLetter{to{opacity:1;transform:none}}@keyframes adOut{to{opacity:0;visibility:hidden}}
+@media (prefers-reduced-motion:reduce){#adsplash{animation:adOut .3s ease-in 1s forwards!important}#adsplash *{opacity:1!important;transform:none!important}}`;
+  document.head.appendChild(st);
+  const sp = document.createElement("div"); sp.id = "adsplash"; sp.setAttribute("role", "img"); sp.setAttribute("aria-label", "AfterDinner");
+  sp.innerHTML = `<div class="wrap"><div class="addots"><i></i><i></i><i></i></div><div class="name">${[..."AfterDinner"].map((ch, i) => `<span style="animation-delay:${.7 + i * .06}s">${ch}</span>`).join("")}</div></div><div class="sign"><b>Farenga Games</b><small>production</small></div>`;
+  const kill = () => sp.remove();
+  sp.addEventListener("animationend", e => { if(e.target === sp) kill(); });
+  sp.addEventListener("click", kill); setTimeout(kill, 3200);
+  document.body.appendChild(sp);
+}
+
+/* ---------- avvio ---------- */
+(function boot(){
+  if(ROOM){ NET.role = "guest"; NET.code = ROOM; UI.scr = null; render(); adSplash(); return; }
+  if(LOCK_ON){ let ok = false; try{ ok = localStorage.getItem("ad.host") === PIN_HASH; }catch(e){} if(!ok){ location.replace("./"); return; } }
+  NET.role = "host";
+  const s = ls.get(SAVE_KEY, null);
+  if(s && s.G && Date.now() - s.at < SAVE_TTL){ UI.scr = "resume"; render(); }
+  else hostRoom();
+})();
+window.addEventListener("pagehide", () => { if(NET.role === "guest" && NET.toHost) NET.toHost({t:"bye"}); });
+</script>
+</body>
+</html>
