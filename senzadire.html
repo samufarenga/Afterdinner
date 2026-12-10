@@ -771,7 +771,8 @@ function teamsHTML(edit){
     ${DUO() ? `<span class="pl">${I.phone}<span>un telefono</span></span>` : t.ids.map(id => { const p = P(id); if(!p) return ""; const shared = devPlayers(p.dev).length > 1;
       return edit ? `<button class="pl mv ${online(p) ? "" : "off"}" data-a="move" data-v="${esc(id)}">${shared ? I.phone : ""}<span>${esc(p.name)}</span></button>` : `<span class="pl ${online(p) ? "" : "off"}">${shared ? I.phone : ""}<span>${esc(p.name)}</span></span>`; }).join("") || `<span class="hint">…</span>`}</div>`).join("")}</div>`;
 }
-const estMin = () => Math.round(G.rounds * 2 * (G.dur + 45) / 60);
+/* tempo reale: ogni turno = tempo di gioco + circa 60 s tra «Tocca a…», riepilogo, «pronto» di tutti e qualche fischio del vigile; più 1 minuto per «Come si gioca» */
+const estMin = () => Math.round(G.rounds * 2 * (G.dur + 60) / 60 + 1);
 
 const VIEWS = {
   boot: () => `<div class="screen"></div>`,
