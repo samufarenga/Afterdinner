@@ -514,7 +514,13 @@ img.mine.small{width:auto;max-width:40%;max-height:24vh;opacity:.9;transform:rot
 .guessview .viewer{aspect-ratio:1/1.3;max-height:min(56dvh,calc(100dvh - 430px));min-height:160px;margin-inline:auto}
 /* esito e classifica */
 .resultview{gap:10px}
-.rhead{text-align:center;background:var(--night-2);border-radius:20px;padding:12px 14px;animation:popin .45s cubic-bezier(.3,1.4,.5,1)}
+.voidbtn{position:absolute;top:8px;right:8px;z-index:2;display:flex;align-items:center;gap:6px;height:38px;min-width:38px;padding:0 9px;border-radius:999px;border:1.5px solid rgba(255,164,27,.55);background:rgba(255,164,27,.12);color:var(--mango);font:700 .85rem var(--body);cursor:pointer}
+.voidbtn .gly{width:20px;height:20px}
+.xfail.voided p{font-size:1rem}
+.voidbtn span{display:none}
+.voidbtn.armed{background:var(--mango);color:var(--ink);border-color:var(--mango)}
+.voidbtn.armed span{display:inline}
+.rhead{position:relative;text-align:center;background:var(--night-2);border-radius:20px;padding:12px 14px;animation:popin .45s cubic-bezier(.3,1.4,.5,1)}
 .rhead.ok{box-shadow:inset 0 0 0 2px var(--mint)}
 .rhead.ko{box-shadow:inset 0 0 0 2px var(--night-3)}
 .rword{font:700 1.8rem/1.1 var(--display);margin:2px 0}
@@ -983,7 +989,7 @@ const STORE_KEY = "dopocena.v1"; // chiave invariata per non perdere le partite 
 const $ = (s, r=document) => r.querySelector(s);
 const view = $("#view");
 /* simboli disegnati nei colori dell'app (al posto dei caratteri della tastiera) */
-const GLY = {x:`<svg class="gly" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>`, no:`<svg class="gly" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg>`, ok:`<svg class="gly" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`, star:`<svg class="gly" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.7 5.8 6.3.7-4.7 4.3 1.3 6.2L12 16.7l-5.6 3.1 1.3-6.2L3 9.3l6.3-.7z" fill="currentColor"/></svg>`, list:`<svg class="gly" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>`, wheel:`<svg class="gly" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/></svg>`, more:`<svg class="gly" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2.2" fill="currentColor"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/><circle cx="19" cy="12" r="2.2" fill="currentColor"/></svg>`};
+const GLY = {warn:`<svg class="gly" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 22 20.5H2z" fill="currentColor" fill-opacity=".18"/><path d="M12 10v4.5M12 17.6v.1"/></svg>`, x:`<svg class="gly" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>`, no:`<svg class="gly" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg>`, ok:`<svg class="gly" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`, star:`<svg class="gly" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.7 5.8 6.3.7-4.7 4.3 1.3 6.2L12 16.7l-5.6 3.1 1.3-6.2L3 9.3l6.3-.7z" fill="currentColor"/></svg>`, list:`<svg class="gly" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>`, wheel:`<svg class="gly" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/></svg>`, more:`<svg class="gly" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2.2" fill="currentColor"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/><circle cx="19" cy="12" r="2.2" fill="currentColor"/></svg>`};
 const pplLabel = r => { const [a, b] = String(r).split("-"); return b ? `${a}–${b} giocatori` : a === "1" ? "1 giocatore" : `${a} giocatori`; };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const initial = n => esc((Array.from(n.trim())[0] || "?").toUpperCase()); // anche un'emoji intera
@@ -1658,7 +1664,7 @@ const RULES = {
     <h3>Il turno</h3><ol>
       <li>A turno, uno di voi <b>indovina</b> e non vede la parola.</li>
       <li>Prima di ogni turno c'è una pausa: chi indovina preme <b>Sono pronto a indovinare</b>, gli altri <b>Sono pronto a disegnare</b>. Si parte quando siete pronti tutti.</li>
-      <li>Tutti gli altri vedono la parola e la <b>disegnano</b> sul proprio telefono, in silenzio. Niente lettere, numeri, gesti o suoni. Le frecce invece si possono usare.</li>
+      <li>Tutti gli altri vedono la parola e la <b>disegnano</b> sul proprio telefono, in silenzio. Niente lettere, numeri, gesti o suoni. Le frecce invece si possono usare. Se qualcuno scrive lettere o parole, l'host tocca il <b>triangolo</b> nel risultato del turno: il turno si annulla, i punti si tolgono e si rigioca.</li>
       <li>Chi ha finito preme <b>Invia</b>. Un disegno non inviato entro il tempo non vale.</li>
       <li>Mentre gli altri disegnano, chi indovina vede solo un grande timer.</li>
       <li>Quando il tempo finisce, o quando hanno inviato tutti, chi indovina preme <b>Scopri i disegni</b>. Da qui non c'è più tempo.</li>
@@ -1687,7 +1693,7 @@ const RULES = {
       <li>L'host sceglie la difficoltà delle parole e il numero di turni.</li></ol>
     <h3>Il turno</h3><ol>
       <li>Prima di iniziare l'host sceglie quanti turni: <b>6, 10 o 16</b> (circa 10, 15 o 25 minuti, contando anche le pause tra un turno e l'altro). A ogni turno ci si scambia i ruoli, quindi ognuno disegna e indovina lo stesso numero di volte.</li>
-      <li>Prima di ogni turno c'è una pausa: ognuno preme <b>Sono pronto</b>. Quando siete pronti tutti e due, chi <b>disegna</b> vede la parola e ha <b>60 secondi</b>. Niente lettere, numeri, gesti o suoni. Le frecce invece si possono usare.</li>
+      <li>Prima di ogni turno c'è una pausa: ognuno preme <b>Sono pronto</b>. Quando siete pronti tutti e due, chi <b>disegna</b> vede la parola e ha <b>60 secondi</b>. Niente lettere, numeri, gesti o suoni. Le frecce invece si possono usare. Se qualcuno scrive lettere o parole, l'host tocca il <b>triangolo</b> nel risultato del turno: il turno si annulla, i punti si tolgono e si rigioca.</li>
       <li>Chi <b>indovina</b> vede il disegno <b>in diretta</b>, tratto per tratto, mentre nasce.</li>
       <li>Si possono scrivere <b>tutte le risposte che si vuole</b> finché c'è tempo. Ogni risposta sbagliata compare anche sul telefono di chi disegna, così può correggere il tiro.</li>
       <li>Valgono i sinonimi stretti (cornetto o brioche) e un piccolo errore di battitura, ma singolare e plurale contano.</li>
@@ -1720,6 +1726,7 @@ function hostItems(){
   if(M.phase === "reveal" && !M.revealed) it.push(["reveal", `Scopri i disegni al posto di ${g ? g.name : ""}`]);
   if(M.phase === "reveal" && M.revealed && M.view < M.queue.length) it.push(["skipdraw", "Salta questo disegno", "Si passa al disegno dopo"]);
   if(["ready","turn","reveal"].includes(M.phase)) it.push(["skipturn", "Salta il turno", "Nessun punto a nessuno"]);
+  if((M.phase === "reveal" || M.phase === "result") && M.snap) it.push(["void", "Annulla il turno e rigioca", "Punti del turno tolti, stessa persona indovina una parola nuova", "danger"]);
   if(M.phase === "result") it.push(["next", !nx ? "Vai alla classifica finale" : nx.id === NET.myId ? "Vai avanti" : `Vai avanti al posto di ${nx.name}`]);
   if(M.players.length > 1) it.push(["kick", "Togli un giocatore", "Scegli chi"]);
   it.push(["end", "Termina partita", "Si va alla classifica finale", "danger"]);
@@ -1734,9 +1741,29 @@ function hostDo(a, arg){
   else if(a === "skipturn" && M.phase === "ready"){ M.turn++; toNextTurn(); }
   else if(a === "skipturn" && (M.phase === "turn" || M.phase === "reveal")){ mpEndTurn({reason:"skip"}); }
   else if(a === "next" && M.phase === "result"){ clearTimeout(NET.autoT); M.autoAt = null; M.turn++; toNextTurn(); }
+  else if(a === "void"){ if(!voidTurn()) return; }
   else if(a === "kick" && arg){ mpRemove(arg); return; }
   else if(a === "end"){ clearTimeout(NET.autoT); M.autoAt = null; M.phase = "final"; M.lineSeed = Math.floor(Math.random()*1000); }
   armTurnTimer(); publish();
+}
+/* turno annullato (es. qualcuno ha scritto lettere o parole): punti di quel turno tolti, si rigioca con una parola nuova */
+function voidTurn(){
+  if(!M || !M.snap || !["reveal","result"].includes(M.phase)) return false;
+  clearTimeout(NET.turnT); clearTimeout(NET.autoT); M.autoAt = null;
+  const sn = M.snap; M.scores = {}; M.players.forEach(p => M.scores[p.id] = sn.scores[p.id] || 0);
+  if(isDuo()) Object.assign(M, {team:sn.team, hits:sn.hits, hitSecs:sn.hitSecs});
+  MD = {}; M.queue = []; M.tries = []; M.rdy = {}; M.view = 0; M.revealed = false; M.paused = null; M.last = null; M.snap = null;
+  M.voidN = (M.voidN || 0) + 1;
+  M.phase = nextGuesser() ? "ready" : "final";
+  if(M.phase === "final") M.lineSeed = Math.floor(Math.random()*1000);
+  mpBroadcast({t:"drawings", imgs:MD});
+  return true;
+}
+function voidAlert(){
+  sfx("pass"); document.querySelector(".outcome")?.remove();
+  const x = document.createElement("div"); x.className = "xfail sprint voided"; x.setAttribute("aria-live","assertive");
+  x.innerHTML = `<p>Turno annullato, si rigioca</p>`;
+  document.body.appendChild(x); setTimeout(() => x.remove(), 2600);
 }
 function openHostMenu(){
   if($("#host-sheet")) return;
@@ -1783,7 +1810,7 @@ new MutationObserver(list => list.forEach(r => r.addedNodes.forEach(m => {
 ["gesturestart","gesturechange","gestureend"].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), {passive:false}));
 document.addEventListener("touchmove", e => { if(e.touches.length > 1 || (e.scale && e.scale !== 1)) e.preventDefault(); }, {passive:false});
 /* versione dell'app: se online ce n'è una più nuova, lo dico e si aggiorna con un tocco */
-const APP_VERSION = "11.12 · 00:45";
+const APP_VERSION = "11.12 · 00:50";
 /* aggiornamento vero: aggiorna il service worker, svuota le cache e riapre la pagina saltando la cache */
 function hardReload(){
   let gone = false;
@@ -2014,7 +2041,7 @@ function mpClose(){
   try{ NET.peer && NET.peer.destroy(); }catch(e){}
   try{ NET.bc && NET.bc.close(); }catch(e){}
   Object.assign(NET, {role:null, code:null, status:"idle", peer:null, conn:null, conns:new Map(), bc:null, info:null, outbox:[], lostAt:0});
-  M = null; MD = {}; releaseWake(); mpNotes();
+  M = null; MD = {}; NET.voidN = null; releaseWake(); mpNotes();
 }
 /* l'host chiude davvero la stanza: avvisa tutti e cancella la partita salvata */
 function mpEndRoom(){
@@ -2246,6 +2273,7 @@ function startTurn(){
   const c = drawWord(); M.word = c.word; M.cat = c.cat; MD = {};
   M.queue = []; M.view = 0; M.tries = []; M.paused = null; M.revealed = false; M.rdy = {};
   M.phase = "turn"; M.endsAt = Date.now() + M.seconds*1000; M.startedAt = Date.now();
+  M.snap = {scores:{...M.scores}, team:M.team || 0, hits:M.hits || 0, hitSecs:M.hitSecs || 0}; // per poter annullare il turno
   armTurnTimer(); LIVE = {key:liveKey(), s:[], a:LIVE.a};
   mpBroadcast({t:"drawings", imgs:MD});
 }
@@ -2473,6 +2501,8 @@ function onState(s){
   if(prevPhase === "turn" && s.phase !== "turn" && s.game === "coppia" && s.order[s.turn] !== NET.myId && BOARD && BOARD.key && BOARD.key.startsWith(`turn|${s.turn}|${s.round}|`)){ LIVE.s = BOARD.strokes.map(liveCompact); LIVE.a = BOARD.h / BOARD.w; } // chi disegnava: il disegno finale resta da mostrare
   if(s.phase === "turn" && s.game === "coppia" && LIVE.key !== liveKey(s)){ LIVE = {key:liveKey(s), s:[], a:LIVE.a}; NET.liveSent = null; }
   if(s.phase === "turn" && s.game === "coppia" && (s.tryN || 0) > (NET.lastTry || 0) && s.tries.length){ const t = s.tries[s.tries.length-1]; NET.lastTry = s.tryN; duoTry(t.text, amGuesser() ? null : mpPlayer(s.order[s.turn])); }
+  if(NET.voidN == null) NET.voidN = s.voidN || 0;
+  else if((s.voidN || 0) > NET.voidN){ NET.voidN = s.voidN; voidAlert(); NET.prevScores = {...s.scores}; }
   if(s.phase === "turn" && prevPhase !== "turn"){ NET.holdEnd = mpEndsLocal - (s.seconds * 1000 - HOLD_MS); NET.lastQ = 0; NET.lastTry = s.tryN || 0;
     NET.prevScores = {...s.scores}; NET.prevOrder = [...s.players].sort((a,b) => (s.scores[b.id]||0) - (s.scores[a.id]||0) || a.name.localeCompare(b.name)).map(p => p.id); }
   const showResult = s.phase === "result" && (prevPhase === "turn" || prevPhase === "reveal");
@@ -3379,7 +3409,7 @@ function mpView(){
       const canNext = lastTurn ? (amGuesser() || NET.role === "host") : (nx.id === NET.myId || (NET.role === "host" && !nx.on));
       const dline = isDuo() ? (L.reason === "guess" ? `<b>${esc(g ? g.name : "")}</b> ha indovinato in ${L.secs} s: <b>+${L.pts}pt</b> per la coppia` : L.reason === "time" ? "Tempo scaduto: nessun punto" : line) : line;
       return `<section class="screen resultview">${meBar()}
-        <div class="rhead ${L.reason === "guess" ? "ok" : "ko"}"><span class="eyebrow">${isDuo() ? turnLabel() + " · la parola era" : "La parola era"}</span><div class="rword">${esc(L.word)}</div><p class="rline">${dline}</p></div>
+        <div class="rhead ${L.reason === "guess" ? "ok" : "ko"}">${NET.role === "host" && M.snap ? `<button class="voidbtn ${(NET.voidArm || 0) > Date.now() ? "armed" : ""}" id="mp-void" aria-label="Annulla il turno e rigioca">${GLY.warn}<span>Annulla turno?</span></button>` : ""}<span class="eyebrow">${isDuo() ? turnLabel() + " · la parola era" : "La parola era"}</span><div class="rword">${esc(L.word)}</div><p class="rline">${dline}</p></div>
         ${isDuo() ? (LIVE.s.length ? `<div class="liveview small" id="liveview"><canvas id="livecv" aria-label="Il disegno del turno"></canvas></div>` : "") : galleryHTML()}
         ${isDuo() ? duoTeamHTML() : `<span class="eyebrow" style="text-align:center">Classifica</span>
         ${lbHTML()}`}
@@ -3487,6 +3517,9 @@ function mpAfterRender(){
 view.addEventListener("click", e => {
   if(S.screen !== "mp") return;
   const b = e.target.closest("button"); if(!b) return;
+  if(b.id === "mp-void"){ // triangolo dell'host: primo tocco chiede conferma, secondo annulla il turno
+    if(!((NET.voidArm || 0) > Date.now())){ NET.voidArm = Date.now() + 3500; b.classList.add("armed"); clearTimeout(NET.voidT); NET.voidT = setTimeout(() => { const v = $("#mp-void"); if(v) v.classList.remove("armed"); }, 3500); return; }
+    clearTimeout(NET.voidT); NET.voidArm = 0; hostDo("void"); return; }
   const id = b.id, d = b.dataset;
   if(d.mpset){ M[d.mpset] = d.mpset === "level" ? d.v : (d.mpset === "sprint" || d.mpset === "hold") ? d.v === "1" : +d.v; if(d.mpset === "rounds") M.roundsManual = true; publish(); }
   else if(id === "mp-start"){ if(isDuo()){ if(M.players.filter(p => p.on).length !== 2) return; M.seconds = 60; if(![3,5,8].includes(M.rounds)) M.rounds = 5; Object.assign(M, {team:0, hits:0, hitSecs:0, recDone:false, record:null, newRecord:false}); } else if(!GROUP_SECS.includes(M.seconds)) M.seconds = 120; usedNewGame(); M.players = M.players.filter(p => p.on); M.order = shuffle(M.players.map(p => p.id)); M.scores = {}; M.players.forEach(p => M.scores[p.id] = 0); M.turn = 0; M.round = 1; if(M.introDone) M.phase = "ready"; else { M.phase = "intro"; M.ready = {}; M.players.forEach(p => { if(isBot(p.id)) M.ready[p.id] = true; }); } publish(); }
