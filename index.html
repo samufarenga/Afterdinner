@@ -1461,11 +1461,16 @@ function finSeq(){
   const show = (el, kf, o = {}) => { el.style.opacity = 1; if(kf) el.animate(kf, {duration:o.d || 450, easing:o.e || "cubic-bezier(.3,1.4,.5,1)", fill:"backwards"}); };
   const dim = add("fs-dim"), H = innerHeight;
   // un elemento in primo piano si rimpicciolisce verso il suo posto mentre la riga vera compare
-  const fly = (el, slot, ms = 700) => { const a = el.getBoundingClientRect(), b = slot.getBoundingClientRect(), k = Math.min(b.width / a.width, b.height / a.height);
-    const dx = b.left + b.width / 2 - a.left - a.width / 2, dy = b.top + b.height / 2 - a.top - a.height / 2;
-    el.animate([{transform:"none", opacity:1}, {transform:`translate(${dx}px,${dy}px) scale(${k})`, opacity:1, offset:.75}, {transform:`translate(${dx}px,${dy}px) scale(${k})`, opacity:0}], {duration:ms, easing:"cubic-bezier(.6,0,.25,1)", fill:"forwards"});
-    at(ms * .6, () => show(slot, [{opacity:0, transform:"scale(.94)"}, {opacity:1, transform:"none"}], {d:ms * .45, e:"ease-out"}));
-    at(ms + 30, () => el.remove()); };
+  // la casella grande cambia forma fino a diventare la riga: il contenuto sfuma (mai schiacciato) e compare la riga vera
+  const fly = (el, slot, ms = 750) => { const a = el.getBoundingClientRect(), b = slot.getBoundingClientRect(), face = el.querySelector(".fr") || el, r = getComputedStyle(slot).borderRadius;
+    const bk = el.querySelector(".bk"); if(bk) bk.style.display = "none";
+    el.style.margin = "0"; el.style.left = a.left + "px"; el.style.top = a.top + "px"; el.style.width = a.width + "px"; el.style.height = a.height + "px";
+    [...face.children].forEach(k => k.animate([{opacity:1}, {opacity:0}], {duration:ms * .3, easing:"ease-out", fill:"forwards"}));
+    el.animate([{left:a.left + "px", top:a.top + "px", width:a.width + "px", height:a.height + "px"}, {left:b.left + "px", top:b.top + "px", width:b.width + "px", height:b.height + "px"}], {duration:ms, easing:"cubic-bezier(.6,0,.25,1)", fill:"forwards"});
+    face.animate([{borderRadius:getComputedStyle(face).borderRadius}, {borderRadius:r}], {duration:ms, easing:"cubic-bezier(.6,0,.25,1)", fill:"forwards"});
+    at(ms * .6, () => { show(slot, [{opacity:0}, {opacity:1}], {d:ms * .4, e:"ease-out"}); sfx("pop"); });
+    at(ms, () => el.animate([{opacity:1}, {opacity:0}], {duration:180, fill:"forwards"}));
+    at(ms + 220, () => el.remove()); };
   const title = sec.querySelector("h1"), finact = sec.querySelector(".finact");
   const cardsFor = (list, front) => { const n = list.length, gap = 12, w = Math.min(n > 1 ? 168 : 236, (innerWidth - 40 - gap * (n - 1)) / n), h = w * 4 / 3 + (n > 2 ? 30 : 0);
     const x0 = (innerWidth - (n * w + (n - 1) * gap)) / 2, y = Math.max(70, (H - h) / 2 + 10);
@@ -1999,7 +2004,7 @@ new MutationObserver(list => list.forEach(r => r.addedNodes.forEach(m => {
 ["gesturestart","gesturechange","gestureend"].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), {passive:false}));
 document.addEventListener("touchmove", e => { if(e.touches.length > 1 || (e.scale && e.scale !== 1)) e.preventDefault(); }, {passive:false});
 /* versione dell'app: se online ce n'è una più nuova, lo dico e si aggiorna con un tocco */
-const APP_VERSION = "11.12 · 15:47";
+const APP_VERSION = "11.12 · 15:49";
 /* aggiornamento vero: aggiorna il service worker, svuota le cache e riapre la pagina saltando la cache */
 function hardReload(){
   let gone = false;
