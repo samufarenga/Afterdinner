@@ -57,6 +57,12 @@ h1,h2,h3{font-family:var(--display);font-weight:600;margin:0;line-height:1.1;tex
 @keyframes enter{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:none}}
 
 /* ---------- barra in alto: stessa larghezza a sinistra e a destra ---------- */
+/* logo AfterDinner piccolo, sempre verticale (puntini sopra la scritta): in alto in tutte le schermate di gioco */
+.mlogo{display:inline-flex;flex-direction:column;align-items:center;gap:3px;line-height:1;font:700 .98rem var(--display);letter-spacing:-.01em;white-space:nowrap;justify-self:start;color:var(--paper)}
+.mlogo .ldots{display:flex;gap:4px}.mlogo .ldots i{width:7px;height:7px;border-radius:50%;display:block}
+.mlogo .ldots i:nth-child(1){background:#ffa41b}.mlogo .ldots i:nth-child(2){background:#ff3d72}.mlogo .ldots i:nth-child(3){background:#14d494}
+.mlogo .ld{color:#ffa41b}
+@media (max-width:350px){.mlogo{font-size:.86rem}.mlogo .ldots i{width:6px;height:6px}}
 .top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;min-height:44px}
 .brand{display:flex;align-items:center;gap:8px;font-family:var(--display);font-weight:700;font-size:1.05rem;min-width:0}
 .brand .ic{width:26px;height:26px;color:var(--sun);filter:drop-shadow(0 0 8px rgba(255,210,31,.6))}
@@ -947,11 +953,12 @@ function screenName(){
   if(!G || !P(NET.me)) return "connecting";
   return G.phase === "lobby" ? "wait" : G.phase;
 }
+const MLOGO = `<div class="mlogo" role="img" aria-label="AfterDinner"><span class="ldots" aria-hidden="true"><i></i><i></i><i></i></span><span>After<span class="ld">D</span>inner</span></div>`;
 function topbar(){
   const T = G && G.turn, tot = G ? totalTurns() : 0;
   const mid = G && G.phase === "play" ? `<div class="round"><b>${Math.floor(G.i / G.teams.length) + 1}/${G.rounds}</b><small>round</small></div>` : `<div></div>`;
   const host = amHost() && G && G.phase === "play";
-  return `<header class="top"><div class="brand">${G && G.hot ? I.flame.replace('class="ic"', 'class="ic" style="color:#ff4f7f"') : I.gauge}<span>Termometro</span></div>${mid}
+  return `<header class="top">${MLOGO}${mid}
     <div class="tools"><button class="ib" data-a="snd" aria-label="${sndOn() ? "Spegni musica ed effetti" : "Accendi musica ed effetti"}">${sndOn() ? SPK_ON : SPK_OFF}</button><button class="ib" data-a="rules" aria-label="Regole">i</button>${host ? `<button class="ib" data-a="menu" aria-label="Menu dell'host">${I.more}</button>` : ""}</div></header>`;
 }
 function scoreBar(){
@@ -1005,7 +1012,7 @@ const VIEWS = {
   </div>`,
   names: () => { const n = UI.n, ok = UI.names.slice(0, n).map(cleanName).filter(Boolean).length === n;
     const row = i => `<div class="nrow"><span class="av" style="--c:${n === 2 ? DUO.c : TEAMS[i % 2].c}">${initial(UI.names[i] || String(i + 1))}</span><input class="field" data-name="${i}" value="${esc(UI.names[i] || "")}" placeholder="Giocatore ${i + 1}" maxlength="14" autocomplete="off" enterkeyhint="next"></div>`;
-    return `<div class="screen">
+    return `<div class="screen">${topbar()}
     <div class="in" style="text-align:center"><span class="eyebrow">Un telefono che gira</span><h1 class="big" style="margin-top:6px">Chi gioca?</h1></div>
     <div class="names in" style="--d:1">${n === 2 ? row(0) + row(1)
       : `<p class="teamhead" style="--c:${TEAMS[0].c}">${TEAMS[0].n}</p>${row(0)}${row(2)}<p class="teamhead" style="--c:${TEAMS[1].c}">${TEAMS[1].n}</p>${row(1)}${row(3)}`}</div>
@@ -1014,7 +1021,7 @@ const VIEWS = {
     <div class="row stick"><button class="btn ghost" data-a="back-setup">Indietro</button><button class="btn" data-a="names-go" ${ok ? "" : "disabled"}>Avanti ${I.arrow}</button></div>
   </div>`; },
   consent: () => { const list = UI.consentList || [], all = list.length && list.every(x => UI.ok[x]);
-    return `<div class="screen">
+    return `<div class="screen">${topbar()}
     <div class="in" style="text-align:center"><div class="emblem hot cem">${I.flame}<span class="b18">18+</span></div></div>
     <div class="in" style="--d:1;text-align:center"><span class="eyebrow" style="color:#ff7aa8">Modalità Hot</span><h1 class="big" style="margin-top:6px">Prima, una cosa seria</h1></div>
     <ul class="rules in" style="--d:2">
@@ -1145,7 +1152,7 @@ function endView(){
       ${hasM() ? `<div class="in" style="--d:1">${mas(mood, 104, "endm")}</div>` : ""}
       <div class="vs in" style="--d:2">${[0, 1].map(i => `${i ? `<span class="x">vs</span>` : ""}<div class="side ${win === i ? "win" : ""}" style="--c:${TEAMS[i].c}">${win === i ? `<span class="crown">${I.crown}</span>` : ""}<b>${G.teams[i].pts}</b><span>${G.teams[i].ids.map(nm).join(" e ")}</span></div>`).join("")}</div>`;
   }
-  return `<div class="screen">${topbar()}<div class="grow"></div><div class="in" style="text-align:center">${LOGO}</div>${body}<div class="grow"></div>
+  return `<div class="screen">${topbar()}<div class="grow"></div>${body}<div class="grow"></div>
     ${amHost() ? `<div class="row in" style="--d:6"><button class="btn ghost" data-a="exit-ask">Esci</button><button class="btn" data-a="again">Rivincita ${I.arrow}</button></div>` : `<p class="hint">Grazie di aver giocato!</p>`}</div>`;
 }
 
