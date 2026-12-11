@@ -379,6 +379,7 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:50;width:100%
 <div id="fx" aria-hidden="true"></div>
 <canvas id="confetti" aria-hidden="true"></canvas>
 <script src="quiz-domande.js"></script>
+<script src="lib/occhio.js"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -491,6 +492,7 @@ function noise(at, dur, o = {}){
   src.connect(fl).connect(g).connect(a.destination); src.start(t); src.stop(t + dur);
 }
 const SFX = {
+  attn(i){ if(!i){ tone(784, 0, .22, {type:"sine", gain:.13}); tone(587, .2, .5, {type:"sine", gain:.12}); } else tone([523,659,784][i - 1] || 659, 0, .12, {type:"sine", gain:.08}); },
   tick(){ tone(1500, 0, .035, {type:"square", gain:.03, lp:2600}); },
   whoosh(){ noise(0, .3, {from:500, to:3000, gain:.06}); tone(523, .05, .12, {type:"sine", gain:.08}); tone(784, .14, .2, {type:"sine", gain:.08}); },
   pick(){ tone(660, 0, .07, {type:"sine", gain:.1}); tone(990, .05, .1, {type:"sine", gain:.08}); },
@@ -1131,11 +1133,15 @@ function finSeq(){
   const show = (el, kf, o = {}) => { el.style.opacity = 1; if(kf) el.animate(kf, {duration:o.d || 450, easing:o.e || "cubic-bezier(.3,1.4,.5,1)", fill:"backwards"}); };
   const dim = add("fs-dim"), H = innerHeight;
   // un elemento in primo piano si rimpicciolisce verso il suo posto mentre la riga vera compare
-  const fly = (el, slot, ms = 700) => { const a = el.getBoundingClientRect(), b = slot.getBoundingClientRect(), k = Math.min(b.width / a.width, b.height / a.height);
-    const dx = b.left + b.width / 2 - a.left - a.width / 2, dy = b.top + b.height / 2 - a.top - a.height / 2;
-    el.animate([{transform:"none", opacity:1}, {transform:`translate(${dx}px,${dy}px) scale(${k})`, opacity:1, offset:.75}, {transform:`translate(${dx}px,${dy}px) scale(${k})`, opacity:0}], {duration:ms, easing:"cubic-bezier(.6,0,.25,1)", fill:"forwards"});
-    at(ms * .6, () => show(slot, [{opacity:0, transform:"scale(.94)"}, {opacity:1, transform:"none"}], {d:ms * .45, e:"ease-out"}));
-    at(ms + 30, () => el.remove()); };
+  const fly = (el, slot, ms = 750) => { const a = el.getBoundingClientRect(), b = slot.getBoundingClientRect(), face = el.querySelector(".fr") || el, r = getComputedStyle(slot).borderRadius;
+    const bk = el.querySelector(".bk"); if(bk) bk.style.display = "none";
+    el.style.margin = "0"; el.style.left = a.left + "px"; el.style.top = a.top + "px"; el.style.width = a.width + "px"; el.style.height = a.height + "px";
+    [...face.children].forEach(k => k.animate([{opacity:1}, {opacity:0}], {duration:ms * .3, easing:"ease-out", fill:"forwards"}));
+    el.animate([{left:a.left + "px", top:a.top + "px", width:a.width + "px", height:a.height + "px"}, {left:b.left + "px", top:b.top + "px", width:b.width + "px", height:b.height + "px"}], {duration:ms, easing:"cubic-bezier(.6,0,.25,1)", fill:"forwards"});
+    face.animate([{borderRadius:getComputedStyle(face).borderRadius}, {borderRadius:r}], {duration:ms, easing:"cubic-bezier(.6,0,.25,1)", fill:"forwards"});
+    at(ms * .6, () => { show(slot, [{opacity:0}, {opacity:1}], {d:ms * .4, e:"ease-out"}); sfx("pop"); });
+    at(ms, () => el.animate([{opacity:1}, {opacity:0}], {duration:180, fill:"forwards"}));
+    at(ms + 220, () => el.remove()); };
   const title = sec.querySelector("h1"), finact = sec.querySelector(".finact");
   const cardsFor = (list, front) => { const n = list.length, gap = 12, w = Math.min(n > 1 ? 168 : 236, (innerWidth - 40 - gap * (n - 1)) / n), h = w * 4 / 3 + (n > 2 ? 30 : 0);
     const x0 = (innerWidth - (n * w + (n - 1) * gap)) / 2, y = Math.max(70, (H - h) / 2 + 10);
@@ -1267,7 +1273,7 @@ let lastKey = "", lastPh = "", lastPts = {}, lastJol = "";
 function render(){
   const scr = screenName();
   if(scr === "intro" && $("#scene") && !UI.sheet){ const rb = $("#readybox"); if(rb) rb.innerHTML = readyBox(); return; }
-  if(scr !== "intro" && UI.sceneOn){ UI.scene = 0; UI.introDone = false; UI.sceneOn = false; clearTimeout(sceneT); }
+  if(scr !== "intro" && UI.sceneOn){ UI.scene = 0; UI.introDone = false; UI.sceneOn = false; clearTimeout(sceneT); ADOcchio.hide(); }
   const Q = G && G.Q;
   const key = scr + "|" + (Q && scr === "play" ? Q.key + Q.ph : "") + "|" + (G ? G.phase : "");
   if(scr === "end" && key === lastKey && $(".finale") && !UI.sheet) return; // la classifica non si ridisegna: la sequenza va fino in fondo
@@ -1291,7 +1297,7 @@ function render(){
   app.innerHTML = VIEWS[scr]();
   for(const id in keep){ const el = document.getElementById(id); if(el){ if(!fresh) el.value = keep[id].v; if(keep[id].f) el.focus(); } }
   if(scr === "lobby") drawQR();
-  if(scr === "intro" && !UI.sceneOn){ UI.sceneOn = true; if(G.again){ UI.introDone = true; const n = $("#scnav"); if(n) n.innerHTML = navHTML(); } else sceneTick(); }
+  if(scr === "intro" && !UI.sceneOn){ UI.sceneOn = true; if(G.again){ UI.introDone = true; const n = $("#scnav"); if(n) n.innerHTML = navHTML(); } else ADOcchio.show({game:"Quizzami", sound:i => sfx("attn", i), onDone:sceneTick}); }
   if(scr === "set" && amHost() && G.mode === "split") helpSeen("move");
   if(scr === "play" && Q){ if(Q.ph === "cat" && Q.i > 0) helpSeen("jolly"); if(Q.ph === "ask" && Q.votes[NET.me]) helpSeen("vote"); }
   if(scr === "end" && $(".finale.fseq")) finSeq();

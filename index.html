@@ -954,6 +954,7 @@ html.gwaitmode .iconbtn{background:rgba(20,23,63,.35);border-color:rgba(255,255,
   <main id="view"></main>
 </div>
 
+<script src="lib/occhio.js"></script>
 <script>
 (() => {
 const COLORS = ["#ffa41b","#ff3d72","#14d494","#3d8bff","#8f63ff","#ffd21f","#ff7a2e","#22c4ff","#9be21c","#ff6fcf"];
@@ -1340,6 +1341,7 @@ function noise(at, dur, o = {}){
   src.connect(fl).connect(g).connect(a.destination); src.start(t); src.stop(t + dur);
 }
 const SFX = {
+  attn(i){ if(!i){ tone(784, 0, .22, {type:"sine", gain:.13}); tone(587, .2, .5, {type:"sine", gain:.12}); } else tone([523,659,784][i - 1] || 659, 0, .12, {type:"sine", gain:.08}); },
   tap(){ tone(1400, 0, .035, {type:"sine", gain:.05}); },
   open(){ tone(523, 0, .09); tone(784, .08, .14); },
   join(){ tone(660, 0, .1, {type:"sine", gain:.14}); tone(990, .09, .18, {type:"sine", gain:.14}); },
@@ -1461,11 +1463,16 @@ function finSeq(){
   const show = (el, kf, o = {}) => { el.style.opacity = 1; if(kf) el.animate(kf, {duration:o.d || 450, easing:o.e || "cubic-bezier(.3,1.4,.5,1)", fill:"backwards"}); };
   const dim = add("fs-dim"), H = innerHeight;
   // un elemento in primo piano si rimpicciolisce verso il suo posto mentre la riga vera compare
-  const fly = (el, slot, ms = 700) => { const a = el.getBoundingClientRect(), b = slot.getBoundingClientRect(), k = Math.min(b.width / a.width, b.height / a.height);
-    const dx = b.left + b.width / 2 - a.left - a.width / 2, dy = b.top + b.height / 2 - a.top - a.height / 2;
-    el.animate([{transform:"none", opacity:1}, {transform:`translate(${dx}px,${dy}px) scale(${k})`, opacity:1, offset:.75}, {transform:`translate(${dx}px,${dy}px) scale(${k})`, opacity:0}], {duration:ms, easing:"cubic-bezier(.6,0,.25,1)", fill:"forwards"});
-    at(ms * .6, () => show(slot, [{opacity:0, transform:"scale(.94)"}, {opacity:1, transform:"none"}], {d:ms * .45, e:"ease-out"}));
-    at(ms + 30, () => el.remove()); };
+  // la casella grande cambia forma fino a diventare la riga: il contenuto sfuma (mai schiacciato) e compare la riga vera
+  const fly = (el, slot, ms = 750) => { const a = el.getBoundingClientRect(), b = slot.getBoundingClientRect(), face = el.querySelector(".fr") || el, r = getComputedStyle(slot).borderRadius;
+    const bk = el.querySelector(".bk"); if(bk) bk.style.display = "none";
+    el.style.margin = "0"; el.style.left = a.left + "px"; el.style.top = a.top + "px"; el.style.width = a.width + "px"; el.style.height = a.height + "px";
+    [...face.children].forEach(k => k.animate([{opacity:1}, {opacity:0}], {duration:ms * .3, easing:"ease-out", fill:"forwards"}));
+    el.animate([{left:a.left + "px", top:a.top + "px", width:a.width + "px", height:a.height + "px"}, {left:b.left + "px", top:b.top + "px", width:b.width + "px", height:b.height + "px"}], {duration:ms, easing:"cubic-bezier(.6,0,.25,1)", fill:"forwards"});
+    face.animate([{borderRadius:getComputedStyle(face).borderRadius}, {borderRadius:r}], {duration:ms, easing:"cubic-bezier(.6,0,.25,1)", fill:"forwards"});
+    at(ms * .6, () => { show(slot, [{opacity:0}, {opacity:1}], {d:ms * .4, e:"ease-out"}); sfx("pop"); });
+    at(ms, () => el.animate([{opacity:1}, {opacity:0}], {duration:180, fill:"forwards"}));
+    at(ms + 220, () => el.remove()); };
   const title = sec.querySelector("h1"), finact = sec.querySelector(".finact");
   const cardsFor = (list, front) => { const n = list.length, gap = 12, w = Math.min(n > 1 ? 168 : 236, (innerWidth - 40 - gap * (n - 1)) / n), h = w * 4 / 3 + (n > 2 ? 30 : 0);
     const x0 = (innerWidth - (n * w + (n - 1) * gap)) / 2, y = Math.max(70, (H - h) / 2 + 10);
@@ -1999,7 +2006,7 @@ new MutationObserver(list => list.forEach(r => r.addedNodes.forEach(m => {
 ["gesturestart","gesturechange","gestureend"].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), {passive:false}));
 document.addEventListener("touchmove", e => { if(e.touches.length > 1 || (e.scale && e.scale !== 1)) e.preventDefault(); }, {passive:false});
 /* versione dell'app: se online ce n'è una più nuova, lo dico e si aggiorna con un tocco */
-const APP_VERSION = "11.12 · 15:52";
+const APP_VERSION = "11.12 · 15:54";
 /* aggiornamento vero: aggiorna il service worker, svuota le cache e riapre la pagina saltando la cache */
 function hardReload(){
   let gone = false;
@@ -3720,7 +3727,7 @@ function mpRender(force){
   if(!force && rdyOpen() && !(isDuo() && M.phase === "ready") && mpKey && mpKey.startsWith(M.phase + "|" + M.turn + "|" + M.round + "|") && $(".rdybox")){ // chi è pronto cambia: aggiorno solo il riquadro, niente animazioni ripetute
     const box = $(".rdybox"), t = document.createElement("div"); t.innerHTML = rdyHTML(!!box.querySelector(".pchips")); box.replaceWith(t.firstElementChild); return;
   }
-  if(!M || M.phase !== "intro"){ if(SC.on){ clearTimeout(SC.t); SC = {k:0, auto:true, on:false, t:null}; } }
+  if(!M || M.phase !== "intro"){ if(SC.on){ clearTimeout(SC.t); SC = {k:0, auto:true, on:false, t:null}; ADOcchio.hide(); } }
   else if(!force && $("#scene")){ const rb = $("#readybox"), h = readyBox(); if(rb && rb.innerHTML !== h) rb.innerHTML = h; return; } // il trailer non riparte a ogni «pronto»
   const drawing = M && M.phase === "turn" && !amGuesser() && !(M.queue||[]).includes(NET.myId);
   const guessing = M && M.phase === "reveal" && M.revealed && amGuesser(), cur = guessing ? M.queue[M.view] : null;
@@ -3750,7 +3757,7 @@ function mpAfterRender(){
   if($("#board")) boardInit();
   if($("#livecv")) liveDraw();
   { const vw = $(".guessview .viewer"), vi = vw && vw.querySelector("img"); if(vi && vi.getAttribute("src")) zoomImg(vw, vi, ["md", M.turn, M.round, M.queue[M.view]].join("|")); } // il disegno da indovinare si può ingrandire
-  if($("#scene")){ scBind(); if(!SC.on){ SC.on = true; scTick(); } }
+  if($("#scene")){ scBind(); if(!SC.on){ SC.on = true; ADOcchio.show({game:gameName(M.game), sound:i => sfx("attn", i), onDone:scTick}); } }
   if($(".finale.fseq")) finSeq();
   clearInterval(mpTick); mpTick = null;
   if(M && M.phase === "turn"){

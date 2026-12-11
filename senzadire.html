@@ -241,7 +241,8 @@ h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;line-height:1.05;te
 .sc-card{width:190px;border-radius:16px;background:var(--card2);border:1px solid var(--line);overflow:hidden}
 .sc-card .s{background:#E9E0D6;padding:10px;font:700 1.6rem var(--display)}
 .sc-card .v{padding:8px;display:flex;flex-direction:column;gap:2px;font-size:.92rem;color:var(--ink2)}
-.sc-card .v s{color:var(--red)}
+.sc-card .v s{color:var(--ink);text-decoration:none}
+.sc-card .v b{font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--red)}
 .navrow{display:flex;align-items:center;justify-content:center;gap:10px}
 .navrow .ib[disabled]{opacity:.3}
 .dots5{display:flex;justify-content:center;gap:6px}
@@ -286,7 +287,8 @@ body{background:radial-gradient(120% 70% at 50% -10%,#F6EEE5,var(--bg) 60%) fixe
 .card .slot small{color:rgba(255,255,255,.85)}
 .card .word{color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.18)}
 .card .ban small{color:var(--red);font-weight:600}
-.card .ban span{color:var(--ink);font-weight:500;padding:2px 14px;border-radius:99px;background:#F7E3DC;text-decoration:line-through;text-decoration-color:rgba(200,64,42,.55);text-decoration-thickness:2px}
+.card .ban span{color:var(--ink);font-weight:500;padding:2px 14px;border-radius:99px;background:#F7E3DC}
+.card .ban small{font-size:.95rem!important;font-weight:700!important;letter-spacing:.14em;color:var(--red)!important;margin-bottom:2px}
 #app[data-deal="1"] .card{animation:dealb .55s cubic-bezier(.3,1.6,.5,1) both}
 @keyframes dealb{0%{transform:translateY(-14px) rotate(-3deg) scale(.92);opacity:0}100%{transform:none;opacity:1}}
 .blind{border:2px dashed var(--line2);background:var(--card)}
@@ -300,7 +302,7 @@ body{background:radial-gradient(120% 70% at 50% -10%,#F6EEE5,var(--bg) 60%) fixe
 .ring b{color:var(--ink)}
 .lola{width:auto;height:auto;background:none;display:flex;gap:7px;justify-content:center}
 .lola i{width:12px;height:12px;border-radius:50%;background:#ffa41b;animation:wdot 1.4s ease-in-out infinite}
-.lola i:nth-child(2){width:20px;height:20px;background:#ff3d72;animation-delay:.15s}
+.lola i:nth-child(2){background:#ff3d72;animation-delay:.15s}
 .lola i:nth-child(3){background:#14d494;animation-delay:.3s}
 .lg{border:2px solid var(--c,var(--line));background:var(--card2)}
 .lg em{color:var(--c);font-weight:700}
@@ -329,6 +331,7 @@ body{background:radial-gradient(120% 70% at 50% -10%,#F6EEE5,var(--bg) 60%) fixe
 <main id="app"></main>
 <div id="fx" aria-hidden="true"></div>
 <script src="senzadire-parole.js"></script>
+<script src="lib/occhio.js"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -430,6 +433,7 @@ function noise(at, dur, o = {}){
   src.connect(fl).connect(g).connect(a.destination); src.start(t); src.stop(t + dur);
 }
 const SFX = {
+  attn(i){ if(!i){ tone(784, 0, .22, {type:"sine", gain:.13}); tone(587, .2, .5, {type:"sine", gain:.12}); } else tone([523,659,784][i - 1] || 659, 0, .12, {type:"sine", gain:.08}); },
   tick(){ tone(1500, 0, .035, {type:"square", gain:.03, lp:2600}); },
   card(){ noise(0, .16, {from:900, to:2600, gain:.06}); },
   ok(){ tone(880, 0, .12, {type:"sine", gain:.12}); tone(1320, .09, .3, {type:"sine", gain:.11}); },
@@ -966,7 +970,7 @@ function playBody(){
     mid = `<div class="blind"><h2>Indovina!</h2><b>${ok}</b></div>`;
   } else {
     mid = `<div class="card" id="card" style="--c:${team.c}"><div class="slot"><span class="word">${esc(T.card.w)}</span></div>
-      <div class="ban">${T.card.b.map(b => `<span>${esc(b)}</span>`).join("")}</div></div>`;
+      <div class="ban"><small>Senza dire</small>${T.card.b.map(b => `<span>${esc(b)}</span>`).join("")}</div></div>`;
   }
   let hint = "";
   if(!stop && r === "speaker" && helpOnce("speaker")) hint = "Indovinata quando la dicono";
@@ -1015,7 +1019,7 @@ const SCENES = [
   {t:"Chi parla vede la carta", d:"La fa indovinare alla sua squadra.",
    v:() => `<div class="sc-card"><div class="s">SPIAGGIA</div><div class="v"><span>sabbia</span><span>mare</span><span>ombrellone</span><span>estate</span><span>asciugamano</span></div></div>`},
   {t:"Senza dire le cinque", d:"Niente parole vietate, niente gesti.",
-   v:() => `<div class="sc-card"><div class="s">SPIAGGIA</div><div class="v"><s>sabbia</s><s>mare</s><s>ombrellone</s><s>estate</s><s>asciugamano</s></div></div>`},
+   v:() => `<div class="sc-card"><div class="s">SPIAGGIA</div><div class="v"><b>Senza dire</b><s>sabbia</s><s>mare</s><s>ombrellone</s><s>estate</s><s>asciugamano</s></div></div>`},
   {t:"Il vigile", d:"Lo tocca chiunque: tempo fermo, decide l'host.",
    v:() => `<button class="vig" tabindex="-1" style="width:90px;height:90px">${VIG.replace("<svg", '<svg style="width:50px;height:50px"')}</button>`},
   {t:"I punti", d:"Indovinata +1, fallo −1. Tre passi a turno.",
@@ -1067,7 +1071,7 @@ let lastKey = "", lastCard = "", lastPh = "", lastPts = {}, lastLog = 0;
 function render(){
   const scr = screenName();
   if(scr === "intro" && $("#scene") && !UI.sheet){ const rb = $("#readybox"); if(rb) rb.innerHTML = readyBox(); return; }
-  if(scr !== "intro" && UI.sceneOn){ UI.scene = 0; UI.introDone = false; UI.sceneOn = false; clearTimeout(sceneT); }
+  if(scr !== "intro" && UI.sceneOn){ UI.scene = 0; UI.introDone = false; UI.sceneOn = false; clearTimeout(sceneT); ADOcchio.hide(); }
   const T = G && G.turn;
   const key = scr + "|" + (T ? T.key + T.ph : "") + "|" + (G ? G.phase : "");
   const fresh = key !== lastKey; lastKey = key;
@@ -1091,7 +1095,7 @@ function render(){
   for(const id in keep){ const el = document.getElementById(id); if(el){ if(!fresh || id === "addn") el.value = keep[id].v; if(keep[id].f) el.focus(); } }
   if(UI.adding && fresh && $("#addn")) $("#addn").focus();
   if(scr === "lobby") drawQR();
-  if(scr === "intro" && !UI.sceneOn){ UI.sceneOn = true; if(G.again){ UI.introDone = true; const n = $("#scnav"); if(n) n.innerHTML = navHTML(); } else sceneTick(); }
+  if(scr === "intro" && !UI.sceneOn){ UI.sceneOn = true; if(G.again){ UI.introDone = true; const n = $("#scnav"); if(n) n.innerHTML = navHTML(); } else ADOcchio.show({game:"Senza dire", light:true, sound:i => sfx("attn", i), onDone:sceneTick}); }
   if(scr === "play" && T && T.ph === "go"){ helpSeen("pass"); const r = role(); if(r === "speaker") helpSeen("speaker"); helpSeen("vigile"); }
   if(scr === "end" && fresh){ setTimeout(() => sfx("fanfare"), 300); setTimeout(confetti, 400); }
   if(G && G.teams && scr === "play") G.teams.forEach((t, i) => { if(lastPts[i] !== undefined && t.pts !== lastPts[i]){ const el = app.querySelector(`[data-team="${i}"]`); if(el) el.classList.add("bump"); } lastPts[i] = t.pts; });

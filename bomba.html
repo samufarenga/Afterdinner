@@ -415,6 +415,7 @@ button.sylpad:active{transform:scale(.97);background:rgba(255,255,255,.18)}
 <div id="red" aria-hidden="true"></div>
 <main id="app"></main>
 <div id="fx" aria-hidden="true"></div>
+<script src="lib/occhio.js"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -1210,7 +1211,7 @@ function render(){
   if(DRAG){ DRAG.dirty = true; return; }      // durante il trascinamento non ridisegno
   soundSync();
   if(screenName() === "intro" && $("#scene") && !UI.sheet){ const rb = $("#readybox"); if(rb) rb.innerHTML = readyBox(); if(G.fx && G.fx.n > lastFx){ lastFx = G.fx.n; playFx(G.fx.l); } return; }
-  if(screenName() !== "intro"){ UI.scene = 0; clearTimeout(sceneT); UI.sceneOn = false; UI.introDone = false; }
+  if(screenName() !== "intro"){ UI.scene = 0; clearTimeout(sceneT); UI.sceneOn = false; UI.introDone = false; ADOcchio.hide(); }
   const scr = screenName();
   if(G && G.key && UI.roundKey !== G.key){ UI.roundKey = G.key; UI.roundAt = Date.now(); }
   if(G && G.holder === NET.me && UI.holdTurn !== G.turn){ UI.holdTurn = G.turn; UI.holdAt = Date.now(); }
@@ -1226,7 +1227,7 @@ function render(){
   for(const id in keep){ const el = document.getElementById(id); if(el && !fresh){ el.value = keep[id].v; if(keep[id].f) el.focus(); } }
   setMode(); heat();
   if(scr === "lobby") drawQR();
-  if(scr === "intro" && !UI.sceneOn){ UI.sceneOn = true; sceneTick(); }
+  if(scr === "intro" && !UI.sceneOn){ UI.sceneOn = true; ADOcchio.show({game:"Bomba", sound:i => SND.play(i ? "attn" + i : "attn"), onDone:sceneTick}); }
   if(scr === "pause") wheelInit(); else UI.wheel = null;
   if(scr === "recap" || scr === "end"){ if(fresh) autoScroll(); else { const s = $("#scroller"); if(s){ s.classList.add("free"); s.scrollTop = scTop; } } }
   if(G && G.fx && G.fx.n > lastFx){ lastFx = G.fx.n; playFx(G.fx.l); }
@@ -1310,6 +1311,8 @@ const SND = (() => {
     beep(){ tone(660, 0, .16, {type:"sine", gain:.2}); },
     go(){ tone(990, 0, .35, {type:"sine", gain:.22}); tone(1485, 0, .35, {type:"sine", gain:.08}); },
     ready(){ tone(784, 0, .08, {type:"sine", gain:.12}); tone(1175, .07, .18, {type:"sine", gain:.12}); },
+    attn(){ tone(784, 0, .22, {type:"sine", gain:.13}); tone(587, .2, .5, {type:"sine", gain:.12}); },
+    attn1(){ tone(523, 0, .12, {type:"sine", gain:.08}); }, attn2(){ tone(659, 0, .12, {type:"sine", gain:.08}); }, attn3(){ tone(784, 0, .12, {type:"sine", gain:.08}); },
     end(){ [[392,0],[523,.13],[659,.26],[784,.39]].forEach(([f, t]) => tone(f, t, .16, {type:"square", gain:.05, lp:2200})); }
   };
   function play(name, ms){ if(!on() || document.hidden) return; try{ ctx(); FX[name](); idle(ms || 1500); }catch(e){} }
