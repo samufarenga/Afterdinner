@@ -1745,7 +1745,7 @@ function hostDo(a, arg){
   else if(a === "next" && M.phase === "result"){ clearTimeout(NET.autoT); M.autoAt = null; M.turn++; toNextTurn(); }
   else if(a === "void"){ if(!voidTurn()) return; }
   else if(a === "kick" && arg){ mpRemove(arg); return; }
-  else if(a === "end"){ clearTimeout(NET.autoT); M.autoAt = null; M.phase = "final"; M.lineSeed = Math.floor(Math.random()*1000); }
+  else if(a === "end"){ clearTimeout(NET.autoT); M.autoAt = null; M.phase = "final"; M.lineSeed = lastSeed(); }
   armTurnTimer(); publish();
 }
 /* turno annullato (es. qualcuno ha scritto lettere o parole): punti di quel turno tolti, si rigioca con una parola nuova */
@@ -1757,7 +1757,7 @@ function voidTurn(){
   MD = {}; M.queue = []; M.tries = []; M.rdy = {}; M.view = 0; M.revealed = false; M.paused = null; M.last = null; M.snap = null;
   M.voidN = (M.voidN || 0) + 1;
   M.phase = nextGuesser() ? "ready" : "final";
-  if(M.phase === "final") M.lineSeed = Math.floor(Math.random()*1000);
+  if(M.phase === "final") M.lineSeed = lastSeed();
   mpBroadcast({t:"drawings", imgs:MD});
   return true;
 }
@@ -1812,7 +1812,7 @@ new MutationObserver(list => list.forEach(r => r.addedNodes.forEach(m => {
 ["gesturestart","gesturechange","gestureend"].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), {passive:false}));
 document.addEventListener("touchmove", e => { if(e.touches.length > 1 || (e.scale && e.scale !== 1)) e.preventDefault(); }, {passive:false});
 /* versione dell'app: se online ce n'è una più nuova, lo dico e si aggiorna con un tocco */
-const APP_VERSION = "11.12 · 01:09";
+const APP_VERSION = "11.12 · 01:15";
 /* aggiornamento vero: aggiorna il service worker, svuota le cache e riapre la pagina saltando la cache */
 function hardReload(){
   let gone = false;
@@ -2266,7 +2266,7 @@ function turnCheck(){
 function toNextTurn(){
   if(M.turn >= M.order.length){ M.turn = 0; M.round++; }
   M.phase = (M.order.length && M.round <= M.rounds && nextGuesser()) ? "ready" : "final";
-  if(M.phase === "final") M.lineSeed = Math.floor(Math.random()*1000);
+  if(M.phase === "final") M.lineSeed = lastSeed();
   MD = {}; M.queue = []; M.tries = []; M.rdy = {};
 }
 /* tra un turno e l'altro non si riparte da soli: si riparte quando tutti hanno premuto «Sono pronto» */
@@ -2308,36 +2308,85 @@ const DRAW_WORDS = { // ricalibrate 08/12: Beginner = si disegna in 3 tratti e l
   medium: ["Rana", "Gallina", "Gallo", "Anatra", "Cigno", "Pinguino", "Gufo", "Pappagallo", "Cavallo", "Orso", "Scimmia", "Tigre", "Panda", "Volpe", "Coccodrillo", "Dinosauro", "Drago", "Unicorno", "Pipistrello", "Delfino", "Medusa", "Riccio", "Formica", "Cammello", "Canguro", "Rinoceronte", "Pavone", "Fenicottero", "Scorpione", "Cervo", "Scoiattolo", "Aragosta", "Cavalluccio marino", "Pesce palla", "Lucertola", "Mosca", "Struzzo", "Koala", "Lama", "Gorilla", "Ippopotamo", "Orca", "Aquila", "Spaghetti", "Popcorn", "Patatine fritte", "Panino", "Pannocchia", "Broccolo", "Cocco", "Pomodoro", "Uovo fritto", "Sushi", "Cornetto", "Pancake", "Bistecca", "Salame", "Cioccolato", "Ghiacciolo", "Zucchero filato", "Arancino", "Taco", "Peperone", "Melanzana", "Aglio", "Cipolla", "Pane", "Moka", "Cocktail", "Biberon", "Caffè", "Kiwi", "Avocado", "Pesca", "Noce", "Ombrellone", "Sdraio", "Zaino", "Valigia", "Microfono", "Pianoforte", "Violino", "Tromba", "Lavatrice", "Frigorifero", "Aspirapolvere", "Tostapane", "Ventilatore", "Macchina fotografica", "Telecomando", "Calcolatrice", "Lavagna", "Termometro", "Siringa", "Cerotto", "Clessidra", "Calamita", "Bussola", "Binocolo", "Telescopio", "Lente d'ingrandimento", "Mappa", "Tesoro", "Trono", "Cannone", "Fionda", "Boomerang", "Arco e frecce", "Scudo", "Elmo", "Ascia", "Cacciavite", "Sega", "Pala", "Chiave inglese", "Spazzolino", "Dentifricio", "Rossetto", "Phon", "Water", "Vasca da bagno", "Doccia", "Rubinetto", "Armadio", "Sedia a dondolo", "Altalena", "Scivolo", "Lampione", "Panchina", "Cassetta delle lettere", "Sveglia", "Pipa", "Baffi", "Cilindro", "Bacchetta magica", "Cappello da strega", "Maschera", "Ventaglio", "Fischietto", "Racchetta", "Canestro", "Porta da calcio", "Skateboard", "Pattini", "Sci", "Slitta", "Tavola da surf", "Birillo", "Carte da gioco", "Puzzle", "Yo-yo", "Trottola", "Bolle di sapone", "Castello di sabbia", "Secchiello", "Salvagente", "Pinne", "Canna da pesca", "Torcia", "Falò", "Lanterna", "Fiammifero", "Francobollo", "Paracadute", "Ragnatela", "Computer", "Tastiera", "Cuscino", "Tenda", "Vaso di fiori", "Annaffiatoio", "Padella", "Teiera", "Forno", "Cestino", "Penna", "Gomma", "Busta", "Giornale", "Calendario", "Quadro", "Specchio", "Sciarpa", "Cintura", "Pigiama", "Costume da bagno", "Infradito", "Ciuccio", "Orsacchiotto", "Bambola", "Corda", "Moto", "Elicottero", "Sottomarino", "Trattore", "Ambulanza", "Camion dei pompieri", "Auto della polizia", "Taxi", "Monopattino", "Ruspa", "Barca a vela", "Canoa", "Disco volante", "Mongolfiera", "Carrozza", "Pirata", "Principessa", "Cavaliere", "Mago", "Strega", "Fata", "Sirena", "Pagliaccio", "Cowboy", "Ninja", "Supereroe", "Alieno", "Zombie", "Angelo", "Diavolo", "Babbo Natale", "Befana", "Pompiere", "Poliziotto", "Cuoco", "Dottore", "Astronauta", "Mummia", "Vampiro", "Scheletro", "Spaventapasseri", "Pittore", "Vichingo", "Pinocchio", "Ladro", "Neonato", "Sposa", "Regina", "Castello", "Faro", "Ponte", "Chiesa", "Igloo", "Spiaggia", "Deserto", "Cascata", "Pozzo", "Fontana", "Ospedale", "Grattacielo", "Mulino a vento", "Circo", "Giostra", "Ruota panoramica", "Montagne russe", "Acquario", "Tenda da campeggio", "Torre", "Recinto", "Tornado", "Cometa", "Stella cadente", "Saturno", "Iceberg", "Nido", "Quadrifoglio", "Rosa", "Pigna", "Conchiglia", "Fiume", "Lago", "Ghiaccio", "Fumo", "Tramonto"],
   extreme: ["Imbianchino", "Equilibrista", "Giocoliere", "Ventriloquo", "Apicoltore", "Spazzacamino", "Mimo", "Sommozzatore", "Archeologo", "Detective", "Giudice", "Chirurgo", "Dentista", "Parrucchiere", "Sarto", "Falegname", "Idraulico", "Giardiniere", "Postino", "Cameriere", "Pasticciere", "Gelataio", "Fioraio", "Arbitro", "Portiere", "Fotografo", "Regista", "Esploratore", "Alpinista", "Paracadutista", "Sonnambulo", "Mangiafuoco", "Influencer", "Paparazzo", "Sceriffo", "Spia", "Domatore di leoni", "Lottatore di sumo", "Ballerina", "Lupo mannaro", "Vigile urbano", "Scienziato pazzo", "Pilota di Formula 1", "Direttore d'orchestra", "Uomo delle caverne", "Statua vivente", "Artista di strada", "Dj", "Cheerleader", "Acrobata", "Trapezista", "Pugile", "Surfista", "Ciclista", "Maratoneta", "Contadino", "Cantante", "Barbiere", "Bagnino", "Meccanico", "Muratore", "Panettiere", "Pescatore", "Infermiere", "Veterinario", "Cassiera", "Soldato", "Gladiatore", "Samurai", "Faraone", "Moschettiere", "Papa", "Suora", "Gondoliere", "Cappuccetto Rosso", "Biancaneve", "Cenerentola", "Robin Hood", "Zorro", "Tarzan", "Peter Pan", "Capitan Uncino", "Rapunzel", "Napoleone", "Cleopatra", "Einstein", "Elfo", "Gnomo", "Gigante", "Ciclope", "Centauro", "Minotauro", "Yeti", "Frankenstein", "Genio della lampada", "Sposi", "Hacker", "Youtuber", "Manette", "Autografo", "Citofono", "Roulette", "Slot machine", "Gratta e vinci", "Bastone per selfie", "Cavallo a dondolo", "Sfera di cristallo", "Lampada di Aladino", "Tappeto volante", "Cavallo di Troia", "Arca di Noè", "Nave in bottiglia", "Messaggio in bottiglia", "Buco nero", "Pala eolica", "Pannello solare", "Batteria scarica", "Fuochi d'artificio", "Macchina del tempo", "Bomba a orologeria", "Ferro di cavallo", "Specchio rotto", "Buccia di banana", "Bandiera a scacchi", "Macchina da cucire", "Gomitolo", "Trapano", "Motosega", "Carriola", "Betoniera", "Megafono", "Walkie-talkie", "Giradischi", "Macchina da scrivere", "Stetoscopio", "Bilancia", "Microscopio", "Provetta", "Estintore", "Idrante", "Manichino", "Scala a chiocciola", "Distributore automatico", "Carrello della spesa", "Codice a barre", "Bancomat", "Salvadanaio", "Cassaforte", "Lingotto", "Biliardo", "Freccette", "Cubo di Rubik", "Castello di carte", "Pistola ad acqua", "Drone", "Amaca", "Casa sull'albero", "Torta nuziale", "Velo da sposa", "Fedi nuziali", "Cupido", "Presepe", "Maschera veneziana", "Mappa del tesoro", "Impronte digitali", "Scafandro", "Tuta spaziale", "Satellite", "Catapulta", "Armatura", "Spada laser", "Tridente", "Grammofono", "Spartito", "Sipario", "Ciak", "Riflettore", "Pergamena", "Calamaio", "Sacco a pelo", "Coriandoli", "Termosifone", "Condizionatore", "Insegna al neon", "Cartellone pubblicitario", "Gioconda", "Urlo di Munch", "Tatuaggio", "Pacco postale", "Cerchio nel grano", "Ruota di scorta", "Sedia a rotelle", "Stampella", "Gamba ingessata", "Passeggino", "Culla", "Carta igienica", "Mattarello", "Grattugia", "Scolapasta", "Cavatappi", "Apribottiglie", "Spremiagrumi", "Pentola a pressione", "Bacchette cinesi", "Biscotto della fortuna", "Lasagna", "Kebab", "Mela caramellata", "Panettone", "Cannolo", "Uovo di Pasqua", "Colomba", "Carro armato", "Limousine", "Camper", "Roulotte", "Sidecar", "Risciò", "Gondola", "Dirigibile", "Treno a vapore", "Passaggio a livello", "Funivia", "Seggiovia", "Ponte levatoio", "Gatto delle nevi", "Motoscafo", "Gommone", "Zattera", "Galeone", "Nave pirata", "Navetta spaziale", "Jet privato", "Metropolitana", "Tram", "Go-kart", "Autoscontro", "Picnic", "Karaoke", "Sauna", "Naufragio", "Labirinto", "Eclissi", "Terremoto", "Valanga", "Tsunami", "Esplosione", "Grandinata", "Ingorgo stradale", "Rodeo", "Red carpet", "Concerto", "Matrimonio", "Camaleonte", "Ornitorinco", "Bradipo", "Tucano", "Pellicano", "Avvoltoio", "Picchio", "Cicogna", "Suricato", "Lontra", "Castoro", "Istrice", "Mantide religiosa", "Squalo martello", "Pterodattilo", "Lupo", "Zanzara", "Colibrì", "Cavalletta", "Cobra", "Facocero", "Cinghiale", "Stambecco", "Marmotta", "Pesce spada", "Alce", "Leopardo", "Pesce pagliaccio", "Talpa", "Pecora nera", "Gatto nero", "Cane da slitta", "Formichiere", "Armadillo", "Colosseo", "Torre di Pisa", "Torre Eiffel", "Statua della Libertà", "Muraglia cinese", "Big Ben", "Fontana di Trevi", "Stonehenge", "Sfinge", "Taj Mahal", "Polo Nord", "Isola deserta", "Casa stregata", "Saloon", "Casinò", "Condominio", "Pronto soccorso", "Stazione", "Aeroporto", "Stadio", "Scuola", "Cimitero", "Zoo", "Fattoria", "Prigione", "Supermercato", "Benzinaio", "Autogrill", "Parco giochi", "Discoteca", "Palestra", "Piscina", "Cinema", "Teatro", "Biblioteca", "Museo", "Pizzeria", "Farmacia", "Banca", "Mercato", "Edicola", "Diga", "Grotta", "Giungla", "Oasi", "Palude", "Vigneto", "Serra", "Orto", "Porto", "Aurora boreale", "Barriera corallina", "Tempio greco", "Totem", "Bosco", "Villaggio", "Campeggio", "Pista da sci", "Autolavaggio", "Lavanderia"]
 };
+/* frasi per chi arriva ultimo (approvate da Samu l'11/12): una per l'ultimo, una al plurale per gli ultimi a pari merito */
 const LAST_LINES = [
-  "Ultimo {n}. Abbiamo fatto una colletta per comprarti una matita. Non è bastata.",
-  "{n} ultimo. Ai tuoi disegni servirebbe un esorcista, non qualcuno che indovina.",
-  "Ultimo {n}. Il tuo talento è stato dichiarato disperso. Le ricerche sono sospese.",
-  "{n}: stasera hai disegnato come se la mano fosse di un altro, e quell'altro ti odiasse.",
-  "Ultimo {n}. Al tuo funerale artistico verranno in pochi. Tutti presenti stasera, però.",
-  "{n} ultimo. Gli scienziati studieranno i tuoi scarabocchi per capire cosa è andato storto.",
-  "Ultimo {n}. Abbiamo chiesto all'intelligenza artificiale cosa avevi disegnato. Si è spenta.",
-  "{n}: hai trasformato ogni parola in un reperto della scientifica.",
-  "Ultimo {n}. Non è che hai perso: è che gli altri hanno smesso di sperare in te molto prima.",
-  "{n} ultimo. Il tuo disegno migliore lo stiamo ancora girando per capire il verso.",
-  "Ultimo {n}. Se l'arte salva il mondo, stasera il mondo è spacciato.",
-  "{n}: complimenti, hai reso difficile anche la parola facile.",
-  "Ultimo {n}. La lavagna ha chiesto un'ordinanza restrittiva nei tuoi confronti.",
-  "{n} ultimo. Ti lasciamo i piatti da lavare: lì almeno non serve talento.",
-  "Ultimo {n}. Il prossimo invito arriverà per posta. Ordinaria. Senza francobollo.",
-  "{n}: i tuoi disegni sono la prova che il caos ha un autore.",
-  "Ultimo {n}. Abbiamo incorniciato il tuo disegno. Per ricordarci di non chiederti mai più niente.",
-  "{n} ultimo. Ti volevamo bene. Lo diciamo al passato per sicurezza.",
-  "Ultimo {n}. Il testamento è pronto: lasci i tuoi pennarelli a chi ne farà un uso migliore. Chiunque.",
-  "{n}: Picasso ha avuto un periodo blu, tu un periodo buio. Lungo tutta la serata.",
-  "Ultimo {n}. Hai perso con una dignità che, purtroppo, non si vedeva nei disegni.",
-  "{n} ultimo. Il gruppo ha votato: da domani giochi solo come spettatore.",
-  "Ultimo {n}. Se esistesse un girone per chi disegna così, avresti il posto prenotato.",
-  "{n}: i tuoi scarabocchi verranno usati per spaventare i bambini che non vanno a letto.",
-  "Ultimo {n}. Abbiamo controllato: non era colpa del telefono.",
-  "{n} ultimo. Stasera hai unito il gruppo: tutti contro di te.",
-  "Ultimo {n}. Lo screenshot di questa classifica sopravviverà a tutti noi.",
-  "{n}: la prossima volta disegna a occhi chiusi, magari va meglio."
+  "Hai disegnato tutta la sera e nessuno ha capito un cazzo. Talento.",
+  "Ultimo. Pure il bot si vergogna di averti battuto.",
+  "Le tue mani andrebbero denunciate.",
+  "Non sai disegnare, non sai indovinare: perché sei qui?",
+  "Ti abbiamo invitato per pietà e si vede.",
+  "Coi piedi, al buio, ubriaco: avresti fatto meglio.",
+  "Sei la prova vivente che non tutti meritano un telefono.",
+  "Il tuo cervello e la tua mano non si parlano da anni.",
+  "Ultimo con distacco. Ti è riuscita almeno una cosa.",
+  "Prossima partita fai l'arbitro, così almeno non fai danni.",
+  "Ultimo. Neanche impegnandoti a perdere avresti fatto così bene.",
+  "I tuoi disegni li abbiamo mandati alla scientifica. Hanno archiviato il caso per disperazione.",
+  "Hai la manualità di un tostapane.",
+  "Ogni volta che toccava a te disegnare, il gruppo invecchiava di un anno.",
+  "Ultimo posto: finalmente un risultato all'altezza del tuo talento.",
+  "Dovevi disegnare una giraffa ed è uscita una denuncia.",
+  "Sei riuscito a rendere difficile perfino il sole. Un cerchio, cazzo. Un cerchio.",
+  "Dopo di te la lavagna ha chiesto di essere formattata.",
+  "Il tuo stile è unico: nessuno capisce, nessuno vuole capire.",
+  "Ultimo. E non per sfortuna: te lo sei meritato tutto.",
+  "I bot hanno chiesto di non essere paragonati a te.",
+  "Hai indovinato meno parole di un muro.",
+  "Se l'incapacità fosse uno sport, saresti finalmente primo.",
+  "Hai trasformato un gioco di disegno in un caso clinico.",
+  "Ultimo. Il tuo telefono stava per chiedere il trasferimento.",
+  "Un bambino di tre anni ti avrebbe fatto il culo.",
+  "Scarabocchi era il nome del gioco, non un obiettivo di vita.",
+  "Stasera ti abbiamo visto disegnare e abbiamo capito tante cose.",
+  "Ultimo posto, conquistato con impegno e zero talento.",
+  "Il tuo disegno migliore l'hai fatto per sbaglio, quando ti è scivolato il dito.",
+  "Disegnare non è il tuo forte. Indovinare neanche. Qual è il tuo forte, esattamente?",
+  "Ultimo. Diciamo che hai partecipato. Più o meno.",
+  "Hai il senso artistico di un parcheggio.",
+  "Ogni tuo disegno era un indovinello senza soluzione.",
+  "Alla prossima serata ti mettiamo a fare i popcorn. Forse.",
+  "Hai fatto più danni tu con un dito che un vandalo con una bomboletta.",
+  "Ultimo. Fai pace con la matita, che ce l'ha a morte con te.",
+  "Nemmeno un bot disegnerebbe così male. Anzi, ti ha battuto.",
+  "Ti abbiamo dato tutte le possibilità. Le hai buttate tutte nel cesso.",
+  "Gli altri disegnavano, tu commettevi reati.",
+  "Ultimo con onore. No, scusa: solo ultimo.",
+  "Hai disegnato tutto come se fosse un sasso. E pure il sasso era brutto.",
+  "Questa classifica la stampiamo e la appendiamo in bagno.",
+  "Il cervello mandava il segnale, la mano lo ignorava.",
+  "Sei il motivo per cui esiste il tasto «Salta».",
+  "Ultimo. Al prossimo giro guardi e stai zitto.",
+  "Hai perso contro gente che disegnava col dito sporco di patatine.",
+  "Ultimo. Tranquillo: domani se lo ricorderanno tutti.",
+  "Sei stato così scarso che ci hai fatto sentire tutti dei geni.",
+  "Abbiamo girato i tuoi disegni in tutti i versi. Facevano schifo in tutti i versi."
 ];
+const LAST_LINES_PL = [
+  "Ultimi a pari merito: perfino nel perdere non siete riusciti a distinguervi.",
+  "Pari merito in fondo. Vi siete aiutati a vicenda a fare schifo.",
+  "Ultimi insieme. Almeno non soffrirete da soli.",
+  "Siete arrivati ultimi insieme: la squadra più inutile della serata.",
+  "Pari punti, pari vergogna.",
+  "Vi siete messi d'accordo per perdere? Perché sembrava proprio così.",
+  "Ultimi in compagnia: il club dei negati ha nuovi soci.",
+  "Non sapevamo chi di voi prendere in giro, quindi prendiamo in giro tutti.",
+  "Avete pareggiato in fondo alla classifica. Che spettacolo di merda.",
+  "Ultimi insieme. La prossima partita vi separiamo, come a scuola.",
+  "Più teste, stesso risultato: nessuno ha capito un cazzo dei vostri disegni.",
+  "Ultimi a pari merito: un pareggio che nessuno vi invidia.",
+  "Vi abbiamo invitati per fare numero, e avete fatto solo quello.",
+  "Pari merito all'ultimo posto. Il bot si è vergognato per tutti voi.",
+  "Ultimi tutti insieme. Al prossimo giro fate gli arbitri, così almeno non fate danni."
+];
+/* frase scelta dall'host evitando quelle uscite nelle ultime partite */
+function lastSeed(){
+  let u = {}; try{ u = JSON.parse(localStorage.getItem("ad.lastLines") || "{}") || {}; }catch(e){}
+  const s1 = u.s || [], s2 = u.p || [];
+  let seed = Math.floor(Math.random()*1e6);
+  for(let k = 0; k < 400 && (s1.includes(seed % LAST_LINES.length) || s2.includes(seed % LAST_LINES_PL.length)); k++) seed = Math.floor(Math.random()*1e6);
+  try{ localStorage.setItem("ad.lastLines", JSON.stringify({s:[...s1, seed % LAST_LINES.length].slice(-30), p:[...s2, seed % LAST_LINES_PL.length].slice(-8)})); }catch(e){}
+  return seed;
+}
 const LEVELS = [["beginner","Beginner"],["medium","Medium"],["extreme","Extreme"]];
 /* parole già uscite nelle ultime 5 partite: non tornano finché ce ne sono di nuove */
 const USED_KEY = "ad.usedWords", USED_GAMES = 5;
@@ -3431,11 +3480,11 @@ function mpView(){
       const ranked = [...M.players].sort((a,b) => M.scores[b.id] - M.scores[a.id] || a.name.localeCompare(b.name));
       const pos = p => 1 + ranked.filter(x => M.scores[x.id] > M.scores[p.id]).length;
       const top = ranked.filter(p => pos(p) === 1);
-      // la frase cattiva per l'ultimo c'è sempre (anche in 3), purché l'ultimo sia uno solo: a pari punti nessuno è ultimo
-      const n = ranked.length, lastP = ranked[n-1], last = n >= 2 && pos(lastP) === n && M.scores[lastP.id] < M.scores[ranked[0].id] ? lastP : null;
+      // la frase cattiva per l'ultimo c'è sempre (anche in 3); se gli ultimi sono più di uno a pari punti, una sola frase al plurale per tutti
+      const n = ranked.length, minSc = n ? M.scores[ranked[n-1].id] : 0, lasts = n >= 2 && minSc < M.scores[ranked[0].id] ? ranked.filter(p => M.scores[p.id] === minSc) : [], last = lasts[0] || null;
       // sul podio va chiunque sia 1°, 2° o 3°, anche a pari merito (tutti i terzi a pari punti hanno il bronzo)
-      const podium = ranked.filter(p => p !== last && pos(p) <= 3), middle = ranked.filter(p => p !== last && pos(p) > 3);
-      const line = last ? LAST_LINES[(M.lineSeed || 0) % LAST_LINES.length].replace("{n}", `<b>${esc(last.name)}</b>`) : "";
+      const podium = ranked.filter(p => !lasts.includes(p) && pos(p) <= 3), middle = ranked.filter(p => !lasts.includes(p) && pos(p) > 3);
+      const line = !last ? "" : lasts.length > 1 ? LAST_LINES_PL[(M.lineSeed || 0) % LAST_LINES_PL.length] : LAST_LINES[(M.lineSeed || 0) % LAST_LINES.length];
       const medal = ["oro","argento","bronzo"]; NET.finalLastAt = 0;
       let t = .4;
       const step = d => { const v = t; t += d; return v; };
@@ -3444,7 +3493,7 @@ function mpView(){
         <ol class="podium-list">${podium.map((p,i) => `<li class="rv pod-${medal[pos(p)-1] || ""}" style="animation-delay:${step(.8)}s">
           <span class="pnum">${pos(p)}°</span>${av(p)}<span class="pname">${esc(p.name)}${p.id===NET.myId?" (tu)":""}</span><span class="ppts">${M.scores[p.id]} pt</span></li>`).join("")}</ol>
         ${middle.length ? `<ol class="mid-list">${middle.map(p => `<li class="rv" style="animation-delay:${step(.25)}s"><span class="pnum">${pos(p)}°</span>${av(p)}<span class="pname">${esc(p.name)}${p.id===NET.myId?" (tu)":""}</span><span class="ppts">${M.scores[p.id]} pt</span></li>`).join("")}</ol>` : ""}
-        ${last ? `<div class="last rv" style="animation-delay:${NET.finalLastAt = step(.6)+.4}s"><span class="eyebrow">Ultimo posto</span><div class="lastrow">${av(last)}<span class="pname">${esc(last.name)}</span><span class="ppts">${M.scores[last.id]} pt</span></div><p class="quip">${line}</p></div>` : ""}
+        ${last ? `<div class="last rv" style="animation-delay:${NET.finalLastAt = step(.6)+.4}s"><span class="eyebrow">${lasts.length > 1 ? "Ultimi a pari merito" : "Ultimo posto"}</span>${lasts.map(l => `<div class="lastrow">${av(l)}<span class="pname">${esc(l.name)}</span><span class="ppts">${M.scores[l.id]} pt</span></div>`).join("")}<p class="quip">${line}</p></div>` : ""}
         <div class="rv finact" style="animation-delay:${step(.3)+.4}s">${NET.role === "host" ? `<div class="row"><button class="btn pink" id="mp-again">Rivincita</button><button class="btn ghost" id="mp-exit">Chiudi la stanza</button></div>` : `<p class="hint" style="text-align:center">Se ${esc(mpPlayer(M.host).name)} lancia la rivincita, si riparte da qui.</p>`}</div>
       </section>`;
     }
