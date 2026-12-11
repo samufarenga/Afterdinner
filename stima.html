@@ -52,6 +52,12 @@ h1,h2,h3{font-family:var(--display);font-weight:600;margin:0;line-height:1.1;tex
 @keyframes enter{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 
 /* barra in alto: stessa larghezza a sinistra e a destra */
+/* logo AfterDinner piccolo, sempre verticale (puntini sopra la scritta): in alto in tutte le schermate di gioco */
+.mlogo{display:inline-flex;flex-direction:column;align-items:center;gap:3px;line-height:1;font:700 .98rem var(--display);letter-spacing:-.01em;white-space:nowrap;justify-self:start;color:var(--paper)}
+.mlogo .ldots{display:flex;gap:4px}.mlogo .ldots i{width:7px;height:7px;border-radius:50%;display:block}
+.mlogo .ldots i:nth-child(1){background:#ffa41b}.mlogo .ldots i:nth-child(2){background:#ff3d72}.mlogo .ldots i:nth-child(3){background:#14d494}
+.mlogo .ld{color:#ffa41b}
+@media (max-width:350px){.mlogo{font-size:.86rem}.mlogo .ldots i{width:6px;height:6px}}
 .top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;min-height:44px}
 .brand{display:flex;align-items:center;gap:8px;font:700 1.05rem var(--display);min-width:0}
 .brand .ic{width:26px;height:26px;color:var(--cy);filter:drop-shadow(0 0 8px rgba(34,196,255,.6))}
@@ -715,10 +721,11 @@ function screenName(){
   if(!G || !P(NET.me)) return "connecting";
   return G.phase === "lobby" || (G.phase === "setup" && !amHost()) ? "wait" : G.phase;
 }
+const MLOGO = `<div class="mlogo" role="img" aria-label="AfterDinner"><span class="ldots" aria-hidden="true"><i></i><i></i><i></i></span><span>After<span class="ld">D</span>inner</span></div>`;
 function topbar(){
   const mid = G && G.phase === "play" ? `<div class="round"><b>${Math.min(G.i + 1, G.qn)}/${G.qn}</b><small>domanda</small></div>` : `<div></div>`;
   const host = amHost() && G && G.phase === "play";
-  return `<header class="top"><div class="brand">${I.target}<span>Stima</span></div>${mid}
+  return `<header class="top">${MLOGO}${mid}
     <div class="tools"><button class="ib" data-a="snd" aria-label="${sndOn() ? "Spegni musica ed effetti" : "Accendi musica ed effetti"}">${sndOn() ? SPK_ON : SPK_OFF}</button><button class="ib" data-a="rules" aria-label="Regole">i</button>${host ? `<button class="ib" data-a="menu" aria-label="Menu dell'host">${I.more}</button>` : ""}</div></header>`;
 }
 const chips = (cls = id => "") => `<div class="waits">${G.players.map(p => `<span class="wt ${online(p) ? "" : "off"} ${cls(p.id)}">${av(p.id)}${p.id === NET.me ? "Tu" : esc(p.name)}</span>`).join("")}</div>`;
