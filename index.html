@@ -284,6 +284,7 @@ html.wheelmode #view>.screen{flex:1;min-height:0;gap:12px}
 .gtile .gdesc{font-size:1rem;font-weight:500;opacity:.85;max-width:30ch;text-wrap:balance}
 .gtile.locked{filter:saturate(.75) brightness(.88)}
 .gtile .badge{position:static;margin-top:-2px;font:700 .66rem var(--body);text-transform:uppercase;letter-spacing:.1em;background:rgba(20,23,63,.85);color:var(--paper);border-radius:999px;padding:5px 10px}
+.gtile .badge.beta{background:var(--paper);color:var(--ink)}
 .badges{display:flex;gap:6px;justify-content:center}
 .gtile .badge.adult{background:var(--paper);color:#b0102a}
 .zoom{position:fixed;z-index:90;border-radius:32px;pointer-events:none;display:grid;place-items:center;color:var(--ink);transition:all .45s cubic-bezier(.6,0,.2,1)}
@@ -1029,7 +1030,7 @@ const CATALOG = [
   {id:"chidinoi", name:"Chi di noi?", icon:"people", color:"#ff6fcf", players:"4-12", mins:"15", phones:"both", desc:"Voto segreto su chi del gruppo farebbe cosa."},
   {id:"stima", name:"Stima", icon:"target", color:"#22c4ff", players:"3-10", mins:"10-20", phones:"all", desc:"Una domanda, un numero a testa: più ti avvicini, più punti. Una volta a partita puoi raddoppiare."},
   {id:"porcellino", name:"Porcellino", icon:"pig", color:"#e8233f", adult:true, ready:true, players:"2-12", mins:"15-30", phones:"one", desc:""},
-  {id:"quiz", name:"Quiz", icon:"trophy", color:"#ffa41b", players:"2-12", mins:"10-20", phones:"all", desc:"Cultura generale a squadre o ognuno per sé: scegli argomenti e livello. Quattro risposte, una giusta."}
+  {id:"quiz", name:"Quiz", icon:"trophy", color:"#ffa41b", ready:true, beta:true, players:"2-12", mins:"10-20", phones:"all", desc:"Cultura generale a squadre o ognuno per sé: scegli argomenti e livello. Quattro risposte, una giusta."}
 ];
 CATALOG.sort((a, b) => (b.ready ? 1 : 0) - (a.ready ? 1 : 0)); // prima i giochi pronti, poi quelli in arrivo (stesso ordine all'interno)
 const WHEEL_ON = false; // vista a ruota messa da parte: true per riattivarla
@@ -1086,7 +1087,7 @@ const screens = {
           <span class="ghead"><span class="gname">${g.name}</span><span class="gppl">${pplLabel(g.players)}</span></span>
           <span class="gicon">${ICONS[g.icon]}</span>
           <span class="gdesc">${g.desc}</span>
-          <span class="badges">${g.adult?`<span class="badge adult">18+</span>`:""}${g.ready?"":`<span class="badge">In arrivo</span>`}</span>
+          <span class="badges">${g.adult?`<span class="badge adult">18+</span>`:""}${g.beta?`<span class="badge beta">Beta</span>`:""}${g.ready?"":`<span class="badge">In arrivo</span>`}</span>
         </button></li>`).join("")}
       </ul>`}
       ${list.length ? "" : n > 12 ? `<div class="bigcrowd"><span class="gicon">${ICONS.people}</span><h2>Così tanti amici?</h2><p class="lead">Stiamo preparando giochi pensati per i gruppi grandi, da ${n} persone in su. Arrivano presto!</p></div>` : `<p class="lead" style="text-align:center">Nessun gioco adatto a ${n} persone con questo filtro. Cambia il numero o togli il filtro.</p>`}
@@ -1715,7 +1716,7 @@ function openShowcase(){
     <p class="lead" style="text-align:center;margin:0">Puoi curiosare tra i giochi. A sceglierli e farli partire è chi organizza.</p>
     <ul class="ggrid">${CATALOG.map(g => `<li><button class="gtile ${g.ready?"":"locked"}" style="--c:${g.color}" data-sgame="${g.id}" aria-label="${g.name}${g.ready?"":", in arrivo"}">
       <span class="ghead"><span class="gname">${g.name}</span><span class="gppl">${pplLabel(g.players)}</span></span><span class="gicon">${ICONS[g.icon]}</span><span class="gdesc">${g.desc}</span>
-      <span class="badges">${g.adult?`<span class="badge adult">18+</span>`:""}${g.ready?"":`<span class="badge">In arrivo</span>`}</span></button></li>`).join("")}</ul>
+      <span class="badges">${g.adult?`<span class="badge adult">18+</span>`:""}${g.beta?`<span class="badge beta">Beta</span>`:""}${g.ready?"":`<span class="badge">In arrivo</span>`}</span></button></li>`).join("")}</ul>
     <p class="hint" style="text-align:center">Tocca o tieni premuto un gioco per i dettagli e le regole</p></section>`;
   document.body.appendChild(m); document.documentElement.classList.add("showcasing");
   m.addEventListener("click", e => {
@@ -1998,7 +1999,7 @@ new MutationObserver(list => list.forEach(r => r.addedNodes.forEach(m => {
 ["gesturestart","gesturechange","gestureend"].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), {passive:false}));
 document.addEventListener("touchmove", e => { if(e.touches.length > 1 || (e.scale && e.scale !== 1)) e.preventDefault(); }, {passive:false});
 /* versione dell'app: se online ce n'è una più nuova, lo dico e si aggiorna con un tocco */
-const APP_VERSION = "11.12 · 11:35";
+const APP_VERSION = "11.12 · 15:33";
 /* aggiornamento vero: aggiorna il service worker, svuota le cache e riapre la pagina saltando la cache */
 function hardReload(){
   let gone = false;
