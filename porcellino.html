@@ -41,11 +41,12 @@ h1,h2{font-family:var(--display);font-weight:600;margin:0;line-height:1.05;text-
 @keyframes br{50%{transform:scale(1.15);opacity:.75}}
 #app{position:relative;z-index:1;max-width:460px;min-height:100vh;min-height:100dvh;margin:0 auto;display:flex;flex-direction:column;
   padding:calc(env(safe-area-inset-top,0px) + 12px) 18px calc(env(safe-area-inset-bottom,0px) + 20px)}
-.top{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;min-height:48px}
+.top{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;min-height:52px;margin-bottom:6px}
 .top .l{display:flex;gap:6px}.top .r{display:flex;gap:6px;justify-content:flex-end}
 .ib{width:42px;height:42px;border-radius:50%;border:0;background:var(--glass);box-shadow:inset 0 0 0 1.5px var(--line);display:grid;place-items:center;cursor:pointer;font-family:var(--display);font-weight:700;transition:transform .15s}
 .ib:active{transform:scale(.9)}.ib .ic{width:20px;height:20px}
-.mid{text-align:center;font-family:var(--display);font-size:.92rem;color:var(--muted)}
+.mid{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;font-family:var(--display);font-size:.88rem;color:var(--muted)}
+.mid small{font-size:.85rem}
 .scr{flex:1;display:flex;flex-direction:column;gap:16px}
 #app[data-fresh="1"] .scr{animation:in .45s cubic-bezier(.2,.8,.2,1)}
 @keyframes in{from{opacity:0;transform:translateY(14px)}}
@@ -75,8 +76,51 @@ h1,h2{font-family:var(--display);font-weight:600;margin:0;line-height:1.05;text-
 .btn.ghost{background:var(--glass);box-shadow:inset 0 0 0 1.5px var(--line)}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .note{font-size:.84rem;color:var(--muted);text-align:center;margin:0}
+.note.wait{font-size:1rem;color:var(--paper);display:flex;align-items:center;justify-content:center;gap:4px;min-height:60px}
+.adlogo{display:flex;flex-direction:column;align-items:center;gap:4px;line-height:1;font:700 1.15rem var(--display);color:var(--paper)}
+.adlogo .ldots{display:flex;gap:6px}.adlogo .ldots i{width:9px;height:9px;border-radius:50%;display:block}
+.adlogo .ldots i:nth-child(1){background:#ffa41b}.adlogo .ldots i:nth-child(2){background:#ff3d72}.adlogo .ldots i:nth-child(3){background:#14d494}
+.adlogo .ld{color:#ffa41b}
+.wdots{display:inline-flex;gap:5px;margin-left:6px;vertical-align:middle}
+.wdots i{width:8px;height:8px;border-radius:50%;display:block;animation:wdot 1.2s ease-in-out infinite}
+.wdots i:nth-child(1){background:#ffa41b}.wdots i:nth-child(2){background:#ff3d72;animation-delay:.12s}.wdots i:nth-child(3){background:#14d494;animation-delay:.24s}
+h2 .wdots i{width:10px;height:10px}
+@keyframes wdot{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-7px)}}
+.eyebrow{font-family:var(--display);font-weight:600;font-size:.76rem;letter-spacing:.12em;text-transform:uppercase;color:var(--pink)}
+.big{font-size:clamp(1.8rem,8vw,2.4rem)}
+.link{background:none;border:0;color:var(--muted);text-decoration:underline;text-underline-offset:3px;padding:8px;font-size:.9rem;cursor:pointer}
+.link:disabled{opacity:.4}
+.field{width:100%;min-height:54px;border-radius:16px;border:0;padding:0 16px;font:600 1.05rem var(--display);color:var(--paper);background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1.5px var(--line);outline:none;text-align:center}
+.field:focus{box-shadow:inset 0 0 0 2px var(--pink),0 0 0 4px rgba(255,122,162,.18)}
+.qr{width:min(58vw,220px);aspect-ratio:1;margin:0 auto;border-radius:24px;background:#fff;padding:12px;box-shadow:0 0 0 6px rgba(255,59,92,.35),0 24px 50px -18px rgba(255,40,80,.8);display:grid;place-items:center}
+.qr svg{width:100%;height:100%}
+.code{font-family:var(--display);font-weight:700;letter-spacing:.18em;font-size:1.05rem;text-align:center}
+.row.sm{grid-template-columns:1fr auto 1fr;align-items:center}
+.row.sm .btn{min-height:44px;font-size:.95rem}
+.waits{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.wt{display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 4px;border-radius:99px;background:var(--glass);font-size:.85rem;font-family:var(--display)}
+.wt.ok{background:rgba(255,59,92,.22);box-shadow:inset 0 0 0 1.5px var(--red2)}
+.wt.off{opacity:.4;text-decoration:line-through}
+.emblem .b18{position:absolute;right:-8px;top:-6px;font:700 .95rem var(--display);background:var(--paper);color:#b0102a;border-radius:99px;padding:4px 9px}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 96px);transform:translateX(-50%);z-index:30;padding:10px 18px;border-radius:99px;background:rgba(30,2,10,.92);box-shadow:inset 0 0 0 1.5px var(--line);font-family:var(--display);max-width:90vw;text-align:center}
+.btn.tall{min-height:76px;font-size:1.4rem}
+.scr.lobby{gap:14px}
+.intro .scene{flex:1;min-height:300px;max-height:520px;border-radius:28px;padding:18px;background:rgba(40,4,18,.55);box-shadow:inset 0 0 0 1.5px var(--line);text-align:center;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;touch-action:pan-y}
+.scene.swap{animation:scIn .42s cubic-bezier(.2,.9,.3,1)}.scene.back{animation:scBack .42s cubic-bezier(.2,.9,.3,1)}
+@keyframes scIn{from{opacity:0;transform:translateX(28px)}}@keyframes scBack{from{opacity:0;transform:translateX(-28px)}}
+.scene h2{font-size:1.45rem}.scene .lead{max-width:30ch}
+.sc-vis{min-height:120px;display:grid;place-items:center}
+.sc-two{display:flex;gap:12px}
+.sc-pill{padding:16px 20px;border-radius:20px;font:700 1.3rem var(--display);background:linear-gradient(160deg,#ff7aa2,#c2185b)}
+.sc-pill.s{background:linear-gradient(160deg,#ff5a3c,#a3001f)}.sc-pill.p{background:#3a0618;box-shadow:inset 0 0 0 1.5px var(--line)}.sc-pill.t{background:var(--lola)}
+.navrow{display:flex;align-items:center;justify-content:center;gap:10px}
+.navrow .ib[disabled]{opacity:.3}
+.dots5{display:flex;gap:6px}.dots5 i{width:8px;height:8px;border-radius:99px;background:rgba(255,255,255,.2);transition:all .3s}
+.dots5 i.done{background:var(--red)}.dots5 i.on{width:22px;background:var(--red2)}
+#readybox{display:flex;flex-direction:column;gap:8px;align-items:stretch}
 .who{font-size:clamp(40px,12vw,54px)}
-.av{width:86px;height:86px;border-radius:50%;margin:0 auto;display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:2.4rem;color:#2a0612;background:var(--c);box-shadow:0 0 40px var(--c)}
+.av{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:.7rem;color:#2a0612;background:var(--c);flex:none}
+.av.big2{width:86px;height:86px;margin:0 auto;font-size:2.4rem;box-shadow:0 0 40px var(--c)}
 .pick{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .choice{aspect-ratio:1/1.1;border:0;border-radius:26px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-family:var(--display);transition:transform .12s}
 .choice:active{transform:scale(.96)}
@@ -89,11 +133,12 @@ h1,h2{font-family:var(--display);font-weight:600;margin:0;line-height:1.05;text-
 .card .k{display:inline-block;padding:4px 12px;border-radius:99px;color:#fff;font-family:var(--display);font-weight:700;font-size:.85rem;margin-bottom:14px}
 .card p{font-family:var(--display);font-weight:600;font-size:clamp(23px,6.6vw,28px);line-height:1.2;margin:0;text-wrap:balance}
 .card small{display:block;margin-top:14px;color:#8a3a52;font-size:.92rem}
-.emblem{width:84px;height:84px;margin:0 auto;border-radius:50%;display:grid;place-items:center;color:#fff;background:radial-gradient(circle at 35% 30%,#ff6d86,#d6163a 60%,#6e0a20);box-shadow:0 0 0 8px rgba(255,59,92,.18),0 0 40px rgba(255,59,92,.5)}
+.emblem{position:relative;width:84px;height:84px;margin:0 auto;border-radius:50%;display:grid;place-items:center;color:#fff;background:radial-gradient(circle at 35% 30%,#ff6d86,#d6163a 60%,#6e0a20);box-shadow:0 0 0 8px rgba(255,59,92,.18),0 0 40px rgba(255,59,92,.5)}
 .emblem svg{width:46px;height:46px}
 .pigs{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
 .pg{display:flex;align-items:center;gap:5px;padding:3px 10px 3px 4px;border-radius:99px;background:var(--glass);font-size:.85rem;font-weight:700}
 .pg i{width:20px;height:20px;border-radius:50%;background:var(--c);display:grid;place-items:center;font-style:normal;font-size:.7rem;color:#2a0612}
+.pg.off{opacity:.4;text-decoration:line-through}
 .pg.on{box-shadow:inset 0 0 0 1.5px var(--gold)}
 .plus{font-family:var(--display);font-weight:700;font-size:4.4rem;color:var(--gold)}
 #app[data-fresh="1"] .plus{animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
@@ -111,7 +156,7 @@ h1,h2{font-family:var(--display);font-weight:600;margin:0;line-height:1.05;text-
 .sheet{width:min(460px,100%);background:#2a0612;border-radius:26px 26px 0 0;padding:22px 20px calc(env(safe-area-inset-bottom,0px) + 22px);display:grid;gap:12px;box-shadow:0 -10px 40px rgba(0,0,0,.5)}
 .sheet ul{margin:0;padding-left:20px;display:grid;gap:8px}
 .sheet p{margin:0;color:var(--muted)}
-@media (max-height:700px){.choice{aspect-ratio:1/.85}.av{width:68px;height:68px;font-size:1.9rem}.scr{gap:12px}}
+@media (max-height:700px){.choice{aspect-ratio:1/.85}.av.big2{width:68px;height:68px;font-size:1.9rem}.scr{gap:12px}.qr{width:min(46vw,170px)}}
 @media (max-width:350px){.title{font-size:40px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -120,16 +165,21 @@ h1,h2{font-family:var(--display);font-weight:600;margin:0;line-height:1.05;text-
 <div id="bg" aria-hidden="true"><div class="blob"></div><div class="blob"></div></div>
 <main id="app"></main>
 <script src="porcellino-domande.js"></script>
+<script src="lib/occhio.js"></script>
 <script>
 "use strict";
 /* =====================================================================
-   PORCELLINO (11/12): un solo telefono che passa di mano.
-   A turno: Verità (+1) o Sfida (+2). Modalità «Solo parole» = solo verità.
-   Penalità sì: chi non fa la carta fa una penalità. Penalità no: 3 passo, poi -1.
-   Ogni 3 turni una carta «Tutti». 4 giri; vince chi ha più porcellini, perde chi ne ha meno.
+   PORCELLINO (11/12): Verità (+1) o Sfida (+2), penalità facoltative.
+   Telefoni: «Un telefono» che passa di mano, oppure «Ognuno il suo» (stanza PeerJS con QR,
+   come Termometro; ?local per provare con più schede sullo stesso computer).
+   L'host tiene lo stato vero (G) e lo manda agli altri. Tutte le azioni passano da hostAct.
    ===================================================================== */
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const QS = new URLSearchParams(location.search);
+const USE_LOCAL = QS.has("local");
+const ROOM = (QS.get("room") || "").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 4);
+const PEER_PREFIX = "afterdinner-porc-v2-";
 const PIN_HASH = "318aee3fed8c9d040d35a7fc1fa776fb31303833aa2de885354ddf3d44d8fb69"; // come in index.html
 const LOCK_ON = !!PIN_HASH && /github\.io$/.test(location.hostname);
 const SAVE_KEY = "ad.porc2", SAVE_TTL = 3 * 3600e3;
@@ -139,17 +189,34 @@ const ls = {
   del(k){ try{ localStorage.removeItem(k); }catch(e){} }
 };
 const Q = window.PORC_Q;
-const ROUNDS = 4, EVERY = 3, PASSES = 3;
+const ROUNDS = 4, EVERY = 3, PASSES = 3, MAXP = 12;
 const COLORS = ["#ffa41b","#ff7aa2","#14d494","#9be7ff","#ffc94d","#d9a3ff","#ff7a5c","#7affc8","#ffd28a","#ff9ecf","#b8f06a","#ffadc6"];
 const BACK = `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5M10.5 6.5 5 12l5.5 5.5"/></svg>`;
+const LOGO = `<div class="adlogo" role="img" aria-label="AfterDinner"><span class="ldots" aria-hidden="true"><i></i><i></i><i></i></span><span class="lname">After<span class="ld">D</span>inner</span></div>`;
+const WDOTS = `<span class="wdots" aria-hidden="true"><i></i><i></i><i></i></span>`;
 const shuffle = a => { a = [...a]; for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const rnd = a => a[Math.floor(Math.random() * a.length)];
 const cleanName = n => String(n || "").replace(/\s+/g, " ").trim().slice(0, 14);
 const initial = n => (cleanName(n)[0] || "?").toUpperCase();
+const newCode = () => Array.from({length:4}, () => "ABCDEFGHJKLMNPQRSTUVWXYZ"[Math.floor(Math.random() * 24)]).join("");
+const rid = () => "u" + Math.random().toString(36).slice(2, 10);
+function rawName(){ try{ return localStorage.getItem("ad.name") || ""; }catch(e){ return ""; } }
+function storeName(n){ try{ localStorage.setItem("ad.name", n); }catch(e){} }
+function myPid(){ try{ const st = USE_LOCAL ? sessionStorage : localStorage; let id = st.getItem("ad.pid"); if(!id){ id = rid(); st.setItem("ad.pid", id); } return id; }catch(e){ return rid(); } }
+function loadScript(src, globalName){
+  if(window[globalName]) return Promise.resolve();
+  return new Promise((res, rej) => { const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = () => rej(new Error(src)); document.head.appendChild(s); });
+}
 
 let G = null;
-const UI = { names: ls.get("ad.porc.names2", []), mode: ls.get("ad.porc.mode", "pf"), pen: ls.get("ad.porc.pen", true), seen: ls.get("ad.porc.seen", false), sheet:null, fresh:true, resume:false };
+const UI = { scr:null, names: ls.get("ad.porc.names2", []), net: ls.get("ad.porc.net", "one"), mode: ls.get("ad.porc.mode", "pf"), pen: ls.get("ad.porc.pen", true),
+  seen: ls.get("ad.porc.seen", false), sheet:null, fresh:true, resume:null, joined:false, err:"" };
+const NET = { role:null, code:null, me:myPid(), name:"", peer:null, conns:new Map(), conn:null, bc:null, status:"idle", seen:{}, lastHost:0, lostAt:0, retryT:null, dialT:null, slow:0 };
 const app = $("#app");
+const amHost = () => NET.role !== "guest";
+const P = id => G && G.pl.find(p => p.id === id);
+const who = () => G.pl[G.cur];
+const online = p => p.on !== false;
+const multi = () => G && G.net === "all";
 const sv = (cls, body) => `<svg class="ic i-${cls}" viewBox="0 0 24 24" aria-hidden="true">${body}</svg>`;
 const STK = 'fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"';
 const I = {
@@ -212,6 +279,7 @@ function noise(at, dur, o = {}){
   src.connect(fl).connect(g).connect(a.destination); src.start(t); src.stop(t + dur);
 }
 const SFX = {
+  attn(i){ if(!i){ tone(784, 0, .22, {type:"sine", gain:.13}); tone(587, .2, .5, {type:"sine", gain:.12}); } else tone([523,659,784][i - 1] || 659, 0, .12, {type:"sine", gain:.08}); },
   deal(){ noise(0, .22, {from:900, to:3200, gain:.12}); tone(220, .16, .12, {type:"sine", gain:.12}); },          // la carta scivola sul tavolo
   flip(){ noise(0, .08, {type:"highpass", from:2500, gain:.08}); tone(660, .05, .12, {type:"sine", gain:.08}); },
   ready(){ tone(784, 0, .09, {type:"sine", gain:.11}); tone(1175, .08, .22, {type:"sine", gain:.11}); },
@@ -239,7 +307,7 @@ function musTick(){
 }
 function musWants(){ return auOk && sndOn() && AS().gameMusic !== false && document.visibilityState === "visible" && !!G; }
 function musSync(){
-  const want = musWants(), ms = G && G.scr !== "end" ? 390 - Math.min(3, G.round - 1) * 30 : 390; // la musica accelera giro dopo giro
+  const want = musWants(), ms = G && G.scr !== "end" ? 390 - Math.min(3, (G.round || 1) - 1) * 30 : 390; // la musica accelera giro dopo giro
   if(want && musT && musT.ms !== ms){ clearInterval(musT.id); musT = null; }
   if(want && !musT){ try{ actx(); musT = {id:setInterval(musTick, ms), ms}; }catch(e){} }
   else if(!want && musT){ clearInterval(musT.id); musT = null; }
@@ -247,155 +315,540 @@ function musSync(){
 document.addEventListener("visibilitychange", () => { musSync(); if(document.visibilityState === "hidden"){ try{ AU && AU.suspend(); }catch(e){} } });
 const SPK_ON = `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>`;
 const SPK_OFF = `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>`;
-/* mazzi: si pesca senza ripetere finché il mazzo non finisce */
+function adSplash(){
+  try{ if(sessionStorage.getItem("ad.splash." + location.pathname)) return; sessionStorage.setItem("ad.splash." + location.pathname, "1"); }catch(_){}
+  const st = document.createElement("style");
+  st.textContent = `#adsplash{--night:#14173f;--paper:#fff6e6;--mango:#ffa41b;--pink:#ff3d72;--mint:#14d494;--display:"Fredoka",system-ui,sans-serif;position:fixed;inset:0;z-index:200;background:var(--night);display:grid;place-items:center;cursor:pointer;animation:adOut .45s ease-in 2.5s forwards}
+#adsplash .wrap{display:flex;flex-direction:column;align-items:center;gap:22px}
+#adsplash .addots{display:flex;gap:14px}
+#adsplash .addots i{width:26px;height:26px;border-radius:50%;display:block;transform:translateY(-60px) scale(0);animation:adDrop .6s cubic-bezier(.3,1.6,.5,1) forwards,adHop .5s ease-in-out 1.55s 2}
+#adsplash .addots i:nth-child(1){background:var(--mango);animation-delay:.1s,1.55s}
+#adsplash .addots i:nth-child(2){background:var(--pink);animation-delay:.25s,1.65s}
+#adsplash .addots i:nth-child(3){background:var(--mint);animation-delay:.4s,1.75s}
+#adsplash .name{font:700 clamp(2.4rem,12vw,3.4rem) var(--display);color:var(--paper);display:flex;letter-spacing:.01em}
+#adsplash .name span{display:inline-block;opacity:0;transform:translateY(14px);animation:adLetter .35s ease-out forwards}
+#adsplash .name span.d{color:var(--mango)}
+#adsplash .sign{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 34px);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;opacity:0;animation:adSignIn .6s ease-out 1.2s forwards}
+#adsplash .sign small{font:500 .6rem var(--display);letter-spacing:.22em;text-transform:uppercase;color:rgba(255,246,230,.5);padding-left:.22em}
+#adsplash .sign b{font:600 .95rem var(--display);letter-spacing:.08em;color:var(--paper);position:relative;padding-bottom:6px}
+#adsplash .sign b::after{content:"";position:absolute;left:50%;bottom:0;height:2px;width:0;transform:translateX(-50%);border-radius:2px;background:linear-gradient(90deg,var(--mango),var(--pink),var(--mint));animation:adSignLine .7s ease-out 1.55s forwards}
+@keyframes adSignIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes adSignLine{to{width:100%}}
+
+@keyframes adDrop{to{transform:none}}@keyframes adHop{50%{transform:translateY(-14px)}}@keyframes adLetter{to{opacity:1;transform:none}}@keyframes adOut{to{opacity:0;visibility:hidden}}
+@media (prefers-reduced-motion:reduce){#adsplash{animation:adOut .3s ease-in 1s forwards!important}#adsplash *{opacity:1!important;transform:none!important}}`;
+  document.head.appendChild(st);
+  const sp = document.createElement("div"); sp.id = "adsplash"; sp.setAttribute("role", "img"); sp.setAttribute("aria-label", "AfterDinner");
+  sp.innerHTML = `<div class="wrap"><div class="addots"><i></i><i></i><i></i></div><div class="name">${[..."AfterDinner"].map((ch, i) => `<span class="${i === 5 ? "d" : ""}" style="animation-delay:${.7 + i * .06}s">${ch}</span>`).join("")}</div></div><div class="sign"><b>Farenga Games</b><small>production</small></div>`;
+  const kill = () => sp.remove();
+  sp.addEventListener("animationend", e => { if(e.target === sp) kill(); });
+  sp.addEventListener("click", kill); setTimeout(kill, 3200);
+  document.body.appendChild(sp);
+}
+function sndToggle(){ const on = !sndOn(); asSave("sfx", on); if(on && !AS().volume) asSave("volume", 70); musSync(); if(on) sfx("ready"); render(); }
+/* ---------- logica (solo sull'host) ---------- */
 const pool = {
   V: () => Q.V, S: () => Q.S,
   T: () => [...Q.TP, ...(G.mode === "pf" ? Q.TF : [])].filter(q => G.pen || !/penalità/i.test(q)),
   P: () => [...Q.PP, ...(G.mode === "pf" ? Q.PF : [])]
 };
 function draw(k){ G.decks = G.decks || {}; if(!G.decks[k] || !G.decks[k].length) G.decks[k] = shuffle(pool[k]()); return G.decks[k].pop(); }
-const who = () => G.pl[G.cur];
-function sndToggle(){ const on = !sndOn(); asSave("sfx", on); if(on && !AS().volume) asSave("volume", 70); musSync(); if(on) sfx("ready"); render(); }
-const save = () => { if(G) ls.set(SAVE_KEY, {G, at:Date.now()}); };
-
-function start(){
-  const names = UI.names.map(cleanName).filter(Boolean);
-  G = {mode:UI.mode, pen:UI.pen, pl:names.map((n, i) => ({n, c:COLORS[i % COLORS.length], pts:0, used:0})), cur:0, round:1, turns:0, scr:"turn", decks:{}};
+const newPlayer = (id, n, i) => ({id, n, c:COLORS[i % COLORS.length], pts:0, used:0, on:true});
+function startPlay(){
+  Object.assign(G, {cur:0, round:1, turns:0, scr:"turn", rd:{}, k:null, q:"", peg:"", delta:0});
+  G.pl.forEach(p => { p.pts = 0; p.used = 0; });
   if(!UI.seen){ UI.seen = true; ls.set("ad.porc.seen", true); }
-  sfx("go"); show();
 }
-function next(){
-  const fromAll = G.scr === "all";
+function uniqueName(name, selfId){
+  let n = cleanName(name) || "Giocatore", k = 2; const base = n;
+  const taken = x => G.pl.some(p => p.id !== selfId && p.n.toLowerCase() === x.toLowerCase());
+  while(taken(n)) n = base + " " + k++;
+  return n;
+}
+function advance(){
+  const fromAll = G.scr === "all"; G.rd = {};
   if(!fromAll) G.turns++;
-  if(!fromAll && G.turns % EVERY === 0){ G.q = draw("T"); G.peg = /penalità/i.test(G.q) ? draw("P") : ""; G.scr = "all"; sfx("reveal"); return show(); }
-  G.cur++; if(G.cur >= G.pl.length){ G.cur = 0; G.round++; }
-  if(G.round > ROUNDS){ G.round = ROUNDS; G.scr = "end"; ls.del(SAVE_KEY); sfx("fanfare"); return show(); }
-  G.scr = "turn"; sfx("deal"); show();
+  if(!fromAll && G.turns % EVERY === 0){ G.q = draw("T"); G.peg = G.pen && /penalità/i.test(G.q) ? draw("P") : ""; G.scr = "all"; G.fxs = "reveal"; return; }
+  // prossimo giocatore collegato (con un telefono solo sono tutti «collegati»)
+  for(let i = 0; i < G.pl.length; i++){
+    G.cur++; if(G.cur >= G.pl.length){ G.cur = 0; G.round++; }
+    if(G.round > ROUNDS || online(who())) break;
+  }
+  if(G.round > ROUNDS){ G.round = ROUNDS; G.scr = "end"; G.rd = {}; G.fxs = "fanfare"; return; }
+  G.scr = "turn"; G.fxs = "deal";
+}
+const everyoneReady = () => G.pl.filter(p => online(p)).every(p => G.rd[p.id]);
+function hostAct(pid, a, v){
+  if(!G) return;
+  const isHost = pid === NET.me, mine = !multi() || isHost || (G.pl[G.cur] && G.pl[G.cur].id === pid);
+  G.fxs = "";
+  switch(a){
+    case "ready": // trailer, carta «Tutti», rivincita: si va avanti quando sono pronti tutti quelli collegati
+      if((multi() && !P(pid)) || !["intro","all","end"].includes(G.scr)) return;
+      G.rd[pid] = true; G.fxs = "ready";
+      if(!multi() || everyoneReady()){ if(G.scr === "intro"){ startPlay(); G.fxs = "go"; } else if(G.scr === "end"){ startPlay(); G.again = true; G.fxs = "go"; } else advance(); }
+      break;
+    case "go-anyway":
+      if(!isHost || !["intro","all","end"].includes(G.scr)) return;
+      if(G.scr === "all") advance(); else { if(G.scr === "end") G.again = true; startPlay(); G.fxs = "go"; }
+      break;
+    case "pick": if(G.scr !== "turn" || !mine) return; G.k = v === "s" && G.mode === "pf" ? "s" : "v"; G.q = draw(G.k === "v" ? "V" : "S"); G.scr = "card"; G.fxs = "flip"; break;
+    case "done": if(G.scr !== "card" || !mine) return; G.delta = G.k === "v" ? 1 : 2; who().pts += G.delta; G.scr = "pts"; G.fxs = "pts"; break;
+    case "refuse":
+      if(G.scr !== "card" || !mine) return; G.fxs = "pass";
+      if(G.pen){ G.q = draw("P"); G.scr = "pen"; break; }
+      if(who().used < PASSES){ who().used++; G.delta = 0; } else { who().pts--; G.delta = -1; }
+      G.scr = "pts"; break;
+    case "next": if(!["pen","pts"].includes(G.scr) || !mine) return; advance(); break;
+    case "skip": if(!isHost || !["turn","card","pen","pts"].includes(G.scr)) return; G.scr = "pts"; G.delta = 0; advance(); break;
+    case "end": if(!isHost || G.scr === "end") return; G.scr = "end"; G.rd = {}; G.fxs = "fanfare"; break;
+    default: return;
+  }
+  commit();
+}
+function commit(){
+  if(G && G.fxs){ G.fxn = (G.fxn || 0) + 1; G.fx = {n:G.fxn, s:G.fxs}; G.fxs = ""; }
+  save(); publish(); show();
+}
+function save(){
+  if(!amHost() || !G) return;
+  if(G.scr === "end" || G.scr === "lobby") ls.del(SAVE_KEY); else ls.set(SAVE_KEY, {G, code:NET.code, at:Date.now()});
 }
 
-/* ---------- schermate ---------- */
-function topbar(mid){
+/* ---------- bot di prova (solo l'host, solo con più telefoni) ---------- */
+const BOT_NAMES = ["Bot Pino","Bot Gina","Bot Rocco","Bot Tea","Bot Nando","Bot Wanda","Bot Ugo","Bot Lia","Bot Ciro","Bot Nives","Bot Elio"];
+const isBot = id => typeof id === "string" && id.startsWith("bot-");
+const BOT = {};
+function botAdd(){
+  if(!amHost() || !G || G.scr !== "lobby" || G.pl.length >= MAXP) return;
+  const name = BOT_NAMES.find(n => !G.pl.some(p => p.n === n)) || "Bot " + (G.pl.length + 1);
+  hostReceive("bot-" + Math.random().toString(36).slice(2, 8), {t:"hello", name});
+}
+function botRemoveAll(){ if(G && G.scr === "lobby"){ G.pl = G.pl.filter(p => !isBot(p.id)); G.pl.forEach((p, i) => p.c = COLORS[i % COLORS.length]); commit(); } }
+setInterval(() => {
+  if(!amHost() || !multi()) return;
+  const now = Date.now(), key = G.fxn + G.scr + G.cur;
+  G.pl.forEach(p => {
+    if(!isBot(p.id)) return;
+    NET.seen[p.id] = now;
+    const b = BOT[p.id] && BOT[p.id].key === key ? BOT[p.id] : (BOT[p.id] = {key, at:now + 1500 + Math.random() * 2500});
+    if(now < b.at || b.done) return;
+    const turn = who() && who().id === p.id;
+    if(["intro","all","end"].includes(G.scr) && !G.rd[p.id]){ b.done = true; hostAct(p.id, "ready"); }
+    else if(turn && G.scr === "turn"){ b.done = true; hostAct(p.id, "pick", Math.random() < .5 ? "v" : "s"); }
+    else if(turn && G.scr === "card"){ b.done = true; hostAct(p.id, Math.random() < .2 ? "refuse" : "done"); }
+    else if(turn && (G.scr === "pts" || G.scr === "pen")){ b.done = true; hostAct(p.id, "next"); }
+  });
+}, 500);
+
+/* ---------- rete: host ---------- */
+async function hostOpen(){
+  if(USE_LOCAL){
+    NET.bc = new BroadcastChannel("adp2-" + NET.code);
+    NET.bc.onmessage = e => { const d = e.data; if(d.to === "host") hostReceive(d.from, d.msg); };
+    NET.sendTo = (id, msg) => NET.bc.postMessage({from:"host", to:id, msg});
+    NET.bc.postMessage({from:"host", to:"*", msg:{t:"rehello"}});
+    return;
+  }
+  await loadScript("lib/peerjs.min.js", "Peer");
+  await new Promise((res, rej) => {
+    const peer = new Peer(PEER_PREFIX + NET.code); NET.peer = peer; let opened = false;
+    peer.on("open", () => { opened = true; res(); });
+    peer.on("error", e => { if(!opened) rej(e); else console.warn(e); });
+    peer.on("disconnected", () => { try{ peer.reconnect(); }catch(e){} });
+    peer.on("connection", conn => {
+      conn.on("data", msg => { if(msg && msg.pid){ conn._pid = msg.pid; NET.conns.set(msg.pid, conn); } hostReceive(conn._pid, msg); });
+      conn.on("close", () => { if(conn._pid && NET.conns.get(conn._pid) === conn){ NET.conns.delete(conn._pid); hostReceive(conn._pid, {t:"bye"}); } });
+    });
+  });
+  NET.sendTo = (id, msg) => { const c = NET.conns.get(id); if(c && c.open) try{ c.send(msg); }catch(e){} };
+}
+function publish(){
+  if(!amHost() || !multi() || !NET.sendTo) return;
+  const g = JSON.parse(JSON.stringify(G)); delete g.decks;
+  G.pl.forEach(p => { if(p.id !== NET.me && !isBot(p.id)) NET.sendTo(p.id, {t:"state", G:g}); });
+}
+function hostReceive(pid, msg){
+  if(!G || !pid || !msg) return;
+  NET.seen[pid] = Date.now();
+  const p = P(pid);
+  if(msg.t === "hb"){ if(p && p.on === false){ p.on = true; commit(); } return; }
+  switch(msg.t){
+    case "hello": {
+      const name = cleanName(msg.name);
+      if(!p){
+        const ghost = G.pl.find(x => x.on === false && x.id !== NET.me && x.n.toLowerCase() === name.toLowerCase());
+        if(ghost){ ghost.id = pid; ghost.on = true; if(G.rd[ghost.id]) delete G.rd[ghost.id]; }
+        else {
+          if(G.scr !== "lobby"){ NET.sendTo(pid, {t:"started"}); return; }
+          if(G.pl.length >= MAXP){ NET.sendTo(pid, {t:"full"}); return; }
+          G.pl.push(newPlayer(pid, uniqueName(name, pid), G.pl.length)); G.fxs = "join";
+        }
+      } else { p.on = true; if(name && G.scr === "lobby") p.n = uniqueName(name, pid); }
+      commit(); break;
+    }
+    case "act": hostAct(pid, msg.a, msg.v); break;
+    case "bye":
+      if(!p) return;
+      if(G.scr === "lobby") G.pl = G.pl.filter(x => x.id !== pid); else p.on = false;
+      recheck(); break;
+    default: if(p && p.on === false){ p.on = true; commit(); }
+  }
+}
+function recheck(){ // chi esce non blocca chi aspetta i «pronto»
+  if(G && ["intro","all","end"].includes(G.scr) && Object.keys(G.rd || {}).length && everyoneReady()) hostAct(NET.me, "ready");
+  else commit();
+}
+
+/* ---------- rete: ospite ---------- */
+async function guestOpen(){
+  NET.toHost = msg => {
+    msg = {...msg, pid:NET.me};
+    if(USE_LOCAL){ NET.bc && NET.bc.postMessage({from:NET.me, to:"host", msg}); return; }
+    if(NET.conn && NET.conn.open){ try{ NET.conn.send(msg); }catch(e){} }
+  };
+  NET.status = "connecting"; render();
+  if(USE_LOCAL){
+    NET.bc = new BroadcastChannel("adp2-" + NET.code);
+    NET.bc.onmessage = e => { const d = e.data; if(d.to === NET.me || d.to === "*") guestReceive(d.msg); };
+    NET.status = "open"; NET.lastHost = Date.now(); NET.toHost({t:"hello", name:NET.name}); render(); return;
+  }
+  try{ await loadScript("lib/peerjs.min.js", "Peer"); }catch(e){ NET.status = "lost"; render(); return; }
+  guestConnect();
+}
+function guestConnect(){
+  clearTimeout(NET.retryT);
+  if(!NET.peer || NET.peer.destroyed){
+    const peer = new Peer(); NET.peer = peer;
+    peer.on("error", e => { if(NET.peer !== peer) return; guestLost(e.type === "peer-unavailable"); });
+    peer.on("disconnected", () => { try{ !peer.destroyed && peer.reconnect(); }catch(e){} });
+  }
+  clearTimeout(NET.dialT);
+  NET.dialT = setTimeout(() => { // se in 9 s non parte, si ricomincia con un peer nuovo
+    if((NET.conn && NET.conn.open) || ["noroom","closed","full","lost","started"].includes(NET.status)) return;
+    if(NET.lostAt && Date.now() - NET.lostAt > 5 * 60e3) return;
+    NET.slow++; const c = NET.conn, p = NET.peer; NET.conn = null; NET.peer = null;
+    try{ c && c.close(); }catch(e){} try{ p && p.destroy(); }catch(e){}
+    render(); guestConnect();
+  }, 9000);
+  const peer = NET.peer;
+  const dial = () => {
+    try{ NET.conn && NET.conn.close(); }catch(e){}
+    const conn = peer.connect(PEER_PREFIX + NET.code, {reliable:true}); NET.conn = conn;
+    conn.on("open", () => { if(NET.conn !== conn) return; clearTimeout(NET.dialT); NET.slow = 0; NET.status = "open"; NET.lostAt = 0; NET.lastHost = Date.now(); NET.toHost({t:"hello", name:NET.name}); render(); });
+    conn.on("data", m => { NET.lastHost = Date.now(); guestReceive(m); });
+    conn.on("close", () => { if(NET.conn === conn) guestLost(false); });
+  };
+  if(peer.open) dial(); else peer.once("open", dial);
+}
+function guestLost(noroom){
+  if(["closed","full","started"].includes(NET.status)) return;
+  if(noroom && !G){ NET.status = "noroom"; render(); return; }
+  if(!NET.lostAt) NET.lostAt = Date.now();
+  if(Date.now() - NET.lostAt > 5 * 60e3){ NET.status = "lost"; render(); return; }
+  if(NET.status !== "reconnecting"){ NET.status = "reconnecting"; render(); }
+  clearTimeout(NET.retryT); NET.retryT = setTimeout(guestConnect, 3000);
+}
+function guestReceive(m){
+  if(!m) return;
+  if(m.t === "state"){ G = m.G; NET.status = "open"; show(); }
+  else if(m.t === "full"){ NET.status = "full"; render(); }
+  else if(m.t === "started"){ NET.status = "started"; render(); }
+  else if(m.t === "closed"){ NET.status = "closed"; G = null; render(); }
+  else if(m.t === "rehello"){ NET.toHost({t:"hello", name:NET.name}); }
+}
+setInterval(() => { // battito: ogni 3 s, dopo 10 s di silenzio si è offline
+  const now = Date.now();
+  if(NET.role === "host" && multi() && NET.sendTo){
+    let changed = false;
+    G.pl.forEach(p => { if(p.id !== NET.me && !isBot(p.id) && p.on !== false && NET.seen[p.id] && now - NET.seen[p.id] > 10000){ p.on = false; changed = true; } });
+    G.pl.forEach(p => { if(p.id !== NET.me && !isBot(p.id)) NET.sendTo(p.id, {t:"hb"}); });
+    if(changed) recheck();
+  } else if(NET.role === "guest" && UI.joined && NET.toHost){
+    if(NET.status === "open") NET.toHost({t:"hb"});
+    if(!USE_LOCAL && NET.status === "open" && NET.lastHost && now - NET.lastHost > 10000){ const c = NET.conn; NET.conn = null; try{ c && c.close(); }catch(e){} guestLost(false); }
+  }
+}, 3000);
+function send(a, v){ if(amHost()) hostAct(NET.me, a, v); else if(NET.toHost) NET.toHost({t:"act", a, v}); }
+function closeRoom(){
+  if(amHost() && multi() && NET.sendTo) G.pl.forEach(p => p.id !== NET.me && !isBot(p.id) && NET.sendTo(p.id, {t:"closed"}));
+  try{ NET.peer && NET.peer.destroy(); }catch(e){} try{ NET.bc && NET.bc.close(); }catch(e){}
+  NET.peer = null; NET.bc = null; NET.sendTo = null; NET.conns.clear();
+}
+async function openRoom(resume){
+  UI.err = ""; UI.scr = "opening"; render();
+  for(let tries = 0; tries < 3; tries++){
+    try{ if(!resume) NET.code = newCode(); await hostOpen(); UI.scr = null; return true; }
+    catch(e){ console.warn(e); try{ NET.peer && NET.peer.destroy(); }catch(_){} if(resume) break; }
+  }
+  UI.err = "Non riesco ad aprire la stanza. Controlla la connessione e riprova."; UI.scr = null; G = null; render(); return false;
+}
+const joinUrl = () => location.origin + location.pathname + "?room=" + NET.code + (USE_LOCAL ? "&local" : "");
+function drawQR(){
+  loadScript("lib/qrcode.js", "qrcode").then(() => { const q = qrcode(0, "M"); q.addData(joinUrl()); q.make(); const b = $("#qrbox"); if(b) b.innerHTML = q.createSvgTag(6, 2); }).catch(() => {});
+}
+function toast(html){ const d = document.createElement("div"); d.className = "toast"; d.innerHTML = html; document.body.appendChild(d); setTimeout(() => d.remove(), 2300); }
+
+/* ---------- trailer «Come si gioca» (solo con più telefoni, come negli altri giochi multi-telefono) ---------- */
+const SCENE_MS = 5000;
+const SCENES = () => [
+  {t:"Tocca a te", d:"A turno il gioco sceglie chi gioca: lo vedono tutti, sul proprio telefono.",
+   v:() => `<div class="av big2" style="--c:#ff7aa2">M</div>`},
+  {t:G && G.mode === "p" ? "Solo parole" : "Verità o sfida", d:G && G.mode === "p" ? "Peschi una verità: rispondi ad alta voce e prendi +1 porcellino." : "Verità vale +1 porcellino, sfida +2. Chi è scelto per una sfida può sempre dire no.",
+   v:() => G && G.mode === "p" ? `<div class="sc-pill v">Verità +1</div>` : `<div class="sc-two"><div class="sc-pill v">Verità +1</div><div class="sc-pill s">Sfida +2</div></div>`},
+  {t:G && G.pen ? "Non la fai? Penalità" : "3 passo a testa", d:G && G.pen ? "Chi non fa la carta fa una penalità e non prende porcellini." : "Finiti i passo, ogni rifiuto toglie un porcellino.",
+   v:() => `<div class="sc-pill p">${G && G.pen ? "Penalità" : "Passo · −1"}</div>`},
+  {t:"Ogni tanto tocca a tutti", d:`Ogni ${EVERY} turni arriva una carta per tutti: si va avanti quando siete pronti.`,
+   v:() => `<div class="sc-pill t">Tutti</div>`},
+  {t:"Vince chi ha più porcellini", d:`${ROUNDS} giri. Chi ne ha di meno ha perso.`,
+   v:() => `<div class="emblem">${I.crown}</div>`}
+];
+function introView(){
+  const S = SCENES(), k = Math.min(UI.scene || 0, S.length - 1), sc = S[k];
+  return `${topbar()}<div class="scr intro">
+    <div class="c"><span class="eyebrow">Porcellino</span><h1 class="big" style="margin-top:4px">Come si gioca</h1></div>
+    <div class="scene" id="scene"><div class="sc-vis" id="scvis">${sc.v()}</div><h2 id="sct">${sc.t}</h2><p class="lead" id="scd">${sc.d}</p></div>
+    <div id="scnav">${navHTML()}</div>
+    <div id="readybox">${readyBox("Sono pronto a giocare")}</div></div>`;
+}
+function navHTML(){
+  const S = SCENES(), k = Math.min(UI.scene || 0, S.length - 1), free = UI.introDone;
+  return `<div class="navrow"><button class="ib nav" data-a="scene-prev" aria-label="Indietro" ${free ? "" : 'style="visibility:hidden"'} ${k ? "" : "disabled"}>${BACK}</button>
+    <div class="dots5">${S.map((_, i) => `<i class="${i === k ? "on" : i < k ? "done" : ""}"></i>`).join("")}</div>
+    <button class="ib nav" data-a="scene-next" aria-label="Avanti" ${free ? "" : 'style="visibility:hidden"'} ${k < S.length - 1 ? "" : "disabled"}>${BACK.replace("<svg", '<svg style="transform:scaleX(-1)"')}</button></div>
+    <p class="note" style="margin-top:6px">${free ? "Scorri per rivedere" : "Tocca per andare avanti"}</p>`;
+}
+let sceneT = null;
+function goScene(k){
+  const n = SCENES().length; if(k < 0 || k > n - 1) return;
+  const back = k < (UI.scene || 0); UI.scene = k;
+  if(back || k === n - 1){ UI.introDone = true; clearTimeout(sceneT); }
+  const S = SCENES(), sc = S[k], box = $("#scene");
+  if(!box){ render(); return; }
+  box.classList.remove("swap", "back"); void box.offsetWidth; box.classList.add(back ? "back" : "swap");
+  $("#scvis").innerHTML = sc.v(); $("#sct").textContent = sc.t; $("#scd").textContent = sc.d; $("#scnav").innerHTML = navHTML();
+  if(!UI.introDone) sceneTick();
+}
+function sceneTick(){ clearTimeout(sceneT); if(!G || G.scr !== "intro" || UI.introDone) return; sceneT = setTimeout(() => goScene((UI.scene || 0) + 1), SCENE_MS); }
+let swX = null, swY = 0;
+document.addEventListener("pointerdown", e => { if(e.target.closest("#scene")){ swX = e.clientX; swY = e.clientY; } });
+document.addEventListener("pointerup", e => { if(swX == null) return; const dx = e.clientX - swX, dy = e.clientY - swY; swX = null;
+  if(Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) goScene((UI.scene || 0) + (dx < 0 ? 1 : -1));
+  else if(Math.abs(dx) < 10 && Math.abs(dy) < 10 && e.target.closest("#scene")) goScene((UI.scene || 0) + 1); });
+
+/* ---------- pezzi di schermata ---------- */
+function topbar(sub){
+  const inGame = G && !["lobby"].includes(G.scr) && screenName() !== "setup";
   return `<header class="top"><div class="l"><button class="ib" data-a="exit-ask" aria-label="Torna ad AfterDinner">${BACK}</button></div>
-    <div class="mid">${mid || ""}</div>
+    <div class="mid">${LOGO}${sub ? `<small>${sub}</small>` : ""}</div>
     <div class="r"><button class="ib" data-a="snd" aria-label="${sndOn() ? "Spegni musica ed effetti" : "Accendi musica ed effetti"}">${sndOn() ? SPK_ON : SPK_OFF}</button></div></header>`;
 }
 const giro = () => `Giro ${G.round} di ${ROUNDS}`;
-const pigs = () => `<div class="pigs">${G.pl.map((p, i) => `<span class="pg ${i === G.cur && G.scr !== "all" ? "on" : ""}"><i style="--c:${p.c}">${esc(initial(p.n))}</i>${esc(p.n)} ${p.pts}</span>`).join("")}</div>`;
+const pigs = () => `<div class="pigs">${G.pl.map((p, i) => `<span class="pg ${i === G.cur && G.scr !== "all" ? "on" : ""} ${online(p) ? "" : "off"}"><i style="--c:${p.c}">${esc(initial(p.n))}</i>${p.id === NET.me && multi() ? "Tu" : esc(p.n)} ${p.pts}</span>`).join("")}</div>`;
 const rulesTxt = m => m === "p" ? `A turno peschi una <b>Verità</b>: rispondi e prendi <b>+1</b> porcellino.` : `A turno scegli <b>Verità</b> (+1 porcellino) o <b>Sfida</b> (+2).`;
 const penTxt = p => p ? `Non la fai? Fai una <b>penalità</b>.` : `Hai <b>${PASSES} passo</b>, poi ogni rifiuto costa <b>−1</b> porcellino.`;
+const iCan = () => !multi() || amHost() || (who() && who().id === NET.me);
+const myTurn = () => !multi() || (who() && who().id === NET.me);
+function waitLine(txt){ return `<p class="note wait">${txt} ${WDOTS}</p>`; }
+function readyBox(label){
+  if(!multi()) return `<button class="btn" data-a="ready">${G.scr === "intro" ? "Siamo pronti, si gioca" : label} ${I.arrow}</button>`;
+  const R = G.rd || {}, me = R[NET.me], missing = G.pl.filter(p => online(p) && !R[p.id]);
+  return `<div class="waits">${G.pl.map(p => `<span class="wt ${R[p.id] ? "ok" : ""} ${online(p) ? "" : "off"}"><i class="av" style="--c:${p.c}">${esc(initial(p.n))}</i>${p.id === NET.me ? "Tu" : esc(p.n)}</span>`).join("")}</div>
+    <p class="note" style="margin:8px 0">${missing.length ? `Si va avanti quando siete tutti pronti: ${missing.length === 1 ? "ne manca 1" : `ne mancano ${missing.length}`}.` : "Tutti pronti!"}</p>
+    ${me ? `<button class="btn ghost" disabled>${I.check} Pronto, aspettiamo gli altri</button>` : `<button class="btn" data-a="ready">${label}</button>`}
+    ${amHost() && missing.length && Object.keys(R).length ? `<button class="link" data-a="go-anyway">Vai avanti lo stesso</button>` : ""}`;
+}
+const skipLink = () => multi() && amHost() && who() && !online(who()) ? `<button class="link" data-a="skip">${esc(who().n)} è offline: salta il turno</button>` : "";
 
+/* ---------- schermate ---------- */
 const VIEWS = {
+  opening: () => `${topbar()}<div class="scr c"><div class="grow"></div><div class="emblem">${PIG}</div><h2>Apro la stanza ${WDOTS}</h2><div class="grow"></div></div>`,
   resume: () => `${topbar()}<div class="scr c"><div class="grow"></div><div class="emblem">${PIG}</div>
     <h1>C'è una partita in corso</h1><p class="lead">${esc(UI.resume.G.pl.map(p => p.n).join(", "))}</p><div class="grow"></div>
     <div class="row"><button class="btn ghost" data-a="new">Nuova</button><button class="btn" data-a="resume">Riprendi</button></div></div>`,
-  setup: () => { const ok = UI.names.map(cleanName).filter(Boolean).length;
-    return `${topbar()}<div class="scr c">
-    <div class="logo"><span class="dots"><i style="background:var(--mango)"></i><i style="background:var(--lola)"></i><i style="background:var(--mint)"></i></span>AfterDinner</div>
+  setup: () => { const ok = UI.names.map(cleanName).filter(Boolean).length, all = UI.net === "all";
+    return `${topbar()}<div class="scr c setup">
     <div><h1 class="title">Porcellino</h1><span class="tag">18+ · senza filtri</span></div>
     ${UI.seen ? "" : `<ul class="rules"><li>${rulesTxt(UI.mode)}</li><li>${penTxt(UI.pen)}</li><li>Vince chi ha più porcellini, perde chi ne ha meno.</li></ul>`}
-    <div class="names">${UI.names.map((n, i) => `<span class="nm">${esc(n)}<button data-del="${i}" aria-label="Togli ${esc(n)}">${I.x}</button></span>`).join("")}</div>
-    ${UI.names.length < 12 ? `<form class="add" id="addf"><input id="nn" maxlength="14" placeholder="${UI.names.length ? "Aggiungi un nome" : "Chi gioca? Scrivi un nome"}" autocomplete="off" enterkeyhint="done"><button class="btn ghost" aria-label="Aggiungi">+</button></form>` : ""}
+    <div class="sw"><span>Telefoni</span><div class="seg"><button class="${all ? "" : "on"}" data-a="net" data-v="one">Uno solo</button><button class="${all ? "on" : ""}" data-a="net" data-v="all">Ognuno il suo</button></div></div>
     <div class="sw"><span>Modalità</span><div class="seg"><button class="${UI.mode === "p" ? "on" : ""}" data-a="mode" data-v="p">Solo parole</button><button class="${UI.mode === "pf" ? "on" : ""}" data-a="mode" data-v="pf">Parole e fatti</button></div></div>
     <div class="sw"><span>Penalità</span><div class="seg"><button class="${UI.pen ? "on" : ""}" data-a="pen" data-v="1">Sì</button><button class="${UI.pen ? "" : "on"}" data-a="pen" data-v="0">No</button></div></div>
     <p class="note" style="margin-top:-6px">${UI.pen ? "Chi non fa la carta fa una penalità." : `Ognuno ha ${PASSES} passo, poi ogni rifiuto toglie un porcellino.`}</p>
+    ${all ? `<p class="note">Gli altri entrano inquadrando il QR, ognuno col suo telefono.</p>` : `
+    <div class="names">${UI.names.map((n, i) => `<span class="nm">${esc(n)}<button data-del="${i}" aria-label="Togli ${esc(n)}">${I.x}</button></span>`).join("")}</div>
+    ${UI.names.length < MAXP ? `<form class="add" id="addf"><input id="nn" maxlength="14" placeholder="${UI.names.length ? "Aggiungi un nome" : "Chi gioca? Scrivi un nome"}" autocomplete="off" enterkeyhint="done"><button class="btn ghost" aria-label="Aggiungi">+</button></form>` : ""}`}
+    ${UI.err ? `<p class="note" style="color:var(--pink)">${esc(UI.err)}</p>` : ""}
     <div class="grow"></div>
-    <button class="btn" data-a="go" ${ok >= 2 ? "" : "disabled"}>${ok >= 2 ? `Siamo maggiorenni, si gioca ${I.flame}` : "Servono almeno 2 giocatori"}</button>
+    ${all ? `<button class="btn" data-a="open">Apri la stanza ${I.arrow}</button>`
+      : `<button class="btn" data-a="go" ${ok >= 2 ? "" : "disabled"}>${ok >= 2 ? `Siamo maggiorenni, si gioca ${I.flame}` : "Servono almeno 2 giocatori"}</button>`}
     ${UI.mode === "pf" ? `<p class="note">Chi viene scelto per una sfida può sempre dire no: si sceglie un altro, nessuna conseguenza.</p>` : ""}</div>`; },
-  turn: () => `${topbar(giro())}<div class="scr c">${pigs()}<div class="grow"></div>
-    <div class="av" style="--c:${who().c}">${esc(initial(who().n))}</div>
-    <div><p class="lead">Passa il telefono a</p><h1 class="who">${esc(who().n)}</h1></div><div class="grow"></div>
-    ${G.mode === "p" ? `<button class="btn" data-a="pick" data-k="v" style="min-height:76px;font-size:1.4rem">Pesca la verità · +1</button>`
-      : `<div class="pick"><button class="choice v" data-a="pick" data-k="v"><b>Verità</b><span>+1 porcellino</span></button><button class="choice s" data-a="pick" data-k="s"><b>Sfida</b><span>+2 porcellini</span></button></div>`}</div>`,
+  lobby: () => { const n = G.pl.length, me = P(NET.me);
+    return `${topbar()}<div class="scr lobby">
+    <div class="c"><span class="eyebrow">Porcellino · ${G.mode === "p" ? "Solo parole" : "Parole e fatti"} · ${G.pen ? "con penalità" : "senza penalità"}</span><h1 class="big" style="margin-top:6px">Inquadrate il QR</h1></div>
+    <div class="qr" id="qrbox"></div>
+    <div class="row sm"><button class="btn ghost" data-a="copy">Copia link</button><span class="code">${NET.code}</span><button class="btn ghost" data-a="share">Condividi</button></div>
+    <input class="field" id="hname" aria-label="Il tuo nome" value="${esc(me ? me.n : "")}" maxlength="14" placeholder="Il tuo nome" autocomplete="off">
+    <div><div class="waits">${G.pl.map(p => `<span class="wt ok"><i class="av" style="--c:${p.c}">${esc(initial(p.n))}</i>${p.id === NET.me ? "Tu" : esc(p.n)}</span>`).join("")}</div>
+      <p class="note" style="margin-top:6px">Prove: <button class="link" data-a="bot-add" ${n >= MAXP ? "disabled" : ""}>+ Bot</button>${G.pl.some(p => isBot(p.id)) ? ` · <button class="link" data-a="bot-del">Togli i bot</button>` : ""}</p></div>
+    <div class="grow"></div>
+    <p class="note">${n >= 2 ? `Dentro in ${n}. Solo maggiorenni: chi entra lo conferma.` : "Serve almeno un altro giocatore."}</p>
+    <div class="row"><button class="btn ghost" data-a="lobby-back">Indietro</button><button class="btn" data-a="lobby-go" ${n >= 2 ? "" : "disabled"}>Si comincia ${I.arrow}</button></div></div>`; },
+  join: () => `<div class="scr c"><div style="margin-top:8px">${LOGO}</div><div class="grow"></div>
+    <div class="emblem">${PIG}<span class="b18">18+</span></div>
+    <div><span class="eyebrow">Stai entrando in un fantastico mondo…</span><h1 class="big" style="margin-top:8px">…molto piccante</h1></div>
+    <p class="lead">Verità e sfide tra adulti: entra solo se hai almeno 18 anni.</p>
+    <input class="field" id="jname" value="${esc(rawName())}" maxlength="14" placeholder="Come ti chiami?" autocomplete="off" enterkeyhint="go">
+    <div class="grow"></div>
+    <button class="btn" data-a="join">Ho almeno 18 anni, entro ${I.flame}</button></div>`,
+  connecting: () => `<div class="scr c"><div style="margin-top:8px">${LOGO}</div><div class="grow"></div><div class="emblem">${PIG}</div>
+    <h2>${NET.status === "reconnecting" ? "Mi ricollego" : "Entro nella stanza"} ${WDOTS}</h2>
+    <p class="lead">${NET.slow ? "Il collegamento non parte, ci riprovo da solo. Se continua, mettetevi tutti sullo stesso Wi-Fi." : "Tieni il telefono acceso e l'app aperta."}</p><div class="grow"></div></div>`,
+  netmsg: () => { const M = {noroom:["Stanza non trovata","Il QR è vecchio o l'host ha chiuso l'app. Chiedi di mostrarti quello nuovo."], full:["Stanza piena",`Siete già in ${MAXP}, il massimo.`], started:["Partita già iniziata","Chiedi all'host di farti entrare alla prossima partita."], closed:["Partita chiusa","L'host ha chiuso la stanza. Grazie di aver giocato."], lost:["Connessione persa","Non riesco più a raggiungere l'host."]}[NET.status];
+    return `<div class="scr c"><div style="margin-top:8px">${LOGO}</div><div class="grow"></div><div class="emblem">${PIG}</div><h2>${M[0]}</h2><p class="lead">${M[1]}</p><div class="grow"></div>
+    ${["noroom","lost"].includes(NET.status) ? `<button class="btn" data-a="retry">Riprova</button>` : ""}</div>`; },
+  wait: () => `${topbar()}<div class="scr c"><div class="grow"></div><div class="emblem">${PIG}</div>
+    <div><span class="eyebrow">${G.mode === "p" ? "Solo parole" : "Parole e fatti"} · ${G.pen ? "con penalità" : "senza penalità"}</span><h1 class="big" style="margin-top:6px">Sei dentro, ${esc(P(NET.me).n)}</h1></div>
+    ${waitLine(`Aspettiamo che ${esc(G.pl[0].n)} dia il via`)}
+    <div class="waits">${G.pl.map(p => `<span class="wt ok"><i class="av" style="--c:${p.c}">${esc(initial(p.n))}</i>${p.id === NET.me ? "Tu" : esc(p.n)}</span>`).join("")}</div>
+    <div class="grow"></div></div>`,
+  intro: () => introView(),
+  turn: () => { const w = who(), mine = myTurn();
+    return `${topbar(giro())}<div class="scr c">${pigs()}<div class="grow"></div>
+    <div class="av big2" style="--c:${w.c}">${esc(initial(w.n))}</div>
+    <div><p class="lead">${multi() ? (mine ? "Tocca a te" : "Tocca a") : "Passa il telefono a"}</p><h1 class="who">${esc(w.n)}</h1></div><div class="grow"></div>
+    ${iCan() ? (G.mode === "p" ? `<button class="btn tall" data-a="pick" data-v="v">Pesca la verità · +1</button>`
+      : `<div class="pick"><button class="choice v" data-a="pick" data-v="v"><b>Verità</b><span>+1 porcellino</span></button><button class="choice s" data-a="pick" data-v="s"><b>Sfida</b><span>+2 porcellini</span></button></div>`)
+      : waitLine(`${esc(w.n)} sta scegliendo`)}
+    ${multi() && amHost() && !mine ? `<p class="note">Puoi scegliere anche tu al suo posto.</p>` : ""}${skipLink()}</div>`; },
   card: () => { const w = who(), left = PASSES - w.used;
     return `${topbar(giro())}<div class="scr c"><div class="grow"></div>
-    <div class="card"><span class="k" style="background:${G.k === "v" ? "#d81b60" : "#c4001f"}">${G.k === "v" ? "Verità" : "Sfida"} per ${esc(w.n)}</span><p>${esc(G.q)}</p></div>
-    <div class="grow"></div><div class="row"><button class="btn ghost" data-a="refuse">${G.pen ? "Penalità" : left > 0 ? `Passo · ${left === 1 ? "ultimo" : `${left} rimasti`}` : "Passo · −1"}</button>
-    <button class="btn" data-a="done">Fatto · +${G.k === "v" ? 1 : 2}</button></div></div>`; },
+    <div class="card"><span class="k" style="background:${G.k === "v" ? "#d81b60" : "#c4001f"}">${G.k === "v" ? "Verità" : "Sfida"} per ${myTurn() && multi() ? "te" : esc(w.n)}</span><p>${esc(G.q)}</p></div>
+    <div class="grow"></div>
+    ${iCan() ? `<div class="row"><button class="btn ghost" data-a="refuse">${G.pen ? "Penalità" : left > 0 ? `Passo · ${left === 1 ? "ultimo" : `${left} rimasti`}` : "Passo · −1"}</button>
+    <button class="btn" data-a="done">Fatto · +${G.k === "v" ? 1 : 2}</button></div>` : waitLine(`Tocca a ${esc(w.n)}`)}${skipLink()}</div>`; },
   pen: () => `${topbar(giro())}<div class="scr c"><div class="grow"></div>
-    <div class="card"><span class="k" style="background:#3a0618">Penalità per ${esc(who().n)}</span><p>${esc(G.q)}</p><small>Niente porcellini questo turno.</small></div>
-    <div class="grow"></div><button class="btn" data-a="next">Fatta ${I.arrow}</button></div>`,
+    <div class="card"><span class="k" style="background:#3a0618">Penalità per ${myTurn() && multi() ? "te" : esc(who().n)}</span><p>${esc(G.q)}</p><small>Niente porcellini questo turno.</small></div>
+    <div class="grow"></div>${iCan() ? `<button class="btn" data-a="next">Fatta ${I.arrow}</button>` : waitLine(`Aspettiamo ${esc(who().n)}`)}${skipLink()}</div>`,
   pts: () => `${topbar(giro())}<div class="scr c"><div class="grow"></div>
     <div class="plus ${G.delta < 0 ? "neg" : ""}">${G.delta > 0 ? "+" + G.delta : G.delta < 0 ? "−1" : "0"}</div>
     <h2>${esc(who().n)} ${G.delta > 0 ? "sale" : G.delta < 0 ? "scende" : "resta"} a ${who().pts} ${I.pig}</h2>
-    ${G.delta === 0 ? `<p class="lead">Passo usato: ne ${PASSES - who().used === 1 ? "resta 1" : `restano ${PASSES - who().used}`}.</p>` : G.delta < 0 ? `<p class="lead">Passo finiti: ogni rifiuto costa un porcellino.</p>` : ""}
-    <div class="grow"></div><button class="btn" data-a="next">Avanti ${I.arrow}</button></div>`,
+    ${G.delta === 0 && !G.pen ? `<p class="lead">Passo usato: ne ${PASSES - who().used === 1 ? "resta 1" : `restano ${PASSES - who().used}`}.</p>` : G.delta < 0 ? `<p class="lead">Passo finiti: ogni rifiuto costa un porcellino.</p>` : ""}
+    <div class="grow"></div>${iCan() ? `<button class="btn" data-a="next">${multi() ? "Avanti" : "Passa il telefono"} ${I.arrow}</button>` : waitLine(`Aspettiamo ${esc(who().n)}`)}${skipLink()}</div>`,
   all: () => `${topbar(giro())}<div class="scr c"><div class="grow"></div>
     <h2>Tocca a tutti</h2>
     <div class="card"><span class="k" style="background:var(--lola)">Tutti</span><p>${esc(G.q)}</p>${G.peg ? `<small>Penalità: ${esc(G.peg)}</small>` : ""}</div>
-    <div class="grow"></div><button class="btn" data-a="next">Fatto, avanti ${I.arrow}</button></div>`,
+    <div class="grow"></div>${readyBox(`Fatto, avanti ${I.arrow}`)}</div>`,
   end: () => { const r = [...G.pl].sort((a, b) => b.pts - a.pts), hi = r[0].pts, lo = r[r.length - 1].pts;
-    return `${topbar("Fine")}<div class="scr"><div class="c"><div class="emblem">${I.crown}</div><h1 style="margin-top:14px;font-size:40px">Classifica</h1></div>
+    return `${topbar("Fine")}<div class="scr"><div class="c"><div class="emblem">${I.crown}</div><h1 class="big" style="margin-top:12px">Classifica</h1></div>
     <ul class="rank">${r.map(p => `<li class="${p.pts === hi ? "w" : p.pts === lo && lo < hi ? "lo" : ""}"><span class="dot" style="--c:${p.c}">${esc(initial(p.n))}</span>
       <div><b>${esc(p.n)}</b>${p.pts === hi ? `<em>Re dei Porcellini</em>` : p.pts === lo && lo < hi ? `<em>Ha perso</em>` : ""}</div><span class="p">${p.pts} ${I.pig}</span></li>`).join("")}</ul>
-    <div class="grow"></div><div class="row"><button class="btn ghost" data-a="exit">Esci</button><button class="btn" data-a="again">Rivincita ${I.flame}</button></div></div>`; }
+    <div class="grow"></div>
+    ${multi() ? readyBox(`Pronto per la rivincita ${I.flame}`) + (amHost() ? `<button class="link" data-a="exit">Chiudi la stanza ed esci</button>` : "")
+      : `<div class="row"><button class="btn ghost" data-a="exit">Esci</button><button class="btn" data-a="again">Rivincita ${I.flame}</button></div>`}</div>`; }
 };
-function screen(){ return UI.resume ? "resume" : G ? G.scr : "setup"; }
-let lastScr = "";
+function screenName(){
+  if(UI.resume) return "resume";
+  if(amHost()){ if(UI.scr) return UI.scr; return G ? G.scr : "setup"; }
+  if(!UI.joined) return "join";
+  if(["noroom","full","closed","lost","started"].includes(NET.status)) return "netmsg";
+  if(!G || !P(NET.me)) return "connecting";
+  return G.scr === "lobby" ? "wait" : G.scr;
+}
+let lastScr = "", lastFx = -1;
 function render(){
-  const s = screen();
+  const s = screenName();
+  if(s === "intro" && $("#scene") && !UI.sheet){ const rb = $("#readybox"); if(rb) rb.innerHTML = readyBox("Sono pronto a giocare"); return; } // il trailer non riparte a ogni «pronto»
+  if(s !== "intro" && UI.sceneOn){ UI.scene = 0; UI.introDone = false; UI.sceneOn = false; clearTimeout(sceneT); try{ ADOcchio.hide(); }catch(e){} }
+  const keep = $("#hname") && document.activeElement === $("#hname") ? $("#hname").value : null;
   app.dataset.fresh = s !== lastScr || UI.fresh ? "1" : "0"; UI.fresh = false; lastScr = s;
   app.innerHTML = VIEWS[s]();
+  if(keep != null && $("#hname")){ $("#hname").value = keep; $("#hname").focus(); }
   document.querySelector(".sheetbg")?.remove();
   if(UI.sheet) sheet(UI.sheet);
+  if(s === "lobby") drawQR();
+  if(s === "intro" && !UI.sceneOn){ UI.sceneOn = true; UI.scene = 0; UI.introDone = false;
+    try{ ADOcchio.show({game:"Porcellino", sound:i => sfx("attn", i), onDone:sceneTick}); }catch(e){ sceneTick(); } }
+  if(G && G.fx && G.fx.n !== lastFx){ const first = lastFx === -1 && !amHost(); lastFx = G.fx.n; if(!first) sfx(G.fx.s); }
   musSync();
 }
-function show(){ UI.fresh = true; save(); render(); window.scrollTo(0, 0); }
+function show(){ UI.fresh = screenName() !== lastScr; render(); if(UI.fresh) window.scrollTo(0, 0); }
 function sheet(kind){
   const bg = document.createElement("div"); bg.className = "sheetbg";
   let h = "";
-  if(kind === "rules") h = `<h2>Porcellino: le regole</h2><ul>
-    <li>Un solo telefono che passa di mano. Solo per maggiorenni consenzienti.</li>
-    <li>${rulesTxt(G ? G.mode : UI.mode)}</li>
-    ${(G ? G.mode : UI.mode) === "pf" ? `<li>Chi viene scelto per una sfida può sempre dire no: si sceglie un altro, nessuna conseguenza.</li>` : ""}
-    <li>${penTxt(G ? G.pen : UI.pen)}</li>
-    <li>Ogni ${EVERY} turni arriva una carta per <b>tutti</b>.</li>
-    <li>${ROUNDS} giri. Vince chi ha più porcellini, perde chi ne ha meno.</li></ul>
-    <button class="btn" data-close>Ho capito</button>`;
-  else if(kind === "exit") h = `<h2>Uscire dalla partita?</h2><p>La partita finisce qui.</p>
+  if(kind === "exit") h = `<h2>Uscire dalla partita?</h2><p>${multi() && amHost() ? "La stanza si chiude per tutti." : multi() ? "Esci dalla stanza: gli altri continuano senza di te." : "La partita finisce qui."}</p>
     <div class="row"><button class="btn ghost" data-close>Resto</button><button class="btn" data-a="exit">Esci</button></div>`;
   bg.innerHTML = `<div class="sheet" role="dialog">${h}</div>`;
   document.body.appendChild(bg);
 }
 
 /* ---------- tocchi ---------- */
-document.addEventListener("click", e => {
+document.addEventListener("click", async e => {
   const bg = e.target.closest(".sheetbg");
   if(bg && (e.target === bg || e.target.closest("[data-close]"))){ UI.sheet = null; bg.remove(); return; }
-  const b = e.target.closest("[data-a],[data-del]"); if(!b) return;
+  const b = e.target.closest("[data-a],[data-del]"); if(!b || b.disabled) return;
   if(b.dataset.del != null){ UI.names.splice(+b.dataset.del, 1); ls.set("ad.porc.names2", UI.names); return render(); }
   const a = b.dataset.a;
   switch(a){
     case "snd": return sndToggle();
-    case "rules": UI.sheet = "rules"; return render();
-    case "exit-ask": if(G && G.scr !== "end"){ UI.sheet = "exit"; return render(); } location.href = "./"; return;
-    case "exit": ls.del(SAVE_KEY); location.href = "./"; return;
+    case "scene-prev": return goScene((UI.scene || 0) - 1);
+    case "scene-next": return goScene((UI.scene || 0) + 1);
+    case "exit-ask":
+      if(G && (G.scr !== "end" || multi()) && screenName() !== "setup"){ UI.sheet = "exit"; return render(); }
+      location.href = "./"; return;
+    case "exit": UI.sheet = null; closeRoom(); if(amHost()) ls.del(SAVE_KEY); location.href = "./"; return;
+    case "net": UI.net = b.dataset.v; ls.set("ad.porc.net", UI.net); sfx("flip"); return render();
     case "mode": UI.mode = b.dataset.v; ls.set("ad.porc.mode", UI.mode); sfx("flip"); return render();
     case "pen": UI.pen = b.dataset.v === "1"; ls.set("ad.porc.pen", UI.pen); sfx("flip"); return render();
-    case "go": return start();
-    case "new": UI.resume = false; ls.del(SAVE_KEY); return show();
-    case "resume": G = UI.resume.G; UI.resume = false; return show();
-    case "pick": G.k = b.dataset.k; G.q = draw(G.k === "v" ? "V" : "S"); G.scr = "card"; sfx("flip"); return show();
-    case "done": G.delta = G.k === "v" ? 1 : 2; who().pts += G.delta; G.scr = "pts"; sfx("pts"); return show();
-    case "refuse":
-      sfx("pass");
-      if(G.pen){ G.q = draw("P"); G.scr = "pen"; return show(); }
-      if(who().used < PASSES){ who().used++; G.delta = 0; } else { who().pts--; G.delta = -1; }
-      G.scr = "pts"; return show();
-    case "next": return next();
-    case "again": G = null; ls.del(SAVE_KEY); return show();
+    case "go": {
+      const names = UI.names.map(cleanName).filter(Boolean);
+      G = {net:"one", mode:UI.mode, pen:UI.pen, pl:names.map((n, i) => newPlayer(rid(), n, i)), rd:{}, decks:{}};
+      startPlay(); G.fxs = "go"; return commit();
+    }
+    case "open": {
+      const name = cleanName(rawName()) || "Host";
+      G = {net:"all", mode:UI.mode, pen:UI.pen, pl:[newPlayer(NET.me, name, 0)], scr:"lobby", rd:{}, decks:{}};
+      if(await openRoom(false)) commit(); return;
+    }
+    case "lobby-back": closeRoom(); G = null; UI.scr = null; ls.del(SAVE_KEY); return show();
+    case "lobby-go": if(G.pl.length >= 2){ G.scr = "intro"; G.rd = {}; G.again = false; commit(); } return;
+    case "copy": try{ await navigator.clipboard.writeText(joinUrl()); toast("Link copiato"); }catch(_){ toast(esc(joinUrl())); } return;
+    case "share": if(navigator.share) navigator.share({title:"Porcellino", text:"Vieni a giocare a Porcellino (solo maggiorenni)", url:joinUrl()}).catch(() => {}); else { try{ await navigator.clipboard.writeText(joinUrl()); toast("Link copiato"); }catch(_){} } return;
+    case "bot-add": return botAdd();
+    case "bot-del": return botRemoveAll();
+    case "join": {
+      const n = cleanName($("#jname")?.value);
+      if(!n){ $("#jname")?.focus(); toast("Scrivi il tuo nome"); return; }
+      storeName(n); NET.name = n; UI.joined = true; return guestOpen();
+    }
+    case "retry": NET.status = "connecting"; NET.lostAt = 0; render(); if(USE_LOCAL) guestOpen(); else guestConnect(); return;
+    case "new": UI.resume = null; ls.del(SAVE_KEY); return show();
+    case "resume": {
+      const sv = UI.resume; UI.resume = null; G = sv.G;
+      if(multi()){ NET.code = sv.code; G.pl.forEach(p => { if(p.id !== NET.me && !isBot(p.id)) p.on = false; }); if(!(await openRoom(true))) return; }
+      return commit();
+    }
+    case "again": if(!multi()){ startPlay(); G.fxs = "go"; commit(); } return;
+    default: send(a, b.dataset.v); // ready, go-anyway, pick, done, refuse, next, skip
   }
 });
 document.addEventListener("submit", e => {
   e.preventDefault(); const i = $("#nn"), v = cleanName(i && i.value);
-  if(v && UI.names.length < 12 && !UI.names.some(n => n.toLowerCase() === v.toLowerCase())){ UI.names.push(v); ls.set("ad.porc.names2", UI.names); sfx("ready"); }
+  if(v && UI.names.length < MAXP && !UI.names.some(n => n.toLowerCase() === v.toLowerCase())){ UI.names.push(v); ls.set("ad.porc.names2", UI.names); sfx("ready"); }
   render(); const n = $("#nn"); if(n) n.focus();
 });
+document.addEventListener("input", e => {
+  if(e.target.id === "hname" && G && amHost()){ const v = cleanName(e.target.value); if(v){ P(NET.me).n = uniqueName(v, NET.me); storeName(v); save(); publish(); } }
+});
+document.addEventListener("keydown", e => { if(e.key === "Enter" && e.target.id === "jname") $('[data-a="join"]')?.click(); if(e.key === "Enter" && e.target.id === "hname") e.target.blur(); });
+window.addEventListener("pagehide", () => { if(NET.role === "guest" && NET.toHost) NET.toHost({t:"bye"}); });
 
 /* ---------- avvio ---------- */
 (function boot(){
+  if(ROOM){ NET.role = "guest"; NET.code = ROOM; render(); adSplash(); return; }
   if(LOCK_ON){ let ok = false; try{ ok = localStorage.getItem("ad.host") === PIN_HASH; }catch(e){} if(!ok){ location.replace("./"); return; } }
+  NET.role = "host";
   const sv = ls.get(SAVE_KEY, null);
-  if(sv && sv.G && sv.G.scr !== "end" && Date.now() - sv.at < SAVE_TTL) UI.resume = sv;
+  if(sv && sv.G && sv.G.scr && sv.G.scr !== "end" && sv.G.scr !== "lobby" && Date.now() - sv.at < SAVE_TTL) UI.resume = sv;
   render();
 })();
 </script>
