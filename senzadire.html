@@ -329,7 +329,6 @@ body{background:radial-gradient(120% 70% at 50% -10%,#F6EEE5,var(--bg) 60%) fixe
 <main id="app"></main>
 <div id="fx" aria-hidden="true"></div>
 <script src="senzadire-parole.js"></script>
-<script src="mascotte.js"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -810,7 +809,7 @@ const WD = `<span class="wdots" aria-hidden="true"><i></i><i></i><i></i></span>`
 /* mascotte: Lola, la furba, è quella di Senza dire */
 const hasM = () => typeof window.mascotSVG === "function";
 const mas = (mood, w, still) => hasM() ? `<div class="mbox ${still ? "still" : ""}" style="width:${w}px">${window.mascotSVG("lola", mood, still ? {anim:false} : {})}</div>` : "";
-const trio = (mood, w) => typeof window.mascotTrio === "function" ? `<div class="mbox" style="width:${w}px">${window.mascotTrio(mood)}</div>` : "";
+const trio = mood => mood === "titubante" ? `<span class="wdots" aria-hidden="true"><i></i><i></i><i></i></span>` : ""; // mascotte tolte dall'app (11/12, Samu): nelle attese restano i tre puntini
 function screenName(){
   if(amHost()){ if(UI.scr) return UI.scr; return G ? G.phase : "error"; }
   if(!UI.joined) return "join";

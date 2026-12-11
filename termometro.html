@@ -353,7 +353,6 @@ h2 .wdots i{width:10px;height:10px}
 <main id="app"></main>
 <div id="fx" aria-hidden="true"></div>
 <script src="termometro-frasi.js"></script>
-<script src="mascotte.js"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -972,7 +971,7 @@ const poles = c => [c.l, c.r];
 const hasM = () => typeof window.mascotSVG === "function";
 const MAIN = () => (G && G.hot) || ROOM_HOT ? "lola" : "pepe";
 const mas = (mood, w, cls, still) => hasM() ? `<div class="mbox ${cls || ""} ${still ? "still" : ""}" style="width:${w}px">${window.mascotSVG(MAIN(), mood, still ? {anim:false} : {})}</div>` : "";
-const trio = (mood, w) => typeof window.mascotTrio === "function" ? `<div class="mbox" style="width:${w}px">${window.mascotTrio(mood)}</div>` : "";
+const trio = mood => mood === "titubante" ? `<span class="wdots" aria-hidden="true"><i></i><i></i><i></i></span>` : ""; // mascotte tolte dall'app (11/12, Samu): nelle attese restano i tre puntini
 const LOGO = `<div class="adlogo" role="img" aria-label="AfterDinner"><span class="ldots" aria-hidden="true"><i></i><i></i><i></i></span><span class="lname">After<span class="ld">D</span>inner</span></div>`;
 
 const VIEWS = {
