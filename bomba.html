@@ -68,6 +68,12 @@ body[data-mode="dead"] #bg{opacity:0}
 
 /* ---------- barra in alto ---------- */
 .top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;min-height:44px}
+/* logo AfterDinner piccolo, sempre verticale (puntini sopra la scritta): in alto in tutte le schermate di gioco */
+.mlogo{display:inline-flex;flex-direction:column;align-items:center;gap:3px;line-height:1;font:700 .98rem var(--display);letter-spacing:-.01em;white-space:nowrap;justify-self:start;color:#fff}
+.mlogo .ldots{display:flex;gap:4px}.mlogo .ldots i{width:7px;height:7px;border-radius:50%;display:block}
+.mlogo .ldots i:nth-child(1){background:#ffa41b}.mlogo .ldots i:nth-child(2){background:#ff3d72}.mlogo .ldots i:nth-child(3){background:#14d494}
+.mlogo .ld{color:#ffa41b}
+@media (max-width:350px){.mlogo{font-size:.86rem}.mlogo .ldots i{width:6px;height:6px}}
 .brand{display:flex;align-items:center;gap:8px;font-family:var(--display);font-weight:700;font-size:1.05rem}
 .brand .ic{width:28px;height:28px}
 .tools{display:flex;justify-content:flex-end;gap:8px}
@@ -192,7 +198,7 @@ body[data-mode="hot"] .mark span{color:#fff3c4}
 .mine small{font-size:.72rem;opacity:.75;white-space:nowrap;margin-left:3px}
 .mine .st{display:inline-flex;align-items:baseline;gap:2px}
 .mine .st .ic{align-self:center;margin-right:3px}
-@media (max-width:350px){.mine{padding:5px 9px;gap:4px}.mark{font-size:.9rem}.mine small{display:none}.bandr .snd{width:38px;height:38px}}
+@media (max-width:350px){.turnban{font-size:.88rem;padding:7px 12px}.mine{padding:5px 9px;gap:4px}.mark{font-size:.9rem}.mine small{display:none}.bandr .snd{width:38px;height:38px}}
 .pz{justify-self:end;width:42px;height:42px;color:#fff;background:radial-gradient(circle at 50% 35%,#ff4b4b,#d71920 70%);box-shadow:0 0 0 2px rgba(255,255,255,.9),0 0 0 5px rgba(215,25,32,.35),0 6px 14px -4px rgba(120,0,0,.8),inset 0 -3px 0 rgba(0,0,0,.22)}
 .pz:active{transform:scale(.92)}
 .bandr{justify-self:end;display:flex;align-items:center}
@@ -232,7 +238,7 @@ button.sylpad:active{transform:scale(.97);background:rgba(255,255,255,.18)}
 .foot small{font:500 .88rem var(--body);opacity:.85}
 .foot .ic{width:22px;height:22px;margin-right:4px}
 .foot.ready{color:var(--amber);animation:blink 1s ease-in-out infinite}
-.turnban{align-self:center;margin-top:14px;padding:8px 18px;border-radius:99px;font:600 1rem var(--display);background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1.5px var(--line);text-align:center}
+.turnban{align-self:center;max-width:calc(100% - 104px);margin-top:14px;padding:8px 18px;border-radius:99px;font:600 1rem var(--display);background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1.5px var(--line);text-align:center}
 .turnban b{color:var(--or2)}
 .turnban.me{background:rgba(70,20,0,.28);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35)}
 .turnban.soon{color:#2a0e00;background:linear-gradient(180deg,#ffd27a,#ffb04d);box-shadow:0 0 24px -4px var(--amber);animation:soon 1s ease-in-out infinite}
@@ -343,7 +349,7 @@ button.sylpad:active{transform:scale(.97);background:rgba(255,255,255,.18)}
 
 /* ---------- effetti ---------- */
 #fx{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
-.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 96px);transform:translateX(-50%);padding:10px 18px;border-radius:99px;background:rgba(30,12,4,.92);box-shadow:inset 0 0 0 1.5px var(--line);font-family:var(--display);font-weight:600;animation:toast 2.2s ease forwards;white-space:nowrap}
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 62px);transform:translateX(-50%);z-index:50;pointer-events:none;padding:6px 14px;border-radius:99px;background:rgba(30,12,4,.92);box-shadow:inset 0 0 0 1.5px var(--line);font:600 .84rem var(--display);animation:toast 2.2s ease forwards;white-space:nowrap}
 @keyframes toast{0%{opacity:0;transform:translate(-50%,-12px)}12%,80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-8px)}}
 /* passaggio riuscito: lampo verde */
 .okflash{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(circle,#4af09a,#1fae5f 60%,#0a5a2e);animation:okf .75s ease-out forwards}
@@ -921,9 +927,10 @@ function fuses(){
   if(!G || G.phase === "lobby") return "<span></span>";
   return `<div class="fuses" aria-label="Bomba ${Math.min(G.i + 1, G.total)} di ${G.total}">${Array.from({length:G.total}, (_, k) => `<i class="${k < G.i || (k === G.i && G.phase !== "play") ? "done" : k === G.i ? "now" : ""}"></i>`).join("")}</div>`;
 }
+const MLOGO = `<div class="mlogo" role="img" aria-label="AfterDinner"><span class="ldots" aria-hidden="true"><i></i><i></i><i></i></span><span>After<span class="ld">D</span>inner</span></div>`;
 function topbar(){
   const host = amHost() && G && G.phase !== "lobby" && G.phase !== "end";
-  return `<header class="top"><div class="brand">${I.bomb}<span>Bomba</span></div>${fuses()}
+  return `<header class="top">${MLOGO}${fuses()}
     <div class="tools">${soundBtn()}<button class="ib" data-a="rules" aria-label="Regole">i</button>${host ? `<button class="ib" data-a="menu" aria-label="Menu dell'host">${I.more}</button>` : ""}</div></header>`;
 }
 /* posti al tavolo: in cerchio, si parte da te in basso e si gira a sinistra (senso orario visto dall'alto) */
@@ -1063,7 +1070,7 @@ function myRank(){ const me = P(NET.me); return me ? 1 + G.players.filter(p => p
 /* banda in alto durante il gioco: AfterDinner, mini recap personale, pausa */
 function band(){
   const me = P(NET.me), b = me ? me.bombs : 0;
-  return `<header class="band"><div class="mark">After<span>D</span>inner</div>
+  return `<header class="band">${MLOGO}
     <div class="mine"><span class="st" title="Le tue bombe">${I.bomb}<b>${b}</b><small>${b === 1 ? "bomba" : "bombe"}</small></span><i></i><span class="st" title="La tua posizione"><b>${myRank()}°</b><small>posto</small></span></div>
     <div class="bandr">${amHost() ? `<button class="ib bmore" data-a="menu" aria-label="Comandi dell'host">${I.more}</button>` : ""}${soundBtn()}</div></header>`;
 }
@@ -1144,7 +1151,7 @@ function readyList(){
 function introView(){
   const me = G.ready && G.ready[NET.me], k = UI.scene || 0, end = k >= SCENES.length, sc = SCENES[Math.min(k, SCENES.length - 1)];
   const missing = G.players.filter(p => online(p) && !(G.ready && G.ready[p.id])).length;
-  return `<div class="screen intro">
+  return `<div class="screen intro">${topbar()}
     <div class="in"><div class="howto"><span class="eyebrow">Bomba</span><h1 class="howto-t">Come si gioca</h1></div></div>
     <div class="scene" data-a="scene-tap" id="scene">
       <div class="sc-vis" id="scvis">${sc.v()}</div>
