@@ -954,6 +954,7 @@ html.gwaitmode .iconbtn{background:rgba(20,23,63,.35);border-color:rgba(255,255,
   <main id="view"></main>
 </div>
 
+<script src="lib/occhio.js"></script>
 <script>
 (() => {
 const COLORS = ["#ffa41b","#ff3d72","#14d494","#3d8bff","#8f63ff","#ffd21f","#ff7a2e","#22c4ff","#9be21c","#ff6fcf"];
@@ -1340,6 +1341,7 @@ function noise(at, dur, o = {}){
   src.connect(fl).connect(g).connect(a.destination); src.start(t); src.stop(t + dur);
 }
 const SFX = {
+  attn(i){ if(!i){ tone(784, 0, .22, {type:"sine", gain:.13}); tone(587, .2, .5, {type:"sine", gain:.12}); } else tone([523,659,784][i - 1] || 659, 0, .12, {type:"sine", gain:.08}); },
   tap(){ tone(1400, 0, .035, {type:"sine", gain:.05}); },
   open(){ tone(523, 0, .09); tone(784, .08, .14); },
   join(){ tone(660, 0, .1, {type:"sine", gain:.14}); tone(990, .09, .18, {type:"sine", gain:.14}); },
@@ -3725,7 +3727,7 @@ function mpRender(force){
   if(!force && rdyOpen() && !(isDuo() && M.phase === "ready") && mpKey && mpKey.startsWith(M.phase + "|" + M.turn + "|" + M.round + "|") && $(".rdybox")){ // chi è pronto cambia: aggiorno solo il riquadro, niente animazioni ripetute
     const box = $(".rdybox"), t = document.createElement("div"); t.innerHTML = rdyHTML(!!box.querySelector(".pchips")); box.replaceWith(t.firstElementChild); return;
   }
-  if(!M || M.phase !== "intro"){ if(SC.on){ clearTimeout(SC.t); SC = {k:0, auto:true, on:false, t:null}; } }
+  if(!M || M.phase !== "intro"){ if(SC.on){ clearTimeout(SC.t); SC = {k:0, auto:true, on:false, t:null}; ADOcchio.hide(); } }
   else if(!force && $("#scene")){ const rb = $("#readybox"), h = readyBox(); if(rb && rb.innerHTML !== h) rb.innerHTML = h; return; } // il trailer non riparte a ogni «pronto»
   const drawing = M && M.phase === "turn" && !amGuesser() && !(M.queue||[]).includes(NET.myId);
   const guessing = M && M.phase === "reveal" && M.revealed && amGuesser(), cur = guessing ? M.queue[M.view] : null;
@@ -3755,7 +3757,7 @@ function mpAfterRender(){
   if($("#board")) boardInit();
   if($("#livecv")) liveDraw();
   { const vw = $(".guessview .viewer"), vi = vw && vw.querySelector("img"); if(vi && vi.getAttribute("src")) zoomImg(vw, vi, ["md", M.turn, M.round, M.queue[M.view]].join("|")); } // il disegno da indovinare si può ingrandire
-  if($("#scene")){ scBind(); if(!SC.on){ SC.on = true; scTick(); } }
+  if($("#scene")){ scBind(); if(!SC.on){ SC.on = true; ADOcchio.show({game:gameName(M.game), sound:i => sfx("attn", i), onDone:scTick}); } }
   if($(".finale.fseq")) finSeq();
   clearInterval(mpTick); mpTick = null;
   if(M && M.phase === "turn"){

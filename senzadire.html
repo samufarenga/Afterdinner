@@ -331,6 +331,7 @@ body{background:radial-gradient(120% 70% at 50% -10%,#F6EEE5,var(--bg) 60%) fixe
 <main id="app"></main>
 <div id="fx" aria-hidden="true"></div>
 <script src="senzadire-parole.js"></script>
+<script src="lib/occhio.js"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -432,6 +433,7 @@ function noise(at, dur, o = {}){
   src.connect(fl).connect(g).connect(a.destination); src.start(t); src.stop(t + dur);
 }
 const SFX = {
+  attn(i){ if(!i){ tone(784, 0, .22, {type:"sine", gain:.13}); tone(587, .2, .5, {type:"sine", gain:.12}); } else tone([523,659,784][i - 1] || 659, 0, .12, {type:"sine", gain:.08}); },
   tick(){ tone(1500, 0, .035, {type:"square", gain:.03, lp:2600}); },
   card(){ noise(0, .16, {from:900, to:2600, gain:.06}); },
   ok(){ tone(880, 0, .12, {type:"sine", gain:.12}); tone(1320, .09, .3, {type:"sine", gain:.11}); },
@@ -1069,7 +1071,7 @@ let lastKey = "", lastCard = "", lastPh = "", lastPts = {}, lastLog = 0;
 function render(){
   const scr = screenName();
   if(scr === "intro" && $("#scene") && !UI.sheet){ const rb = $("#readybox"); if(rb) rb.innerHTML = readyBox(); return; }
-  if(scr !== "intro" && UI.sceneOn){ UI.scene = 0; UI.introDone = false; UI.sceneOn = false; clearTimeout(sceneT); }
+  if(scr !== "intro" && UI.sceneOn){ UI.scene = 0; UI.introDone = false; UI.sceneOn = false; clearTimeout(sceneT); ADOcchio.hide(); }
   const T = G && G.turn;
   const key = scr + "|" + (T ? T.key + T.ph : "") + "|" + (G ? G.phase : "");
   const fresh = key !== lastKey; lastKey = key;
@@ -1093,7 +1095,7 @@ function render(){
   for(const id in keep){ const el = document.getElementById(id); if(el){ if(!fresh || id === "addn") el.value = keep[id].v; if(keep[id].f) el.focus(); } }
   if(UI.adding && fresh && $("#addn")) $("#addn").focus();
   if(scr === "lobby") drawQR();
-  if(scr === "intro" && !UI.sceneOn){ UI.sceneOn = true; if(G.again){ UI.introDone = true; const n = $("#scnav"); if(n) n.innerHTML = navHTML(); } else sceneTick(); }
+  if(scr === "intro" && !UI.sceneOn){ UI.sceneOn = true; if(G.again){ UI.introDone = true; const n = $("#scnav"); if(n) n.innerHTML = navHTML(); } else ADOcchio.show({game:"Senza dire", light:true, sound:i => sfx("attn", i), onDone:sceneTick}); }
   if(scr === "play" && T && T.ph === "go"){ helpSeen("pass"); const r = role(); if(r === "speaker") helpSeen("speaker"); helpSeen("vigile"); }
   if(scr === "end" && fresh){ setTimeout(() => sfx("fanfare"), 300); setTimeout(confetti, 400); }
   if(G && G.teams && scr === "play") G.teams.forEach((t, i) => { if(lastPts[i] !== undefined && t.pts !== lastPts[i]){ const el = app.querySelector(`[data-team="${i}"]`); if(el) el.classList.add("bump"); } lastPts[i] = t.pts; });
