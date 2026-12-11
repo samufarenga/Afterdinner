@@ -127,6 +127,7 @@ h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;line-height:1.05;te
 .modes .mode b{font-size:1.55rem}.modes .mode small{font-size:.95rem}
 .rank:not(.two) .rk{padding:14px 16px}.rank:not(.two) .rk span{font-size:1.25rem}.rank:not(.two) .rk b{font-size:1.7rem}
 .rank:not(.two){gap:10px}
+.nxbox{display:flex;flex-direction:column;gap:8px}
 /* stanza QR (modello Termometro) */
 .qr{width:min(58vw,220px,max(120px,calc(100dvh - 560px)));aspect-ratio:1;margin:0 auto;border-radius:20px;background:#fff;padding:12px;
   box-shadow:0 0 0 7px rgba(255,255,255,.14),0 0 40px rgba(255,214,140,.55),0 0 90px rgba(255,164,27,.35);display:grid;place-items:center}
@@ -524,7 +525,7 @@ function startGame(){
 }
 function newQ(){
   const d = G.plan[G.qi];
-  G.Q = {i:G.qi, key:G.gid + "-" + G.qi, c:d.c, l:d.l, q:d.q, a:d.a, ok:d.ok, ph:"cat", endAt:Date.now() + CAT_MS, votes:{}, jol:{}, res:null, hold:false, all:false};
+  G.Q = {i:G.qi, key:G.gid + "-" + G.qi, c:d.c, l:d.l, q:d.q, a:d.a, ok:d.ok, ph:"cat", endAt:0, votes:{}, jol:{}, res:null, all:false, nx:botsReady()};
 }
 /* la risposta di una squadra: quella più votata; a pari voti vince quella data per prima */
 function teamAnswer(ti){
@@ -542,8 +543,11 @@ function reveal(){
     return {o, ok, pts};
   });
   Object.entries(Q.votes).forEach(([id, v]) => { G.stats[id] = G.stats[id] || {ok:0, n:0}; G.stats[id].n++; if(v[0] === Q.ok) G.stats[id].ok++; });
-  Q.ph = "rev"; Q.endAt = Date.now() + REV_MS; Q.hold = false; commit();
+  Q.ph = "rev"; Q.endAt = 0; Q.nx = botsReady(); commit();
 }
+const botsReady = () => { const r = {}; G.players.forEach(p => { if(isBot(p.id)) r[p.id] = true; }); return r; };
+/* tra un momento e l'altro si va avanti solo quando tutti hanno toccato «Pronto» (l'host può partire lo stesso) */
+function advance(){ const Q = G.Q; if(Q.ph === "cat"){ Q.ph = "ask"; Q.endAt = Date.now() + askS() * 1000; Q.nx = {}; commit(); } else if(Q.ph === "rev") nextQ(); }
 function nextQ(){ G.qi++; if(G.qi >= G.nq) return finish(); newQ(); commit(); }
 function finish(){ G.phase = "end"; G.Q = null; ls.del(SAVE_KEY); commit(); }
 function commit(){ save(); publish(); render(); }
@@ -584,8 +588,12 @@ function hostAct(pid, a, v){
       Q.votes[pid] = [o, Date.now()];
       if(!Q.all && voters().every(p => Q.votes[p.id])){ Q.all = true; Q.endAt = Math.min(Q.endAt, Date.now() + 1500); }
       commit(); break; }
-    case "hold": if(Q.ph === "rev" && !Q.hold){ Q.hold = true; Q.holdBy = P(pid) ? P(pid).name : ""; commit(); } break;
-    case "next": if(Q.ph === "rev") nextQ(); break;
+    case "nx":
+      if(Q.ph !== "cat" && Q.ph !== "rev") return;
+      Q.nx[pid] = true;
+      if(G.players.filter(online).every(p => Q.nx[p.id])) advance(); else commit();
+      break;
+    case "force": if(isHost && (Q.ph === "cat" || Q.ph === "rev")) advance(); break;
     case "skip": if(isHost) nextQ(); break;
   }
 }
@@ -594,9 +602,7 @@ function saveCfg(){ ls.set("ad.qz.cfg", {cats:G.cats, lvl:G.lvl, nq:G.nq}); }
 setInterval(() => {
   if(!amHost() || !G || G.phase !== "play" || !G.Q) return;
   const Q = G.Q, now = Date.now();
-  if(Q.ph === "cat" && now >= Q.endAt){ Q.ph = "ask"; Q.endAt = now + askS() * 1000; commit(); }
-  else if(Q.ph === "ask" && now >= Q.endAt) reveal();
-  else if(Q.ph === "rev" && !Q.hold && now >= Q.endAt) nextQ();
+  if(Q.ph === "ask" && now >= Q.endAt) reveal();
 }, 200);
 
 /* ---------- bot (solo per le prove, li aggiunge l'host) ---------- */
@@ -916,7 +922,8 @@ function playBody(){
         <span class="pts">${LVN[Q.l]} · ${qPts(Q, ti)} ${qPts(Q, ti) === 1 ? "punto" : "punti"}</span>
         ${fin ? `<span class="fin">Gran finale · vale doppio</span>` : ""}
       </div>
-      ${used ? `<button class="jolly on" disabled>Jolly giocato <b>×2</b></button>` : can ? `<button class="jolly" data-a="jolly">Gioca il jolly <b>×2</b></button>${helpOnce("jolly") ? `<p class="hint">Uno solo a partita. Prima di vedere le risposte.</p>` : ""}` : `<p class="hint">${G.mode === "solo" ? "Jolly già usato" : "Jolly della squadra già usato"}</p>`}`;
+      ${used ? `<button class="jolly on" disabled>Jolly giocato <b>×2</b></button>` : can ? `<button class="jolly" data-a="jolly">Gioca il jolly <b>×2</b></button>${helpOnce("jolly") ? `<p class="hint">Uno solo a partita. Prima di vedere le risposte.</p>` : ""}` : `<p class="hint">${G.mode === "solo" ? "Jolly già usato" : "Jolly della squadra già usato"}</p>`}
+      ${nxBox("Vedi la domanda")}`;
   }
   const mates = ti >= 0 ? G.teams[ti].ids : [], myV = Q.votes[NET.me], rev = Q.ph === "rev";
   const res = rev && Q.res ? Q.res[ti] : null;
@@ -939,9 +946,14 @@ function playBody(){
   /* soluzione */
   const head = res ? (res.ok ? `<div class="res win"><h1>+${res.pts} ${res.pts === 1 ? "punto" : "punti"}</h1></div>` : res.o < 0 ? `<div class="res lose"><h1>Nessuna risposta</h1></div>` : `<div class="res lose"><h1>Sbagliata</h1></div>`) : "";
   const list = G.teams.length > 1 && G.teams.length <= 4 ? `<div class="rlist">${G.teams.map((t, i) => { const r = Q.res[i]; return `<span class="rl ${r.ok ? "" : "no"}" style="--c:${tCol(i)}"><b>${i === ti && G.mode === "solo" ? "Tu" : esc(tName(i))}</b>${r.o >= 0 ? LET[r.o] : "–"}<em>${r.ok ? "+" + r.pts : "0"}</em></span>`; }).join("")}</div>` : "";
-  const ctrl = Q.hold ? `<button class="btn" data-a="next">${Q.i + 1 >= G.nq ? "Classifica" : "Avanti"} ${I.arrow}</button>`
-    : `<div class="autobar"><i id="abar" style="width:${leftMs() / REV_MS * 100}%"></i></div><button class="btn ghost" data-a="hold">${I.pause} Aspetta</button>`;
-  return `${head}${qcard}<div class="ans">${ans}</div>${list}${Q.hold && Q.holdBy ? `<p class="hint">Ferma ${esc(Q.holdBy)}: si va avanti con un tocco</p>` : ""}${ctrl}`;
+  return `${head}${qcard}<div class="ans">${ans}</div>${list}${nxBox(Q.i + 1 >= G.nq ? "Classifica" : "Prossima domanda")}`;
+}
+function nxBox(label){
+  const Q = G.Q, R = Q.nx || {}, need = G.players.filter(online), missing = need.filter(p => !R[p.id]);
+  return `<div class="nxbox">
+    ${G.players.length <= 6 ? `<div class="waits">${need.map(p => `<span class="wt ${R[p.id] ? "ok" : ""}">${p.id === NET.me ? "Tu" : esc(p.name)}</span>`).join("")}</div>` : `<p class="hint">${need.length - missing.length} di ${need.length} pronti</p>`}
+    ${R[NET.me] ? `<div class="wready">${I.check}${missing.length ? WD : ""}</div>` : `<button class="btn" data-a="nx">${label} ${I.arrow}</button>`}
+    ${amHost() && missing.length && Object.keys(R).length ? `<button class="link" data-a="force" style="align-self:center">Parti lo stesso</button>` : ""}</div>`;
 }
 function endView(){
   const order = G.teams.map((t, i) => ({i, t})).sort((a, b) => b.t.pts - a.t.pts || b.t.ok - a.t.ok);
@@ -1058,7 +1070,7 @@ setInterval(() => {
     if(el) el.textContent = s;
     if(bar){ bar.style.width = (ms / (askS() * 1000) * 100) + "%"; bar.classList.toggle("hot", s <= 5); }
     if(s !== lastSec){ if(s <= 5 && s > 0) sfx("tick"); lastSec = s; }
-  } else if(Q.ph === "rev" && !Q.hold){ const b = $("#abar"); if(b) b.style.width = (ms / REV_MS * 100) + "%"; }
+  }
 }, 200);
 function drawQR(){
   loadScript("lib/qrcode.js", "qrcode").then(() => { const q = qrcode(0, "M"); q.addData(joinUrl()); q.make(); const b = $("#qrbox"); if(b) b.innerHTML = q.createSvgTag(6, 2); }).catch(() => {});
@@ -1126,13 +1138,14 @@ document.addEventListener("click", async e => {
     case "scene-tap": if(Date.now() - (UI.swiped || 0) > 300) goScene((UI.scene || 0) + 1); break;
     case "ready": b.disabled = true; sfx("ready"); send("ready"); break;
     case "vote": sfx("pick"); send("vote", +v); break;
+    case "nx": b.disabled = true; sfx("ready"); send("nx"); break;
     case "jolly": sfx("jolly"); if(G && G.Q) UI.jolTap = G.Q.key; send("jolly"); break;
     case "newgame": ls.del(SAVE_KEY); UI.scr = "setup"; render(); break;
     case "resume": {
       const s = ls.get(SAVE_KEY, null); if(!s){ UI.scr = "setup"; render(); break; }
       G = s.G; NET.code = s.code;
       G.players.forEach(p => { if(p.id !== NET.me && !isBot(p.id)) p.on = false; });
-      if(G.Q){ if(G.Q.ph === "rev"){ G.Q.hold = true; G.Q.holdBy = ""; } else { G.Q.ph = "cat"; G.Q.endAt = Date.now() + CAT_MS; G.Q.votes = {}; G.Q.all = false; } }
+      if(G.Q){ G.Q.nx = botsReady(); if(G.Q.ph !== "rev"){ G.Q.ph = "cat"; G.Q.endAt = 0; G.Q.votes = {}; G.Q.all = false; } }
       if(!(await openRoom(true))){ G = null; break; }
       UI.scr = null; commit(); break;
     }
@@ -1148,7 +1161,7 @@ document.addEventListener("click", async e => {
       if(others().some(p => !online(p))){ toast("Manca qualcuno: aspettate che rientri"); break; }
       sfx("go"); send("again"); break;
     }
-    default: send(a, v); // hold, next, skip, end, to-set, to-lobby, move, shuffle, nt, cat, lvl, nq, start, go-anyway
+    default: send(a, v); // nx, force, skip, end, to-set, to-lobby, move, shuffle, nt, cat, lvl, nq, start, go-anyway
   }
 });
 async function hostRoom(){
