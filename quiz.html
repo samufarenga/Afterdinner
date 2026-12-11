@@ -473,7 +473,7 @@ const tName = i => { const t = G.teams && G.teams[i]; if(!t) return ""; return G
 const tCol = i => COLS[i % COLS.length];
 const teamOf = id => G.teams ? G.teams.findIndex(t => t.ids.includes(id)) : -1;
 const myTeam = () => teamOf(NET.me);
-const isFinal = i => i >= G.nq - FINAL;
+const isFinal = () => false; // niente punti doppi in fondo (11/12, Samu)
 const lvlOf = i => G.lvl === "f" ? 1 : G.lvl === "m" ? 2 : G.lvl === "d" ? 3 : (i < G.nq / 3 ? 1 : i < G.nq * 2 / 3 ? 2 : 3); // misto: si parte facili e si sale
 
 /* niente domande ripetute: si ricordano le ultime 3 partite su questo telefono (host) */
@@ -981,7 +981,7 @@ const SCENES = [
   {t:"Chi risponde", dd:() => G.mode === "team" ? "Decidete insieme e toccate la risposta sul telefono della squadra." : G.mode === "split" ? "Ognuno vota dal suo telefono: vale la più votata della squadra." : "Ognuno risponde dal suo telefono.", v:() => scAns(0)},
   {t:"Più è difficile, più vale", d:"Facile 1 punto, media 2, difficile 3.", v:() => `<div style="display:flex;gap:16px">${[1, 2, 3].map(l => `<div style="display:flex;flex-direction:column;align-items:center;gap:6px">${pipHTML(l).replace('class="pips"', 'class="pips" style="filter:invert(1)"')}<b style="font:700 1.6rem var(--display)">${l}</b></div>`).join("")}</div>`},
   {t:"Il jolly", d:"Uno a partita: raddoppia i punti. Si gioca vedendo solo l'argomento.", v:() => `<button class="jolly on" tabindex="-1" style="width:auto;padding:0 22px">Jolly <b>×2</b></button>`},
-  {t:"Gran finale", d:"Le ultime 3 domande valgono doppio.", v:() => `<span class="cat" style="--c:#ffa41b;flex:none;padding:14px 22px"><span class="fin">Gran finale · ×2</span></span>`}
+  {t:"Chi vince", d:"Chi ha più punti alla fine. A pari punti, chi ha più risposte giuste.", v:() => `<div class="rank" style="width:min(240px,100%)"><div class="rk first" style="--c:#ffa41b;padding:8px 12px"><em class="n">1</em><i></i><span style="font-size:1rem">Arancio</span><b style="font-size:1.3rem">14</b></div><div class="rk" style="--c:#ff3d72;padding:8px 12px"><em class="n">2</em><i></i><span style="font-size:1rem">Rosa</span><b style="font-size:1.3rem">11</b></div></div>`}
 ];
 const scD = sc => sc.dd ? sc.dd() : sc.d;
 function introView(){
@@ -1097,7 +1097,6 @@ function showSheet(kind){
       <li>Si può cambiare risposta finché il tempo non scade: ${G && G.mode === "solo" ? "20" : "25"} secondi. Quando tutti hanno risposto si chiude subito.</li>
       <li>Risposta giusta: <b>1 punto</b> se facile, <b>2</b> se media, <b>3</b> se difficile. Sbagliata o nessuna risposta: 0.</li>
       <li><b>Jolly ×2</b>: uno a partita per squadra (o per giocatore). Si gioca quando compare l'argomento, prima di vedere le risposte.</li>
-      <li><b>Gran finale</b>: le ultime 3 domande valgono doppio.</li>
       <li>Vince chi ha più punti. A pari punti conta chi ha più risposte giuste; se sono pari anche quelle, è pareggio.</li>
     </ul><button class="btn" data-close>Ho capito</button>`;
   else if(kind === "menu") h = `<h2>Menu dell'host</h2>

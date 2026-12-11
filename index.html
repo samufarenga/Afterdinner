@@ -1809,7 +1809,6 @@ const RULES = {
     <h3>Punti</h3><ol>
       <li>Giusta: <b>1</b> se facile, <b>2</b> se media, <b>3</b> se difficile. Sbagliata o nessuna risposta: 0.</li>
       <li><b>Jolly ×2</b>: uno a partita, si gioca quando compare l'argomento, prima di vedere le risposte.</li>
-      <li><b>Gran finale</b>: le ultime 3 domande valgono doppio.</li>
     </ol>
     <h3>Fine</h3><ul><li>Vince chi ha più punti; a pari punti chi ha più risposte giuste.</li></ul>`,
   senzadire: () => `<h2>Senza dire: le regole</h2>
@@ -1999,7 +1998,7 @@ new MutationObserver(list => list.forEach(r => r.addedNodes.forEach(m => {
 ["gesturestart","gesturechange","gestureend"].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), {passive:false}));
 document.addEventListener("touchmove", e => { if(e.touches.length > 1 || (e.scale && e.scale !== 1)) e.preventDefault(); }, {passive:false});
 /* versione dell'app: se online ce n'è una più nuova, lo dico e si aggiorna con un tocco */
-const APP_VERSION = "11.12 · 15:42";
+const APP_VERSION = "11.12 · 15:44";
 /* aggiornamento vero: aggiorna il service worker, svuota le cache e riapre la pagina saltando la cache */
 function hardReload(){
   let gone = false;
