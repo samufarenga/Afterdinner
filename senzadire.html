@@ -241,7 +241,8 @@ h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;line-height:1.05;te
 .sc-card{width:190px;border-radius:16px;background:var(--card2);border:1px solid var(--line);overflow:hidden}
 .sc-card .s{background:#E9E0D6;padding:10px;font:700 1.6rem var(--display)}
 .sc-card .v{padding:8px;display:flex;flex-direction:column;gap:2px;font-size:.92rem;color:var(--ink2)}
-.sc-card .v s{color:var(--red)}
+.sc-card .v s{color:var(--ink);text-decoration:none}
+.sc-card .v b{font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--red)}
 .navrow{display:flex;align-items:center;justify-content:center;gap:10px}
 .navrow .ib[disabled]{opacity:.3}
 .dots5{display:flex;justify-content:center;gap:6px}
@@ -286,7 +287,8 @@ body{background:radial-gradient(120% 70% at 50% -10%,#F6EEE5,var(--bg) 60%) fixe
 .card .slot small{color:rgba(255,255,255,.85)}
 .card .word{color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.18)}
 .card .ban small{color:var(--red);font-weight:600}
-.card .ban span{color:var(--ink);font-weight:500;padding:2px 14px;border-radius:99px;background:#F7E3DC;text-decoration:line-through;text-decoration-color:rgba(200,64,42,.55);text-decoration-thickness:2px}
+.card .ban span{color:var(--ink);font-weight:500;padding:2px 14px;border-radius:99px;background:#F7E3DC}
+.card .ban small{font-size:.95rem!important;font-weight:700!important;letter-spacing:.14em;color:var(--red)!important;margin-bottom:2px}
 #app[data-deal="1"] .card{animation:dealb .55s cubic-bezier(.3,1.6,.5,1) both}
 @keyframes dealb{0%{transform:translateY(-14px) rotate(-3deg) scale(.92);opacity:0}100%{transform:none;opacity:1}}
 .blind{border:2px dashed var(--line2);background:var(--card)}
@@ -966,7 +968,7 @@ function playBody(){
     mid = `<div class="blind"><h2>Indovina!</h2><b>${ok}</b></div>`;
   } else {
     mid = `<div class="card" id="card" style="--c:${team.c}"><div class="slot"><span class="word">${esc(T.card.w)}</span></div>
-      <div class="ban">${T.card.b.map(b => `<span>${esc(b)}</span>`).join("")}</div></div>`;
+      <div class="ban"><small>Senza dire</small>${T.card.b.map(b => `<span>${esc(b)}</span>`).join("")}</div></div>`;
   }
   let hint = "";
   if(!stop && r === "speaker" && helpOnce("speaker")) hint = "Indovinata quando la dicono";
@@ -1015,7 +1017,7 @@ const SCENES = [
   {t:"Chi parla vede la carta", d:"La fa indovinare alla sua squadra.",
    v:() => `<div class="sc-card"><div class="s">SPIAGGIA</div><div class="v"><span>sabbia</span><span>mare</span><span>ombrellone</span><span>estate</span><span>asciugamano</span></div></div>`},
   {t:"Senza dire le cinque", d:"Niente parole vietate, niente gesti.",
-   v:() => `<div class="sc-card"><div class="s">SPIAGGIA</div><div class="v"><s>sabbia</s><s>mare</s><s>ombrellone</s><s>estate</s><s>asciugamano</s></div></div>`},
+   v:() => `<div class="sc-card"><div class="s">SPIAGGIA</div><div class="v"><b>Senza dire</b><s>sabbia</s><s>mare</s><s>ombrellone</s><s>estate</s><s>asciugamano</s></div></div>`},
   {t:"Il vigile", d:"Lo tocca chiunque: tempo fermo, decide l'host.",
    v:() => `<button class="vig" tabindex="-1" style="width:90px;height:90px">${VIG.replace("<svg", '<svg style="width:50px;height:50px"')}</button>`},
   {t:"I punti", d:"Indovinata +1, fallo −1. Tre passi a turno.",
