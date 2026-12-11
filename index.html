@@ -725,11 +725,17 @@ html.drawmode .app{height:100%;padding-block:max(8px,env(safe-area-inset-top,0px
 .dtw{flex:1;min-width:0}
 .dtw .eyebrow{font-size:.65rem}
 .dtop.wide{flex-wrap:wrap;row-gap:4px}
-.dtop.wide .dlab{flex:1;min-width:0;font-size:.65rem;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dtop.wide .dlab{flex:1;min-width:0;font-size:1rem;font-weight:600;color:var(--muted);margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dtop.wide .dlab b{color:var(--paper);font-weight:800}
+/* disegno: logo piccolo in alto, con i puntini sopra la scritta */
+.dlogo{font-size:1.05rem;gap:3px;cursor:default;align-self:center;flex:none}
+.dlogo .lname{flex:none}
+.dlogo .dots{gap:5px}.dlogo .dots i{width:9px;height:9px}
+html.drawmode{padding:0} /* lo spazio della barra di stato lo lascia già .app: prima si sommava due volte e restava una banda vuota */
 .dtop.wide .dtw{order:9;flex-basis:100%}
 .dtop.wide .dword{-webkit-line-clamp:3;overflow-wrap:break-word;hyphens:auto;font-size:clamp(1.15rem,5.6vw,1.5rem)}
-.dtop.wide .dword.bigword{display:block;-webkit-line-clamp:unset;text-align:center;font-size:clamp(2rem,10.5vw,2.9rem);line-height:1.02;background:var(--paper);color:var(--ink);border-radius:16px;padding:6px 12px 8px;margin-top:2px;overflow:visible;hyphens:manual} /* la parola da disegnare: enorme, impossibile non vederla */
-.dtop.wide .dword.bigword.long{font-size:clamp(1.55rem,7.6vw,2.2rem)}
+.dtop.wide .dword.bigword{display:block;-webkit-line-clamp:unset;text-align:center;font-size:clamp(2.3rem,12vw,3.3rem);line-height:1.02;background:var(--paper);color:var(--ink);border-radius:16px;padding:6px 12px 8px;margin-top:2px;overflow:visible;hyphens:manual} /* la parola da disegnare: enorme, impossibile non vederla */
+.dtop.wide .dword.bigword.long{font-size:clamp(1.75rem,8.6vw,2.5rem)}
 .dtop .dword{font-size:clamp(1.1rem,5.2vw,1.45rem);line-height:1.1;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .dtop .mptime{font-size:1.25rem;padding:6px 10px;border-radius:12px;min-width:2.2em}
 .btn.dsend{width:auto;flex:none;padding:11px 20px;margin:0}
@@ -1992,7 +1998,7 @@ new MutationObserver(list => list.forEach(r => r.addedNodes.forEach(m => {
 ["gesturestart","gesturechange","gestureend"].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), {passive:false}));
 document.addEventListener("touchmove", e => { if(e.touches.length > 1 || (e.scale && e.scale !== 1)) e.preventDefault(); }, {passive:false});
 /* versione dell'app: se online ce n'è una più nuova, lo dico e si aggiorna con un tocco */
-const APP_VERSION = "11.12 · 11:31";
+const APP_VERSION = "11.12 · 11:35";
 /* aggiornamento vero: aggiorna il service worker, svuota le cache e riapre la pagina saltando la cache */
 function hardReload(){
   let gone = false;
@@ -3596,8 +3602,8 @@ function mpView(){
           <div class="megatime" id="mptime">${Math.max(0, Math.ceil((mpEndsLocal - Date.now())/1000))}</div>
           ${sentListHTML()}</section>`;
       return `<section class="screen drawscreen">
-          ${(() => { const lab = isDuo() ? `${esc(g.name)} ti guarda in diretta` : `Per ${esc(g.name)}`, long = M.word.length > 14 || Math.max(...M.word.split(/[\s']+/).map(x => x.length)) > 10;
-            return `<div class="dtop wide">${`<span class="eyebrow dlab">${lab}</span>`}<div class="dtw"><div class="dword bigword ${long ? "long" : ""}">${esc(M.word)}</div></div>`; })()}${NET.role === "host" ? `<button class="iconbtn dhost" data-hostmenu="1" aria-label="Comandi dell'host">${GLY.more}</button>` : ""}${timerHTML()}${isDuo() ? "" : `<button class="btn pink dsend ${holdLeft() ? "held" : ""}" id="b-send" ${holdLeft() ? "disabled" : ""}>${holdLeft() ? `Invia tra ${holdLeft()}` : "Invia"}</button>`}</div>
+          ${(() => { const lab = isDuo() ? `<b>${esc(g.name)}</b> ti guarda in diretta` : `Indovina <b>${esc(g.name)}</b>`, long = M.word.length > 14 || Math.max(...M.word.split(/[\s']+/).map(x => x.length)) > 10;
+            return `<div class="logo dlogo" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span class="lname">After<span class="ld">D</span>inner</span></div><div class="dtop wide">${`<span class="dlab">${lab}</span>`}<div class="dtw"><div class="dword bigword ${long ? "long" : ""}">${esc(M.word)}</div></div>`; })()}${NET.role === "host" ? `<button class="iconbtn dhost" data-hostmenu="1" aria-label="Comandi dell'host">${GLY.more}</button>` : ""}${timerHTML()}${isDuo() ? "" : `<button class="btn pink dsend ${holdLeft() ? "held" : ""}" id="b-send" ${holdLeft() ? "disabled" : ""}>${holdLeft() ? `Invia tra ${holdLeft()}` : "Invia"}</button>`}</div>
           <div class="boardwrap"><canvas id="board" class="boardcv" aria-label="Lavagna"></canvas>
           <button class="bfit" id="b-fit" hidden aria-label="Torna alla lavagna intera">${TICONS.fit}</button>
           <div class="toolbar" role="toolbar" aria-label="Strumenti">
