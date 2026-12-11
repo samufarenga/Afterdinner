@@ -980,6 +980,7 @@ function fxEl(cls, html, style, life){
 }
 function toast(html){ fxEl("toast", html, null, 2300); }
 function confetti(){
+  return; // coriandoli tolti ovunque (11/12, Samu: non gli piacciono)
   if(REDUCED) return;
   const cols = ["#22c4ff", "#ffd21f", "#ff9f1c", "#b79bff", "#ff4f9a", "#a6f03c"];
   for(let i = 0; i < 40; i++) fxEl("confetti", "", {left:Math.random() * 100 + "vw", background:cols[i % cols.length], "--x":(Math.random() * 140 - 70) + "px", "--r":(Math.random() * 720 - 360) + "deg", "--t":(2.4 + Math.random() * 2) + "s", "--dl":(Math.random() * .8) + "s"}, 5200);
