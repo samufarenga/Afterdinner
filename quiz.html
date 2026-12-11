@@ -49,7 +49,10 @@ h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;line-height:1.05;te
 
 /* barra in alto */
 .top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;min-height:44px}
-.brand{font:700 1.3rem var(--display);color:var(--mango);white-space:nowrap}
+.brand{display:flex;flex-direction:column;line-height:1.05;min-width:0}.brand b{font:700 1.15rem var(--display);color:var(--mango);white-space:nowrap}.brand small{font:700 .72rem var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.top .tlogo{font-size:1.02rem;gap:3px}.top .tlogo .ldots{gap:5px}.top .tlogo .ldots i{width:8px;height:8px}
+.top .ib{width:38px;height:38px}.top.t3 .tools{gap:4px}.top.t3 .ib{width:34px;height:34px}
+@media (max-width:360px){.top .tlogo{font-size:.9rem}.brand b{font-size:1rem}}
 .tools{display:flex;justify-content:flex-end;gap:6px}
 .ib{width:40px;height:40px;border-radius:50%;border:2px solid var(--line);background:var(--night-2);display:grid;place-items:center;font:700 1rem var(--display);color:var(--paper);transition:transform .15s;padding:0}
 .ib:active{transform:scale(.92)}
@@ -806,9 +809,10 @@ function screenName(){
   return G.phase === "lobby" ? "wait" : G.phase;
 }
 function topbar(){
-  const mid = G && G.phase === "play" && G.Q ? `<div class="round"><b>${G.Q.i + 1}/${G.nq}</b><small>${isFinal(G.Q.i) ? "finale" : "domanda"}</small></div>` : `<div></div>`;
-  const host = amHost() && G && G.phase === "play";
-  return `<header class="top"><div class="brand">Quizzami</div>${mid}
+  const play = G && G.phase === "play" && G.Q, host = amHost() && G && G.phase === "play";
+  /* sempre il logo AfterDinner al centro (puntini sopra la scritta); a sinistra il gioco e la domanda */
+  return `<header class="top ${host ? "t3" : ""}"><div class="brand"><b>Quizzami</b>${play ? `<small>${G.Q.i + 1} di ${G.nq}</small>` : ""}</div>
+    <div class="adlogo tlogo" role="img" aria-label="AfterDinner"><span class="ldots" aria-hidden="true"><i></i><i></i><i></i></span><span class="lname">AfterDinner</span></div>
     <div class="tools"><button class="ib" data-a="snd" aria-label="${sndOn() ? "Spegni musica ed effetti" : "Accendi musica ed effetti"}">${sndOn() ? SPK_ON : SPK_OFF}</button><button class="ib" data-a="rules" aria-label="Regole">i</button>${host ? `<button class="ib" data-a="menu" aria-label="Menu dell'host">${I.more}</button>` : ""}</div></header>`;
 }
 const modeLbl = () => G.mode === "team" ? "A squadre · un telefono per squadra" : G.mode === "split" ? "A squadre · un telefono a testa" : "Ognuno per sé";
@@ -964,7 +968,7 @@ function endView(){
     return `<div class="rk ${rank === 1 ? "first" : ""} ${x.i === me ? "me" : ""}" style="--c:${tCol(x.i)}"><em class="n">${rank}</em><i></i><span>${esc(tName(x.i))}${many ? "" : ` <small>${x.t.ok} giuste</small>`}</span><b>${x.t.pts}</b></div>`; }).join("");
   const st = Object.entries(G.stats || {}).filter(([id]) => P(id)).sort((a, b) => b[1].ok - a[1].ok);
   const brain = G.mode === "split" && st[0] && st[0][1].ok ? st[0] : null;
-  return `<div class="screen">${topbar()}<div class="in" style="text-align:center">${LOGO}</div>
+  return `<div class="screen">${topbar()}
     <div class="in" style="text-align:center"><span class="eyebrow">Fine del quiz</span><h1 class="big" style="margin-top:4px">${tie ? "Pareggio!" : `Vince ${esc(tName(top.i))}`}</h1></div>
     <div class="fill">
     <div class="rank ${many ? "two" : ""} in" style="--d:2">${rows}</div>
