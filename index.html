@@ -1992,7 +1992,7 @@ new MutationObserver(list => list.forEach(r => r.addedNodes.forEach(m => {
 ["gesturestart","gesturechange","gestureend"].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), {passive:false}));
 document.addEventListener("touchmove", e => { if(e.touches.length > 1 || (e.scale && e.scale !== 1)) e.preventDefault(); }, {passive:false});
 /* versione dell'app: se online ce n'è una più nuova, lo dico e si aggiorna con un tocco */
-const APP_VERSION = "11.12 · 11:33";
+const APP_VERSION = "11.12 · 11:31";
 /* aggiornamento vero: aggiorna il service worker, svuota le cache e riapre la pagina saltando la cache */
 function hardReload(){
   let gone = false;
@@ -2247,20 +2247,28 @@ function roomClear(){ try{ localStorage.removeItem(ROOM_KEY); }catch(e){} }
 /* un'azione del giocatore: sull'host va diretta, sugli altri telefoni parte verso l'host */
 /* invio del disegno: finché l'host non lo conferma (il mio disegno entra in coda) lo rimando da solo ogni 2,5 s.
    Se la connessione sembra aperta ma non risponde, dopo 3 tentativi mi ricollego da capo. */
+const turnTag = () => M ? M.turn + "|" + M.round + "|" + (M.startedAt || "") : "";
 function sendDrawing(img){
-  NET.pend = {img, key:mpKey, n:0};
+  NET.pend = {img, key:turnTag(), n:0};
   const b = $("#b-send"); if(b){ b.textContent = "Invio…"; b.disabled = true; }
   sendRetry();
 }
 function sendRetry(){
   clearTimeout(NET.pendT); const p = NET.pend;
-  if(!p || !M || p.key !== mpKey || (M.queue || []).includes(NET.myId) || !["turn","reveal"].includes(M.phase)){ NET.pend = null; return; }
+  if(!p || !M || p.key !== turnTag() || (M.queue || []).includes(NET.myId) || !["turn","reveal"].includes(M.phase)){ NET.pend = null; return; }
   if(NET.role === "guest" && !USE_LOCAL && NET.status === "open" && p.n === 3){ // connessione mezza morta: ricomincio
     const c = NET.conn; NET.conn = null; try{ c && c.close(); }catch(e){} guestLost(false); clearTimeout(NET.retryT); NET.retryT = setTimeout(guestConnect, 300);
   }
   if(NET.role !== "guest" || NET.status === "open"){ p.n++; act({t:"send", img:p.img}); }
   const b = $("#b-send"); if(b && !b.disabled){ b.textContent = "Invio…"; b.disabled = true; } // la pagina è stata ridisegnata nel frattempo
   NET.pendT = setTimeout(sendRetry, 2500);
+}
+/* tempo scaduto: il disegno parte da solo così com'è, anche a metà (chi disegna magari non si è accorto che il tempo si era accorciato) */
+function autoSend(){
+  if(!M || isDuo() || amGuesser() || NET.pend || (M.queue || []).includes(NET.myId) || !["turn","reveal"].includes(M.phase)) return;
+  if(!BOARD || !BOARD.key || !BOARD.key.startsWith("turn|" + M.turn + "|" + M.round + "|")) return;
+  const img = boardSnapshot(); if(!img) return; // lavagna vuota: niente da mandare
+  sendDrawing(img);
 }
 function act(msg){ if(NET.role === "host") hostReceive(NET.myId, {...msg, pid:NET.myId}); else NET.toHost(msg); }
 
@@ -2414,7 +2422,7 @@ function guessOne(text, word){
 function armTurnTimer(){
   clearTimeout(NET.turnT);
   if(!M || M.phase !== "turn" || M.paused != null) return;
-  NET.turnT = setTimeout(() => { if(M && M.phase === "turn"){ if(isDuo()) mpEndTurn({reason:"time"}); else toReveal(); publish(); } }, Math.max(0, M.endsAt - Date.now()) + 300);
+  NET.turnT = setTimeout(() => { if(M && M.phase === "turn"){ if(isDuo()) mpEndTurn({reason:"time"}); else toReveal(); publish(); } }, Math.max(0, M.endsAt - Date.now()) + (isDuo() ? 300 : 1800)); // gruppo: 1,5 s in più per i disegni inviati da soli allo scadere
 }
 function armAutoFinal(){
   clearTimeout(NET.autoT);
@@ -2732,6 +2740,7 @@ function onState(s){
   if(prevPhase === "turn" && s.phase !== "turn" && s.game === "coppia" && s.order[s.turn] !== NET.myId && BOARD && BOARD.key && BOARD.key.startsWith(`turn|${s.turn}|${s.round}|`)){ LIVE.s = BOARD.strokes.map(liveCompact); LIVE.a = BOARD.h / BOARD.w; } // chi disegnava: il disegno finale resta da mostrare
   if(s.phase === "turn" && s.game === "coppia" && LIVE.key !== liveKey(s)){ LIVE = {key:liveKey(s), s:[], a:LIVE.a}; NET.liveSent = null; }
   if(s.phase === "turn" && s.game === "coppia" && (s.tryN || 0) > (NET.lastTry || 0) && s.tries.length){ const t = s.tries[s.tries.length-1]; NET.lastTry = s.tryN; duoTry(t.text, amGuesser() ? null : mpPlayer(s.order[s.turn])); }
+  if(prevPhase === "turn" && s.phase === "reveal") autoSend(); // rete lenta: se il tempo è finito prima del mio invio, lo mando adesso
   if(NET.voidN == null) NET.voidN = s.voidN || 0;
   else if((s.voidN || 0) > NET.voidN){ NET.voidN = s.voidN; voidAlert(); NET.prevScores = {...s.scores}; }
   if(s.phase === "turn" && prevPhase !== "turn"){ NET.holdEnd = mpEndsLocal - (s.seconds * 1000 - HOLD_MS); NET.lastQ = 0; NET.lastTry = s.tryN || 0;
@@ -3742,6 +3751,7 @@ function mpAfterRender(){
       const el = $("#mptime"); const s = M && M.paused != null ? Math.ceil(M.paused/1000) : Math.max(0, Math.ceil((mpEndsLocal - Date.now())/1000));
       if(el && el.textContent !== String(s)){ el.textContent = s; el.classList.toggle("low", s <= 10); if(s <= 5 && s > 0 && !(M && M.paused != null)) sfx("tick"); }
       holdBtn();
+      if(M && M.phase === "turn" && M.paused == null && mpEndsLocal - Date.now() <= 600) autoSend();
       const dp = $("#duopts"); if(dp){ const v = `Vale <b>${duoPts()}pt</b>`; if(dp.innerHTML !== v){ dp.innerHTML = v; dp.classList.remove("drop"); void dp.offsetWidth; dp.classList.add("drop"); } }
     }, 200);
   }
