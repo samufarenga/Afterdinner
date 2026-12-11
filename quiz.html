@@ -107,6 +107,26 @@ h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;line-height:1.05;te
 .chip.mix{--c:var(--paper)}
 .chip[disabled]{cursor:default}
 
+/* impostazioni: riempiono lo schermo in proporzione, senza vuoti */
+.setbox{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;gap:12px;min-height:0}
+.sblock{display:flex;flex-direction:column;gap:8px}
+.sblock .lbl{text-align:center;letter-spacing:.14em;text-transform:uppercase;font-size:.72rem}
+.argb{flex:1;max-height:300px;min-height:150px}
+.argb .chips{flex:1;grid-auto-rows:1fr}
+.argb .chip{font-size:1rem;min-height:44px}
+.sblock .seg .opt{min-height:50px;font-size:1.05rem}
+.setbox.tight{gap:6px}.setbox.tight .argb{min-height:112px;max-height:190px}.setbox.tight .argb .chip{min-height:34px;font-size:.9rem}.setbox.tight .sblock{gap:5px}.setbox.tight .sblock .seg .opt{min-height:40px}
+.screen.split{gap:8px}.screen.split .teamcol{padding:6px 4px;gap:1px}.screen.split .teamcol .pl{padding:1px 2px}.screen.split .big{font-size:1.9rem}
+@media (max-height:700px){.screen.split .eyebrow{display:none}.screen.split .big{font-size:1.6rem;margin-top:0!important}.setbox.tight .argb{min-height:84px}.setbox.tight .argb .chip{min-height:28px;font-size:.85rem}.setbox.tight .sblock .seg .opt{min-height:36px}.screen.split{gap:6px}.screen.split .teamcol .pl{font-size:.84rem;line-height:1.2}.screen.split .teamhint{display:none}.screen.split .link{padding:2px 4px}.screen.split .row .btn{min-height:48px}}
+
+/* niente vuoti: il contenuto si distribuisce nello spazio */
+.fill{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;gap:12px;min-height:0}
+.modes{flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px;min-height:0}
+.modes .mode{flex:1;max-height:128px;gap:16px;padding:14px 18px}
+.modes .mode .mi{width:60px;height:60px}.modes .mode .mi .ic{width:30px;height:30px}
+.modes .mode b{font-size:1.55rem}.modes .mode small{font-size:.95rem}
+.rank:not(.two) .rk{padding:14px 16px}.rank:not(.two) .rk span{font-size:1.25rem}.rank:not(.two) .rk b{font-size:1.7rem}
+.rank:not(.two){gap:10px}
 /* stanza QR (modello Termometro) */
 .qr{width:min(58vw,220px,max(120px,calc(100dvh - 560px)));aspect-ratio:1;margin:0 auto;border-radius:20px;background:#fff;padding:12px;
   box-shadow:0 0 0 7px rgba(255,255,255,.14),0 0 40px rgba(255,214,140,.55),0 0 90px rgba(255,164,27,.35);display:grid;place-items:center}
@@ -181,7 +201,7 @@ h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;line-height:1.05;te
 .qcard .qt span{margin-left:auto;letter-spacing:.06em}
 .qcard h2{font-size:clamp(1.3rem,6vw,1.65rem);line-height:1.15}
 .ans{display:flex;flex-direction:column;gap:10px;flex:1;min-height:0}
-.ans .an{flex:1;max-height:92px}
+.ans .an{flex:1;max-height:118px;font-size:1.2rem}
 .an{display:flex;align-items:center;gap:12px;min-height:58px;padding:8px 14px 8px 8px;border-radius:18px;border:3px solid var(--oc);background:var(--night-2);color:var(--paper);text-align:left;font:600 1.08rem var(--display);line-height:1.15;transition:transform .12s,background .15s;position:relative}
 .an:active{transform:scale(.98)}
 .an .L{width:40px;height:40px;border-radius:12px;background:var(--oc);color:var(--ink);display:grid;place-items:center;font:700 1.2rem var(--display);flex:none}
@@ -813,23 +833,22 @@ const VIEWS = {
     <div class="row eq in" style="--d:3"><button class="btn ghost" data-a="newgame">Nuovo</button><button class="btn" data-a="resume">Riprendi</button></div></div>`; },
   setup: () => `<div class="screen">
     <div class="in" style="text-align:center;margin-top:6px">${LOGO}<span class="eyebrow" style="display:block;margin-top:14px">Quiz</span><h1 class="big" style="margin-top:4px">Come giochiamo?</h1></div>
-    <div class="grow"></div>
-    <div class="in" style="--d:1;display:flex;flex-direction:column;gap:10px">
+    <div class="in modes" style="--d:1">
       ${[["team", I.phones], ["split", I.people], ["solo", I.me]].map(([k, ic]) => `<button class="mode ${UI.mode === k ? "on" : ""}" data-a="mode" data-v="${k}"><span class="mi">${ic}</span><span><b>${MODES[k].t}</b><small>${MODES[k].s}</small></span></button>`).join("")}
     </div>
-    <div class="grow"></div>
     <div class="row"><button class="btn ghost" data-a="exit">Esci</button><button class="btn" data-a="open">Apri la stanza ${I.arrow}</button></div>
   </div>`,
   lobby: () => { const me = P(NET.me), team = G.mode === "team", n = G.players.length, ok = enough();
     return `<div class="screen">
     ${topbar()}
     <div class="in" style="text-align:center"><span class="eyebrow">${modeLbl()}</span><h1 class="big" style="margin-top:4px">Inquadrate il QR</h1></div>
+    <div class="fill">
     <div class="qr in" style="--d:1" id="qrbox"></div>
     <div class="row sm in" style="--d:2"><button class="btn ghost" data-a="copy">Copia link</button><span class="code">${NET.code}</span><button class="btn ghost" data-a="share">Condividi</button></div>
     <div class="in" style="--d:3"><input class="field" id="hname" aria-label="${team ? "Il nome della vostra squadra" : "Il tuo nome"}" value="${esc(me.name)}" maxlength="14" placeholder="${team ? "Il nome della vostra squadra" : "Il tuo nome"}" autocomplete="off"></div>
     <div class="in" style="--d:4;display:flex;flex-direction:column;gap:8px">${playerChips()}
       <p class="hint">Prove: <button class="link" data-a="bot-add" ${full() ? "disabled" : ""}>+ Bot</button>${G.players.some(p => isBot(p.id)) ? ` · <button class="link" data-a="bot-del">Togli i bot</button>` : ""}</p></div>
-    <div class="grow"></div>
+    </div>
     <p class="hint">${ok ? (team ? `${n} squadre` : `${n} giocatori`) : `${team ? "Servono almeno 2 telefoni" : `Servono almeno ${M().min} giocatori`}${WD}`}</p>
     <div class="row"><button class="btn ghost" data-a="lobby-back">Indietro</button><button class="btn" data-a="to-set" ${ok ? "" : "disabled"}>Avanti ${I.arrow}</button></div>
   </div>`; },
@@ -857,19 +876,19 @@ const VIEWS = {
     <div class="grow"></div></div>`,
   set: () => { const h = amHost(), ok = setOk(), mix = !G.cats.length;
     const seg = (a, list, cur) => `<div class="seg">${list.map(([v, l]) => `<button class="opt ${String(cur) === String(v) ? "on" : ""}" ${h ? `data-a="${a}" data-v="${v}"` : "disabled"}>${l}</button>`).join("")}</div>`;
-    return `<div class="screen">
+    return `<div class="screen ${G.mode === "split" ? "split" : ""}">
     ${topbar()}
     <div class="in" style="text-align:center"><span class="eyebrow">${modeLbl()}</span><h1 class="big" style="margin-top:4px">${G.mode === "split" ? "Squadre e domande" : "Le domande"}</h1></div>
     ${G.mode === "split" ? `<div class="in" style="--d:1;display:flex;flex-direction:column;gap:8px">
       ${h && ntOk(3) ? `<div class="setrow"><span class="lbl">Squadre</span>${seg("nt", [2, 3, 4].filter(ntOk).map(n => [n, String(n)]), G.nt)}</div>` : ""}
-      ${teamsHTML(h)}${h && helpOnce("move") ? `<p class="hint">Tocca un nome per cambiargli squadra.</p>` : ""}</div>` : ""}
-    <div class="in" style="--d:2;display:flex;flex-direction:column;gap:6px"><span class="lbl">Argomenti</span>
+      ${teamsHTML(h)}${h && helpOnce("move") ? `<p class="hint teamhint">Tocca un nome per cambiargli squadra.</p>` : ""}</div>` : ""}
+    <div class="setbox ${G.mode === "split" ? "tight" : ""}">
+    <div class="in sblock argb" style="--d:2"><span class="lbl">Argomenti</span>
       <div class="chips"><button class="chip mix ${mix ? "on" : ""}" ${h ? `data-a="cat" data-v="mix"` : "disabled"}><i></i>Mix</button>${QZ_AMBITI.map(a => `<button class="chip ${G.cats.includes(a.id) ? "on" : ""}" style="--c:${a.c}" ${h ? `data-a="cat" data-v="${a.id}"` : "disabled"}><i></i>${a.n}</button>`).join("")}</div></div>
-    <div class="in" style="--d:3;display:flex;flex-direction:column;gap:8px">
-      <div class="setrow"><span class="lbl">Livello</span>${seg("lvl", LVLS, G.lvl)}</div>
-      <div class="setrow"><span class="lbl">Domande</span>${seg("nq", NQS.map(n => [n, String(n)]), G.nq)}</div></div>
-    <p class="hint in" style="--d:4">Circa ${estMin()} minuti${G.mode === "split" && !ok ? " · servono 2 persone per squadra" : ""}</p>
-    <div class="grow"></div>
+    <div class="in sblock" style="--d:3"><span class="lbl">Livello</span>${seg("lvl", LVLS, G.lvl)}</div>
+    <div class="in sblock" style="--d:4"><span class="lbl">Domande</span>${seg("nq", NQS.map(n => [n, String(n)]), G.nq)}</div>
+    <p class="hint in" style="--d:5">Circa ${estMin()} minuti${G.mode === "split" && !ok ? " · servono 2 persone per squadra" : ""}</p>
+    </div>
     ${h ? `<div class="row"><button class="btn ghost" data-a="${G.mode === "split" ? "shuffle" : "to-lobby"}">${G.mode === "split" ? "Mescola" : "Indietro"}</button><button class="btn" data-a="start" ${ok ? "" : "disabled"}>Si comincia ${I.arrow}</button></div>${G.mode === "split" ? `<button class="link" data-a="to-lobby" style="align-self:center">Torna al QR</button>` : ""}`
       : `<p class="hint">Aspettiamo che ${nm(G.host)} dia il via${WD}</p>`}
   </div>`; },
@@ -935,10 +954,10 @@ function endView(){
   const brain = G.mode === "split" && st[0] && st[0][1].ok ? st[0] : null;
   return `<div class="screen">${topbar()}<div class="in" style="text-align:center">${LOGO}</div>
     <div class="in" style="text-align:center"><span class="eyebrow">Fine del quiz</span><h1 class="big" style="margin-top:4px">${tie ? "Pareggio!" : `Vince ${esc(tName(top.i))}`}</h1></div>
-    <div class="grow"></div>
+    <div class="fill">
     <div class="rank ${many ? "two" : ""} in" style="--d:2">${rows}</div>
     ${brain ? `<div class="stats in" style="--d:3"><div><span>Cervellone</span><b>${nm(brain[0])} · ${brain[1].ok} giuste</b></div></div>` : ""}
-    <div class="grow"></div>
+    </div>
     ${amHost() ? `<div class="row in" style="--d:5"><button class="btn ghost" data-a="exit-ask">Esci</button><button class="btn" data-a="again">Rivincita ${I.arrow}</button></div>` : `<p class="hint">Grazie di aver giocato! La rivincita la fa partire ${nm(G.host)}.</p>`}</div>`;
 }
 
