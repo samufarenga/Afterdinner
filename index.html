@@ -1811,7 +1811,8 @@ const RULES = {
     <p class="hint" style="margin:0">A squadre con un telefono per squadra (da 2 telefoni), a squadre con un telefono a testa (da 4 a 12), oppure ognuno per sé (da 2 a 12).</p>
     <h3>La domanda</h3><ol>
       <li>Cultura generale: l'host sceglie gli argomenti (o Mix), il livello (facili, medie, difficili o misto, che sale piano piano) e quante domande: 10, 15 o 20.</li>
-      <li>Quattro risposte, una sola giusta. Si può cambiare finché il tempo non scade (25 secondi a squadre, 20 da soli); quando tutti hanno risposto si chiude subito.</li>
+      <li>Quattro risposte, una sola giusta. Tempo per rispondere: 30, 60 o 90 secondi, lo sceglie l'host. Si può cambiare finché il tempo non scade.</li>
+      <li>Con <b>Chi risponde dimezza</b> (l'host può spegnerlo): appena una squadra (o un giocatore) ha risposto, il tempo che resta agli altri si dimezza, e lo dice un avviso sui loro telefoni. Se è spento, chi ha risposto aspetta gli altri. Quando hanno risposto tutti si chiude subito.</li>
       <li>A squadre con un telefono a testa ognuno vota: vale la risposta più votata della squadra (a pari voti, quella data per prima).</li>
     </ol>
     <h3>Punti</h3><ol>
@@ -2006,7 +2007,7 @@ new MutationObserver(list => list.forEach(r => r.addedNodes.forEach(m => {
 ["gesturestart","gesturechange","gestureend"].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), {passive:false}));
 document.addEventListener("touchmove", e => { if(e.touches.length > 1 || (e.scale && e.scale !== 1)) e.preventDefault(); }, {passive:false});
 /* versione dell'app: se online ce n'è una più nuova, lo dico e si aggiorna con un tocco */
-const APP_VERSION = "11.12 · 15:54";
+const APP_VERSION = "11.12 · 16:13";
 /* aggiornamento vero: aggiorna il service worker, svuota le cache e riapre la pagina saltando la cache */
 function hardReload(){
   let gone = false;

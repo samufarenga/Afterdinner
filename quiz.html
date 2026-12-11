@@ -331,6 +331,20 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:50;width:100%
 .finale .top{position:relative;z-index:2}
 .fbody{flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px;min-height:0}
 .fbody .podium-list li{padding:20px 16px}
+.setrow.hv{grid-template-columns:1fr 150px}.setrow.hv .lbl{text-align:left;font-size:.85rem;line-height:1.25}.setrow.hv .seg .opt{min-height:42px}
+@media (max-height:700px){.sblock .seg .opt{min-height:42px}.setbox .argb .chip{min-height:40px}.setbox.tight .setrow.hv .seg{padding:3px}.setbox.tight .setrow.hv .seg .opt{min-height:30px}.setbox.tight .setrow.hv .lbl{font-size:.74rem;line-height:1.15}.setbox.tight .sblock .lbl{font-size:.66rem}.setbox.tight .hint{margin:0;font-size:.8rem}}
+.sblock.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}.sblock.duo>div{display:grid;gap:inherit;align-content:start;min-width:0}
+/* tempo dimezzato: avviso grande su chi deve ancora rispondere */
+.halfbg{position:fixed;inset:0;z-index:55;display:grid;place-items:center;background:rgba(8,10,30,.55);animation:halfbg 2.6s ease forwards;pointer-events:none}
+.halfbx{width:min(86vw,360px);border-radius:26px;background:var(--bad);color:#fff;text-align:center;padding:22px 18px;box-shadow:0 10px 0 -2px #a52a2a,0 30px 60px rgba(0,0,0,.45);animation:halfbx 2.6s ease-out forwards}
+.halfbx small{display:block;font:700 .78rem var(--body);letter-spacing:.14em;text-transform:uppercase;opacity:.9}
+.halfbx h2{font-size:1.7rem;margin:6px 0 10px;overflow-wrap:anywhere}
+.halfbx .hs{display:flex;align-items:center;justify-content:center;gap:12px;font:700 1.1rem var(--display)}
+.halfbx .hs s{opacity:.7;font-size:1.4rem}.halfbx .hs b{font-size:2.6rem;line-height:1}
+@keyframes halfbg{0%{opacity:0}8%,85%{opacity:1}100%{opacity:0}}
+@keyframes halfbx{0%{transform:scale(.6) rotate(-4deg);opacity:0}12%{transform:scale(1.06) rotate(1deg);opacity:1}20%,88%{transform:none;opacity:1}100%{transform:scale(.9);opacity:0}}
+.timer.cut .tb i{animation:cut .5s ease-in-out 4}
+@keyframes cut{50%{filter:brightness(1.8);transform:scaleY(1.6)}}
 /* avvisi piccoli, mai sopra i tasti */
 #fx{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
 .toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 58px);transform:translateX(-50%);padding:6px 14px;border-radius:99px;background:rgba(255,246,230,.95);color:var(--ink);font:600 .82rem var(--body);animation:toast 2.2s ease forwards;white-space:nowrap}
@@ -414,7 +428,8 @@ const LVLS = [["f","Facili"],["m","Medie"],["d","Difficili"],["x","Misto"]];
 const NQS = [10, 15, 20];
 const LVN = {1:"Facile", 2:"Media", 3:"Difficile"};
 const CAT_MS = 4500, REV_MS = 7000, FINAL = 3;
-const askS = () => G && G.mode === "solo" ? 20 : 25;
+const DURS = [30, 60, 90];
+const askS = () => G && DURS.includes(G.dur) ? G.dur : 30;
 const AMB = id => QZ_AMBITI.find(a => a.id === id) || {n:"Quiz", c:"#ffa41b"};
 
 /* ---------- icone ---------- */
@@ -656,6 +671,8 @@ function hostAct(pid, a, v){
       case "cat": { if(v === "mix") G.cats = []; else { G.cats = G.cats.includes(v) ? G.cats.filter(c => c !== v) : [...G.cats, v]; if(G.cats.length === QZ_AMBITI.length) G.cats = []; } saveCfg(); commit(); return; }
       case "lvl": if(LVLS.some(l => l[0] === v)){ G.lvl = v; saveCfg(); commit(); } return;
       case "nq": if(NQS.includes(+v)){ G.nq = +v; saveCfg(); commit(); } return;
+      case "dur": if(DURS.includes(+v)){ G.dur = +v; saveCfg(); commit(); } return;
+      case "half": G.half = +v === 1; saveCfg(); commit(); return;
       case "start": if(G.phase === "set" && setOk()) startIntro(G.played); return;
     }
     return;
@@ -674,6 +691,12 @@ function hostAct(pid, a, v){
       const o = +v; if(Q.ph !== "ask" || ti < 0 || !(o >= 0 && o < 4)) return;
       const prev = Q.votes[pid]; if(prev && prev[0] === o) return;
       Q.votes[pid] = [o, Date.now()];
+      /* come lo Sprint di Scarabocchi: la prima squadra (o giocatore) che ha risposto dimezza il tempo rimasto agli altri */
+      const done = k => G.teams[k].ids.filter(id => online(P(id))).every(id => Q.votes[id]);
+      if(G.half && !Q.half && G.teams.length > 1 && done(ti) && !G.teams.every((_, k) => done(k))){
+        const left = Math.max(0, Q.endAt - Date.now()), nl = Math.ceil(left / 2000) * 1000;
+        if(left > 3000){ Q.endAt = Date.now() + nl; Q.half = {ti, s:nl / 1000}; }
+      }
       if(!Q.all && voters().every(p => Q.votes[p.id])){ Q.all = true; Q.endAt = Math.min(Q.endAt, Date.now() + 1500); }
       commit(); break; }
     case "nx":
@@ -685,7 +708,7 @@ function hostAct(pid, a, v){
     case "skip": if(isHost) nextQ(); break;
   }
 }
-function saveCfg(){ ls.set("ad.qz.cfg", {cats:G.cats, lvl:G.lvl, nq:G.nq}); }
+function saveCfg(){ ls.set("ad.qz.cfg", {cats:G.cats, lvl:G.lvl, nq:G.nq, dur:G.dur, half:G.half}); }
 /* orologio dell'host */
 setInterval(() => {
   if(!amHost() || !G || G.phase !== "play" || !G.Q) return;
@@ -908,8 +931,8 @@ function scoreBar(){
   const n = G.teams.length, few = n <= 4, me = myTeam(), cols = n === 4 ? 2 : n <= 3 ? n : 4;
   return `<div class="score ${few ? "few" : ""}" style="grid-template-columns:repeat(${cols},1fr)">${G.teams.map((t, i) => `<div class="tm ${i === me ? "me" : ""}" data-team="${i}" style="--c:${tCol(i)}"><i></i><span>${i === me && G.mode === "solo" ? "Tu" : esc(tName(i))}</span><b>${t.pts}</b></div>`).join("")}</div>`;
 }
-/* tempo reale: ogni domanda ≈ 4,5 s di annuncio + tempo per rispondere (spesso non tutto) + 7 s di soluzione + chiacchiere: 40 s a testa (45 s a squadre); più 1 minuto per «Come si gioca». Da tarare con una partita vera */
-const estMin = () => Math.round(G.nq * (G.mode === "solo" ? 40 : 45) / 60 + 1);
+/* annuncio e «pronto» circa 8 s, risposta in media metà del tempo (si chiude prima se rispondono tutti, e si dimezza quando qualcuno ha risposto), soluzione e «pronto» circa 12 s; più 1 minuto per le regole. Da tarare con una partita vera */
+const estMin = () => Math.round(G.nq * (20 + askS() * .5) / 60 + 1);
 function teamsHTML(edit){
   return `<div class="teams">${G.split.map((ids, i) => `<div class="teamcol" style="--c:${COLS[i]}"><b>${TEAMN[i]}</b>
     ${ids.map(id => { const p = P(id); if(!p) return ""; return edit ? `<button class="pl mv ${online(p) ? "" : "off"}" data-a="move" data-v="${esc(id)}">${esc(p.name)}</button>` : `<span class="pl ${online(p) ? "" : "off"}">${esc(p.name)}</span>`; }).join("") || `<span class="hint">…</span>`}</div>`).join("")}</div>`;
@@ -981,7 +1004,8 @@ const VIEWS = {
     <div class="in sblock argb" style="--d:2"><span class="lbl">Argomenti</span>
       <div class="chips"><button class="chip mix ${mix ? "on" : ""}" ${h ? `data-a="cat" data-v="mix"` : "disabled"}><i></i>Mix</button>${QZ_AMBITI.map(a => `<button class="chip ${G.cats.includes(a.id) ? "on" : ""}" style="--c:${a.c}" ${h ? `data-a="cat" data-v="${a.id}"` : "disabled"}><i></i>${a.n}</button>`).join("")}</div></div>
     <div class="in sblock" style="--d:3"><span class="lbl">Livello</span>${seg("lvl", LVLS, G.lvl)}</div>
-    <div class="in sblock" style="--d:4"><span class="lbl">Domande</span>${seg("nq", NQS.map(n => [n, String(n)]), G.nq)}</div>
+    <div class="in sblock duo" style="--d:4"><div><span class="lbl">Domande</span>${seg("nq", NQS.map(n => [n, String(n)]), G.nq)}</div><div><span class="lbl">Tempo</span>${seg("dur", DURS.map(d => [d, d + " s"]), askS())}</div></div>
+    <div class="in setrow hv" style="--d:4"><span class="lbl">Chi risponde<br>dimezza il tempo</span>${seg("half", [[1, "Sì"], [0, "No"]], G.half ? 1 : 0)}</div>
     <p class="hint in" style="--d:5">Circa ${estMin()} minuti${G.mode === "split" && !ok ? " · servono 2 persone per squadra" : ""}</p>
     </div>
     ${h ? `<div class="row"><button class="btn ghost" data-a="${G.mode === "split" ? "shuffle" : "to-lobby"}">${G.mode === "split" ? "Mescola" : "Indietro"}</button><button class="btn" data-a="start" ${ok ? "" : "disabled"}>Si comincia ${I.arrow}</button></div>${G.mode === "split" ? `<button class="link" data-a="to-lobby" style="align-self:center">Torna al QR</button>` : ""}`
@@ -1220,7 +1244,7 @@ function finSeq(){
 const SCENE_MS = 5000;
 const scAns = pick => `<div class="sc-ans">${["Canberra","Sydney","Perth","Melbourne"].map((t, o) => `<span class="${o === pick ? "pick" : ""}" style="--oc:${OPTC[o]}"><b>${LET[o]}</b>${t}</span>`).join("")}</div>`;
 const SCENES = [
-  {t:"Quattro risposte", d:"Una sola è giusta. Avete 20 secondi.", dd:() => G.mode === "solo" ? "Una sola è giusta. Hai 20 secondi." : "Una sola è giusta. Avete 25 secondi.", v:() => scAns(-1)},
+  {t:"Quattro risposte", d:"Una sola è giusta.", dd:() => `Una sola è giusta. ${G.mode === "solo" ? "Hai" : "Avete"} ${askS()} secondi.`, v:() => scAns(-1)},
   {t:"Chi risponde", dd:() => G.mode === "team" ? "Decidete insieme e toccate la risposta sul telefono della squadra." : G.mode === "split" ? "Ognuno vota dal suo telefono: vale la più votata della squadra." : "Ognuno risponde dal suo telefono.", v:() => scAns(0)},
   {t:"Più è difficile, più vale", d:"Facile 1 punto, media 2, difficile 3.", v:() => `<div style="display:flex;gap:16px">${[1, 2, 3].map(l => `<div style="display:flex;flex-direction:column;align-items:center;gap:6px">${pipHTML(l).replace('class="pips"', 'class="pips" style="filter:invert(1)"')}<b style="font:700 1.6rem var(--display)">${l}</b></div>`).join("")}</div>`},
   {t:"Il jolly", d:"Uno a partita: raddoppia i punti. Si gioca vedendo solo l'argomento.", v:() => `<button class="jolly on" tabindex="-1" style="width:auto;padding:0 22px">Jolly <b>×2</b></button>`},
@@ -1289,6 +1313,8 @@ function render(){
   const jk = Q && Q.jol[myTeam()] ? Q.key : "";
   if(jk && jk !== lastJol && UI.jolTap !== jk) sfx("jolly"); // il jolly giocato da un compagno si sente anche qui
   lastJol = jk; lastPh = ph;
+  const hk = Q && Q.half && scr === "play" && Q.ph === "ask" ? Q.key : "";
+  if(hk && hk !== UI.halfShown){ UI.halfShown = hk; if(Q.half.ti !== myTeam()) setTimeout(() => halfNotice(Q.half), 0); }
   musSync();
   const keep = {};
   app.querySelectorAll("input[id]").forEach(el => keep[el.id] = {v:el.value, f:document.activeElement === el});
@@ -1324,6 +1350,14 @@ function fxEl(cls, html, style, life){
   if(style) for(const k in style) d.style.setProperty(k, style[k]);
   $("#fx").appendChild(d); setTimeout(() => d.remove(), life || 1800); return d;
 }
+function halfNotice(h){
+  const who = G.mode === "split" ? `La squadra ${esc(tName(h.ti))}` : G.mode === "team" ? `La squadra «${esc(tName(h.ti))}»` : esc(tName(h.ti));
+  const tot = askS(), voi = G.mode !== "solo";
+  sfx("bad");
+  const d = fxEl("halfbg", `<div class="halfbx"><small>Tempo dimezzato</small><h2>${who} ha risposto!</h2><div class="hs"><span>${voi ? "Avete" : "Hai"} ancora</span><b>${h.s}</b><span>secondi</span></div></div>`, null, 2700);
+  const t = $(".timer"); if(t){ t.classList.add("cut"); setTimeout(() => t.classList.remove("cut"), 2200); }
+  return d;
+}
 function toast(html){ fxEl("toast", html, null, 2300); }
 function confetti(){
   return; // coriandoli tolti ovunque (11/12, Samu: non gli piacciono)
@@ -1338,7 +1372,8 @@ function showSheet(kind){
     <ul>
       <li>Domande di cultura generale, quattro risposte e una sola giusta. L'host sceglie argomenti (o Mix), livello e quante domande.</li>
       <li><b>A squadre, un telefono per squadra</b>: decidete insieme e toccate la risposta. <b>A squadre, un telefono a testa</b>: ognuno vota, vale la risposta più votata della squadra (a pari voti, quella data per prima). <b>Ognuno per sé</b>: ognuno risponde per sé.</li>
-      <li>Si può cambiare risposta finché il tempo non scade: ${G && G.mode === "solo" ? "20" : "25"} secondi. Quando tutti hanno risposto si chiude subito.</li>
+      <li>Tempo per rispondere: 30, 60 o 90 secondi, lo sceglie l'host. Si può cambiare risposta finché il tempo non scade.</li>
+      <li><b>Chi risponde dimezza</b> (si può spegnere): appena una squadra (o un giocatore) ha risposto, il tempo che resta agli altri si dimezza. Se è spento, chi ha risposto aspetta gli altri. Quando hanno risposto tutti si chiude subito.</li>
       <li>Risposta giusta: <b>1 punto</b> se facile, <b>2</b> se media, <b>3</b> se difficile. Sbagliata o nessuna risposta: 0.</li>
       <li><b>Jolly ×2</b>: uno a partita per squadra (o per giocatore). Si gioca quando compare l'argomento, prima di vedere le risposte.</li>
       <li>Vince chi ha più punti. A pari punti conta chi ha più risposte giuste; se sono pari anche quelle, è pareggio.</li>
@@ -1357,7 +1392,7 @@ function showSheet(kind){
 function newGame(players){
   const cfg = ls.get("ad.qz.cfg", {});
   const cats = Array.isArray(cfg.cats) ? cfg.cats.filter(c => QZ_AMBITI.some(a => a.id === c)) : [];
-  return {phase:"lobby", mode:UI.mode, host:NET.me, players, nt:2, split:[[], []], cats, lvl:LVLS.some(l => l[0] === cfg.lvl) ? cfg.lvl : "x", nq:NQS.includes(cfg.nq) ? cfg.nq : 15, teams:null, Q:null, stats:{}};
+  return {phase:"lobby", mode:UI.mode, host:NET.me, players, nt:2, split:[[], []], cats, lvl:LVLS.some(l => l[0] === cfg.lvl) ? cfg.lvl : "x", nq:NQS.includes(cfg.nq) ? cfg.nq : 15, dur:DURS.includes(cfg.dur) ? cfg.dur : 30, half:cfg.half !== false, teams:null, Q:null, stats:{}};
 }
 document.addEventListener("click", async e => {
   const dt = e.target.closest("[data-scene]"); if(dt && UI.introDone){ goScene(+dt.dataset.scene); return; }
