@@ -1126,6 +1126,11 @@ function fxEl(cls, html, style, life){
   if(style) for(const k in style) d.style.setProperty(k, style[k]);
   $("#fx").appendChild(d); setTimeout(() => d.remove(), life || 1800); return d;
 }
+/* copia il link: prima gli appunti moderni, poi il metodo vecchio (funziona nei browser dentro WhatsApp, Instagram…) */
+function copyLink(u){
+  const old = () => new Promise((ok, ko) => { try{ const t = document.createElement("textarea"); t.value = u; t.setAttribute("readonly", ""); t.style.cssText = "position:fixed;top:0;left:0;opacity:0"; document.body.appendChild(t); t.select(); t.setSelectionRange(0, u.length); const r = document.execCommand("copy"); t.remove(); r ? ok() : ko(); }catch(e){ ko(e); } });
+  return navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(u).catch(old) : old();
+}
 function toast(html){ fxEl("toast", html, null, 2300); }
 function confetti(){
   return; // coriandoli tolti ovunque (11/12, Samu: non gli piacciono)
@@ -1187,7 +1192,7 @@ document.addEventListener("click", async e => {
     case "bot-del": botRemoveAll(); break;
     case "addopen": UI.adding = true; render(); break;
     case "addname": addName(); break;
-    case "copy": try{ await navigator.clipboard.writeText(joinUrl()); toast("Link copiato"); }catch(_){ toast(esc(joinUrl())); } break;
+    case "copy": try{ await copyLink(joinUrl()); toast("Link copiato"); }catch(_){ toast("Copia non riuscita: fate inquadrare il QR"); } break;
     case "share": if(navigator.share) navigator.share({title:"Senza dire", text:"Vieni a giocare a Senza dire", url:joinUrl()}).catch(() => {}); else { try{ await navigator.clipboard.writeText(joinUrl()); toast("Link copiato"); }catch(_){} } break;
     case "scene-next": goScene((UI.scene || 0) + 1); break;
     case "scene-prev": goScene((UI.scene || 0) - 1); break;

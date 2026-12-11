@@ -73,6 +73,7 @@ h2{font-size:1.6rem}
 .btn.ghost{background:var(--night-2);color:var(--paper);box-shadow:0 5px 0 #11152b}
 .btn[disabled]{opacity:.45;cursor:not-allowed}
 .row{display:flex;gap:12px;flex-wrap:wrap}
+#copy-link,#share-link{min-width:0;overflow-wrap:anywhere} /* se il telefono non copia, il link scritto nel tasto va a capo invece di uscire dallo schermo */
 .row>.btn{flex:1 1 140px}
 .stack{display:flex;flex-direction:column;gap:12px}
 
@@ -2006,8 +2007,13 @@ new MutationObserver(list => list.forEach(r => r.addedNodes.forEach(m => {
 /* niente zoom con due dita né doppio tocco: l'app resta ferma come un'app vera */
 ["gesturestart","gesturechange","gestureend"].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), {passive:false}));
 document.addEventListener("touchmove", e => { if(e.touches.length > 1 || (e.scale && e.scale !== 1)) e.preventDefault(); }, {passive:false});
+/* copia il link: prima gli appunti moderni, poi il metodo vecchio (funziona nei browser dentro WhatsApp, Instagram…) */
+function copyLink(u){
+  const old = () => new Promise((ok, ko) => { try{ const t = document.createElement("textarea"); t.value = u; t.setAttribute("readonly", ""); t.style.cssText = "position:fixed;top:0;left:0;opacity:0"; document.body.appendChild(t); t.select(); t.setSelectionRange(0, u.length); const r = document.execCommand("copy"); t.remove(); r ? ok() : ko(); }catch(e){ ko(e); } });
+  return navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(u).catch(old) : old();
+}
 /* versione dell'app: se online ce n'è una più nuova, lo dico e si aggiorna con un tocco */
-const APP_VERSION = "11.12 · 16:53";
+const APP_VERSION = "11.12 · 16:54";
 /* aggiornamento vero: aggiorna il service worker, svuota le cache e riapre la pagina saltando la cache */
 function hardReload(){
   let gone = false;
@@ -3810,8 +3816,8 @@ view.addEventListener("click", e => {
   else if(id === "mp-showqr"){ NET.lobbyStep = 1; render(); window.scrollTo(0, 0); }
   else if(id === "share-link" && navigator.share){ navigator.share({title:"AfterDinner", text:`Vieni a giocare a ${gameName(M.game)} con ${mpPlayer(M.host).name}!`, url:joinUrl()}).catch(() => {}); }
   else if(id === "mp-back"){ $("#home-btn").click(); }
-  else if(id === "share-link" && !navigator.share){ const u = joinUrl(); navigator.clipboard?.writeText(u).then(() => { b.textContent = "Link copiato"; }, () => { b.textContent = u; }); }
-  else if(id === "copy-link"){ const u = joinUrl(); navigator.clipboard?.writeText(u).then(() => { b.textContent = "Link copiato"; }, () => { b.textContent = u; }); }
+  else if(id === "share-link" && !navigator.share){ const u = joinUrl(); copyLink(u).then(() => { b.textContent = "Link copiato"; }, () => { b.textContent = u; }); }
+  else if(id === "copy-link"){ const u = joinUrl(); copyLink(u).then(() => { b.textContent = "Link copiato"; }, () => { b.textContent = u; }); }
   else if(d.ink){ BOARD.ink = d.ink; BOARD.eraser = false; $("#b-eraser").setAttribute("aria-pressed", false); view.querySelectorAll(".ink").forEach(x => x.setAttribute("aria-pressed", x === b)); }
   else if(id === "b-eraser"){ BOARD.eraser = !BOARD.eraser; b.setAttribute("aria-pressed", BOARD.eraser); view.querySelectorAll(".ink").forEach(x => x.setAttribute("aria-pressed", !BOARD.eraser && x.dataset.ink === BOARD.ink)); }
   else if(id === "b-size"){ BOARD.size = BOARD.size > 6 ? 5 : 11; b.querySelector(".sz").classList.toggle("thick", BOARD.size > 6); }

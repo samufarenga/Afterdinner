@@ -1277,6 +1277,11 @@ function fxEl(cls, html, style, life){
   $("#fx").appendChild(d);
   setTimeout(() => d.remove(), life || 1800); return d;
 }
+/* copia il link: prima gli appunti moderni, poi il metodo vecchio (funziona nei browser dentro WhatsApp, Instagram…) */
+function copyLink(u){
+  const old = () => new Promise((ok, ko) => { try{ const t = document.createElement("textarea"); t.value = u; t.setAttribute("readonly", ""); t.style.cssText = "position:fixed;top:0;left:0;opacity:0"; document.body.appendChild(t); t.select(); t.setSelectionRange(0, u.length); const r = document.execCommand("copy"); t.remove(); r ? ok() : ko(); }catch(e){ ko(e); } });
+  return navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(u).catch(old) : old();
+}
 function toast(html){ fxEl("toast", html, null, 2300); }
 function okFlash(){ fxEl("okflash", I.check, null, 800); }
 
@@ -1528,7 +1533,7 @@ document.addEventListener("click", async e => {
     case "bot-add": botAdd(); break;
     case "bot-del": botRemoveAll(); break;
     case "lobby-go": if(G.players.filter(online).length >= MIN_P){ UI.sel = null; startIntro(); } break;
-    case "copy": try{ await navigator.clipboard.writeText(joinUrl()); toast("Link copiato"); }catch(_){ toast(esc(joinUrl())); } break;
+    case "copy": try{ await copyLink(joinUrl()); toast("Link copiato"); }catch(_){ toast("Copia non riuscita: fate inquadrare il QR"); } break;
     case "share": if(navigator.share) navigator.share({title:"Bomba", text:"Vieni a giocare a Bomba", url:joinUrl()}).catch(() => {}); else { try{ await navigator.clipboard.writeText(joinUrl()); toast("Link copiato"); }catch(_){} } break;
     case "reload": {
       const s = ls.get(SAVE_KEY, null); if(!s){ newRoom(); break; }
