@@ -1030,7 +1030,7 @@ const CATALOG = [
   {id:"chidinoi", name:"Chi di noi?", icon:"people", color:"#ff6fcf", players:"4-12", mins:"15", phones:"both", desc:"Voto segreto su chi del gruppo farebbe cosa."},
   {id:"stima", name:"Stima", icon:"target", color:"#22c4ff", players:"3-10", mins:"10-20", phones:"all", desc:"Una domanda, un numero a testa: più ti avvicini, più punti. Una volta a partita puoi raddoppiare."},
   {id:"porcellino", name:"Porcellino", icon:"pig", color:"#e8233f", adult:true, ready:true, players:"2-12", mins:"15-30", phones:"one", desc:""},
-  {id:"quiz", name:"Quiz", icon:"trophy", color:"#ffa41b", ready:true, beta:true, players:"2-12", mins:"10-20", phones:"all", desc:"Cultura generale a squadre o ognuno per sé: scegli argomenti e livello. Quattro risposte, una giusta."}
+  {id:"quiz", name:"Quizzami", icon:"trophy", color:"#ffa41b", ready:true, beta:true, players:"2-12", mins:"10-20", phones:"all", desc:"Cultura generale a squadre o ognuno per sé: scegli argomenti e livello. Quattro risposte, una giusta."}
 ];
 CATALOG.sort((a, b) => (b.ready ? 1 : 0) - (a.ready ? 1 : 0)); // prima i giochi pronti, poi quelli in arrivo (stesso ordine all'interno)
 const WHEEL_ON = false; // vista a ruota messa da parte: true per riattivarla
@@ -1799,7 +1799,7 @@ const RULES = {
       <li>Si conta in proporzione: dire il doppio o la metà è sbagliare allo stesso modo.</li>
     </ol>
     <h3>Fine</h3><ul><li>Dopo l'ultima domanda vince chi ha più punti.</li></ul>`,
-  quiz: () => `<h2>Quiz: le regole</h2>
+  quiz: () => `<h2>Quizzami: le regole</h2>
     <p class="hint" style="margin:0">A squadre con un telefono per squadra (da 2 telefoni), a squadre con un telefono a testa (da 4 a 12), oppure ognuno per sé (da 2 a 12).</p>
     <h3>La domanda</h3><ol>
       <li>Cultura generale: l'host sceglie gli argomenti (o Mix), il livello (facili, medie, difficili o misto, che sale piano piano) e quante domande: 10, 15 o 20.</li>
@@ -1998,7 +1998,7 @@ new MutationObserver(list => list.forEach(r => r.addedNodes.forEach(m => {
 ["gesturestart","gesturechange","gestureend"].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), {passive:false}));
 document.addEventListener("touchmove", e => { if(e.touches.length > 1 || (e.scale && e.scale !== 1)) e.preventDefault(); }, {passive:false});
 /* versione dell'app: se online ce n'è una più nuova, lo dico e si aggiorna con un tocco */
-const APP_VERSION = "11.12 · 15:44";
+const APP_VERSION = "11.12 · 15:45";
 /* aggiornamento vero: aggiorna il service worker, svuota le cache e riapre la pagina saltando la cache */
 function hardReload(){
   let gone = false;

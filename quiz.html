@@ -8,13 +8,13 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="robots" content="noindex">
-<title>Quiz · AfterDinner</title>
+<title>Quizzami · AfterDinner</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
 <!-- anteprima del link (WhatsApp, Telegram...): logo con i puntini SOPRA la scritta -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="AfterDinner">
-<meta property="og:title" content="Quiz · AfterDinner">
+<meta property="og:title" content="Quizzami · AfterDinner">
 <meta property="og:description" content="Giochi per la serata con gli amici">
 <meta property="og:image" content="https://samufarenga.github.io/Afterdinner/og.jpg">
 <meta property="og:image:width" content="1200">
@@ -808,7 +808,7 @@ function screenName(){
 function topbar(){
   const mid = G && G.phase === "play" && G.Q ? `<div class="round"><b>${G.Q.i + 1}/${G.nq}</b><small>${isFinal(G.Q.i) ? "finale" : "domanda"}</small></div>` : `<div></div>`;
   const host = amHost() && G && G.phase === "play";
-  return `<header class="top"><div class="brand">Quiz</div>${mid}
+  return `<header class="top"><div class="brand">Quizzami</div>${mid}
     <div class="tools"><button class="ib" data-a="snd" aria-label="${sndOn() ? "Spegni musica ed effetti" : "Accendi musica ed effetti"}">${sndOn() ? SPK_ON : SPK_OFF}</button><button class="ib" data-a="rules" aria-label="Regole">i</button>${host ? `<button class="ib" data-a="menu" aria-label="Menu dell'host">${I.more}</button>` : ""}</div></header>`;
 }
 const modeLbl = () => G.mode === "team" ? "A squadre · un telefono per squadra" : G.mode === "split" ? "A squadre · un telefono a testa" : "Ognuno per sé";
@@ -833,12 +833,12 @@ const VIEWS = {
     <div class="row eq"><button class="btn ghost" data-a="exit">Esci</button><button class="btn" data-a="open">Riprova</button></div></div>`,
   resume: () => { const s = ls.get(SAVE_KEY, null), g = s && s.G;
     return `<div class="screen center"><div class="grow"></div><div class="in">${LOGO}</div>
-    <h2 class="in big" style="--d:1">C'è un quiz in corso</h2>
+    <h2 class="in big" style="--d:1">C'è una partita in corso</h2>
     <p class="lead in" style="--d:2">${g ? `${g.players.length} giocatori${g.phase === "play" && g.Q ? `, domanda ${g.Q.i + 1} di ${g.nq}` : ""}.` : ""}</p>
     <div class="grow"></div>
     <div class="row eq in" style="--d:3"><button class="btn ghost" data-a="newgame">Nuovo</button><button class="btn" data-a="resume">Riprendi</button></div></div>`; },
   setup: () => `<div class="screen">
-    <div class="in" style="text-align:center;margin-top:6px">${LOGO}<span class="eyebrow" style="display:block;margin-top:14px">Quiz</span><h1 class="big" style="margin-top:4px">Come giochiamo?</h1></div>
+    <div class="in" style="text-align:center;margin-top:6px">${LOGO}<span class="eyebrow" style="display:block;margin-top:14px">Quizzami</span><h1 class="big" style="margin-top:4px">Come giochiamo?</h1></div>
     <div class="in modes" style="--d:1">
       ${[["team", I.phones], ["split", I.people], ["solo", I.me]].map(([k, ic]) => `<button class="mode ${UI.mode === k ? "on" : ""}" data-a="mode" data-v="${k}"><span class="mi">${ic}</span><span><b>${MODES[k].t}</b><small>${MODES[k].s}</small></span></button>`).join("")}
     </div>
@@ -862,7 +862,7 @@ const VIEWS = {
     return `<div class="screen center">
     <div class="in" style="margin-top:8px">${LOGO}</div>
     <div class="grow"></div>
-    <div class="in" style="--d:1"><span class="eyebrow">Stai entrando in un fantastico mondo…</span><h1 class="big" style="margin-top:8px">Quiz</h1></div>
+    <div class="in" style="--d:1"><span class="eyebrow">Stai entrando in un fantastico mondo…</span><h1 class="big" style="margin-top:8px">Quizzami</h1></div>
     <p class="lead in" style="--d:2">${team ? "Il telefono della tua squadra." : "Quattro risposte, una giusta."}</p>
     <input class="field in" style="--d:3;text-align:center" id="jname" value="${team ? "" : esc(rawName())}" maxlength="14" placeholder="${team ? "Il nome della vostra squadra" : "Come ti chiami?"}" autocomplete="off" enterkeyhint="go">
     <div class="grow"></div>
@@ -987,7 +987,7 @@ const scD = sc => sc.dd ? sc.dd() : sc.d;
 function introView(){
   const k = Math.min(UI.scene || 0, SCENES.length - 1), sc = SCENES[k];
   return `<div class="screen">${topbar()}
-    <div class="howto"><span class="eyebrow">Quiz</span><h1>Come si gioca</h1></div>
+    <div class="howto"><span class="eyebrow">Quizzami</span><h1>Come si gioca</h1></div>
     <div class="scene" data-a="scene-tap" id="scene"><div class="sc-vis" id="scvis">${sc.v()}</div><h2 id="sct">${sc.t}</h2><p class="lead" id="scd">${scD(sc)}</p></div>
     <div id="scnav">${navHTML()}</div>
     <div id="readybox">${readyBox()}</div></div>`;
@@ -1090,7 +1090,7 @@ function showSheet(kind){
   document.querySelector(".sheetbg")?.remove();
   const bg = document.createElement("div"); bg.className = "sheetbg";
   let h = "";
-  if(kind === "rules") h = `<h2>Quiz: le regole</h2>
+  if(kind === "rules") h = `<h2>Quizzami: le regole</h2>
     <ul>
       <li>Domande di cultura generale, quattro risposte e una sola giusta. L'host sceglie argomenti (o Mix), livello e quante domande.</li>
       <li><b>A squadre, un telefono per squadra</b>: decidete insieme e toccate la risposta. <b>A squadre, un telefono a testa</b>: ognuno vota, vale la risposta più votata della squadra (a pari voti, quella data per prima). <b>Ognuno per sé</b>: ognuno risponde per sé.</li>
@@ -1131,7 +1131,7 @@ document.addEventListener("click", async e => {
     case "bot-add": botAdd(); break;
     case "bot-del": botRemoveAll(); break;
     case "copy": try{ await navigator.clipboard.writeText(joinUrl()); toast("Link copiato"); }catch(_){ toast(esc(joinUrl())); } break;
-    case "share": if(navigator.share) navigator.share({title:"Quiz", text:"Vieni a giocare al Quiz", url:joinUrl()}).catch(() => {}); else { try{ await navigator.clipboard.writeText(joinUrl()); toast("Link copiato"); }catch(_){} } break;
+    case "share": if(navigator.share) navigator.share({title:"Quizzami", text:"Vieni a giocare a Quizzami", url:joinUrl()}).catch(() => {}); else { try{ await navigator.clipboard.writeText(joinUrl()); toast("Link copiato"); }catch(_){} } break;
     case "scene-next": goScene((UI.scene || 0) + 1); break;
     case "scene-prev": goScene((UI.scene || 0) - 1); break;
     case "scene-tap": if(Date.now() - (UI.swiped || 0) > 300) goScene((UI.scene || 0) + 1); break;
