@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#EFE8E1">
+<meta name="theme-color" content="#EADFD3">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -26,8 +26,8 @@
 <style>
 /* Senza dire ha una grafica sua: seria, toni nude e tortora, Cormorant Garamond + Jost */
 :root{
-  --bg:#EFE8E1; --card:#F8F4EF; --card2:#FBF8F4; --soft:#E4DBD2; --line:#DCD1C6; --line2:#CFC3B8;
-  --ink:#3B332D; --ink2:#4E443C; --muted:#6B5F56; --red:#A4543F; --ok:#4F6A45;
+  --bg:#EADFD3; --card:#FBF7F2; --card2:#FFFCF8; --soft:#DCCDBE; --line:#CDBBA9; --line2:#A8927E;
+  --ink:#221A15; --ink2:#2E241E; --muted:#54473D; --red:#C8402A; --ok:#277A4C; --yel:#F4B728;
   --sab:#B8916A; --sabt:#86613F; --ard:#5F6B73; --ardt:#4F5A62;
   --display:"Cormorant Garamond",Georgia,serif; --body:"Jost",system-ui,sans-serif; --g:18px;
 }
@@ -248,6 +248,79 @@ h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;line-height:1.05;te
 .dots5 i{width:8px;height:8px;border-radius:99px;background:var(--line2);transition:all .3s;cursor:pointer}
 .dots5 i.done{background:var(--muted)}
 .dots5 i.on{width:22px;background:var(--ink)}
+
+/* ===== più contrasto e più gioco (11/12): base nude e tortora, accenti vivi ===== */
+body{background:radial-gradient(120% 70% at 50% -10%,#F6EEE5,var(--bg) 60%) fixed}
+.btn{box-shadow:0 6px 0 -1px rgba(34,26,21,.22);font-weight:600}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 -1px rgba(34,26,21,.22)}
+.btn.ghost{border:2px solid var(--ink);box-shadow:none;font-weight:600}
+.btn.ok{background:var(--ok);box-shadow:0 6px 0 -1px #1D5E3A}
+.btn.red{background:var(--red);box-shadow:0 6px 0 -1px #8E2A18}
+.eyebrow{color:var(--ink);font-weight:600}
+.hint{color:var(--muted)}
+.field{border:2px solid var(--line2);background:var(--card2)}
+.qr{box-shadow:0 0 0 2px var(--ink),0 0 0 8px var(--yel),0 18px 40px rgba(34,26,21,.25)}
+.code{color:var(--ink)}
+.opt{font-weight:600;color:var(--ink)}
+.opt.on{background:var(--ink);color:#FFF8EE;box-shadow:0 3px 0 -1px rgba(0,0,0,.25)}
+.seg{background:var(--soft)}
+.mode{border:2px solid var(--line)}
+.mode.on{background:var(--ink);border-color:var(--ink);color:#FFF8EE;box-shadow:0 6px 0 -1px rgba(34,26,21,.25)}
+.mode.on small{color:#E9DCCB}
+.mode.on .mi{background:var(--yel);color:var(--ink)}
+.wt{border:1.5px solid var(--line2);background:var(--card2);font-weight:500}
+.wt.ok{background:var(--ink);color:#FFF8EE;border-color:var(--ink)}
+.teamcol{border:2px solid var(--c,var(--line));background:var(--card2)}
+.teamcol .bar{height:7px;width:40px}
+.teamcol b{color:var(--c)}
+.tm{border:2px solid var(--line)}
+.tm.on{background:var(--c);border-color:var(--c);color:#fff;box-shadow:0 5px 14px -6px var(--c)}
+.tm.on i{background:#fff}
+.timer .tb{height:12px;border-radius:6px;background:var(--soft)}
+.timer .tb i{background:var(--tc)}
+.timer .tb i.hot{background:var(--red);animation:hotb .5s ease-in-out infinite alternate}
+@keyframes hotb{to{filter:brightness(1.25)}}
+.timer .tn{font-size:2rem}
+.card{border:2px solid var(--ink);box-shadow:0 8px 0 -2px var(--ink),0 18px 30px -12px rgba(34,26,21,.35);border-radius:24px}
+.card .slot{background:var(--c,var(--ink));border-bottom:2px solid var(--ink);color:#fff}
+.card .slot small{color:rgba(255,255,255,.85)}
+.card .word{color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.18)}
+.card .ban small{color:var(--red);font-weight:600}
+.card .ban span{color:var(--ink);font-weight:500;padding:2px 14px;border-radius:99px;background:#F7E3DC;text-decoration:line-through;text-decoration-color:rgba(200,64,42,.55);text-decoration-thickness:2px}
+#app[data-deal="1"] .card{animation:dealb .55s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes dealb{0%{transform:translateY(-14px) rotate(-3deg) scale(.92);opacity:0}100%{transform:none;opacity:1}}
+.blind{border:2px dashed var(--line2);background:var(--card)}
+.blind b{color:var(--ok)}
+.vig{background:var(--yel);border:2px solid var(--ink);box-shadow:0 5px 0 -1px var(--ink);animation:vigw 4s ease-in-out infinite}
+.vig:active{transform:translateY(3px);box-shadow:0 2px 0 -1px var(--ink)}
+@keyframes vigw{0%,88%,100%{transform:rotate(0)}92%{transform:rotate(-10deg)}96%{transform:rotate(8deg)}}
+.viglbl{color:var(--ink);font-weight:600}
+.stop .vbadge{background:var(--yel);color:var(--ink);border:2px solid var(--ink);animation:vigw 1.2s ease-in-out infinite}
+.ring{border:8px solid var(--c,var(--ink));background:var(--card2);box-shadow:0 8px 0 -2px rgba(34,26,21,.18)}
+.ring b{color:var(--ink)}
+.lola{width:auto;height:auto;background:none;display:flex;gap:7px;justify-content:center}
+.lola i{width:12px;height:12px;border-radius:50%;background:#ffa41b;animation:wdot 1.4s ease-in-out infinite}
+.lola i:nth-child(2){width:20px;height:20px;background:#ff3d72;animation-delay:.15s}
+.lola i:nth-child(3){background:#14d494;animation-delay:.3s}
+.lg{border:2px solid var(--c,var(--line));background:var(--card2)}
+.lg em{color:var(--c);font-weight:700}
+.vs .side{border:2px solid var(--line);background:var(--card2)}
+.vs .side.win{background:var(--c);border-color:var(--c);color:#fff}
+.vs .side.win small{color:rgba(255,255,255,.9)}
+.vs .side.win i{background:#fff}
+.stats div{border:2px solid var(--line);background:var(--card2)}
+.stats span{color:var(--muted)}
+.scene{border:2px solid var(--line);background:var(--card2)}
+.sc-card{border:2px solid var(--ink)}
+.sc-card .s{background:#C8661A;color:#fff}
+.ib{border:2px solid var(--ink)}
+.dots5 i.on{background:var(--yel);box-shadow:0 0 0 2px var(--ink)}
+.pop{position:fixed;font:700 2.4rem var(--display);color:var(--ok);pointer-events:none;animation:popup .9s ease-out forwards;z-index:60;text-shadow:0 2px 0 #fff}
+.pop.neg{color:var(--red)}
+@keyframes popup{0%{opacity:0;transform:translate(-50%,10px) scale(.6)}25%{opacity:1;transform:translate(-50%,-10px) scale(1.15)}100%{opacity:0;transform:translate(-50%,-70px) scale(1)}}
+/* i numeri in Jost: le cifre di Cormorant si leggono male (l'1 sembra una I) */
+.tm b,.timer .tn,.ring b,.pop,.vs .side b,.blind b,.round b,.stepper b,.code{font-family:var(--body)!important;font-weight:600!important}
+.ring b{font-size:clamp(2.8rem,8dvh,3.8rem)!important}.vs .side b{font-size:3rem!important}.blind b{font-size:3.6rem!important}.timer .tn{font-size:1.6rem!important}.round b{font-size:1.1rem!important}.code{letter-spacing:.2em}
 @media (max-height:720px){.screen{gap:10px}.big{font-size:1.9rem}.card .slot{padding:12px}.scene{min-height:230px}.ctrl .btn{min-height:54px}.vig{width:58px;height:58px}.ctrl{grid-template-columns:1fr 58px 1fr}}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.01ms!important}}
 </style>
@@ -278,10 +351,10 @@ const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const app = $("#app");
 
 /* ---------- regole ---------- */
-const TEAMS = [{n:"Sabbia", c:"#B8916A", t:"#86613F"}, {n:"Ardesia", c:"#5F6B73", t:"#4F5A62"}];
+const TEAMS = [{n:"Sabbia", c:"#C8661A", t:"#8E4508"}, {n:"Ardesia", c:"#2F6C8F", t:"#235671"}];
 const DURS = [45, 60, 90], ROUNDS = [3, 5, 8], LVLS = [["f","Facili"],["m","Medie"],["t","Toste"]];
 const PASSES = 3, TB_DUR = 30, MIN_PLAYERS = 4, MAX_PLAYERS = 12;
-const RES = {ok:{t:"Indovinata", p:1, c:"#4F6A45"}, pass:{t:"Passata", p:0, c:"#6B5F56"}, foul:{t:"Fallo", p:-1, c:"#A4543F"}};
+const RES = {ok:{t:"Indovinata", p:1, c:"#22764A"}, pass:{t:"Passata", p:0, c:"#54473D"}, foul:{t:"Fallo", p:-1, c:"#B8361F"}};
 
 /* ---------- icone ---------- */
 const sv = body => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
@@ -790,11 +863,10 @@ const VIEWS = {
     <div class="in" style="text-align:center;margin-top:6px">${LOGO}<span class="eyebrow" style="display:block;margin-top:14px">Senza dire</span><h1 class="big" style="margin-top:4px">Come giochiamo?</h1></div>
     <div class="grow"></div>
     <div class="in" style="--d:1;display:flex;flex-direction:column;gap:10px">
-      <button class="mode ${duo ? "on" : ""}" data-a="mode" data-v="duo"><span class="mi">${I.phones}</span><span><b>Due telefoni</b><small>Uno per squadra, ve lo passate in squadra. Basta il nome delle squadre.</small></span></button>
-      <button class="mode ${duo ? "" : "on"}" data-a="mode" data-v="all"><span class="mi">${I.phone}</span><span><b>Un telefono a testa</b><small>Ognuno entra col suo nome, le squadre le fa l'app.</small></span></button>
+      <button class="mode ${duo ? "on" : ""}" data-a="mode" data-v="duo"><span class="mi">${I.phones}</span><span><b>Due telefoni</b><small>Uno per squadra</small></span></button>
+      <button class="mode ${duo ? "" : "on"}" data-a="mode" data-v="all"><span class="mi">${I.phone}</span><span><b>Un telefono a testa</b><small>Da 4 a 12</small></span></button>
     </div>
     ${duo ? "" : `<div class="in setrow" style="--d:2"><span class="lbl">Telefoni</span><div class="stepper"><button class="ib" data-a="nminus" aria-label="Meno" ${UI.n <= MIN_PLAYERS ? "disabled" : ""}>−</button><b>${UI.n}</b><button class="ib" data-a="nplus" aria-label="Più" ${UI.n >= MAX_PLAYERS ? "disabled" : ""}>+</button></div></div>`}
-    <p class="hint in" style="--d:3">${duo ? "Il QR aspetta il telefono dell'altra squadra." : `Il QR aspetta ${UI.n} telefoni, da 4 a 12.`}</p>
     <div class="grow"></div>
     <div class="row"><button class="btn ghost" data-a="exit">Esci</button><button class="btn" data-a="open">Apri la stanza ${I.arrow}</button></div>
   </div>`; },
@@ -808,14 +880,14 @@ const VIEWS = {
     <div class="in" style="--d:4;display:flex;flex-direction:column;gap:8px">${phoneChips()}
       <p class="hint">Prove: <button class="link" data-a="bot-add" ${ok ? "disabled" : ""}>+ Bot</button>${G.players.some(p => isBot(p.dev)) ? ` · <button class="link" data-a="bot-del">Togli i bot</button>` : ""}</p></div>
     <div class="grow"></div>
-    <p class="hint">${ok ? (duo ? "Ci sono tutte e due le squadre!" : "Ci siete tutti!") : duo ? "Aspettiamo il telefono dell'altra squadra." : `Aspettiamo ${G.n - have === 1 ? "ancora 1 telefono" : `ancora ${G.n - have} telefoni`}.`}</p>
+    <p class="hint">${ok ? "Ci siete tutti!" : `${have} di ${G.n} telefoni${WD}`}</p>
     <div class="row"><button class="btn ghost" data-a="lobby-back">Indietro</button><button class="btn" data-a="to-teams" ${ok ? "" : "disabled"}>${duo ? "Avanti" : "Le squadre"} ${I.arrow}</button></div>
   </div>`; },
   join: () => `<div class="screen center">
     <div class="in" style="margin-top:8px">${LOGO}</div>
     <div class="grow"></div>
     <div class="in" style="--d:1"><span class="eyebrow">Stai entrando in un fantastico mondo…</span><h1 class="big" style="margin-top:8px">Senza dire</h1></div>
-    <p class="lead in" style="--d:2">${ROOM_DUO ? "Questo è il telefono della tua squadra: dategli un nome." : "Fai indovinare la parola alla tua squadra senza dire le cinque vietate."}</p>
+    <p class="lead in" style="--d:2">${ROOM_DUO ? "Il telefono della tua squadra." : "Fai indovinare, senza dire."}</p>
     <input class="field in" style="--d:3;text-align:center" id="jname" value="${ROOM_DUO ? "" : esc(rawName())}" maxlength="14" placeholder="${ROOM_DUO ? "Il nome della vostra squadra" : "Come ti chiami?"}" autocomplete="off" enterkeyhint="go">
     <div class="grow"></div>
     <button class="btn in" style="--d:4" data-a="join">Entro ${I.arrow}</button>
@@ -839,12 +911,12 @@ const VIEWS = {
     ${topbar()}
     <div class="in" style="text-align:center"><span class="eyebrow">${DUO() ? "Due telefoni · uno per squadra" : `${G.players.length} giocatori · ${devs().length} telefoni`}</span><h1 class="big" style="margin-top:4px">Le squadre</h1></div>
     <div class="in" style="--d:1">${teamsHTML(h && !DUO())}</div>
-    <p class="hint in" style="--d:2">${DUO() ? "Ogni squadra gioca col suo telefono: chi parla lo tiene in mano." : h ? "Tocca un nome per cambiarlo di squadra." : "Le squadre le fa l'host."}</p>
+    ${h && !DUO() ? `<p class="hint in" style="--d:2">Tocca un nome per cambiare squadra.</p>` : ""}
     <div class="in" style="--d:3;display:flex;flex-direction:column;gap:8px">
       <div class="setrow"><span class="lbl">Turno</span>${seg("dur", DURS.map(d => [d, d + " s"]))}</div>
       <div class="setrow"><span class="lbl">Giri</span>${seg("rounds", ROUNDS.map(r => [r, String(r)]))}</div>
       <div class="setrow"><span class="lbl">Parole</span>${seg("lvl", LVLS)}</div></div>
-    <p class="hint in" style="--d:4">Durata stimata: circa ${estMin()} minuti${ok ? "" : ". Servono almeno 2 giocatori per squadra."}</p>
+    <p class="hint in" style="--d:4">Circa ${estMin()} minuti${ok ? "" : " · servono 2 giocatori per squadra"}</p>
     <div class="grow"></div>
     ${h ? `<div class="row">${DUO() ? `<button class="btn ghost" data-a="to-lobby">Indietro</button>` : `<button class="btn ghost" data-a="shuffle">Mescola</button>`}<button class="btn" data-a="start" ${ok ? "" : "disabled"}>Si comincia ${I.arrow}</button></div>${DUO() ? "" : `<button class="link" data-a="to-lobby" style="align-self:center">Torna al QR</button>`}`
       : `<p class="hint">Aspettiamo che ${nm(G.host)} dia il via${WD}</p>`}
@@ -863,7 +935,7 @@ function role(){
 const leftMs = () => { const T = G.turn; if(T.ph !== "go") return T.left; return Math.max(0, amHost() ? T.endAt - Date.now() : UI.endLocal - Date.now()); };
 function timerHTML(){
   const T = G.turn, s = Math.ceil(leftMs() / 1000), pct = leftMs() / (turnDur() * 1000) * 100, pts = T.log.reduce((a, l) => a + RES[l.r].p, 0);
-  return `<div class="timer" style="--tc:${TEAMS[T.team].t}"><span class="tt">${esc(tName(T.team))} · ${pts > 0 ? "+" : ""}${pts}</span><div class="tb"><i id="tbar" class="${s <= 10 ? "hot" : ""}" style="width:${pct}%"></i></div><span class="tn" id="tleft">${s}</span></div>`;
+  return `<div class="timer" style="--tc:${TEAMS[T.team].t}"><div class="tb"><i id="tbar" class="${s <= 10 ? "hot" : ""}" style="width:${pct}%"></i></div><span class="tn" id="tleft">${s}</span></div>`;
 }
 function playBody(){
   const T = G.turn, r = role(), sp = P(T.speaker), spName = sp ? esc(sp.name) : "?", team = TEAMS[T.team], other = TEAMS[1 - T.team];
@@ -873,45 +945,45 @@ function playBody(){
     const shared = sp && devPlayers(sp.dev).length > 1, spOff = sp && !devOn(sp.dev);
     return `<div class="in" style="--d:1;text-align:center"><span class="eyebrow" style="color:${team.t}">${esc(tName(T.team))}${G.tb && G.i >= G.rounds * 2 ? " · spareggio" : ""}</span><h1 class="big" style="margin-top:4px">${DUO() ? `Tocca a ${spName}` : `Tocca a ${spName}`}</h1></div>
       <div class="grow"></div>
-      <div class="ring in" style="--d:2"><b>${turnDur()}</b><small>secondi</small></div>
+      <div class="ring in" style="--d:2;--c:${team.c}"><b>${turnDur()}</b><small>secondi</small></div>
       <div class="grow"></div>
-      <div class="who in" style="--d:3">${DUO() ? `<span>Chi parla prende il telefono e descrive.</span><span>Gli altri di ${spName} indovinano.</span>` : `<span><b>${spName}</b> descrive la parola.</span><span>Indovinano ${mateTxt}.</span>`}<span>${esc(tName(1 - T.team))} guarda la carta: chi vede un fallo tocca il vigile.</span></div>
-      <div class="lola" aria-hidden="true"></div>
-      ${r === "speaker" ? `<button class="btn in" style="--d:4" data-a="go">${DUO() ? "Chi parla ha il telefono: via!" : "Sono pronto, via!"}</button>`
-        : `<p class="hint">Parte quando ${DUO() ? `${spName} è pronta` : `${spName} è pronto`}${WD}</p>${amHost() && (spOff || isBot(sp && sp.dev)) ? "" : ""}${amHost() && spOff ? `<button class="btn ghost" data-a="go">Parti lo stesso</button>` : ""}`}`;
+      ${helpOnce("pass") ? `<div class="who in" style="--d:3">${DUO() ? `<span>Chi parla prende il telefono e descrive.</span><span>Gli altri di ${spName} indovinano.</span>` : `<span><b>${spName}</b> descrive la parola.</span><span>Indovinano ${mateTxt}.</span>`}<span>${esc(tName(1 - T.team))} guarda la carta: chi vede un fallo tocca il vigile.</span></div>` : ""}
+      <div class="lola" aria-hidden="true"><i></i><i></i><i></i></div>
+      ${r === "speaker" ? `<button class="btn in" style="--d:4" data-a="go">Via!</button>`
+        : `<p class="hint">${WD}</p>${amHost() && (spOff || isBot(sp && sp.dev)) ? "" : ""}${amHost() && spOff ? `<button class="btn ghost" data-a="go">Parti lo stesso</button>` : ""}`}`;
   }
   if(T.ph === "recap") return recapBody();
   const stop = T.ph === "stop";
   let mid;
   if(stop){
     mid = `<div class="stop"><div class="vbadge">${VIG}</div>
-      <div><span class="eyebrow">Gioco fermo · ${Math.ceil(T.left / 1000)} s rimasti</span><h2 style="font-size:2.1rem;margin-top:4px">Il vigile ha fischiato</h2><p class="hint" style="margin-top:2px">Ha fermato ${esc(T.stopBy)}${T.card && T.card.w ? ` sulla carta ${esc(T.card.w)}` : ""}.</p></div>
-      ${amHost() ? `<div class="grow"></div><div class="hcmd"><button class="btn red" data-a="h-foul">Fallo: −1 e carta nuova</button><button class="btn" data-a="h-resume">Tutto regolare, si riprende</button>
-        <div class="g2"><button class="btn ghost" data-a="h-ok">Era indovinata</button><button class="btn ghost" data-a="h-skip">Cambia carta</button><button class="btn ghost" data-a="h-undo" ${T.log.length ? "" : "disabled"}>Annulla ultimo</button><button class="btn ghost" data-a="h-restart">Rifai il turno</button></div>
+      <div><span class="eyebrow">Fermo · ${Math.ceil(T.left / 1000)} s</span><h2 style="font-size:2.1rem;margin-top:4px">Il vigile ha fischiato</h2><p class="hint" style="margin-top:2px">${esc(T.stopBy)}${T.card && T.card.w ? ` · ${esc(T.card.w)}` : ""}</p></div>
+      ${amHost() ? `<div class="grow"></div><div class="hcmd"><button class="btn red" data-a="h-foul">Fallo −1</button><button class="btn" data-a="h-resume">Regolare, si riprende</button>
+        <div class="g2"><button class="btn ghost" data-a="h-ok">Indovinata +1</button><button class="btn ghost" data-a="h-skip">Cambia carta</button><button class="btn ghost" data-a="h-undo" ${T.log.length ? "" : "disabled"}>Annulla ultimo</button><button class="btn ghost" data-a="h-restart">Rifai il turno</button></div>
         <button class="link" data-a="h-end" style="align-self:center">Chiudi il turno</button></div>`
-      : `<div class="grow"></div>${trio("titubante", 150)}<p style="margin:0">Parlatene a voce: decide ${nm(G.host)}.</p><div class="grow"></div>`}</div>`;
+      : `<div class="grow"></div>${trio("titubante", 150)}<p style="margin:0">Decide ${nm(G.host)}</p><div class="grow"></div>`}</div>`;
   } else if(r === "mate"){
     const ok = T.log.filter(l => l.r === "ok").length;
-    mid = `<div class="blind"><h2>Ascolta ${spName}<br>e indovina</h2><p class="hint">La carta la vede solo chi parla.</p><b>${ok}</b><span class="eyebrow">indovinate</span></div>`;
+    mid = `<div class="blind"><h2>Indovina!</h2><b>${ok}</b></div>`;
   } else {
-    mid = `<div class="card" id="card"><div class="slot"><small>${r === "speaker" ? "Fai indovinare" : `${spName} fa indovinare`}</small><span class="word">${esc(T.card.w)}</span></div>
-      <div class="ban"><small>Senza dire</small>${T.card.b.map(b => `<span>${esc(b)}</span>`).join("")}</div></div>`;
+    mid = `<div class="card" id="card" style="--c:${team.c}"><div class="slot"><span class="word">${esc(T.card.w)}</span></div>
+      <div class="ban">${T.card.b.map(b => `<span>${esc(b)}</span>`).join("")}</div></div>`;
   }
   let hint = "";
-  if(!stop && r === "speaker" && helpOnce("speaker")) hint = "Tocca «Indovinata» quando la squadra dice la parola.";
-  else if(!stop && helpOnce("vigile")) hint = "Qualcosa non va? Chiunque tocca il vigile e il tempo si ferma.";
+  if(!stop && r === "speaker" && helpOnce("speaker")) hint = "Indovinata quando la dicono";
+  else if(!stop && helpOnce("vigile")) hint = "Il vigile ferma il tempo";
   const ctrl = stop ? "" : `${hint ? `<p class="hint">${hint}</p>` : ""}<div class="ctrl">
       ${r === "speaker" ? `<button class="btn ghost" data-a="pass" ${T.passes > 0 ? "" : "disabled"}>Passo · ${T.passes}</button>` : "<span></span>"}
       <button class="vig" data-a="blow" aria-label="Vigile: ferma il gioco">${VIG}</button>
-      ${r === "speaker" ? `<button class="btn" data-a="ok">Indovinata</button>` : "<span></span>"}</div><div class="viglbl">Vigile</div>`;
+      ${r === "speaker" ? `<button class="btn ok" data-a="ok">Indovinata</button>` : "<span></span>"}</div><div class="viglbl">Vigile</div>`;
   return `${timerHTML()}${mid}${ctrl}`;
 }
 function recapBody(){
   const T = G.turn, pts = T.log.reduce((a, l) => a + RES[l.r].p, 0), sp = P(T.speaker), canFix = amHost() || (sp && sp.dev === NET.me);
   const last = G.i + 1 >= totalTurns() && !(G.teams[0].pts + (T.team === 0 ? pts : 0) === G.teams[1].pts + (T.team === 1 ? pts : 0) && (G.tb || 0) < 2);
-  return `<div class="in" style="text-align:center"><span class="eyebrow" style="color:${TEAMS[T.team].t}">Tempo! · ${esc(tName(T.team))}</span><h1 class="big" style="margin-top:4px">${pts > 0 ? "+" : pts < 0 ? "−" : ""}${Math.abs(pts)} ${Math.abs(pts) === 1 ? "punto" : "punti"}</h1></div>
+  return `<div class="in" style="text-align:center"><span class="eyebrow" style="color:${TEAMS[T.team].t}">${esc(tName(T.team))}</span><h1 class="big" style="margin-top:4px">${pts > 0 ? "+" : pts < 0 ? "−" : ""}${Math.abs(pts)} ${Math.abs(pts) === 1 ? "punto" : "punti"}</h1></div>
     <div class="grow"></div><div class="log in" style="--d:1">${T.log.map((l, i) => `<${canFix ? `button class="lg fx" data-a="fix" data-v="${i}"` : `span class="lg"`} style="--c:${RES[l.r].c}">${esc(l.w)}<em>${RES[l.r].t}</em></${canFix ? "button" : "span"}>`).join("") || `<p class="hint">Nessuna carta giocata.</p>`}</div>
-    ${T.log.length && canFix ? `<p class="hint">Toccato male? Tocca una carta per correggerla.</p>` : ""}
+    ${T.log.length && canFix && helpOnce("fix") ? `<p class="hint">Tocca una carta per correggerla.</p>` : ""}
     <div class="grow"></div>
     ${nxBox(last ? "Vediamo il finale" : "Prossimo turno")}`;
 }
@@ -919,7 +991,7 @@ function nxBox(label){
   const T = G.turn, R = T.nx || {}, need = devs().filter(devOn), missing = need.filter(d => !R[d]);
   return `<div class="in" style="--d:3;display:flex;flex-direction:column;gap:8px">
     <div class="waits">${need.map(d => `<span class="wt ${R[d] ? "ok" : ""}">${d === NET.me ? "Tu" : esc(devName(d))}</span>`).join("")}</div>
-    ${R[NET.me] ? `<div class="wready">${missing.length ? `Pronto, aspettiamo gli altri${WD}` : `${I.check} Pronti tutti`}</div>` : `<button class="btn" data-a="nx">Pronto: ${label.toLowerCase()} ${I.arrow}</button>`}
+    ${R[NET.me] ? `<div class="wready">${I.check}${missing.length ? WD : ""}</div>` : `<button class="btn" data-a="nx">Pronto ${I.arrow}</button>`}
     ${amHost() && missing.length && Object.keys(R).length ? `<button class="link" data-a="next" style="align-self:center">Parti lo stesso</button>` : ""}</div>`;
 }
 function endView(){
@@ -939,15 +1011,15 @@ function endView(){
 /* ---------- come si gioca: 5 s per scena, un tocco va avanti, col dito si scorre ---------- */
 const SCENE_MS = 5000;
 const SCENES = [
-  {t:"Due squadre", d:"Si gioca un turno a testa: chi parla cambia ogni volta.",
+  {t:"Due squadre", d:"Un turno a testa.",
    v:() => `<div class="teams" style="width:100%;max-width:280px">${TEAMS.map((t, i) => `<div class="teamcol" style="--c:${t.c}"><span class="bar"></span><b>${esc(tName(i))}</b></div>`).join("")}</div>`},
-  {t:"Chi parla vede la carta", d:"Fa indovinare la parola ai compagni, che la carta non la vedono.",
+  {t:"Chi parla vede la carta", d:"La fa indovinare alla sua squadra.",
    v:() => `<div class="sc-card"><div class="s">SPIAGGIA</div><div class="v"><span>sabbia</span><span>mare</span><span>ombrellone</span><span>estate</span><span>asciugamano</span></div></div>`},
-  {t:"Senza dire le cinque", d:"Le parole sotto sono vietate, anche a pezzi o in un'altra lingua. Niente gesti.",
+  {t:"Senza dire le cinque", d:"Niente parole vietate, niente gesti.",
    v:() => `<div class="sc-card"><div class="s">SPIAGGIA</div><div class="v"><s>sabbia</s><s>mare</s><s>ombrellone</s><s>estate</s><s>asciugamano</s></div></div>`},
-  {t:"Il vigile", d:"Gli avversari vedono la carta. Chiunque tocca il vigile ferma il tempo, e l'host decide.",
+  {t:"Il vigile", d:"Lo tocca chiunque: tempo fermo, decide l'host.",
    v:() => `<button class="vig" tabindex="-1" style="width:90px;height:90px">${VIG.replace("<svg", '<svg style="width:50px;height:50px"')}</button>`},
-  {t:"I punti", d:"Indovinata +1, fallo −1, passo 0. Tre passi per turno. Vince chi ne ha di più.",
+  {t:"I punti", d:"Indovinata +1, fallo −1. Tre passi a turno.",
    v:() => `<div style="display:flex;gap:10px"><span class="lg" style="--c:#4F6A45">+1<em>Indovinata</em></span><span class="lg" style="--c:#A4543F">−1<em>Fallo</em></span></div>`}
 ];
 function introView(){
@@ -967,8 +1039,8 @@ function navHTML(){
 function readyBox(){
   const R = G.ready || {}, me = R[NET.me], need = devs().filter(devOn), missing = need.filter(d => !R[d]);
   return `<div class="waits">${devs().map(d => `<span class="wt ${R[d] ? "ok" : ""} ${devOn(d) ? "" : "off"}">${d === NET.me ? "Tu" : esc(devName(d))}</span>`).join("")}</div>
-    <p class="hint" style="margin:8px 0">${missing.length ? `Si parte quando siete tutti pronti: ${missing.length === 1 ? "manca 1 telefono" : `mancano ${missing.length} telefoni`}.` : "Tutti pronti!"}</p>
-    ${me ? `<div class="wready">${I.check} Pronto, aspettiamo gli altri${WD}</div>` : `<button class="btn" data-a="ready">Pronto</button>`}
+    <div style="height:8px"></div>
+    ${me ? `<div class="wready">${I.check}${WD}</div>` : `<button class="btn" data-a="ready">Pronto</button>`}
     ${amHost() && missing.length && Object.keys(R).length ? `<button class="link" data-a="go-anyway" style="display:block;margin:4px auto 0">Parti lo stesso</button>` : ""}`;
 }
 let sceneT = null;
@@ -1008,7 +1080,7 @@ function render(){
     else if(T.ph === "recap") sfx("gong");
     else if(T.ph === "go" && lastPh === T.key + "pass") sfx("go");
   }
-  if(T && T.ph === "go" && T.log.length > lastLog && lastPh === ph){ const l = T.log[T.log.length - 1]; sfx(l.r === "ok" ? "ok" : l.r === "foul" ? "foul" : "pass"); }
+  if(T && (T.ph === "go" || T.ph === "stop") && T.log.length > lastLog){ const l = T.log[T.log.length - 1]; sfx(l.r === "ok" ? "ok" : l.r === "foul" ? "foul" : "pass"); if(l.r !== "pass" && !REDUCED) fxEl("pop" + (l.r === "foul" ? " neg" : ""), l.r === "ok" ? "+1" : "−1", {left:"50%", top:"42%"}, 1000); }
   else if(dealt && T.log.length === lastLog) sfx("card");
   lastPh = ph; lastLog = T ? T.log.length : 0;
   musSync();
@@ -1021,7 +1093,7 @@ function render(){
   if(UI.adding && fresh && $("#addn")) $("#addn").focus();
   if(scr === "lobby") drawQR();
   if(scr === "intro" && !UI.sceneOn){ UI.sceneOn = true; if(G.again){ UI.introDone = true; const n = $("#scnav"); if(n) n.innerHTML = navHTML(); } else sceneTick(); }
-  if(scr === "play" && T && T.ph === "go"){ const r = role(); if(r === "speaker") helpSeen("speaker"); helpSeen("vigile"); }
+  if(scr === "play" && T && T.ph === "go"){ helpSeen("pass"); const r = role(); if(r === "speaker") helpSeen("speaker"); helpSeen("vigile"); }
   if(scr === "end" && fresh){ setTimeout(() => sfx("fanfare"), 300); setTimeout(confetti, 400); }
   if(G && G.teams && scr === "play") G.teams.forEach((t, i) => { if(lastPts[i] !== undefined && t.pts !== lastPts[i]){ const el = app.querySelector(`[data-team="${i}"]`); if(el) el.classList.add("bump"); } lastPts[i] = t.pts; });
   if(UI.sheet) showSheet(UI.sheet);
@@ -1046,7 +1118,7 @@ function fxEl(cls, html, style, life){
 function toast(html){ fxEl("toast", html, null, 2300); }
 function confetti(){
   if(REDUCED) return;
-  const cols = ["#B8916A", "#5F6B73", "#D8CEC4", "#ffa41b", "#ff3d72", "#14d494"];
+  const cols = ["#C8661A", "#2F6C8F", "#F4B728", "#ffa41b", "#ff3d72", "#14d494"];
   for(let i = 0; i < 40; i++) fxEl("confetti", "", {left:Math.random() * 100 + "vw", background:cols[i % cols.length], "--x":(Math.random() * 140 - 70) + "px", "--r":(Math.random() * 720 - 360) + "deg", "--t":(2.4 + Math.random() * 2) + "s", "--dl":(Math.random() * .8) + "s"}, 5200);
 }
 function showSheet(kind){
@@ -1109,7 +1181,7 @@ document.addEventListener("click", async e => {
     case "scene-prev": goScene((UI.scene || 0) - 1); break;
     case "scene-tap": if(Date.now() - (UI.swiped || 0) > 300) goScene((UI.scene || 0) + 1); break;
     case "ready": b.disabled = true; sfx("ready"); send("ready"); break;
-    case "nx": b.disabled = true; sfx("ready"); send("nx"); break;
+    case "nx": b.disabled = true; sfx("ready"); helpSeen("fix"); send("nx"); break;
     case "ok": case "pass": if(G && G.turn) send(a, G.turn.n); break;
     case "newgame": ls.del(SAVE_KEY); UI.scr = "setup"; render(); break;
     case "resume": {
