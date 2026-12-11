@@ -47,6 +47,12 @@ h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;line-height:1.05;te
 @keyframes enter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 
 /* barra in alto */
+/* logo AfterDinner piccolo, sempre verticale (puntini sopra la scritta): in alto in tutte le schermate di gioco */
+.mlogo{display:inline-flex;flex-direction:column;align-items:center;gap:3px;line-height:1;font:700 1.15rem var(--display);letter-spacing:-.01em;white-space:nowrap;justify-self:start;color:var(--ink)}
+.mlogo .ldots{display:flex;gap:4px}.mlogo .ldots i{width:7px;height:7px;border-radius:50%;display:block}
+.mlogo .ldots i:nth-child(1){background:#ffa41b}.mlogo .ldots i:nth-child(2){background:#ff3d72}.mlogo .ldots i:nth-child(3){background:#14d494}
+.mlogo .ld{color:#ffa41b}
+@media (max-width:350px){.mlogo{font-size:.86rem}.mlogo .ldots i{width:6px;height:6px}}
 .top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;min-height:44px}
 .brand{font-family:var(--display);font-weight:700;font-size:1.25rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tools{display:flex;justify-content:flex-end;gap:6px}
@@ -108,6 +114,7 @@ h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;line-height:1.05;te
 .qr svg{width:100%;height:100%}
 .row.sm{grid-template-columns:1fr auto 1fr;align-items:center}
 .row.sm .btn{min-height:44px;font-size:.95rem}
+@media (max-width:350px){.row.sm{gap:6px}.row.sm .btn{font-size:.86rem;padding-left:6px;padding-right:6px;white-space:nowrap}.row.sm .code{font-size:1.1rem;letter-spacing:.1em}} /* telefoni piccoli: «Copia link» su una riga */
 .code{font:700 1.5rem var(--display);letter-spacing:.16em;text-align:center}
 .field{width:100%;min-height:50px;border-radius:14px;border:1px solid var(--line2);padding:0 16px;font:500 1.05rem var(--body);color:var(--ink);background:var(--card);outline:none}
 .field:focus{border-color:var(--ink)}
@@ -158,7 +165,7 @@ h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;line-height:1.05;te
 .card{flex:1;display:flex;flex-direction:column;border-radius:22px;background:var(--card2);border:1px solid var(--line);box-shadow:0 8px 28px rgba(59,51,45,.08);overflow:hidden;min-height:0}
 .card .slot{padding:20px 14px 18px;display:flex;flex-direction:column;align-items:center;gap:6px;background:#E9E0D6;border-bottom:1px solid var(--line)}
 .card .slot small,.card .ban small{font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
-.card .word{font:700 clamp(2.1rem,11vw,3.1rem) var(--display);line-height:1;text-align:center;overflow-wrap:anywhere}
+.card .word{font:700 min(clamp(2.1rem,11vw,3.1rem),calc((min(100vw,520px) - 2 * var(--g,16px) - 30px) / (var(--len,8) * .7))) var(--display);line-height:1;text-align:center;overflow-wrap:break-word} /* parole lunghe: carattere più piccolo, mai spezzate a metà */
 .card .ban{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(4px,1.2dvh,10px);padding:12px}
 .card .ban small{color:var(--red)}
 .card .ban span{font-size:clamp(1.1rem,5.4vw,1.35rem);color:var(--ink2)}
@@ -821,10 +828,11 @@ function screenName(){
   if(!G || !G.players.some(p => p.dev === NET.me)) return "connecting";
   return G.phase === "lobby" ? "wait" : G.phase;
 }
+const MLOGO = `<div class="mlogo" role="img" aria-label="AfterDinner"><span class="ldots" aria-hidden="true"><i></i><i></i><i></i></span><span>AfterDinner</span></div>`;
 function topbar(){
   const mid = G && G.phase === "play" ? `<div class="round"><b>${G.tb && G.i >= G.rounds * 2 ? "—" : Math.min(Math.floor(G.i / 2) + 1, G.rounds) + "/" + G.rounds}</b><small>${G.tb && G.i >= G.rounds * 2 ? "spareggio" : "giro"}</small></div>` : `<div></div>`;
   const host = amHost() && G && G.phase === "play";
-  return `<header class="top"><div class="brand">Senza dire</div>${mid}
+  return `<header class="top">${MLOGO}${mid}
     <div class="tools"><button class="ib" data-a="snd" aria-label="${sndOn() ? "Spegni musica ed effetti" : "Accendi musica ed effetti"}">${sndOn() ? SPK_ON : SPK_OFF}</button><button class="ib" data-a="rules" aria-label="Regole">i</button>${host ? `<button class="ib" data-a="menu" aria-label="Menu dell'host">${I.more}</button>` : ""}</div></header>`;
 }
 function scoreBar(){
@@ -969,7 +977,7 @@ function playBody(){
     const ok = T.log.filter(l => l.r === "ok").length;
     mid = `<div class="blind"><h2>Indovina!</h2><b>${ok}</b></div>`;
   } else {
-    mid = `<div class="card" id="card" style="--c:${team.c}"><div class="slot"><span class="word">${esc(T.card.w)}</span></div>
+    mid = `<div class="card" id="card" style="--c:${team.c}"><div class="slot"><span class="word" style="--len:${Math.max(8, ...String(T.card.w).split(/\s+/).map(x => x.length))}">${esc(T.card.w)}</span></div>
       <div class="ban"><small>Senza dire</small>${T.card.b.map(b => `<span>${esc(b)}</span>`).join("")}</div></div>`;
   }
   let hint = "";
@@ -1002,7 +1010,7 @@ function endView(){
   const st = Object.entries(G.stats || {}).filter(([id]) => P(id));
   const best = st.sort((x, y) => y[1].ok - x[1].ok)[0], fouls = st.slice().sort((x, y) => y[1].foul - x[1].foul)[0];
   const mood = win < 0 ? "wow" : mine >= 0 && mine !== win ? "uffa" : "festa";
-  return `<div class="screen">${topbar()}<div class="grow"></div><div class="in" style="text-align:center">${LOGO}</div>
+  return `<div class="screen">${topbar()}<div class="grow"></div>
     <div class="in" style="text-align:center"><span class="eyebrow">Fine partita</span><h1 class="big" style="margin-top:4px">${win < 0 ? "Pareggio" : `Vince ${esc(tName(win))}`}</h1></div>
     ${mas(mood, 92)}
     <div class="vs in" style="--d:2">${[0, 1].map(i => `<div class="side ${win === i ? "win" : ""}" style="--c:${TEAMS[i].c}"><i></i><span>${esc(tName(i))}</span><b>${G.teams[i].pts}</b>${DUO() ? "" : `<small>${G.teams[i].ids.map(nm).join(", ")}</small>`}</div>`).join("")}</div>
