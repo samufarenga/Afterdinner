@@ -432,6 +432,7 @@ h1,h2,h3,.big{font-family:var(--display);font-weight:800;letter-spacing:-.01em}
 <script src="senzadire-parole.js"></script>
 <script src="lib/occhio.js"></script>
 <script src="lib/foto.js?v=7"></script>
+<script src="lib/ingresso.js?v=3"></script>
 <script src="lib/indietro.js?v=1212"></script>
 <script>
 "use strict";
@@ -997,15 +998,12 @@ const VIEWS = {
     <p class="hint">${ok ? "Ci siete tutti!" : `${have} di ${G.n} telefoni${WD}`}</p>
     <div class="row"><button class="btn ghost" data-a="lobby-back">Indietro</button><button class="btn" data-a="to-teams" ${ok ? "" : "disabled"}>${duo ? "Avanti" : "Le squadre"} ${I.arrow}</button></div>
   </div>`; },
-  join: () => `<div class="screen center">
-    <div class="in" style="margin-top:8px">${LOGO}</div>
-    <div class="grow"></div>
-    <div class="in" style="--d:1"><span class="eyebrow">Stai entrando in un fantastico mondo…</span><h1 class="big" style="margin-top:8px">Senza dire</h1></div>
-    <p class="lead in" style="--d:2">${ROOM_DUO ? "Il telefono della tua squadra." : "Fai indovinare, senza dire."}</p>
-    <input class="field in" style="--d:3;text-align:center" id="jname" value="${ROOM_DUO ? "" : esc(rawName())}" maxlength="14" placeholder="${ROOM_DUO ? "Il nome della vostra squadra" : "Come ti chiami?"}" autocomplete="off" enterkeyhint="go">
-    <div class="grow"></div>
-    <button class="btn in" style="--d:4" data-a="join">Entro ${I.arrow}</button>
-  </div>`,
+  join: () => INGRESSO.view({color: "#B8916A", logo: LOGO, emblem: INGRESSO.disc("nosay"), game: "Senza dire",
+    tag: ROOM_DUO ? "Fai indovinare, senza dire. Questo è il telefono della tua squadra." : "Fai indovinare la parola senza dire quelle vietate.",
+    label: ROOM_DUO ? "La vostra squadra" : "Il tuo nome", room: ROOM, foto: FOTO.btn(),
+    note: FOTO.mine() ? "Bella foto! Toccala per rifarla." : ROOM_DUO ? "La foto della squadra è facoltativa." : undefined,
+    input: `<input class="field" data-ing="name" style="text-align:center" id="jname" value="${esc(INGRESSO.val(ROOM_DUO ? "" : rawName()))}" maxlength="14" placeholder="${ROOM_DUO ? "Il nome della squadra" : "Come ti chiami?"}" aria-label="${ROOM_DUO ? "Il nome della vostra squadra" : "Il tuo nome"}" autocomplete="off" enterkeyhint="go">`,
+    btn: `<button class="btn" data-a="join">Entro ${I.arrow}</button>`}),
   connecting: () => `<div class="screen center"><div class="grow"></div>${hasM() ? `<div class="in">${NET.status === "reconnecting" ? trio("titubante", 200) : mas("attesa", 110, true)}</div>` : ""}
     <h2 class="in" style="--d:1">${NET.status === "reconnecting" ? "Mi ricollego" : "Entro nella stanza"}${WD}</h2>
     <p class="lead in" style="--d:2">${NET.slow ? "Il collegamento non parte, ci riprovo da solo. Se continua, mettetevi sullo stesso Wi-Fi." : "Tieni il telefono acceso e l'app aperta."}</p><div class="grow"></div></div>`,
