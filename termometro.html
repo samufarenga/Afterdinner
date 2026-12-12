@@ -364,6 +364,7 @@ h2 .wdots i{width:10px;height:10px}
 <script src="termometro-frasi.js"></script>
 <script src="lib/occhio.js"></script>
 <script src="lib/foto.js?v=6"></script>
+<script src="lib/ingresso.js?v=1"></script>
 <script src="lib/indietro.js?v=1212"></script>
 <script>
 "use strict";
@@ -1063,16 +1064,14 @@ const VIEWS = {
     <div class="row stick"><button class="btn ghost" data-a="lobby-back">Indietro</button><button class="btn" data-a="lobby-go" ${full ? "" : "disabled"}>Si comincia ${I.arrow}</button></div>
   </div>`; },
   join: () => { const hot = ROOM_HOT || UI.need18;
-    return `<div class="screen center">
-    <div class="in" style="margin-top:8px">${LOGO}</div>
-    <div class="grow"></div>
-    <div class="emblem ${hot ? "hot" : ""} in">${hot ? I.flame : I.gauge}${hot ? `<span class="b18">18+</span>` : ""}</div>
-    <div class="in" style="--d:1"><span class="eyebrow">Stai entrando in un fantastico mondo…</span><h1 class="big" style="margin-top:8px">Termometro${hot ? " Hot" : ""}</h1></div>
-    ${hot ? `<p class="lead in" style="--d:2">Frasi sessuali esplicite tra adulti. Entra solo se hai almeno 18 anni e vuoi partecipare.</p>` : `<p class="lead in" style="--d:2">Una frase, due estremi e un termometro da leggere nella testa del tuo compagno.</p>`}
-    <input class="field in" style="--d:3;text-align:center" id="jname" value="${esc(rawName())}" maxlength="14" placeholder="Come ti chiami?" autocomplete="off" enterkeyhint="go">
-    <div class="grow"></div>
-    <button class="btn ${hot ? "pink" : ""} pulse in" style="--d:4" data-a="join">${hot ? "Ho almeno 18 anni e accetto" : "Entro"} ${I.arrow}</button>
-  </div>`; },
+    return INGRESSO.view({color: hot ? "#ff3d72" : "#ffd21f", logo: LOGO,
+      emblem: `<div class="emblem ${hot ? "hot" : ""}">${hot ? I.flame : I.gauge}${hot ? `<span class="b18">18+</span>` : ""}</div>`,
+      game: "Termometro", sub: hot ? "Hot" : "",
+      tag: hot ? "Frasi sessuali esplicite tra adulti. Entra solo se hai almeno 18 anni e vuoi partecipare." : "Una frase, due estremi e un termometro da leggere nella testa del tuo compagno.",
+      room: ROOM, foto: FOTO.btn(),
+      input: `<input class="field" data-ing="name" style="text-align:center" id="jname" value="${esc(INGRESSO.val(rawName()))}" maxlength="14" placeholder="Come ti chiami?" aria-label="Il tuo nome" autocomplete="off" enterkeyhint="go">`,
+      btn: `<button class="btn ${hot ? "pink" : ""} pulse" data-a="join">${hot ? "Ho almeno 18 anni e accetto" : "Entro"} ${I.arrow}</button>`});
+  },
   connecting: () => `<div class="screen center"><div class="grow"></div>${hasM() ? `<div class="in">${NET.status === "reconnecting" ? trio("titubante", 220) : mas("attesa", 120, "", true)}</div>` : `<div class="emblem in">${I.gauge}</div>`}
     <h2 class="in" style="--d:1">${NET.status === "reconnecting" ? "Mi ricollego" : "Entro nella stanza"}<span class="wdots" aria-hidden="true"><i></i><i></i><i></i></span></h2>
     <p class="lead in" style="--d:2">${NET.slow ? "Il collegamento non parte, ci riprovo da solo. Se continua, mettetevi sullo stesso Wi-Fi." : "Tieni il telefono acceso e l'app aperta."}</p><div class="grow"></div></div>`,
