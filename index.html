@@ -659,6 +659,13 @@ img.mine.small{width:auto;max-width:40%;max-height:24vh;opacity:.9;transform:rot
 .liveview .livetag{position:absolute;top:12px;left:50%;transform:translateX(-50%);font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--pink);background:rgba(20,18,40,.72);padding:3px 9px;border-radius:999px;animation:livepulse 1.4s ease-in-out infinite}
 @keyframes livepulse{50%{opacity:.45}}
 .liveview.small{flex:none;height:min(34dvh,300px);min-height:0;background:transparent;box-shadow:none}
+/* coppia, esito del turno: il disegno prende lo spazio libero, così punteggio e tasti stanno sempre nello schermo */
+.duores .liveview.small{flex:1 1 0;height:auto;min-height:110px;max-height:46dvh}
+.duoteam.slim{flex-direction:row;align-items:center;gap:14px;padding:10px 16px}
+.duoteam.slim .dtpts{flex:none;white-space:nowrap}
+.duoteam.slim .dtside{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.duoteam.slim .hint{margin:0;font-size:.85rem}
+@media (max-height:700px){.duores>.mebar{display:none}.duores .rhead{padding:10px 12px}} /* telefoni bassi: il riquadro della coppia ripete già nomi e punti */
 .duoguess .tries{max-height:64px;overflow:hidden}
 .duonow{font:700 1.15rem var(--display);color:var(--mango)}
 .duonow b{font-size:1.45rem;color:var(--paper)}
@@ -2014,7 +2021,7 @@ function copyLink(u){
   return navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(u).catch(old) : old();
 }
 /* versione dell'app: se online ce n'è una più nuova, lo dico e si aggiorna con un tocco */
-const APP_VERSION = "12.12 · 21:46";
+const APP_VERSION = "12.12 · 21:50";
 /* aggiornamento vero: aggiorna il service worker, svuota le cache e riapre la pagina saltando la cache */
 function hardReload(){
   let gone = false;
@@ -3545,8 +3552,11 @@ function duoSetupHTML(online){
           <p class="hint pcount">Sfida a due: entra solo il tuo avversario.</p>
           <button class="btn pink stickybtn" id="mp-start" ${online !== 2 ? "disabled" : ""}>${online < 2 ? "Aspetta il tuo avversario" : "Inizia la sfida"}</button>`;
 }
-function duoTeamHTML(){
+function duoTeamHTML(slim){
   const max = M.rounds * 6;
+  if(slim) return `<div class="duoteam slim"><div class="dtpts"><b>${M.team || 0}</b><small> pt</small></div><div class="dtside"><span class="eyebrow">Punteggio · ${turnLabel()}</span>
+    <div class="dtbar"><i style="width:${Math.min(100, (M.team || 0) / max * 100)}%"></i>${M.best != null ? `<em style="left:${Math.min(100, M.best / max * 100)}%" title="Record"></em>` : ""}</div>
+    <p class="hint">${M.best != null ? `Record da battere: <b>${M.best} pt</b>` : "Il primo record lo fate voi"}</p></div></div>`;
   return `<div class="duoteam"><span class="eyebrow">Punteggio di coppia</span><div class="dtpts"><b>${M.team || 0}</b><small> pt</small></div>
     <div class="dtbar"><i style="width:${Math.min(100, (M.team || 0) / max * 100)}%"></i>${M.best != null ? `<em style="left:${Math.min(100, M.best / max * 100)}%" title="Record"></em>` : ""}</div>
     <p class="hint" style="margin:0">${M.best != null ? `Record da battere: <b>${M.best} pt</b> in ${M.rounds * 2} turni` : `Primo record in ${M.rounds * 2} turni: lo fate voi`}</p></div>`;
@@ -3694,10 +3704,10 @@ function mpView(){
       const nx = mpPlayer(peekNext()), lastTurn = !nx;
       const canNext = lastTurn ? (amGuesser() || NET.role === "host") : (nx.id === NET.myId || (NET.role === "host" && !nx.on));
       const dline = isDuo() ? (L.reason === "guess" ? `<b>${esc(g ? g.name : "")}</b> ha indovinato in ${L.secs} s: <b>+${L.pts}pt</b> per la coppia` : L.reason === "time" ? "Tempo scaduto: nessun punto" : line) : line;
-      return `<section class="screen resultview">${meBar()}
-        <div class="rhead ${L.reason === "guess" ? "ok" : "ko"}">${NET.role === "host" && M.snap ? `<button class="voidbtn ${(NET.voidArm || 0) > Date.now() ? "armed" : ""}" id="mp-void" aria-label="Annulla il turno e rigioca">${GLY.warn}<span>Annulla turno?</span></button>` : ""}<span class="eyebrow">${isDuo() ? turnLabel() + " · la parola era" : "La parola era"}</span><div class="rword">${esc(L.word)}</div><p class="rline">${dline}</p></div>
+      return `<section class="screen resultview ${isDuo() ? "duores" : ""}">${meBar()}
+        <div class="rhead ${L.reason === "guess" ? "ok" : "ko"}">${NET.role === "host" && M.snap ? `<button class="voidbtn ${(NET.voidArm || 0) > Date.now() ? "armed" : ""}" id="mp-void" aria-label="Annulla il turno e rigioca">${GLY.warn}<span>Annulla turno?</span></button>` : ""}<span class="eyebrow">La parola era</span><div class="rword">${esc(L.word)}</div><p class="rline">${dline}</p></div>
         ${isDuo() ? (LIVE.s.length ? `<div class="liveview small" id="liveview"><canvas id="livecv" aria-label="Il disegno del turno"></canvas></div>` : "") : galleryHTML()}
-        ${isDuo() ? duoTeamHTML() : `<span class="eyebrow" style="text-align:center">Classifica</span>
+        ${isDuo() ? duoTeamHTML(true) : `<span class="eyebrow" style="text-align:center">Classifica</span>
         ${lbHTML()}`}
         <div class="spacer"></div>
         ${lastTurn ? `<p class="hint" style="text-align:center;margin:0">Classifica finale tra <b id="autofin">${Math.max(0, Math.ceil(((M.autoAt || 0) - Date.now())/1000))}</b> s</p>${canNext ? `<button class="btn ghost stickybtn" id="mp-next">Vai subito</button>` : ""}`
