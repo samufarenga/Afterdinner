@@ -425,7 +425,8 @@ button.sylpad:active{transform:scale(.97);background:rgba(255,255,255,.18)}
 <main id="app"></main>
 <div id="fx" aria-hidden="true"></div>
 <script src="lib/occhio.js"></script>
-<script src="lib/foto.js?v=6"></script>
+<script src="lib/foto.js?v=7"></script>
+<script src="lib/ingresso.js?v=2"></script>
 <script src="lib/indietro.js?v=1212"></script>
 <script>
 "use strict";
@@ -1018,15 +1019,11 @@ const VIEWS = {
     <p class="hint">${n < MIN_P ? `Servono almeno ${MIN_P} giocatori, ne ${MIN_P - n === 1 ? "manca" : "mancano"} ${MIN_P - n}.` : "Quando siete tutti seduti, si parte."}</p>
     <div class="row in" style="--d:7"><button class="btn ghost" data-a="exit-ask">Esci</button><button class="btn" data-a="lobby-go" ${n >= MIN_P ? "" : "disabled"}>Accendi la miccia</button></div>
   </div>`; },
-  join: () => `<div class="screen center">
-    <div class="grow"></div>
-    <div class="emblem in">${bombSVG()}</div>
-    <div class="in" style="--d:1"><span class="eyebrow">Stai entrando in un fantastico mondo…</span><h1 class="big" style="margin-top:8px">…che sta per esplodere</h1></div>
-    <p class="lead in" style="--d:2">Una parola, un tocco, e la bomba passa al prossimo.</p>
-    <input class="field in" style="--d:3" id="jname" value="${esc(rawName())}" maxlength="16" placeholder="Come ti chiami?" autocomplete="off" enterkeyhint="go">
-    <div class="grow"></div>
-    <button class="btn pulse in" style="--d:4" data-a="join">Entro</button>
-  </div>`,
+  join: () => INGRESSO.view({color: "#ff7a2e", logo: MLOGO, emblem: bombSVG(), game: "Miccia",
+    tag: "…che sta per esplodere. Una parola, un tocco, e la bomba passa al prossimo.",
+    room: ROOM, foto: FOTO.btn(),
+    input: `<input class="field" data-ing="name" style="text-align:center" id="jname" value="${esc(INGRESSO.val(rawName()))}" maxlength="16" placeholder="Come ti chiami?" aria-label="Il tuo nome" autocomplete="off" enterkeyhint="go">`,
+    btn: `<button class="btn pulse" data-a="join">Entro</button>`}),
   connecting: () => `<div class="screen center"><div class="grow"></div><div class="emblem in">${bombSVG()}</div>
     <h2 class="in" style="--d:1">${NET.status === "reconnecting" ? "Mi ricollego" : "Entro nella stanza"}<span class="dots"></span></h2>
     <p class="lead in" style="--d:2">${NET.slow ? "Il collegamento non parte, ci riprovo da solo. Se continua, mettetevi tutti sullo stesso Wi-Fi: con i dati del telefono a volte non ci si vede." : "Tieni il telefono acceso e l'app aperta."}</p><div class="grow"></div></div>`,

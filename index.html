@@ -649,6 +649,7 @@ img.mine.small{width:auto;max-width:40%;max-height:24vh;opacity:.9;transform:rot
 .tries{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:0;padding:0;list-style:none}
 .tries li{background:var(--night-2);border:1px solid var(--night-3);border-radius:999px;padding:4px 10px;font-size:.85rem;color:var(--muted)}
 .tries li b{color:var(--paper);font-weight:600}
+.rtries{margin-top:8px;flex-wrap:nowrap;justify-content:safe center;overflow-x:auto;scrollbar-width:none}.rtries::-webkit-scrollbar{display:none}.rtries li{flex:none;background:var(--night);padding:3px 9px;font-size:.8rem}
 /* coppia: chi indovina vede il disegno in diretta */
 .duoguess{gap:10px;min-height:0;flex:1;display:flex;flex-direction:column}
 .duoguess .guessform{margin:0}
@@ -659,6 +660,13 @@ img.mine.small{width:auto;max-width:40%;max-height:24vh;opacity:.9;transform:rot
 .liveview .livetag{position:absolute;top:12px;left:50%;transform:translateX(-50%);font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--pink);background:rgba(20,18,40,.72);padding:3px 9px;border-radius:999px;animation:livepulse 1.4s ease-in-out infinite}
 @keyframes livepulse{50%{opacity:.45}}
 .liveview.small{flex:none;height:min(34dvh,300px);min-height:0;background:transparent;box-shadow:none}
+/* coppia, esito del turno: il disegno prende lo spazio libero, così punteggio e tasti stanno sempre nello schermo */
+.duores .liveview.small{flex:1 1 0;height:auto;min-height:110px;max-height:46dvh}
+.duoteam.slim{flex-direction:row;align-items:center;gap:14px;padding:10px 16px}
+.duoteam.slim .dtpts{flex:none;white-space:nowrap}
+.duoteam.slim .dtside{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.duoteam.slim .hint{margin:0;font-size:.85rem}
+@media (max-height:700px){.duores>.mebar{display:none}.duores .rhead{padding:10px 12px}.duores .liveview.small{min-height:90px}} /* telefoni bassi: il riquadro della coppia ripete già nomi e punti */
 .duoguess .tries{max-height:64px;overflow:hidden}
 .duonow{font:700 1.15rem var(--display);color:var(--mango)}
 .duonow b{font-size:1.45rem;color:var(--paper)}
@@ -2014,7 +2022,7 @@ function copyLink(u){
   return navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(u).catch(old) : old();
 }
 /* versione dell'app: se online ce n'è una più nuova, lo dico e si aggiorna con un tocco */
-const APP_VERSION = "12.12 · 21:46";
+const APP_VERSION = "12.12 · 21:57";
 /* aggiornamento vero: aggiorna il service worker, svuota le cache e riapre la pagina saltando la cache */
 function hardReload(){
   let gone = false;
@@ -2160,7 +2168,7 @@ async function guestOpen(){
   if(USE_LOCAL){
     NET.bc = new BroadcastChannel("ad-" + NET.code);
     NET.bc.onmessage = e => { const d = e.data; if(d.to === NET.myId || d.to === "*") guestReceive(d.msg); };
-    NET.status = "open"; NET.toHost({t:"peek"}); if(NET.name) NET.toHost({t:"hello", name:NET.name}); return;
+    NET.status = "open"; NET.toHost({t:"peek"}); if(NET.name){ NET.toHost({t:"hello", name:NET.name}); sendMyFoto(); } return;
   }
   await loadScript("lib/peerjs.min.js", "Peer");
   guestConnect();
@@ -2189,7 +2197,7 @@ function guestConnect(){
     conn.on("open", () => {
       if(NET.conn !== conn) return;
       clearTimeout(NET.dialT); NET.slow = 0; NET.status = "open"; NET.lostAt = 0; NET.lastHost = Date.now(); NET.wasIn = NET.wasIn || !!NET.name;
-      NET.toHost({t:"peek"}); if(NET.name) NET.toHost({t:"hello", name:NET.name});
+      NET.toHost({t:"peek"}); if(NET.name){ NET.toHost({t:"hello", name:NET.name}); sendMyFoto(); }
       NET.outbox.splice(0).forEach(m => { if(m.t !== "send") try{ conn.send(m); }catch(e){} }); if(NET.pend) sendRetry(); // il disegno lo rimanda sendRetry
       M ? (mpNotes(), mpRender()) : mpRender(true);
     });
@@ -2453,7 +2461,8 @@ function armAutoFinal(){
   if(!M.autoAt) M.autoAt = Date.now() + 12000;
   NET.autoT = setTimeout(() => { if(M && M.phase === "result" && !peekNext()){ M.autoAt = null; M.turn++; toNextTurn(); publish(); } }, Math.max(0, M.autoAt - Date.now()));
 }
-function mpEndTurn(o){ clearTimeout(NET.turnT); M.paused = null; M.phase = "result"; M.rdy = {}; M.last = {word:M.word, by:guesserId(), ...o}; }
+function mpEndTurn(o){ if(isDuo() && o.reason !== "guess" && !o.text && (M.tries || []).length) o.text = M.tries[M.tries.length-1].text; // coppia: anche a tempo scaduto si vede l'ultimo tentativo
+  clearTimeout(NET.turnT); M.paused = null; M.phase = "result"; M.rdy = {}; M.last = {word:M.word, by:guesserId(), ...o}; }
 // chi perde la connessione durante il turno conta ancora: non si scopre prima della fine del tempo
 // chi si scollega durante il turno conta ancora per qualche secondo (può rientrare e consegnare), poi non lo si aspetta più
 const stillDrawing = () => M.players.filter(p => p.id !== guesserId() && !M.queue.includes(p.id) && (p.on || (p.offAt && M.startedAt && p.offAt >= M.startedAt && Date.now() - p.offAt < 5000)));
@@ -2753,7 +2762,7 @@ function guestReceive(msg){
   else if(msg.t === "drawings"){ MD = msg.imgs || {}; onDrawings(); }
   else if(msg.t === "draw1"){ MD[msg.id] = msg.img; onDrawings(); }
   else if(msg.t === "photo"){ if(msg.img) PH[msg.id] = msg.img; else delete PH[msg.id]; mpRender(); }
-  else if(msg.t === "rehello"){ if(NET.name) NET.toHost({t:"hello", name:NET.name}); }
+  else if(msg.t === "rehello"){ if(NET.name){ NET.toHost({t:"hello", name:NET.name}); sendMyFoto(); } }
   else if(msg.t === "closed"){ NET.status = "closed"; clearTimeout(NET.retryT); try{ sessionStorage.removeItem("ad.joined"); }catch(_){} M = null; mpNotes(); mpRender(true); }
 }
 let prevPhase = null;
@@ -3298,6 +3307,7 @@ async function mpHostStart(game){
   NET.role = "host"; NET.myId = myPid(); NET.code = newCode(); NET.status = "connecting"; NET.lobbyStep = 1; NET.inviteN = Math.floor(Math.random()*100);
   M = {game, phase:"lobby", host:NET.myId, players:[{id:NET.myId, name:cleanName(savedName() || "Host"), color:COLORS[0], on:true}],
        scores:{[NET.myId]:0}, order:[], turn:0, round:1, rounds:game === "coppia" ? 5 : 1, seconds:game === "coppia" ? 60 : 120, sprint:false, level:"medium", word:null, cat:null, last:null, queue:[], tries:[], view:0};
+  { const mf = myFoto(); if(mf) PH[NET.myId] = mf; }
   prevPhase = "lobby";
   go("mp");
   for(let i = 0; i < 3; i++){
@@ -3311,6 +3321,7 @@ async function mpHostResume(sv){
   mpClose();
   NET.role = "host"; NET.myId = myPid(); NET.code = sv.code; NET.status = "connecting"; NET.lobbyStep = 2; NET.inviteN = 0;
   M = sv.M; MD = sv.MD || {}; NET.deck = sv.deck; NET.deckLevel = sv.deckLevel;
+  { const mf = myFoto(); if(mf) PH[NET.myId] = mf; }
   if(M.host !== NET.myId){ const h = mpPlayer(M.host); if(h) h.id = NET.myId; M.scores[NET.myId] = M.scores[M.host]; M.order = M.order.map(x => x === M.host ? NET.myId : x); M.host = NET.myId; }
   M.players.forEach(p => { if(p.id !== NET.myId && p.on){ p.on = false; p.offAt = Date.now(); } });
   if(M.phase === "turn" && M.paused == null) M.endsAt = Date.now() + Math.max(15000, sv.M.endsAt - sv.at); // il tempo era fermo mentre l'app era chiusa
@@ -3434,7 +3445,11 @@ function takeSelfie(){
     img.onerror = () => URL.revokeObjectURL(url); img.src = url; };
   inp.click();
 }
-function setPhoto(img){ if(NET.role === "host") hostReceive(NET.myId, {t:"photo", img}); else if(NET.toHost){ PH[NET.myId] = img; NET.toHost({t:"photo", img}); mpRender(true); } }
+/* la propria foto resta nella sessione del telefono (come negli altri giochi, lib/foto.js): passa da un gioco all'altro */
+function myFoto(){ try{ return sessionStorage.getItem("ad.foto") || null; }catch(e){ return null; } }
+function keepFoto(img){ try{ img ? sessionStorage.setItem("ad.foto", img) : sessionStorage.removeItem("ad.foto"); }catch(e){} }
+function sendMyFoto(){ const f = myFoto(); if(f && NET.toHost){ PH[NET.myId] = f; NET.toHost({t:"photo", img:f}); } }
+function setPhoto(img){ keepFoto(img); if(NET.role === "host") hostReceive(NET.myId, {t:"photo", img}); else if(NET.toHost){ PH[NET.myId] = img; NET.toHost({t:"photo", img}); mpRender(true); } }
 function meBar(){
   const me = mpPlayer(NET.myId); if(!me || !M || M.phase === "lobby") return "";
   const pos = 1 + M.players.filter(p => (M.scores[p.id]||0) > (M.scores[me.id]||0)).length;
@@ -3545,11 +3560,20 @@ function duoSetupHTML(online){
           <p class="hint pcount">Sfida a due: entra solo il tuo avversario.</p>
           <button class="btn pink stickybtn" id="mp-start" ${online !== 2 ? "disabled" : ""}>${online < 2 ? "Aspetta il tuo avversario" : "Inizia la sfida"}</button>`;
 }
-function duoTeamHTML(){
+function duoTeamHTML(slim){
   const max = M.rounds * 6;
+  if(slim) return `<div class="duoteam slim"><div class="dtpts"><b>${M.team || 0}</b><small> pt</small></div><div class="dtside"><span class="eyebrow">Punteggio · ${turnLabel()}</span>
+    <div class="dtbar"><i style="width:${Math.min(100, (M.team || 0) / max * 100)}%"></i>${M.best != null ? `<em style="left:${Math.min(100, M.best / max * 100)}%" title="Record"></em>` : ""}</div>
+    <p class="hint">${M.best != null ? `Record da battere: <b>${M.best} pt</b>` : "Il primo record lo fate voi"}</p></div></div>`;
   return `<div class="duoteam"><span class="eyebrow">Punteggio di coppia</span><div class="dtpts"><b>${M.team || 0}</b><small> pt</small></div>
     <div class="dtbar"><i style="width:${Math.min(100, (M.team || 0) / max * 100)}%"></i>${M.best != null ? `<em style="left:${Math.min(100, M.best / max * 100)}%" title="Record"></em>` : ""}</div>
     <p class="hint" style="margin:0">${M.best != null ? `Record da battere: <b>${M.best} pt</b> in ${M.rounds * 2} turni` : `Primo record in ${M.rounds * 2} turni: lo fate voi`}</p></div>`;
+}
+/* coppia, esito del turno: i tentativi sbagliati restano visibili a tutti e due, come nel gruppo */
+function duoResTries(){
+  const t = M.tries || []; if(!t.length) return "";
+  const more = t.length - 6;
+  return `<ul class="tries rtries" aria-label="Tentativi sbagliati">${t.slice(-6).reverse().map(x => `<li>${GLY.no} <b>${esc(x.text)}</b></li>`).join("")}${more > 0 ? `<li>+${more}</li>` : ""}</ul>`;
 }
 function duoTriesHTML(){ return (M.tries || []).slice(-8).reverse().map(t => `<li>${GLY.no} <b>${esc(t.text)}</b></li>`).join(""); }
 function mpView(){
@@ -3694,10 +3718,10 @@ function mpView(){
       const nx = mpPlayer(peekNext()), lastTurn = !nx;
       const canNext = lastTurn ? (amGuesser() || NET.role === "host") : (nx.id === NET.myId || (NET.role === "host" && !nx.on));
       const dline = isDuo() ? (L.reason === "guess" ? `<b>${esc(g ? g.name : "")}</b> ha indovinato in ${L.secs} s: <b>+${L.pts}pt</b> per la coppia` : L.reason === "time" ? "Tempo scaduto: nessun punto" : line) : line;
-      return `<section class="screen resultview">${meBar()}
-        <div class="rhead ${L.reason === "guess" ? "ok" : "ko"}">${NET.role === "host" && M.snap ? `<button class="voidbtn ${(NET.voidArm || 0) > Date.now() ? "armed" : ""}" id="mp-void" aria-label="Annulla il turno e rigioca">${GLY.warn}<span>Annulla turno?</span></button>` : ""}<span class="eyebrow">${isDuo() ? turnLabel() + " · la parola era" : "La parola era"}</span><div class="rword">${esc(L.word)}</div><p class="rline">${dline}</p></div>
+      return `<section class="screen resultview ${isDuo() ? "duores" : ""}">${meBar()}
+        <div class="rhead ${L.reason === "guess" ? "ok" : "ko"}">${NET.role === "host" && M.snap ? `<button class="voidbtn ${(NET.voidArm || 0) > Date.now() ? "armed" : ""}" id="mp-void" aria-label="Annulla il turno e rigioca">${GLY.warn}<span>Annulla turno?</span></button>` : ""}<span class="eyebrow">La parola era</span><div class="rword">${esc(L.word)}</div><p class="rline">${dline}</p>${isDuo() ? duoResTries() : ""}</div>
         ${isDuo() ? (LIVE.s.length ? `<div class="liveview small" id="liveview"><canvas id="livecv" aria-label="Il disegno del turno"></canvas></div>` : "") : galleryHTML()}
-        ${isDuo() ? duoTeamHTML() : `<span class="eyebrow" style="text-align:center">Classifica</span>
+        ${isDuo() ? duoTeamHTML(true) : `<span class="eyebrow" style="text-align:center">Classifica</span>
         ${lbHTML()}`}
         <div class="spacer"></div>
         ${lastTurn ? `<p class="hint" style="text-align:center;margin:0">Classifica finale tra <b id="autofin">${Math.max(0, Math.ceil(((M.autoAt || 0) - Date.now())/1000))}</b> s</p>${canNext ? `<button class="btn ghost stickybtn" id="mp-next">Vai subito</button>` : ""}`
@@ -3832,7 +3856,7 @@ view.addEventListener("click", e => {
   else if(d.zoom){ zoomDrawing(d.zoom); }
   else if(d.hostmenu){ openHostMenu(); }
   else if(d.selfie){ takeSelfie(); }
-  else if(d.selfieDel){ if(NET.role === "host") hostReceive(NET.myId, {t:"photo", img:null}); else { delete PH[NET.myId]; NET.toHost({t:"photo", img:null}); mpRender(true); } }
+  else if(d.selfieDel){ keepFoto(null); if(NET.role === "host") hostReceive(NET.myId, {t:"photo", img:null}); else { delete PH[NET.myId]; NET.toHost({t:"photo", img:null}); mpRender(true); } }
   else if(id === "mp-again"){ NET.lobbyStep = 2; M.phase = "lobby"; M.last = null; MD = {}; M.queue = []; M.tries = []; publish(); }
   else if(id === "mp-exit"){ mpEndRoom(); go("home"); }
   else if(id === "mp-retry"){ mpHostStart(M && M.game); }
@@ -3854,7 +3878,7 @@ view.addEventListener("submit", e => {
   if(e.target.id !== "g-form") return;
   e.preventDefault();
   const n = cleanName($("#g-name").value); if(!$("#g-name").value.trim()) return;
-  NET.name = n; storeName(n); try{ sessionStorage.setItem("ad.joined", NET.code); }catch(_){} NET.toHost({t:"hello", name:n}); mpRender(true);
+  NET.name = n; storeName(n); try{ sessionStorage.setItem("ad.joined", NET.code); }catch(_){} NET.toHost({t:"hello", name:n}); sendMyFoto(); mpRender(true);
 });
 view.addEventListener("submit", e => {
   if(e.target.id !== "g-guess") return;
