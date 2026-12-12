@@ -168,6 +168,7 @@ h2 .wdots i{width:10px;height:10px}
 <script src="porcellino-domande.js"></script>
 <script src="lib/occhio.js"></script>
 <script src="lib/foto.js?v=7"></script>
+<script src="lib/ingresso.js?v=3"></script>
 <script src="lib/indietro.js?v=1212"></script>
 <script>
 "use strict";
@@ -708,13 +709,10 @@ const VIEWS = {
     <div class="grow"></div>
     <p class="note">${n >= 2 ? `Dentro in ${n}. Solo maggiorenni: chi entra lo conferma.` : "Serve almeno un altro giocatore."}</p>
     <div class="row"><button class="btn ghost" data-a="lobby-back">Indietro</button><button class="btn" data-a="lobby-go" ${n >= 2 ? "" : "disabled"}>Si comincia ${I.arrow}</button></div></div>`; },
-  join: () => `<div class="scr c"><div style="margin-top:8px">${LOGO}</div><div class="grow"></div>
-    <div class="emblem">${PIG}<span class="b18">18+</span></div>
-    <div><span class="eyebrow">Stai entrando in un fantastico mondo…</span><h1 class="big" style="margin-top:8px">…molto piccante</h1></div>
-    <p class="lead">Verità e sfide tra adulti: entra solo se hai almeno 18 anni.</p>
-    <input class="field" id="jname" value="${esc(rawName())}" maxlength="14" placeholder="Come ti chiami?" autocomplete="off" enterkeyhint="go">
-    <div class="grow"></div>
-    <button class="btn" data-a="join">Ho almeno 18 anni, entro ${I.flame}</button></div>`,
+  join: () => INGRESSO.view({cls: "scr c", color: "#e8233f", logo: LOGO, emblem: `<div class="emblem">${PIG}<span class="b18">18+</span></div>`, game: "Porcellino",
+    tag: "…molto piccante. Verità e sfide tra adulti: entra solo se hai almeno 18 anni.", room: ROOM, foto: FOTO.btn(),
+    input: `<input class="field" data-ing="name" style="text-align:center" id="jname" value="${esc(INGRESSO.val(rawName()))}" maxlength="14" placeholder="Come ti chiami?" aria-label="Il tuo nome" autocomplete="off" enterkeyhint="go">`,
+    btn: `<button class="btn" data-a="join">Ho almeno 18 anni, entro ${I.flame}</button>`}),
   connecting: () => `<div class="scr c"><div style="margin-top:8px">${LOGO}</div><div class="grow"></div><div class="emblem">${PIG}</div>
     <h2>${NET.status === "reconnecting" ? "Mi ricollego" : "Entro nella stanza"} ${WDOTS}</h2>
     <p class="lead">${NET.slow ? "Il collegamento non parte, ci riprovo da solo. Se continua, mettetevi tutti sullo stesso Wi-Fi." : "Tieni il telefono acceso e l'app aperta."}</p><div class="grow"></div></div>`,
