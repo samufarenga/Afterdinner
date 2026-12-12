@@ -403,6 +403,7 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:50;width:100%
 <canvas id="confetti" aria-hidden="true"></canvas>
 <script src="quiz-domande.js"></script>
 <script src="lib/occhio.js"></script>
+<script src="lib/foto.js?v=5"></script>
 <script src="lib/indietro.js?v=1212"></script>
 <script>
 "use strict";
@@ -486,6 +487,11 @@ const helpSeen = k => { if(!HELP[k]){ HELP[k] = 1; ls.set("ad.qz.help", HELP); }
 let G = null;
 const UI = { scr:"boot", err:"", joined:false, sheet:null, endLocal:0, mode:ls.get("ad.qz.mode", "split") };
 const NET = { role:null, code:null, me:myPid(), name:"", peer:null, conns:new Map(), conn:null, bc:null, status:"idle", seen:{}, lastHost:0, lostAt:0, retryT:null };
+/* foto dei giocatori (lib/foto.js): la propria passa da un gioco all'altro, l'host le gira a tutti */
+FOTO.me = NET.me;
+const PLS = () => (G && (G.players || G.pl)) || [];
+const fotoToAll = (id, img) => { if(G && NET.sendTo) PLS().forEach(p => { if(p.id !== NET.me && p.id !== id && !isBot(p.id)) NET.sendTo(p.id, {t:"photo", id, img}); }); };
+FOTO.send = img => { if(amHost()) fotoToAll(NET.me, img); else if(NET.toHost) NET.toHost({t:"photo", img}); render(); };
 
 /* ---------- audio: base da serata quiz ed effetti sintetizzati, stesse impostazioni di AfterDinner ---------- */
 const AS = () => { try{ const v = JSON.parse(localStorage.getItem("dopocena.v1") || "null"); return Object.assign({sfx:true, gameMusic:true, volume:70, silentOk:false}, v && v.settings); }catch(e){ return {sfx:true, gameMusic:true, volume:70, silentOk:false}; } };
@@ -818,8 +824,11 @@ function hostReceive(pid, msg){
           toast(`${esc(uniqueName(name, pid))} è entrato`); sfx("join");
         }
       } else { p.on = true; if(G.phase === "lobby") p.name = uniqueName(name, pid); }
-      commit(); break;
+      commit(); FOTO.all(m => NET.sendTo(pid, m)); break;
     }
+    case "photo": // foto facoltativa: piccola, solo in memoria, girata a tutti
+      if(p && FOTO.take(pid, msg.img)){ fotoToAll(pid, msg.img); render(); }
+      break;
     case "act": hostAct(pid, msg.a, msg.v); break;
     case "bye":
       if(!p) return;
@@ -833,7 +842,7 @@ function uniqueName(name, selfId){
   while(taken(n)) n = name + " " + k++; return n;
 }
 /* chi rientra con un telefono «nuovo» (stesso nome) riprende il suo posto */
-function swapId(oldId, newId){ G = JSON.parse(JSON.stringify(G).split('"' + oldId + '"').join('"' + newId + '"')); }
+function swapId(oldId, newId){ FOTO.move(oldId, newId); G = JSON.parse(JSON.stringify(G).split('"' + oldId + '"').join('"' + newId + '"')); }
 async function guestOpen(){
   NET.toHost = msg => {
     msg = {...msg, pid:NET.me};
@@ -849,7 +858,7 @@ async function guestOpen(){
   try{ await loadScript("lib/peerjs.min.js", "Peer"); }catch(e){ NET.status = "lost"; render(); return; }
   guestConnect();
 }
-const hello = () => NET.toHost({t:"hello", name:NET.name});
+const hello = () => { NET.toHost({t:"hello", name:NET.name}); const f = FOTO.mine(); if(f) NET.toHost({t:"photo", img:f}); };
 function guestConnect(){
   clearTimeout(NET.retryT);
   if(!NET.peer || NET.peer.destroyed){
@@ -890,6 +899,7 @@ function guestReceive(m){
   else if(m.t === "full"){ NET.status = "full"; render(); }
   else if(m.t === "closed"){ NET.status = "closed"; G = null; render(); }
   else if(m.t === "rehello"){ hello(); }
+  else if(m.t === "photo"){ if(FOTO.take(m.id, m.img)) render(); }
 }
 /* battito: ogni 3 s, dopo 10 s di silenzio si è offline */
 setInterval(() => {
@@ -941,7 +951,7 @@ function topbar(){
 }
 const modeLbl = () => G.mode === "team" ? "A squadre · un telefono per squadra" : G.mode === "split" ? "A squadre · un telefono a testa" : "Ognuno per sé";
 function playerChips(){
-  return `<div class="waits">${G.players.map(p => `<span class="wt ${online(p) ? "" : "off"}">${G.mode === "team" ? I.phone : ""}${esc(p.name)}</span>`).join("")}</div>`;
+  return `<div class="waits">${G.players.map(p => `<span class="wt ${online(p) ? "" : "off"}">${FOTO.dot(p.id) || (G.mode === "team" ? I.phone : "")}${esc(p.name)}</span>`).join("")}</div>`;
 }
 function scoreBar(){
   const n = G.teams.length, few = n <= 4, me = myTeam(), cols = n === 4 ? 2 : n <= 3 ? n : 4;
@@ -951,7 +961,7 @@ function scoreBar(){
 const estMin = () => Math.round(G.nq * (20 + askS() * .5) / 60 + 1);
 function teamsHTML(edit){
   return `<div class="teams">${G.split.map((ids, i) => `<div class="teamcol" style="--c:${COLS[i]}"><b>${TEAMN[i]}</b>
-    ${ids.map(id => { const p = P(id); if(!p) return ""; return edit ? `<button class="pl mv ${online(p) ? "" : "off"}" data-a="move" data-v="${esc(id)}">${esc(p.name)}</button>` : `<span class="pl ${online(p) ? "" : "off"}">${esc(p.name)}</span>`; }).join("") || `<span class="hint">…</span>`}</div>`).join("")}</div>`;
+    ${ids.map(id => { const p = P(id); if(!p) return ""; return edit ? `<button class="pl mv ${online(p) ? "" : "off"}" data-a="move" data-v="${esc(id)}">${FOTO.dot(id)}${esc(p.name)}</button>` : `<span class="pl ${online(p) ? "" : "off"}">${FOTO.dot(id)}${esc(p.name)}</span>`; }).join("") || `<span class="hint">…</span>`}</div>`).join("")}</div>`;
 }
 
 const VIEWS = {
@@ -979,7 +989,7 @@ const VIEWS = {
     <div class="fill">
     <div class="qr in" style="--d:1" id="qrbox"></div>
     <div class="row sm in" style="--d:2"><button class="btn ghost" data-a="copy">Copia link</button><span class="code">${NET.code}</span><button class="btn ghost" data-a="share">Condividi</button></div>
-    <div class="in" style="--d:3"><input class="field" id="hname" aria-label="${team ? "Il nome della vostra squadra" : "Il tuo nome"}" value="${esc(me.name)}" maxlength="14" placeholder="${team ? "Il nome della vostra squadra" : "Il tuo nome"}" autocomplete="off"></div>
+    <div class="in frow" style="--d:3">${FOTO.btn()}<input class="field" id="hname" aria-label="${team ? "Il nome della vostra squadra" : "Il tuo nome"}" value="${esc(me.name)}" maxlength="14" placeholder="${team ? "Il nome della vostra squadra" : "Il tuo nome"}" autocomplete="off"></div>
     <div class="in" style="--d:4;display:flex;flex-direction:column;gap:8px">${playerChips()}
       <p class="hint">Prove: <button class="link" data-a="bot-add" ${full() ? "disabled" : ""}>+ Bot</button>${G.players.some(p => isBot(p.id)) ? ` · <button class="link" data-a="bot-del">Togli i bot</button>` : ""}</p></div>
     </div>
@@ -1005,6 +1015,7 @@ const VIEWS = {
   wait: () => `<div class="screen">
     ${topbar()}<div class="grow"></div>
     <div class="in" style="--d:1;text-align:center"><span class="eyebrow">${modeLbl()}</span><h1 class="big" style="margin-top:4px">${G.mode === "team" ? `${nm(NET.me)}, ci siete` : `Sei dentro, ${nm(NET.me)}`}</h1></div>
+    <div class="in" style="--d:2">${FOTO.big(true)}</div>
     <p class="hint in" style="--d:2">Aspettiamo che ${nm(G.host)} dia il via${WD}</p>
     <div class="in" style="--d:3">${playerChips()}</div>
     <div class="grow"></div></div>`,
@@ -1092,7 +1103,7 @@ function revTags(o, ti, myV){
 function nxBox(label){
   const Q = G.Q, R = Q.nx || {}, need = G.players.filter(online), missing = need.filter(p => !R[p.id]);
   return `<div class="nxbox">
-    ${G.players.length <= 6 ? `<div class="waits">${need.map(p => `<span class="wt ${R[p.id] ? "ok" : ""}">${p.id === NET.me ? "Tu" : esc(p.name)}</span>`).join("")}</div>` : `<p class="hint">${need.length - missing.length} di ${need.length} pronti</p>`}
+    ${G.players.length <= 6 ? `<div class="waits">${need.map(p => `<span class="wt ${R[p.id] ? "ok" : ""}">${FOTO.dot(p.id)}${p.id === NET.me ? "Tu" : esc(p.name)}</span>`).join("")}</div>` : `<p class="hint">${need.length - missing.length} di ${need.length} pronti</p>`}
     ${R[NET.me] ? `<div class="wready">${I.check}${missing.length ? WD : ""}</div>` : `<button class="btn" data-a="nx">${label} ${I.arrow}</button>`}
     ${amHost() && missing.length && Object.keys(R).length ? `<button class="link" data-a="force" style="align-self:center">Parti lo stesso</button>` : ""}</div>`;
 }
@@ -1140,7 +1151,7 @@ function endView(){
   const seed = hashStr(G.gid || "");
   const line = !lasts.length ? "" : lasts.length > 1 || G.mode !== "solo" ? LAST_LINES_PL[seed % LAST_LINES_PL.length] : LAST_LINES[seed % LAST_LINES.length];
   const nameOf = i => i === me && G.mode === "solo" ? tName(i) + " (tu)" : tName(i);
-  const avi = i => `<span class="av" style="background:${tCol(i)}">${esc((tName(i)[0] || "?").toUpperCase())}</span>`;
+  const avi = i => FOTO.av(`<span class="av" style="background:${tCol(i)}">${esc((tName(i)[0] || "?").toUpperCase())}</span>`, G.mode === "split" ? null : G.teams[i].ids[0]);
   const pts = i => `${G.teams[i].pts} pt`;
   const medal = ["oro","argento","bronzo"];
   const li = i => `<li data-pos="${pos(i)}" data-id="${i}" class="${pos(i) <= 3 && podium.includes(i) ? "pod-" + medal[pos(i) - 1] : ""}"><span class="pnum">${pos(i)}°</span>${avi(i)}<span class="pname">${esc(nameOf(i))}</span><span class="ppts">${pts(i)}</span></li>`;
@@ -1295,7 +1306,7 @@ function navHTML(){
 }
 function readyBox(){
   const R = G.ready || {}, me = R[NET.me], need = G.players.filter(online), missing = need.filter(p => !R[p.id]);
-  return `<div class="waits">${G.players.map(p => `<span class="wt ${R[p.id] ? "ok" : ""} ${online(p) ? "" : "off"}">${p.id === NET.me ? "Tu" : esc(p.name)}</span>`).join("")}</div>
+  return `<div class="waits">${G.players.map(p => `<span class="wt ${R[p.id] ? "ok" : ""} ${online(p) ? "" : "off"}">${FOTO.dot(p.id)}${p.id === NET.me ? "Tu" : esc(p.name)}</span>`).join("")}</div>
     <div style="height:8px"></div>
     ${me ? `<div class="wready">${I.check}${WD}</div>` : `<button class="btn" data-a="ready">Pronto</button>`}
     ${amHost() && missing.length && Object.keys(R).length ? `<button class="link" data-a="go-anyway" style="display:block;margin:4px auto 0">Parti lo stesso</button>` : ""}`;
