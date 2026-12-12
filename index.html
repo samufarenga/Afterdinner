@@ -1686,10 +1686,11 @@ function ppickInit(){
 }
 /* anteprima con pressione lunga */
 let pressT = null, suppressClick = false;
+function goPage(f){ try{ sessionStorage.setItem("ad.fromHome", f); sessionStorage.removeItem("ad.left"); }catch(_){} location.href = f; }
 function openGame(id){
   document.getElementById("preview")?.remove();
   const g = CATALOG.find(x=>x.id===id), tile = document.querySelector(`.gtile[data-game="${id}"]`);
-  const dest = () => { if(id==="lampo") go("players"); else if(id==="porcellino") location.href = "porcellino.html"; else if(id==="bomba") location.href = "miccia.html"; else if(id==="edil") location.href = "edil.html"; else if(id==="termometro") location.href = "termometro.html"; else if(id==="senzadire") location.href = "senzadire.html"; else if(id==="stima") location.href = "stima.html"; else if(id==="quiz") location.href = "quiz.html"; else if(id==="scarabocchi" || id==="coppia"){ const sv = roomLoad(); sv && (sv.M.game || "scarabocchi") === id ? mpResumeAsk(sv, true) : mpHostStart(id); } };
+  const dest = () => { if(id==="lampo") go("players"); else if(id==="porcellino") goPage("porcellino.html"); else if(id==="bomba") goPage("miccia.html"); else if(id==="edil") goPage("edil.html"); else if(id==="termometro") goPage("termometro.html"); else if(id==="senzadire") goPage("senzadire.html"); else if(id==="stima") goPage("stima.html"); else if(id==="quiz") goPage("quiz.html"); else if(id==="scarabocchi" || id==="coppia"){ const sv = roomLoad(); sv && (sv.M.game || "scarabocchi") === id ? mpResumeAsk(sv, true) : mpHostStart(id); } };
   if(!tile || matchMedia("(prefers-reduced-motion: reduce)").matches){ dest(); return; }
   const r = tile.getBoundingClientRect();
   const z = document.createElement("div");
@@ -2830,13 +2831,37 @@ function showX(text, who, img, long, done){
   const v = $(".viewer"); if(v){ v.classList.remove("shake"); void v.offsetWidth; v.classList.add("shake"); }
 }
 /* avvisi in basso: connessione persa, pausa, giocatori da togliere */
-/* tasto indietro del telefono (o gesto dal bordo) durante una partita: non si esce, compare solo un avviso piccolo */
+/* gesto indietro del telefono (swipe dal bordo sinistro o tasto indietro): fa come la freccia indietro in alto.
+   Un pannello aperto si chiude; l'host di una stanza ha la sua conferma; Lampo in corso chiede «Abbandonare la partita?»;
+   chi è ospite in partita resta dentro (avviso piccolo). Dalla home l'app si comporta normalmente. */
 const inMatch = () => S.screen === "mp" && !!NET.role && !!M && M.phase !== "final";
-function backGuard(){ if(inMatch() && !(history.state && history.state.adGuard)) try{ history.pushState({adGuard:1}, ""); }catch(_){} }
+let backArmed = false, backSkip = false;
+function backGuard(){
+  const home = S.screen === "home" || S.screen === "locked";
+  if(!home && !backArmed){ try{ history.pushState({adGuard:1}, ""); backArmed = true; }catch(_){} }
+  else if(home && backArmed && !backSkip && !$(".modal")){ backArmed = false; backSkip = true; try{ history.back(); }catch(_){ backSkip = false; } } // tornati alla home coi tasti: tolgo la voce in più
+}
+["pointerdown","keydown"].forEach(ev => document.addEventListener(ev, () => { if(S.screen !== "home" && S.screen !== "locked") backGuard(); }, {capture:true, passive:true}));
 window.addEventListener("popstate", () => {
-  if(!inMatch()) return;
-  try{ history.pushState({adGuard:1}, ""); }catch(_){}
-  NET.backNote = Date.now() + 2500; mpNotes(); setTimeout(mpNotes, 2600);
+  if(backSkip){ backSkip = false; return; }
+  if(!backArmed) return;
+  backArmed = false;
+  const m = [...document.querySelectorAll(".modal")].pop();
+  if(m){ m.dispatchEvent(new MouseEvent("click", {bubbles:true})); if(m.isConnected) m.remove(); backGuard(); return; }
+  if(S.screen === "mp" && NET.role === "guest"){
+    backGuard();
+    if(inMatch()){ NET.backNote = Date.now() + 2500; mpNotes(); setTimeout(mpNotes, 2600); }
+    return;
+  }
+  $("#back-btn").click();
+  backGuard();
+});
+/* la home ripresa dalla cache del browser (indietro da un gioco): via l'animazione d'apertura rimasta sopra, audio di nuovo pronto */
+window.addEventListener("pageshow", e => {
+  if(!e.persisted) return;
+  document.querySelectorAll(".zoom, #preview").forEach(x => x.remove());
+  try{ render(); }catch(_){}
+  if(document.visibilityState === "visible"){ try{ if(ST().music) startMusic(); gameMusicSync(); }catch(_){} }
 });
 function mpNotes(){
   let box = document.getElementById("mpnote");

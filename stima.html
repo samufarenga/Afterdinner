@@ -262,6 +262,7 @@ h1,h2,h3{font-family:var(--display);font-weight:600;margin:0;line-height:1.1;tex
 <div id="fx" aria-hidden="true"></div>
 <script src="stima-domande.js"></script>
 <script src="lib/occhio.js"></script>
+<script src="lib/indietro.js?v=1212"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -1053,7 +1054,7 @@ document.addEventListener("click", async e => {
   const b = e.target.closest("[data-a]"); if(!b) return;
   const a = b.dataset.a, v = b.dataset.v;
   switch(a){
-    case "exit": closeRoom(); ls.del(SAVE_KEY); location.href = "./"; break;
+    case "exit": closeRoom(); ls.del(SAVE_KEY); ADBack.home(); break;
     case "exit-ask": UI.sheet = "exit"; render(); break;
     case "rules": UI.sheet = "rules"; render(); break;
     case "menu": UI.sheet = "menu"; render(); break;
@@ -1155,6 +1156,13 @@ function adSplash(){
   else hostRoom();
 })();
 window.addEventListener("pagehide", () => { if(NET.role === "guest" && NET.toHost) NET.toHost({t:"bye"}); });
+/* gesto indietro del telefono: con la partita in corso chiede conferma, altrimenti torna pulito alla home */
+ADBack.init({
+  busy: () => !["boot","opening","fail","error","resume","setup","names","consent","lobby","join","connecting","netmsg","wait","teams","end"].includes(screenName()),
+  ask: () => { UI.sheet = "exit"; render(); },
+  close: () => { const bg = document.querySelector(".sheetbg"); if(!bg) return false; UI.sheet = null; bg.remove(); render(); return true; },
+  leave: () => { UI.sheet = null; closeRoom(); ls.del(SAVE_KEY); }
+});
 </script>
 </body>
 </html>

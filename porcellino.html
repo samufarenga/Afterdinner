@@ -166,6 +166,7 @@ h2 .wdots i{width:10px;height:10px}
 <main id="app"></main>
 <script src="porcellino-domande.js"></script>
 <script src="lib/occhio.js"></script>
+<script src="lib/indietro.js?v=1212"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -794,8 +795,8 @@ document.addEventListener("click", async e => {
     case "scene-next": return goScene((UI.scene || 0) + 1);
     case "exit-ask":
       if(G && (G.scr !== "end" || multi()) && screenName() !== "setup"){ UI.sheet = "exit"; return render(); }
-      location.href = "./"; return;
-    case "exit": UI.sheet = null; closeRoom(); if(amHost()) ls.del(SAVE_KEY); location.href = "./"; return;
+      ADBack.home(); return;
+    case "exit": UI.sheet = null; closeRoom(); if(amHost()) ls.del(SAVE_KEY); ADBack.home(); return;
     case "net": UI.net = b.dataset.v; ls.set("ad.porc.net", UI.net); sfx("flip"); return render();
     case "mode": UI.mode = b.dataset.v; ls.set("ad.porc.mode", UI.mode); sfx("flip"); return render();
     case "pen": UI.pen = b.dataset.v === "1"; ls.set("ad.porc.pen", UI.pen); sfx("flip"); return render();
@@ -841,6 +842,13 @@ document.addEventListener("input", e => {
 });
 document.addEventListener("keydown", e => { if(e.key === "Enter" && e.target.id === "jname") $('[data-a="join"]')?.click(); if(e.key === "Enter" && e.target.id === "hname") e.target.blur(); });
 window.addEventListener("pagehide", () => { if(NET.role === "guest" && NET.toHost) NET.toHost({t:"bye"}); });
+/* gesto indietro del telefono: con la partita in corso chiede conferma, altrimenti torna pulito alla home */
+ADBack.init({
+  busy: () => !["boot","opening","fail","error","resume","setup","names","consent","lobby","join","connecting","netmsg","wait","teams","end"].includes(screenName()),
+  ask: () => { UI.sheet = "exit"; render(); },
+  close: () => { const bg = document.querySelector(".sheetbg"); if(!bg) return false; UI.sheet = null; bg.remove(); render(); return true; },
+  leave: () => { UI.sheet = null; closeRoom(); if(amHost()) ls.del(SAVE_KEY); }
+});
 
 /* ---------- avvio ---------- */
 (function boot(){

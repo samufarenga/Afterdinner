@@ -125,6 +125,7 @@ h1,h2{font-family:var(--display);font-weight:600;margin:0;line-height:1.1;text-w
 <div id="tip" hidden>Tocca per sganciare il piano</div>
 <div id="layer"></div>
 
+<script src="lib/indietro.js?v=1212"></script>
 <script>
 "use strict";
 const $ = s => document.querySelector(s);
@@ -515,7 +516,14 @@ document.addEventListener("click", e => {
   else if(a === "resume") pause(false);
   else if(a === "rules"){ rulesFrom = $("#layer").innerHTML; showLayer(RULES_HTML, true); }
   else if(a === "close"){ if(rulesFrom) $("#layer").innerHTML = rulesFrom; else hideLayer(); rulesFrom = null; }
-  else if(a === "exit") location.href = "./";
+  else if(a === "exit"){ SND.music(false); ADBack.home(); }
+});
+/* gesto indietro del telefono: durante la partita mette in pausa (da lì «Esci»), altrimenti torna alla home */
+ADBack.init({
+  busy: () => mode === "play" && !paused && !(G && G.crumble),
+  ask: () => pause(true),
+  close: () => { if(!rulesFrom) return false; $("#layer").innerHTML = rulesFrom; rulesFrom = null; return true; },
+  leave: () => { try{ SND.music(false); }catch(_){} }
 });
 cv.addEventListener("pointerdown", e => { e.preventDefault(); firstAudio(); if(mode === "play" && !paused) release(); });
 document.addEventListener("keydown", e => { if(e.code === "Space"){ e.preventDefault(); if(mode === "play" && !paused) release(); } });
