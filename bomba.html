@@ -69,7 +69,7 @@ body[data-mode="dead"] #bg{opacity:0}
 /* ---------- barra in alto ---------- */
 .top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;min-height:44px}
 /* logo AfterDinner piccolo, sempre verticale (puntini sopra la scritta): in alto in tutte le schermate di gioco */
-.mlogo{display:inline-flex;flex-direction:column;align-items:center;gap:3px;line-height:1;font:700 .98rem var(--display);letter-spacing:-.01em;white-space:nowrap;justify-self:start;color:#fff}
+.mlogo{display:inline-flex;flex-direction:column;align-items:center;gap:3px;line-height:1;font:700 .98rem var(--display);letter-spacing:-.01em;white-space:nowrap;justify-self:center;color:#fff}
 .mlogo .ldots{display:flex;gap:4px}.mlogo .ldots i{width:7px;height:7px;border-radius:50%;display:block}
 .mlogo .ldots i:nth-child(1){background:#ffa41b}.mlogo .ldots i:nth-child(2){background:#ff3d72}.mlogo .ldots i:nth-child(3){background:#14d494}
 .mlogo .ld{color:#ffa41b}
@@ -77,6 +77,8 @@ body[data-mode="dead"] #bg{opacity:0}
 .brand{display:flex;align-items:center;gap:8px;font-family:var(--display);font-weight:700;font-size:1.05rem}
 .brand .ic{width:28px;height:28px}
 .tools{display:flex;justify-content:flex-end;gap:8px}
+.tools.tl{justify-content:flex-start}
+.fusesrow{display:flex;justify-content:center;margin-top:-4px} /* le bombe della partita, sotto il logo */
 .ib{width:38px;height:38px;border-radius:50%;border:0;background:var(--glass);box-shadow:inset 0 0 0 1.5px var(--line);font-family:var(--display);font-weight:700;display:grid;place-items:center;transition:transform .15s}
 .ib:active{transform:scale(.9)}
 .ib .ic{width:20px;height:20px}
@@ -187,11 +189,12 @@ body[data-mode="hot"] .sylbox{background:rgba(70,20,0,.28);box-shadow:inset 0 0 
 
 /* ---------- schermata di gioco: pulita, tutta touch ---------- */
 .screen.play{gap:0}
-.band{position:relative;z-index:3;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;min-height:48px;padding:4px 4px 4px 12px;border-radius:99px;background:rgba(20,8,2,.38);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.band{position:relative;z-index:3;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;min-height:48px;padding:4px;border-radius:99px;background:rgba(20,8,2,.38);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .mark{font:700 1.02rem var(--display);letter-spacing:-.01em;white-space:nowrap}
 .mark span{color:var(--or2)}
 body[data-mode="hot"] .mark span{color:#fff3c4}
-.mine{display:flex;align-items:center;gap:6px;font-family:var(--display);padding:5px 12px;border-radius:99px;background:rgba(255,255,255,.08)}
+.band .mine small{display:none} /* compatte: il logo resta al centro */
+.mine{justify-self:start;display:flex;align-items:center;gap:6px;font-family:var(--display);padding:5px 12px;border-radius:99px;background:rgba(255,255,255,.08)}
 .mine .ic{width:20px;height:20px}
 .mine b{font-weight:700;font-size:1rem}
 .mine i{width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.5;margin:0 2px}
@@ -930,8 +933,9 @@ function fuses(){
 const MLOGO = `<div class="mlogo" role="img" aria-label="AfterDinner"><span class="ldots" aria-hidden="true"><i></i><i></i><i></i></span><span>After<span class="ld">D</span>inner</span></div>`;
 function topbar(){
   const host = amHost() && G && G.phase !== "lobby" && G.phase !== "end";
-  return `<header class="top">${MLOGO}${fuses()}
-    <div class="tools">${soundBtn()}<button class="ib" data-a="rules" aria-label="Regole">i</button>${host ? `<button class="ib" data-a="menu" aria-label="Menu dell'host">${I.more}</button>` : ""}</div></header>`;
+  const f = fuses();
+  return `<header class="top"><div class="tools tl"><button class="ib" data-a="rules" aria-label="Regole">i</button></div>${MLOGO}
+    <div class="tools">${soundBtn()}${host ? `<button class="ib" data-a="menu" aria-label="Menu dell'host">${I.more}</button>` : ""}</div></header>${f.startsWith("<div") ? `<div class="fusesrow">${f}</div>` : ""}`;
 }
 /* posti al tavolo: in cerchio, si parte da te in basso e si gira a sinistra (senso orario visto dall'alto) */
 function seatXY(i, n){ const a = Math.PI / 2 + i * 2 * Math.PI / n; return [Math.cos(a), Math.sin(a)]; }
@@ -1070,9 +1074,9 @@ function myRank(){ const me = P(NET.me); return me ? 1 + G.players.filter(p => p
 /* banda in alto durante il gioco: AfterDinner, mini recap personale, pausa */
 function band(){
   const me = P(NET.me), b = me ? me.bombs : 0;
-  return `<header class="band">${MLOGO}
+  return `<header class="band">
     <div class="mine"><span class="st" title="Le tue bombe">${I.bomb}<b>${b}</b><small>${b === 1 ? "bomba" : "bombe"}</small></span><i></i><span class="st" title="La tua posizione"><b>${myRank()}°</b><small>posto</small></span></div>
-    <div class="bandr">${amHost() ? `<button class="ib bmore" data-a="menu" aria-label="Comandi dell'host">${I.more}</button>` : ""}${soundBtn()}</div></header>`;
+    ${MLOGO}<div class="bandr">${amHost() ? `<button class="ib bmore" data-a="menu" aria-label="Comandi dell'host">${I.more}</button>` : ""}${soundBtn()}</div></header>`;
 }
 const gap = n => `<span class="gap">${"<i></i>".repeat(n)}</span>`;
 function sylHTML(){
