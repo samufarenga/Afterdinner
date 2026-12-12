@@ -402,6 +402,7 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:50;width:100%
 <script src="quiz-domande.js"></script>
 <script src="lib/occhio.js"></script>
 <script src="lib/foto.js?v=7"></script>
+<script src="lib/ingresso.js?v=3"></script>
 <script src="lib/indietro.js?v=1212"></script>
 <script>
 "use strict";
@@ -1009,15 +1010,13 @@ const VIEWS = {
     <div class="row"><button class="btn ghost" data-a="lobby-back">Indietro</button><button class="btn" data-a="to-set" ${ok ? "" : "disabled"}>Avanti ${I.arrow}</button></div>
   </div>`; },
   join: () => { const team = ROOM_MODE === "team";
-    return `<div class="screen center">
-    <div class="in" style="margin-top:8px">${LOGO}</div>
-    <div class="grow"></div>
-    <div class="in" style="--d:1"><span class="eyebrow">Stai entrando in un fantastico mondo…</span><h1 class="big" style="margin-top:8px">Quizzami</h1></div>
-    <p class="lead in" style="--d:2">${team ? "Il telefono della tua squadra." : "Quattro risposte, una giusta."}</p>
-    <input class="field in" style="--d:3;text-align:center" id="jname" value="${team ? "" : esc(rawName())}" maxlength="14" placeholder="${team ? "Il nome della vostra squadra" : "Come ti chiami?"}" autocomplete="off" enterkeyhint="go">
-    <div class="grow"></div>
-    <button class="btn in" style="--d:4" data-a="join">Entro ${I.arrow}</button>
-  </div>`; },
+    return INGRESSO.view({color: "#ffa41b", logo: LOGO, emblem: INGRESSO.disc("trophy"), game: "Quizzami",
+      tag: team ? "Cultura generale a squadre. Questo è il telefono della tua squadra." : "Cultura generale: quattro risposte, una giusta.",
+      label: team ? "La vostra squadra" : "Il tuo nome", room: ROOM, foto: FOTO.btn(),
+      note: FOTO.mine() ? "Bella foto! Toccala per rifarla." : team ? "La foto della squadra è facoltativa." : undefined,
+      input: `<input class="field" data-ing="name" style="text-align:center" id="jname" value="${esc(INGRESSO.val(team ? "" : rawName()))}" maxlength="14" placeholder="${team ? "Il nome della squadra" : "Come ti chiami?"}" aria-label="${team ? "Il nome della vostra squadra" : "Il tuo nome"}" autocomplete="off" enterkeyhint="go">`,
+      btn: `<button class="btn" data-a="join">Entro ${I.arrow}</button>`});
+  },
   connecting: () => `<div class="screen center"><div class="grow"></div>
     <h2 class="in" style="--d:1">${NET.status === "reconnecting" ? "Mi ricollego" : "Entro nella stanza"}${WD}</h2>
     <p class="lead in" style="--d:2">${NET.slow ? "Il collegamento non parte, ci riprovo da solo. Se continua, mettetevi sullo stesso Wi-Fi." : "Tieni il telefono acceso e l'app aperta."}</p><div class="grow"></div></div>`,
