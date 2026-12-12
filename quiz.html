@@ -222,6 +222,12 @@ h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;line-height:1.05;te
 .an .mark{font:700 1.3rem var(--display)}
 @keyframes good{40%{transform:scale(1.04)}}
 .status{min-height:24px;text-align:center;font-weight:700;font-size:.9rem;color:var(--muted)}
+.status.sent{min-height:56px;display:flex;align-items:center;justify-content:center;gap:8px;color:var(--ok);font-size:1rem}
+.status.sent svg{width:22px;height:22px}
+.sendbox{display:flex;flex-direction:column;gap:6px}.sendbox .hint{margin:0;text-align:center}
+.sendbox .btn[disabled]{opacity:.4}
+.an.sel{animation:selp 1s ease-in-out infinite alternate}
+@keyframes selp{to{box-shadow:0 0 0 4px rgba(255,255,255,.25)}}
 
 /* esito */
 .res{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
@@ -641,6 +647,8 @@ function teamAnswer(ti){
 function reveal(){
   const Q = G.Q; if(Q.ph !== "ask") return;
   const mult = isFinal(Q.i) ? 2 : 1;
+  /* allo scadere vale la risposta scelta anche se non consegnata (come l'invio automatico di Scarabocchi) */
+  Object.entries(Q.picks || {}).forEach(([id, v]) => { if(!Q.votes[id]) Q.votes[id] = v; }); Q.picks = {};
   Q.res = G.teams.map((t, ti) => {
     const o = teamAnswer(ti), ok = o === Q.ok, pts = ok ? Q.l * mult * (Q.jol[ti] ? 2 : 1) : 0;
     t.pts += pts; if(ok) t.ok++;
@@ -690,8 +698,8 @@ function hostAct(pid, a, v){
       G.teams[ti].jolly = true; Q.jol[ti] = true; commit(); break;
     case "vote": {
       const o = +v; if(Q.ph !== "ask" || ti < 0 || !(o >= 0 && o < 4)) return;
-      const prev = Q.votes[pid]; if(prev && prev[0] === o) return;
-      Q.votes[pid] = [o, Date.now()];
+      if(Q.votes[pid]) return; // consegnata: non si cambia più
+      Q.votes[pid] = [o, Date.now()]; if(Q.picks) delete Q.picks[pid];
       /* come lo Sprint di Scarabocchi: la prima squadra (o giocatore) che ha risposto dimezza il tempo rimasto agli altri */
       const done = k => G.teams[k].ids.filter(id => online(P(id))).every(id => Q.votes[id]);
       if(G.half && !Q.half && G.teams.length > 1 && done(ti) && !G.teams.every((_, k) => done(k))){
@@ -700,6 +708,9 @@ function hostAct(pid, a, v){
       }
       if(!Q.all && voters().every(p => Q.votes[p.id])){ Q.all = true; Q.endAt = Math.min(Q.endAt, Date.now() + 1500); }
       commit(); break; }
+    case "pick": { // scelta non ancora consegnata: vale solo se il tempo scade prima della consegna
+      const o = +v; if(Q.ph !== "ask" || ti < 0 || Q.votes[pid] || !(o >= 0 && o < 4)) return;
+      Q.picks = Q.picks || {}; Q.picks[pid] = [o, Date.now()]; return; }
     case "nx":
       if(Q.ph !== "cat" && Q.ph !== "rev") return;
       Q.nx[pid] = true;
@@ -777,6 +788,7 @@ function forGuest(pid){
       delete Q.ok;
       const ti = teamOf(pid), mates = ti >= 0 ? G.teams[ti].ids : [pid];
       Object.keys(Q.votes).forEach(id => { if(!mates.includes(id)) delete Q.votes[id]; });
+      delete Q.picks;
     }
     Q.rem = Math.max(0, Q.endAt - Date.now());
   }
@@ -1040,22 +1052,23 @@ function playBody(){
       ${nxBox("Vedi la domanda")}`;
   }
   const mates = ti >= 0 ? G.teams[ti].ids : [], myV = Q.votes[NET.me], rev = Q.ph === "rev";
+  const myPick = UI.pick && UI.pick.k === Q.key ? UI.pick.o : -1;
   const res = rev && Q.res ? Q.res[ti] : null;
   const ans = Q.a.map((txt, o) => {
     let cls = "";
     if(rev){ cls = o === Q.ok ? "good" : (res && res.o === o ? "wrong" : "dim"); }
-    else if(myV && myV[0] === o) cls = "pick";
+    else if(myV ? myV[0] === o : myPick === o) cls = myV ? "pick" : "pick sel";
     const who = G.mode === "split" && !rev ? mates.filter(id => id !== NET.me && Q.votes[id] && Q.votes[id][0] === o).map(id => `<span>${nm(id)}</span>`).join("") : "";
     const mark = rev ? (o === Q.ok ? `<span class="mark">✓</span>` : res && res.o === o ? `<span class="mark">✗</span>` : "") : "";
-    return `<button class="an ${cls}" style="--oc:${OPTC[o]}" ${rev || ti < 0 ? "disabled" : `data-a="vote" data-v="${o}"`}><span class="L">${LET[o]}</span><span class="t">${esc(txt)}</span>${mark}${who ? `<span class="who">${who}</span>` : ""}</button>`;
+    return `<button class="an ${cls}" style="--oc:${OPTC[o]}" ${rev || ti < 0 || myV ? "disabled" : `data-a="vote" data-v="${o}"`}><span class="L">${LET[o]}</span><span class="t">${esc(txt)}</span>${mark}${who ? `<span class="who">${who}</span>` : ""}</button>`;
   }).join("");
   const qcard = `<div class="qcard" style="--c:${amb.c}"><div class="qt"><i></i>${esc(amb.n)}<span>${LVN[Q.l]}${Q.jol[ti] ? " · jolly ×2" : ""}${fin ? " · finale" : ""}</span></div><h2>${esc(Q.q)}</h2></div>`;
   if(!rev){
-    let st = "";
-    if(Q.all) st = "Tutti hanno risposto";
-    else if(myV) st = G.mode === "split" ? "Vale la più votata della squadra" : "Puoi ancora cambiarla";
-    else if(helpOnce("vote")) st = G.mode === "split" ? "Vota: vale la più votata della squadra" : "Tocca la risposta";
-    return `${timerHTML()}${qcard}<div class="ans">${ans}</div><div class="status">${st}</div>`;
+    let st;
+    if(ti < 0) st = `<div class="status"></div>`;
+    else if(myV) st = `<div class="status sent">${I.check} ${Q.all ? "Tutti hanno risposto" : G.mode === "split" ? "Consegnata · conta la più votata" : "Consegnata · aspettiamo gli altri"}</div>`;
+    else st = `<div class="sendbox">${helpOnce("vote") ? `<p class="hint">${G.mode === "split" ? "Scegli e consegna: vale la più votata della squadra" : "Scegli la risposta e poi consegna"}</p>` : ""}<button class="btn" data-a="send" ${myPick < 0 ? "disabled" : ""}>Consegna ${I.arrow}</button></div>`;
+    return `${timerHTML()}${qcard}<div class="ans">${ans}</div>${st}`;
   }
   /* soluzione */
   const head = res ? (res.ok ? `<div class="res win"><h1>+${res.pts} ${res.pts === 1 ? "punto" : "punti"}</h1></div>` : res.o < 0 ? `<div class="res lose"><h1>Nessuna risposta</h1></div>` : `<div class="res lose"><h1>Sbagliata</h1></div>`) : "";
@@ -1245,7 +1258,7 @@ function finSeq(){
 const SCENE_MS = 5000;
 const scAns = pick => `<div class="sc-ans">${["Canberra","Sydney","Perth","Melbourne"].map((t, o) => `<span class="${o === pick ? "pick" : ""}" style="--oc:${OPTC[o]}"><b>${LET[o]}</b>${t}</span>`).join("")}</div>`;
 const SCENES = [
-  {t:"Quattro risposte", d:"Una sola è giusta.", dd:() => `Una sola è giusta. ${G.mode === "solo" ? "Hai" : "Avete"} ${askS()} secondi.`, v:() => scAns(-1)},
+  {t:"Quattro risposte", d:"Una sola è giusta.", dd:() => `Una sola è giusta: sceglila e tocca Consegna. ${G.mode === "solo" ? "Hai" : "Avete"} ${askS()} secondi.`, v:() => scAns(-1)},
   {t:"Chi risponde", dd:() => G.mode === "team" ? "Decidete insieme e toccate la risposta sul telefono della squadra." : G.mode === "split" ? "Ognuno vota dal suo telefono: vale la più votata della squadra." : "Ognuno risponde dal suo telefono.", v:() => scAns(0)},
   {t:"Più è difficile, più vale", d:"Facile 1 punto, media 2, difficile 3.", v:() => `<div style="display:flex;gap:16px">${[1, 2, 3].map(l => `<div style="display:flex;flex-direction:column;align-items:center;gap:6px">${pipHTML(l).replace('class="pips"', 'class="pips" style="filter:invert(1)"')}<b style="font:700 1.6rem var(--display)">${l}</b></div>`).join("")}</div>`},
   {t:"Il jolly", d:"Uno a partita: raddoppia i punti. Si gioca vedendo solo l'argomento.", v:() => `<button class="jolly on" tabindex="-1" style="width:auto;padding:0 22px">Jolly <b>×2</b></button>`},
@@ -1373,7 +1386,7 @@ function showSheet(kind){
     <ul>
       <li>Domande di cultura generale, quattro risposte e una sola giusta. L'host sceglie argomenti (o Mix), livello e quante domande.</li>
       <li><b>A squadre, un telefono per squadra</b>: decidete insieme e toccate la risposta. <b>A squadre, un telefono a testa</b>: ognuno vota, vale la risposta più votata della squadra (a pari voti, quella data per prima). <b>Ognuno per sé</b>: ognuno risponde per sé.</li>
-      <li>Tempo per rispondere: 30, 60 o 90 secondi, lo sceglie l'host. Si può cambiare risposta finché il tempo non scade.</li>
+      <li>Tempo per rispondere: 30, 60 o 90 secondi, lo sceglie l'host. Scegli la risposta e tocca <b>Consegna</b>: dopo non si cambia più. Se il tempo scade prima, vale quella che avevi scelto.</li>
       <li><b>Chi risponde dimezza</b> (si può spegnere): appena una squadra (o un giocatore) ha risposto, il tempo che resta agli altri si dimezza. Se è spento, chi ha risposto aspetta gli altri. Quando hanno risposto tutti si chiude subito.</li>
       <li>Risposta giusta: <b>1 punto</b> se facile, <b>2</b> se media, <b>3</b> se difficile. Sbagliata o nessuna risposta: 0.</li>
       <li><b>Jolly ×2</b>: uno a partita per squadra (o per giocatore). Si gioca quando compare l'argomento, prima di vedere le risposte.</li>
@@ -1416,7 +1429,8 @@ document.addEventListener("click", async e => {
     case "scene-prev": goScene((UI.scene || 0) - 1); break;
     case "scene-tap": if(Date.now() - (UI.swiped || 0) > 300) goScene((UI.scene || 0) + 1); break;
     case "ready": b.disabled = true; sfx("ready"); send("ready"); break;
-    case "vote": sfx("pick"); send("vote", +v); break;
+    case "vote": { const Q = G && G.Q; if(!Q || Q.ph !== "ask" || Q.votes[NET.me]) break; sfx("pick"); UI.pick = {k:Q.key, o:+v}; send("pick", +v); render(); break; }
+    case "send": { const Q = G && G.Q; if(!Q || !UI.pick || UI.pick.k !== Q.key) break; b.disabled = true; sfx("ready"); send("vote", UI.pick.o); break; }
     case "nx": b.disabled = true; sfx("ready"); send("nx"); break;
     case "jolly": sfx("jolly"); if(G && G.Q) UI.jolTap = G.Q.key; send("jolly"); break;
     case "newgame": ls.del(SAVE_KEY); UI.scr = "setup"; render(); break;
