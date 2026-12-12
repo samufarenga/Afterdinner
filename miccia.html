@@ -425,6 +425,7 @@ button.sylpad:active{transform:scale(.97);background:rgba(255,255,255,.18)}
 <main id="app"></main>
 <div id="fx" aria-hidden="true"></div>
 <script src="lib/occhio.js"></script>
+<script src="lib/foto.js?v=2"></script>
 <script src="lib/indietro.js?v=1212"></script>
 <script>
 "use strict";
@@ -546,6 +547,11 @@ function loadScript(src, globalName){
 let G = null;                 // partita (lo stato vero sta sull'host)
 const UI = { scr:"boot", err:"", joined:false, sheet:null, sel:null, passed:-1, holdAt:0, roundKey:"", roundAt:0 };
 const NET = { role:null, code:null, me:myPid(), name:"", peer:null, conns:new Map(), conn:null, bc:null, status:"idle", seen:{}, lastHost:0, lostAt:0, retryT:null };
+/* foto dei giocatori (lib/foto.js): la propria passa da un gioco all'altro, l'host le gira a tutti */
+FOTO.me = NET.me;
+const fotoToAll = (id, img) => { if(G && NET.sendTo) G.players.forEach(p => { if(p.id !== NET.me && p.id !== id && !isBot(p.id)) NET.sendTo(p.id, {t:"photo", id, img}); }); };
+FOTO.send = img => { if(amHost()) fotoToAll(NET.me, img); else if(NET.toHost) NET.toHost({t:"photo", img}); render(); };
+const hello = () => { NET.toHost({t:"hello", name:NET.name}); const f = FOTO.mine(); if(f) NET.toHost({t:"photo", img:f}); };
 let lastKey = "", lastFx = -1, lastSyl = "", fuseT = null, boomT = null;
 
 const P = id => G && G.players.find(p => p.id === id);
@@ -724,7 +730,7 @@ function uniqueName(name, selfId){
   return n;
 }
 function swapId(oldId, newId){
-  const p = P(oldId); if(!p) return; p.id = newId;
+  const p = P(oldId); if(!p) return; p.id = newId; FOTO.move(oldId, newId);
   if(G.holder === oldId) G.holder = newId;
   if(G.prev === oldId) G.prev = newId;
   if(G.boom && G.boom.id === oldId) G.boom.id = newId;
@@ -809,8 +815,11 @@ function hostReceive(pid, msg){
           G.fxq = G.fxq || []; G.fxq.push({k:"toast", txt:`${nn} si è seduto`});
         }
       } else { p.on = true; if(name && G.phase === "lobby") p.name = uniqueName(name, pid); }
-      commit(); break;
+      commit(); FOTO.all(m => NET.sendTo(pid, m)); break;
     }
+    case "photo": // foto facoltativa: piccola, solo in memoria, girata a tutti
+      if(p && FOTO.take(pid, msg.img)){ fotoToAll(pid, msg.img); render(); }
+      break;
     case "act": hostAct(pid, msg.a, msg.v); break;
     case "bye":
       if(!p) return;
@@ -831,7 +840,7 @@ async function guestOpen(){
   if(USE_LOCAL){
     NET.bc = new BroadcastChannel("adb-" + NET.code);
     NET.bc.onmessage = e => { const d = e.data; if(d.to === NET.me || d.to === "*") guestReceive(d.msg); };
-    NET.status = "open"; NET.lastHost = Date.now(); NET.toHost({t:"hello", name:NET.name}); render(); return;
+    NET.status = "open"; NET.lastHost = Date.now(); hello(); render(); return;
   }
   try{ await loadScript("lib/peerjs.min.js", "Peer"); }catch(e){ NET.status = "lost"; render(); return; }
   guestConnect();
@@ -857,7 +866,7 @@ function guestConnect(){
   const dial = () => {
     try{ NET.conn && NET.conn.close(); }catch(e){}
     const conn = peer.connect(PEER_PREFIX + NET.code, {reliable:true}); NET.conn = conn;
-    conn.on("open", () => { if(NET.conn !== conn) return; clearTimeout(NET.dialT); NET.slow = 0; NET.status = "open"; NET.lostAt = 0; NET.lastHost = Date.now(); NET.toHost({t:"hello", name:NET.name}); render(); });
+    conn.on("open", () => { if(NET.conn !== conn) return; clearTimeout(NET.dialT); NET.slow = 0; NET.status = "open"; NET.lostAt = 0; NET.lastHost = Date.now(); hello(); render(); });
     conn.on("data", m => { NET.lastHost = Date.now(); guestReceive(m); });
     conn.on("close", () => { if(NET.conn === conn) guestLost(false); });
   };
@@ -876,7 +885,8 @@ function guestReceive(m){
   if(m.t === "state"){ const first = !G; G = m.G; if(first && G.fx) lastFx = G.fx.n; NET.status = "open"; render(); }
   else if(m.t === "full"){ NET.status = "full"; render(); }
   else if(m.t === "closed"){ NET.status = "closed"; G = null; render(); }
-  else if(m.t === "rehello"){ NET.toHost({t:"hello", name:NET.name}); }
+  else if(m.t === "rehello"){ hello(); }
+  else if(m.t === "photo"){ if(FOTO.take(m.id, m.img)) render(); }
 }
 /* battito: ogni 3 s, dopo 10 s di silenzio si è offline */
 setInterval(() => {
@@ -915,7 +925,7 @@ async function openRoom(resume){
 /* =====================================================================
    VISTE
    ===================================================================== */
-const av = p => `<span class="av" style="--c:${p.color}">${esc(initial(p.name))}</span>`;
+const av = p => FOTO.av(`<span class="av" style="--c:${p.color}">${esc(initial(p.name))}</span>`, p.id);
 const nm = id => { const p = P(id); return p ? esc(p.name) : ""; };
 function screenName(){
   if(amHost()){
@@ -995,7 +1005,7 @@ const VIEWS = {
     <div class="code in" style="--d:1">${NET.code}</div>
     <div class="row in" style="--d:2"><button class="btn ghost" data-a="copy">Copia link</button><button class="btn ghost" data-a="share">Condividi</button></div>
     <p class="hint in" style="--d:2">Inquadrate il QR facendo il giro del tavolo verso sinistra: l'ordine d'ingresso diventa l'ordine dei posti.</p>
-    <div class="in" style="--d:3"><p class="lbl">Il tuo nome</p><input class="field l" id="hname" value="${esc(me.name)}" maxlength="16" placeholder="Il tuo nome" autocomplete="off"></div>
+    <div class="in" style="--d:3"><p class="lbl">Il tuo nome</p><div class="frow">${FOTO.btn()}<input class="field l" id="hname" value="${esc(me.name)}" maxlength="16" placeholder="Il tuo nome" autocomplete="off"></div></div>
     <div class="in" style="--d:4"><p class="lbl">Al tavolo (${n})</p>${tableHTML({swap:true})}
       <p class="swaphint">${n < 2 ? "" : "Tieni premuto un nome e trascinalo al suo posto"}</p>${BOTS_ON ? `<div class="row" style="margin-top:10px"><button class="btn ghost" data-a="bot-add" ${n >= MAX_P ? "disabled" : ""}>+ Bot</button>${G.players.some(p => isBot(p.id)) ? `<button class="btn ghost" data-a="bot-del">Togli i bot</button>` : ""}</div><p class="hint" style="margin-top:4px">Bot: solo per le prove</p>` : ""}</div>
     <div class="in" style="--d:5"><p class="lbl">A chi passa la bomba</p><div class="seg">
@@ -1028,6 +1038,7 @@ const VIEWS = {
     return `<div class="screen">
     ${topbar()}
     <div class="in" style="text-align:center"><span class="eyebrow">Sei dentro</span><h1 class="big" style="margin-top:6px">Ciao ${esc(P(NET.me).name)}</h1></div>
+    <div class="in" style="--d:1">${FOTO.big(true)}</div>
     <div class="in" style="--d:1">${tableHTML()}</div>
     <p class="hint in" style="--d:2">${G.order === "rand" ? "La bomba passerà a caso: tieni gli occhi aperti." : n > 2 ? `Ricevi la bomba da <b>${esc(L.name)}</b> e la passi a <b>${esc(R.name)}</b>. Se i posti non tornano, dillo all'host.` : "Aspettiamo gli altri."}</p>
     <div class="grow"></div>
