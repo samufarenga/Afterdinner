@@ -262,6 +262,7 @@ h1,h2,h3{font-family:var(--display);font-weight:600;margin:0;line-height:1.1;tex
 <div id="fx" aria-hidden="true"></div>
 <script src="stima-domande.js"></script>
 <script src="lib/occhio.js"></script>
+<script src="lib/foto.js?v=2"></script>
 <script src="lib/indietro.js?v=1212"></script>
 <script>
 "use strict";
@@ -341,6 +342,10 @@ const helpSeen = k => { if(!HELP[k]){ HELP[k] = 1; ls.set("ad.st.help", HELP); }
 let G = null;
 const UI = { scr:"boot", err:"", joined:false, sheet:null, endLocal:0, num:"", x2:false, qk:"" };
 const NET = { role:null, code:null, me:myPid(), name:"", peer:null, conns:new Map(), conn:null, bc:null, status:"idle", seen:{}, lastHost:0, lostAt:0, retryT:null };
+/* foto dei giocatori (lib/foto.js): la propria passa da un gioco all'altro, l'host le gira a tutti */
+FOTO.me = NET.me;
+const fotoToAll = (id, img) => { if(G && NET.sendTo) G.players.forEach(p => { if(p.id !== NET.me && p.id !== id && !isBot(p.id)) NET.sendTo(p.id, {t:"photo", id, img}); }); };
+FOTO.send = img => { if(amHost()) fotoToAll(NET.me, img); else if(NET.toHost) NET.toHost({t:"photo", img}); render(); };
 
 /* ---------- audio: effetti sintetizzati e una base leggera da quiz, stesse impostazioni di AfterDinner ---------- */
 const AS = () => { try{ const v = JSON.parse(localStorage.getItem("dopocena.v1") || "null"); return Object.assign({sfx:true, gameMusic:true, volume:70, silentOk:false}, v && v.settings); }catch(e){ return {sfx:true, gameMusic:true, volume:70, silentOk:false}; } };
@@ -419,7 +424,7 @@ const ids = () => G.players.map(p => p.id);
 const onIds = () => G.players.filter(online).map(p => p.id);
 const colorOf = id => { const p = P(id); return AVC[(p ? p.c : 0) % AVC.length]; };
 const initial = n => esc((String(n || "?").trim()[0] || "?").toUpperCase());
-const av = id => `<span class="av" style="--c:${colorOf(id)}">${initial(P(id) ? P(id).name : "?")}</span>`;
+const av = id => FOTO.av(`<span class="av" style="--c:${colorOf(id)}">${initial(P(id) ? P(id).name : "?")}</span>`, id);
 function newPlayer(id, name){ const used = G ? G.players.map(p => p.c) : []; let c = 0; while(used.includes(c)) c++; return {id, name, on:true, c}; }
 /* niente domande ripetute: si ricordano quelle delle ultime 3 partite (più quella in corso) */
 const PAST_KEY = "ad.st.past", PAST_GAMES = 3;
@@ -600,8 +605,11 @@ function hostReceive(pid, msg){
           G.players.push(newPlayer(pid, uniqueName(name, pid))); toast(`${esc(uniqueName(name, pid))} è entrato`); sfx("join");
         }
       } else { p.on = true; if(G.phase === "lobby") p.name = uniqueName(name, pid); }
-      commit(); break;
+      commit(); FOTO.all(m => NET.sendTo(pid, m)); break;
     }
+    case "photo": // foto facoltativa: piccola, solo in memoria, girata a tutti
+      if(p && FOTO.take(pid, msg.img)){ fotoToAll(pid, msg.img); render(); }
+      break;
     case "act": hostAct(pid, msg.a, msg.v); break;
     case "bye":
       if(!p) return;
@@ -618,7 +626,7 @@ function uniqueName(name, selfId){
 }
 /* chi rientra con lo stesso nome riprende il suo posto, punti compresi */
 function swapId(o, n){
-  const p = P(o); p.id = n;
+  const p = P(o); p.id = n; FOTO.move(o, n);
   [G.pts, G.x2, G.stats, G.ready].forEach(m => { if(m && o in m){ m[n] = m[o]; delete m[o]; } });
   if(G.Q){ [G.Q.ans, G.Q.nx].forEach(m => { if(m && o in m){ m[n] = m[o]; delete m[o]; } }); if(G.Q.res) G.Q.res.forEach(x => { if(x.id === o) x.id = n; }); }
   if(G.host === o) G.host = n;
@@ -638,7 +646,7 @@ async function guestOpen(){
   try{ await loadScript("lib/peerjs.min.js", "Peer"); }catch(e){ NET.status = "lost"; render(); return; }
   guestConnect();
 }
-const hello = () => NET.toHost({t:"hello", name:NET.name});
+const hello = () => { NET.toHost({t:"hello", name:NET.name}); const f = FOTO.mine(); if(f) NET.toHost({t:"photo", img:f}); };
 function guestConnect(){
   clearTimeout(NET.retryT);
   if(!NET.peer || NET.peer.destroyed){
@@ -679,6 +687,7 @@ function guestReceive(m){
   else if(m.t === "full"){ NET.status = "full"; render(); }
   else if(m.t === "closed"){ NET.status = "closed"; G = null; render(); }
   else if(m.t === "rehello"){ hello(); }
+  else if(m.t === "photo"){ if(FOTO.take(m.id, m.img)) render(); }
 }
 /* battito: ogni 3 s, dopo 10 s di silenzio si è offline */
 setInterval(() => {
@@ -755,7 +764,7 @@ const VIEWS = {
     <div class="in" style="text-align:center"><span class="eyebrow">Stima · da 3 a 10</span><h1 class="big" style="margin-top:6px">Inquadrate il QR</h1></div>
     <div class="qr in" style="--d:1" id="qrbox"></div>
     <div class="row sm in" style="--d:2"><button class="btn ghost" data-a="copy">Copia link</button><span class="code">${NET.code}</span><button class="btn ghost" data-a="share">Condividi</button></div>
-    <div class="in" style="--d:3"><input class="field" id="hname" aria-label="Il tuo nome" value="${esc(me.name)}" maxlength="14" placeholder="Il tuo nome" autocomplete="off"></div>
+    <div class="in frow" style="--d:3">${FOTO.btn()}<input class="field" id="hname" aria-label="Il tuo nome" value="${esc(me.name)}" maxlength="14" placeholder="Il tuo nome" autocomplete="off"></div>
     <div class="in" style="--d:4;display:flex;flex-direction:column;gap:8px">${chips()}
       <p class="hint">Prove: <button class="link" data-a="bot-add" ${n >= MAX_PLAYERS ? "disabled" : ""}>+ Bot</button>${G.players.some(p => isBot(p.id)) ? ` · <button class="link" data-a="bot-del">Togli i bot</button>` : ""}</p></div>
     <div class="grow"></div>
@@ -793,6 +802,7 @@ const VIEWS = {
   wait: () => `<div class="screen">
     ${topbar()}<div class="grow"></div>
     <div class="in" style="--d:1;text-align:center"><span class="eyebrow">Stima</span><h1 class="big" style="margin-top:6px">Sei dentro, ${nm(NET.me)}</h1></div>
+    <div class="in" style="--d:2">${FOTO.big()}</div>
     <p class="hint in" style="--d:2">Aspettiamo che ${nm(G.host)} dia il via${WD}</p>
     <div class="in" style="--d:3">${chips()}</div>
     <div class="grow"></div></div>`,
