@@ -335,6 +335,7 @@ h1,h2,h3,.big{font-family:var(--display);font-weight:800;letter-spacing:-.01em}
 .big{font-size:clamp(2rem,9.5vw,2.6rem);line-height:1}
 .eyebrow{font:800 .78rem var(--body);letter-spacing:.12em;color:var(--ink)}
 .hint{color:var(--muted);font-weight:600}
+.hostset{align-self:center;display:inline-flex;align-items:center;gap:8px;max-width:100%;margin:-6px auto -2px;padding:5px 12px;border-radius:999px;background:var(--card);border:2px solid var(--ink);color:var(--ink);font:800 .8rem var(--body);line-height:1.2;text-align:center}.hostset .hsd{flex:none;width:8px;height:8px;border-radius:50%;background:var(--red);animation:hsd 1.4s ease-in-out infinite}@keyframes hsd{50%{opacity:.25;transform:scale(.7)}}@media (max-width:370px){.hostset .hsx{display:none}}
 .mlogo{justify-self:center;font:800 1.05rem var(--display);color:var(--ink)}
 .adlogo{font:800 1.9rem var(--display)}
 .tools.tl{justify-content:flex-start;gap:8px}
@@ -1023,6 +1024,7 @@ const VIEWS = {
     const seg = (k, list) => `<div class="seg">${list.map(([v, l]) => `<button class="opt ${String(G[k]) === String(v) ? "on" : ""}" ${h ? `data-a="set" data-v="${k}:${v}"` : "disabled"}>${l}</button>`).join("")}</div>`;
     return `<div class="screen">
     ${topbar()}
+    ${h ? "" : `<p class="hostset" role="status"><i class="hsd" aria-hidden="true"></i><span>L'host sta scegliendo le impostazioni<span class="hsx"> della partita</span></span></p>`}
     <div class="in" style="text-align:center"><span class="eyebrow">${DUO() ? "Due telefoni · uno per squadra" : `${G.players.length} giocatori · ${devs().length} telefoni`}</span><h1 class="big" style="margin-top:4px">Le squadre</h1></div>
     <div class="in" style="--d:1">${teamsHTML(h && !DUO())}</div>
     ${h && !DUO() ? `<p class="hint in" style="--d:2">Tocca un nome per cambiare squadra.</p>` : ""}
