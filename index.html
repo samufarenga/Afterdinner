@@ -801,6 +801,11 @@ img.mine{width:min(100%,280px);border-radius:18px;display:block;margin:0 auto}
 .w-body{width:100%;display:flex;flex-direction:column;gap:14px;align-items:center;opacity:0;animation:letter .6s ease-out 1.6s forwards}
 .w-body .field{width:100%}
 .g-game{font-size:2.6rem;color:var(--sky)}
+.welcome.ing-sc{margin-top:0;padding-block:0 8px;justify-content:stretch}
+.ing-sc .ing-in{font:600 1.1rem var(--display);padding:0 14px;height:54px;flex:1 1 auto!important;border-radius:16px;border:2px solid var(--night-3);background:var(--night-2);color:var(--paper);text-align:center}
+.ing-sc .ing-in::placeholder{color:var(--muted)}
+.ing-sc .selfiebtn.has{border:0;background-size:cover;background-position:center;box-shadow:0 0 0 2px var(--paper)}
+.ing-sc .ing-ey{color:var(--ing-c)}
 body.guest #back-btn,body.guest #menu-btn,body.guest #board-btn{display:none!important}
 body.guest header.top{position:relative;z-index:5}
 body.guest header.top .logo{cursor:pointer}
@@ -964,6 +969,7 @@ html.gwaitmode .iconbtn{background:rgba(20,23,63,.35);border-color:rgba(255,255,
 </div>
 
 <script src="lib/occhio.js"></script>
+<script src="lib/ingresso.js?v=2"></script>
 <script>
 (() => {
 const COLORS = ["#ffa41b","#ff3d72","#14d494","#3d8bff","#8f63ff","#ffd21f","#ff7a2e","#22c4ff","#9be21c","#ff6fcf"];
@@ -2022,7 +2028,7 @@ function copyLink(u){
   return navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(u).catch(old) : old();
 }
 /* versione dell'app: se online ce n'è una più nuova, lo dico e si aggiorna con un tocco */
-const APP_VERSION = "12.12 · 21:56";
+const APP_VERSION = "12.12 · 21:58";
 /* aggiornamento vero: aggiorna il service worker, svuota le cache e riapre la pagina saltando la cache */
 function hardReload(){
   let gone = false;
@@ -2126,7 +2132,7 @@ function loadScript(src, globalName){
   return new Promise((res, rej) => { const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = () => rej(new Error(src)); document.head.appendChild(s); });
 }
 const newCode = () => Array.from({length:4}, () => "ABCDEFGHJKLMNPQRSTUVWXYZ"[Math.floor(Math.random()*24)]).join("");
-const joinUrl = () => location.origin + location.pathname + "?room=" + NET.code + (USE_LOCAL ? "&local" : "");
+const joinUrl = () => location.origin + location.pathname + "?room=" + NET.code + (M ? "&g=" + (M.game === "coppia" ? "coppia" : "gruppo") : "") + (USE_LOCAL ? "&local" : ""); // &g: chi entra vede subito il nome del gioco
 const mpPlayer = id => M && M.players.find(p => p.id === id);
 const guesserId = () => M && M.order[M.turn];
 const isDuo = () => !!M && M.game === "coppia";
@@ -3449,7 +3455,7 @@ function takeSelfie(){
 function myFoto(){ try{ return sessionStorage.getItem("ad.foto") || null; }catch(e){ return null; } }
 function keepFoto(img){ try{ img ? sessionStorage.setItem("ad.foto", img) : sessionStorage.removeItem("ad.foto"); }catch(e){} }
 function sendMyFoto(){ const f = myFoto(); if(f && NET.toHost){ PH[NET.myId] = f; NET.toHost({t:"photo", img:f}); } }
-function setPhoto(img){ keepFoto(img); if(NET.role === "host") hostReceive(NET.myId, {t:"photo", img}); else if(NET.toHost){ PH[NET.myId] = img; NET.toHost({t:"photo", img}); mpRender(true); } }
+function setPhoto(img){ keepFoto(img); if(NET.role === "host") hostReceive(NET.myId, {t:"photo", img}); else { if(img) PH[NET.myId] = img; else delete PH[NET.myId]; if(NET.toHost && NET.name) NET.toHost({t:"photo", img}); mpRender(true); } } // prima di entrare la foto resta qui e parte con il «ciao»
 function meBar(){
   const me = mpPlayer(NET.myId); if(!me || !M || M.phase === "lobby") return "";
   const pos = 1 + M.players.filter(p => (M.scores[p.id]||0) > (M.scores[me.id]||0)).length;
@@ -3772,8 +3778,19 @@ function guestWelcome(){
   else if(st === "reconnecting") body = `<p class="lead">Mi ricollego all'host…</p>${NET.slow ? `<p class="lead" style="font-size:.95rem;opacity:.8">Il collegamento non parte, ci riprovo da solo. Se continua, mettetevi tutti sullo stesso Wi-Fi: con i dati del telefono a volte non ci si vede.</p>` : ""}`;
   else if(st === "error") body = `<h2>Qualcosa non va</h2><p class="lead">Non riesco a collegarmi. Controlla la connessione e riprova.</p><button class="btn" id="g-retry">Riprova</button>`;
   else if(NET.name) body = `<p class="lead">Entro nella stanza…</p>${NET.slow ? `<p class="lead" style="font-size:.95rem;opacity:.8">Il collegamento non parte, ci riprovo da solo. Se continua, mettetevi tutti sullo stesso Wi-Fi: con i dati del telefono a volte non ci si vede.</p>` : ""}`;
-  else body = `<p class="lead">${info ? `<b style="color:var(--paper)">${esc(info.host)}</b> ti invita a giocare a` : "Ti stanno invitando a giocare a"}</p><h1 class="g-game">${info ? esc(info.game) : "AfterDinner"}</h1>
-      <form class="field" id="g-form" autocomplete="off"><input id="g-name" maxlength="18" placeholder="Come ti chiami?" aria-label="Il tuo nome" value="${esc(savedName())}"><button class="btn" type="submit">Entra</button></form>`;
+  else { // schermata d'ingresso comune (lib/ingresso.js): nome del gioco enorme, poi nome e foto
+    const g = info ? (/coppia/i.test(info.game) ? "coppia" : "gruppo") : QS.get("g") === "coppia" ? "coppia" : QS.get("g") === "gruppo" ? "gruppo" : "";
+    const f = myFoto();
+    return INGRESSO.view({cls:"welcome ing-sc", color: g === "coppia" ? "#ff3d72" : "#22c4ff",
+      emblem: g ? INGRESSO.disc(g === "coppia" ? "duo" : "scribble") : `<div class="w-intro"><div class="dots"><i></i><i></i><i></i></div></div>`,
+      game: g ? "Scarabocchi" : "AfterDinner", sub: g ? (g === "coppia" ? "di coppia" : "di gruppo") : "",
+      tag: (info ? `<b style="color:var(--paper)">${esc(info.host)}</b> ti invita a giocare. ` : "") + (g === "coppia" ? "Uno contro uno: disegni in diretta, l'altro indovina contro il tempo." : g ? "Indovina la parola dai disegni dei tuoi amici." : "Ti stanno invitando a giocare."),
+      room: NET.code, foto: `<button type="button" class="selfiebtn ${f ? "has" : ""}" data-selfie="1" aria-label="${f ? "Rifai la foto" : "Aggiungi la tua foto"}" ${f ? `style="background-image:url(${f})"` : ""}>${f ? "" : CAM_ICON}</button>`,
+      note: f ? "Bella foto! Toccala per rifarla." : "La foto è facoltativa: la vedono solo i giocatori di stasera.",
+      input: `<input class="ing-in" form="g-form" data-ing="name" id="g-name" maxlength="18" placeholder="Come ti chiami?" aria-label="Il tuo nome" autocomplete="off" enterkeyhint="go" value="${esc(INGRESSO.val(savedName()))}">`,
+      extra: `<form id="g-form" autocomplete="off" hidden></form>`,
+      btn: `<button class="btn" type="submit" form="g-form">Entro</button>`});
+  }
   return `<section class="welcome">
     <div class="w-intro" aria-hidden="true"><div class="dots"><i></i><i></i><i></i></div></div>
     <p class="w-line">Stai entrando in un<br><span>mondo fantastico</span></p>
