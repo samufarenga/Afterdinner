@@ -212,6 +212,9 @@ h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;line-height:1.05;te
 .an .t{flex:1}
 .an .who{position:absolute;right:10px;bottom:-9px;display:flex;gap:3px}
 .an .who span{font:700 .66rem var(--body);background:var(--paper);color:var(--ink);border-radius:99px;padding:1px 7px;max-width:72px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.an:disabled .who span{border:2px solid var(--tc,var(--paper));font-size:.78rem;padding:2px 9px;max-width:120px}
+.an:disabled .who span.me{background:var(--ink);color:var(--paper);border-color:var(--paper)}
+.an.dim:has(.who){opacity:.6}
 .an.pick{background:var(--oc);color:var(--ink)}
 .an.pick .L{background:var(--ink);color:var(--oc)}
 .an[disabled]{cursor:default}
@@ -1058,7 +1061,7 @@ function playBody(){
     let cls = "";
     if(rev){ cls = o === Q.ok ? "good" : (res && res.o === o ? "wrong" : "dim"); }
     else if(myV ? myV[0] === o : myPick === o) cls = myV ? "pick" : "pick sel";
-    const who = G.mode === "split" && !rev ? mates.filter(id => id !== NET.me && Q.votes[id] && Q.votes[id][0] === o).map(id => `<span>${nm(id)}</span>`).join("") : "";
+    const who = rev ? revTags(o, ti, myV) : G.mode === "split" ? mates.filter(id => id !== NET.me && Q.votes[id] && Q.votes[id][0] === o).map(id => `<span>${nm(id)}</span>`).join("") : "";
     const mark = rev ? (o === Q.ok ? `<span class="mark">✓</span>` : res && res.o === o ? `<span class="mark">✗</span>` : "") : "";
     return `<button class="an ${cls}" style="--oc:${OPTC[o]}" ${rev || ti < 0 || myV ? "disabled" : `data-a="vote" data-v="${o}"`}><span class="L">${LET[o]}</span><span class="t">${esc(txt)}</span>${mark}${who ? `<span class="who">${who}</span>` : ""}</button>`;
   }).join("");
@@ -1074,6 +1077,17 @@ function playBody(){
   const head = res ? (res.ok ? `<div class="res win"><h1>+${res.pts} ${res.pts === 1 ? "punto" : "punti"}</h1></div>` : res.o < 0 ? `<div class="res lose"><h1>Nessuna risposta</h1></div>` : `<div class="res lose"><h1>Sbagliata</h1></div>`) : "";
   const list = G.teams.length > 1 && G.teams.length <= 4 ? `<div class="rlist">${G.teams.map((t, i) => { const r = Q.res[i]; return `<span class="rl ${r.ok ? "" : "no"}" style="--c:${tCol(i)}"><b>${i === ti && G.mode === "solo" ? "Tu" : esc(tName(i))}</b>${r.o >= 0 ? LET[r.o] : "–"}<em>${r.ok ? "+" + r.pts : "0"}</em></span>`; }).join("")}</div>` : "";
   return `${head}${qcard}<div class="ans">${ans}</div>${list}${nxBox(Q.i + 1 >= G.nq ? "Classifica" : "Prossima domanda")}`;
+}
+/* nella soluzione, su ogni risposta: chi l'ha data (tu o la tua squadra per primi, poi gli avversari) */
+function revTags(o, ti, myV){
+  const Q = G.Q, solo = G.mode === "solo";
+  const tags = [];
+  if(G.mode === "split" && myV && myV[0] === o && Q.res[ti] && Q.res[ti].o !== o) tags.push(`<span class="me">Il tuo voto</span>`);
+  const order = G.teams.map((t, i) => i).sort((a, b) => (b === ti) - (a === ti));
+  const hit = order.filter(i => Q.res[i] && Q.res[i].o === o);
+  hit.slice(0, 3).forEach(i => tags.push(`<span class="${i === ti ? "me" : ""}" style="--tc:${tCol(i)}">${i === ti ? (solo ? "Tu" : G.mode === "team" ? "Voi" : "La tua squadra") : esc(tName(i))}</span>`));
+  if(hit.length > 3) tags.push(`<span>+${hit.length - 3}</span>`);
+  return tags.join("");
 }
 function nxBox(label){
   const Q = G.Q, R = Q.nx || {}, need = G.players.filter(online), missing = need.filter(p => !R[p.id]);
