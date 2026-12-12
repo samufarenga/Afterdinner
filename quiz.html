@@ -603,6 +603,7 @@ function pickQs(){
   let past = ls.get(PAST_KEY, []).filter(x => x && Array.isArray(x.q)).slice(-PAST_GAMES);
   const used = new Set(past.flatMap(x => x.q)), chosen = [], out = [];
   let prevC = "";
+  const shapes = new Set(), shape = q => q.q.toLowerCase().split(/\s+/).slice(0, 4).join(" ");
   for(let i = 0; i < G.nq; i++){
     const L = lvlOf(i);
     const tries = [
@@ -616,12 +617,14 @@ function pickQs(){
     for(const ok of tries){
       const c = pool.filter(q => ok(q) && !chosen.includes(q));
       if(!c.length) continue;
-      const vary = c.filter(q => q.c !== prevC);
-      const from = vary.length ? vary : c;
+      /* varietà: niente due domande dello stesso stampo nella stessa partita (es. due «Qual è la capitale…»), e argomento diverso dalla precedente */
+      const fresh = c.filter(q => !shapes.has(shape(q))), base = fresh.length ? fresh : c;
+      const vary = base.filter(q => q.c !== prevC);
+      const from = vary.length ? vary : base;
       pick = from[Math.floor(Math.random() * from.length)]; break;
     }
     if(!pick) break;
-    chosen.push(pick); prevC = pick.c;
+    chosen.push(pick); prevC = pick.c; shapes.add(shape(pick));
     const ord = shuffle([0, 1, 2, 3]);
     out.push({c:pick.c, l:pick.l, q:pick.q, a:ord.map(k => pick.a[k]), ok:ord.indexOf(0)});
   }
