@@ -672,7 +672,7 @@ const botsReady = () => { const r = {}; G.players.forEach(p => { if(isBot(p.id))
 function advance(){ const Q = G.Q; if(Q.ph === "cat"){ Q.ph = "ask"; Q.endAt = Date.now() + askS() * 1000; Q.nx = {}; commit(); } else if(Q.ph === "rev") nextQ(); }
 function nextQ(){ G.qi++; if(G.qi >= G.nq) return finish(); newQ(); commit(); }
 function finish(){ G.phase = "end"; G.Q = null; ls.del(SAVE_KEY); commit(); }
-function commit(){ save(); publish(); render(); }
+function commit(){ G.sv = (G.sv || 0) + 1; save(); publish(); render(); }
 function save(){ if(amHost() && G && G.phase !== "end") ls.set(SAVE_KEY, {G, code:NET.code, at:Date.now()}); }
 const voters = () => G.players.filter(p => online(p) && teamOf(p.id) >= 0);
 
@@ -827,6 +827,7 @@ function hostReceive(pid, msg){
       } else { p.on = true; if(G.phase === "lobby") p.name = uniqueName(name, pid); }
       commit(); FOTO.all(m => NET.sendTo(pid, m)); break;
     }
+    case "sync": if(p) NET.sendTo(pid, {t:"state", G:forGuest(pid)}); break; // un telefono rimasto indietro chiede lo stato attuale
     case "photo": // foto facoltativa: piccola, solo in memoria, girata a tutti
       if(p && FOTO.take(pid, msg.img)){ fotoToAll(pid, msg.img); render(); }
       break;
@@ -886,6 +887,15 @@ function guestConnect(){
   };
   if(peer.open) dial(); else peer.once("open", dial);
 }
+/* se un messaggio si è perso (o il telefono era in pausa) il telefono si rimette in pari da solo */
+function askSync(){ if(NET.role !== "guest" || !UI.joined || NET.status !== "open" || !NET.toHost) return; const now = Date.now(); if(now - (NET.syncAt || 0) < 1500) return; NET.syncAt = now; NET.toHost({t:"sync"}); }
+document.addEventListener("visibilitychange", () => {
+  if(document.visibilityState !== "visible") return;
+  if(amHost()){ if(G) publish(); return; }
+  if(NET.role !== "guest" || !UI.joined) return;
+  if(!USE_LOCAL && NET.status === "open" && NET.lastHost && Date.now() - NET.lastHost > 5000){ const c = NET.conn; NET.conn = null; try{ c && c.close(); }catch(e){} guestLost(false); return; }
+  NET.syncAt = 0; askSync();
+});
 function guestLost(noroom){
   if(["closed","full"].includes(NET.status)) return;
   if(noroom && !G){ NET.status = "noroom"; render(); return; }
@@ -900,6 +910,7 @@ function guestReceive(m){
   else if(m.t === "full"){ NET.status = "full"; render(); }
   else if(m.t === "closed"){ NET.status = "closed"; G = null; render(); }
   else if(m.t === "rehello"){ hello(); }
+  else if(m.t === "hb"){ if(G && m.sv && m.sv !== G.sv) askSync(); }
   else if(m.t === "photo"){ if(FOTO.take(m.id, m.img)) render(); }
 }
 /* battito: ogni 3 s, dopo 10 s di silenzio si è offline */
@@ -908,7 +919,7 @@ setInterval(() => {
   if(NET.role === "host" && G && NET.sendTo){
     let changed = false;
     others().forEach(p => { if(online(p) && NET.seen[p.id] && now - NET.seen[p.id] > 10000){ p.on = false; changed = true; } });
-    others().forEach(p => NET.sendTo(p.id, {t:"hb"}));
+    others().forEach(p => NET.sendTo(p.id, {t:"hb", sv:G.sv})); // col numero di versione: chi è rimasto indietro chiede lo stato
     if(changed) commit();
   } else if(NET.role === "guest" && UI.joined && NET.toHost){
     if(NET.status === "open") NET.toHost({t:"hb"});
