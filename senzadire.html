@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#EADFD3">
+<meta name="theme-color" content="#F4E7D8">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -22,14 +22,14 @@
 <meta property="og:image:alt" content="AfterDinner">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Jost:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&display=swap">
 <style>
-/* Senza dire ha una grafica sua: seria, toni nude e tortora, Cormorant Garamond + Jost */
+/* Senza dire ha una grafica sua: base nude, colori vivi e giocosi, Baloo 2 + Nunito */
 :root{
   --bg:#EADFD3; --card:#FBF7F2; --card2:#FFFCF8; --soft:#DCCDBE; --line:#CDBBA9; --line2:#A8927E;
   --ink:#221A15; --ink2:#2E241E; --muted:#54473D; --red:#C8402A; --ok:#277A4C; --yel:#F4B728;
   --sab:#B8916A; --sabt:#86613F; --ard:#5F6B73; --ardt:#4F5A62;
-  --display:"Cormorant Garamond",Georgia,serif; --body:"Jost",system-ui,sans-serif; --g:18px;
+  --display:"Baloo 2",system-ui,sans-serif; --body:"Nunito",system-ui,sans-serif; --g:18px;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{font-variant-numeric:lining-nums;margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.45}
@@ -327,9 +327,100 @@ body{background:radial-gradient(120% 70% at 50% -10%,#F6EEE5,var(--bg) 60%) fixe
 .pop{position:fixed;font:700 2.4rem var(--display);color:var(--ok);pointer-events:none;animation:popup .9s ease-out forwards;z-index:60;text-shadow:0 2px 0 #fff}
 .pop.neg{color:var(--red)}
 @keyframes popup{0%{opacity:0;transform:translate(-50%,10px) scale(.6)}25%{opacity:1;transform:translate(-50%,-10px) scale(1.15)}100%{opacity:0;transform:translate(-50%,-70px) scale(1)}}
-/* i numeri in Jost: le cifre di Cormorant si leggono male (l'1 sembra una I) */
-.tm b,.timer .tn,.ring b,.pop,.vs .side b,.blind b,.round b,.stepper b,.code{font-family:var(--body)!important;font-weight:600!important}
-.ring b{font-size:clamp(2.8rem,8dvh,3.8rem)!important}.vs .side b{font-size:3rem!important}.blind b{font-size:3.6rem!important}.timer .tn{font-size:1.6rem!important}.round b{font-size:1.1rem!important}.code{letter-spacing:.2em}
+
+/* ===== versione giocosa (12/12): font tondo, colori vivi, bordi spessi e ombre a rilievo, carta a fumetto ===== */
+:root{--bg:#F4E7D8;--card:#FFF9F1;--card2:#FFFDF8;--soft:#EBD9C4;--line:#2A1E17;--line2:#2A1E17;--ink:#2A1E17;--ink2:#2A1E17;--muted:#5C4A3D;--red:#E0442B;--ok:#1F9D5B;--yel:#FFC52E;--pink:#FF5D8F}
+body{background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cg fill='none' stroke='%232A1E17' stroke-opacity='.07' stroke-width='3' stroke-linejoin='round'%3E%3Cpath d='M22 24h34a8 8 0 0 1 8 8v12a8 8 0 0 1-8 8H38l-10 9v-9h-6a8 8 0 0 1-8-8V32a8 8 0 0 1 8-8z'/%3E%3Cpath d='M104 96h34a8 8 0 0 1 8 8v12a8 8 0 0 1-8 8h-6v9l-10-9h-18a8 8 0 0 1-8-8v-12a8 8 0 0 1 8-8z'/%3E%3C/g%3E%3Cg fill='%232A1E17' fill-opacity='.06'%3E%3Ccircle cx='120' cy='36' r='5'/%3E%3Ccircle cx='40' cy='118' r='4'/%3E%3C/g%3E%3C/svg%3E") repeat;background-size:160px}
+h1,h2,h3,.big{font-family:var(--display);font-weight:800;letter-spacing:-.01em}
+.big{font-size:clamp(2rem,9.5vw,2.6rem);line-height:1}
+.eyebrow{font:800 .78rem var(--body);letter-spacing:.12em;color:var(--ink)}
+.hint{color:var(--muted);font-weight:600}
+.mlogo{justify-self:center;font:800 1.05rem var(--display);color:var(--ink)}
+.adlogo{font:800 1.9rem var(--display)}
+.tools.tl{justify-content:flex-start;gap:8px}
+@media (max-width:350px){.tools.tl{gap:5px}.tools.tl .round small{display:none}}
+.top{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+.ib{border:2.5px solid var(--ink);background:var(--card2);box-shadow:0 3px 0 var(--ink);font:800 1.05rem var(--display)}
+.ib:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+.round b{font:800 1.15rem var(--display)}.round small{font-weight:800}
+.btn{font:800 1.08rem var(--body);border-radius:20px;border:2.5px solid var(--ink);box-shadow:0 5px 0 var(--ink)}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+.btn.ghost{background:var(--card2);color:var(--ink);border:2.5px solid var(--ink);box-shadow:0 5px 0 var(--ink);font-weight:800}
+.btn.ok{background:var(--ok);color:#fff;box-shadow:0 5px 0 var(--ink)}
+.btn.red{background:var(--red);color:#fff;box-shadow:0 5px 0 var(--ink)}
+.field{border:2.5px solid var(--ink);border-radius:16px;font:700 1.05rem var(--body);background:var(--card2)}
+.code{font:800 1.6rem var(--display);letter-spacing:.14em}
+.qr{box-shadow:0 0 0 3px var(--ink),0 0 0 10px var(--yel),0 0 0 13px var(--ink),0 18px 30px rgba(42,30,23,.25);transform:rotate(-2deg)}
+.seg{background:var(--card2);border:2.5px solid var(--ink);border-radius:16px;box-shadow:0 3px 0 var(--ink)}
+.opt{font:800 .98rem var(--body);border-radius:11px}
+.opt.on{background:var(--yel);color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.lbl{color:var(--ink);font-weight:800}
+.mode{border:2.5px solid var(--ink);border-radius:22px;background:var(--card2);box-shadow:0 5px 0 var(--ink)}
+.mode b{font:800 1.45rem var(--display)}
+.mode small{font-weight:700}
+.mode.on{background:var(--ink);color:#FFF6EA;box-shadow:0 5px 0 var(--yel),0 5px 0 2.5px var(--ink)}
+.mode .mi{border:2.5px solid var(--ink);background:var(--card)}
+.mode.on .mi{background:var(--yel)}
+.stepper{border:2.5px solid var(--ink);background:var(--card2);border-radius:16px}
+.stepper b{font:800 1.8rem var(--display)}
+.stepper .ib{box-shadow:none;border:2px solid var(--ink)}
+.wt{border:2px solid var(--ink);background:var(--card2);font-weight:700}
+.wt.ok{background:var(--yel);color:var(--ink);border-color:var(--ink)}
+.teamcol{border:2.5px solid var(--ink);background:var(--c);color:#fff;box-shadow:0 5px 0 var(--ink);border-radius:22px}
+.teamcol:nth-child(1){transform:rotate(-1.5deg)}.teamcol:nth-child(2){transform:rotate(1.5deg)}
+.teamcol b{color:#fff;font:800 1.5rem var(--display)}
+.teamcol .bar{display:none}
+.teamcol .pl{color:#fff;font-weight:700}
+.teamcol .pl .ic{color:#fff}
+.teamcol .hint{color:rgba(255,255,255,.85)}
+.tm{border:2.5px solid var(--ink);background:var(--card2);border-radius:16px;box-shadow:0 3px 0 var(--ink)}
+.tm span{font:800 1.1rem var(--display)}
+.tm b{font:800 1.5rem var(--display)}
+.tm i{border:2px solid var(--ink);width:12px;height:12px;border-radius:50%}
+.tm.on{background:var(--c);color:#fff;border-color:var(--ink);box-shadow:0 3px 0 var(--ink)}
+.tm.on i{background:var(--yel)}
+.timer .tb{height:16px;border-radius:9px;border:2.5px solid var(--ink);background:var(--card2)}
+.timer .tb i{background:var(--tc);border-radius:6px}
+.timer .tn{font:800 1.9rem var(--display);width:48px}
+.card{border:3px solid var(--ink);border-radius:26px;box-shadow:0 7px 0 var(--ink);overflow:visible;background:var(--card2);transform:rotate(-1deg)}
+.card .slot{position:relative;margin:14px 14px 4px;border:3px solid var(--ink);border-radius:22px;background:var(--c,var(--ink));padding:18px 12px 16px;box-shadow:0 4px 0 var(--ink)}
+.card .slot::after{content:"";position:absolute;left:28px;bottom:-17px;width:22px;height:22px;background:var(--c,var(--ink));border-right:3px solid var(--ink);border-bottom:3px solid var(--ink);transform:skewX(-25deg) rotate(45deg) scale(.8)}
+.card .word{font:800 clamp(1.9rem,calc(88vw / (var(--len,8) * .62)),3.2rem) var(--display)!important;color:#fff;text-shadow:0 3px 0 rgba(42,30,23,.35);letter-spacing:.01em}
+.card .ban{gap:clamp(5px,1.1dvh,9px)}
+.card .ban .sdtag{display:inline-flex;align-items:center;gap:6px;background:var(--red);color:#fff!important;font:800 .82rem var(--body)!important;letter-spacing:.12em;padding:5px 12px;border-radius:99px;border:2.5px solid var(--ink);transform:rotate(-2deg);margin-bottom:4px}
+.card .ban .sdtag svg{width:18px;height:18px}
+.card .ban span{font:800 clamp(1.15rem,5.6vw,1.4rem) var(--body);color:var(--ink);background:var(--card);border:2.5px solid var(--ink);border-radius:14px;padding:2px 16px;box-shadow:0 3px 0 var(--ink)}
+.card .ban span:nth-of-type(odd){transform:rotate(-1.5deg)}.card .ban span:nth-of-type(even){transform:rotate(1.5deg)}
+#app[data-deal="1"] .card{animation:dealp .5s cubic-bezier(.3,1.7,.5,1) both}
+@keyframes dealp{0%{transform:translateY(-20px) rotate(-6deg) scale(.9);opacity:0}100%{transform:rotate(-1deg);opacity:1}}
+.blind{border:3px dashed var(--ink);background:var(--card2);border-radius:26px}
+.blind h2{font:800 2.4rem var(--display)}
+.blind b{font:800 4.4rem var(--display);color:var(--ok)}
+.vig{border:3px solid var(--ink);box-shadow:0 5px 0 var(--ink)}
+.viglbl{font-weight:800}
+.ring{border:3px solid var(--ink);background:var(--c,var(--ink));box-shadow:0 7px 0 var(--ink);animation:ringw 2.4s ease-in-out infinite}
+.ring b{color:#fff;font:800 clamp(3rem,9dvh,4.2rem) var(--display)}
+.ring small{color:rgba(255,255,255,.9);font-weight:800}
+@keyframes ringw{50%{transform:rotate(-3deg) scale(1.03)}}
+.who{font-weight:700}
+.lg{border:2.5px solid var(--ink);background:var(--card2);box-shadow:0 3px 0 var(--ink);font:800 1.1rem var(--display)}
+.lg em{font:800 .78rem var(--body);color:#fff;background:var(--c);padding:2px 8px;border-radius:8px}
+.vs .side{border:2.5px solid var(--ink);box-shadow:0 5px 0 var(--ink);border-radius:22px}
+.vs .side span{font:800 1.4rem var(--display)}
+.vs .side b{font:800 3.2rem var(--display)}
+.vs .side.win{background:var(--c);color:#fff;transform:rotate(-2deg)}
+.stats div{border:2.5px solid var(--ink);box-shadow:0 3px 0 var(--ink);font-weight:700}
+.wready{border:2.5px dashed var(--ink);color:var(--ink);font-weight:800}
+.scene{border:2.5px solid var(--ink);box-shadow:0 5px 0 var(--ink);border-radius:26px}
+.scene h2{font:800 1.7rem var(--display)}
+.sc-card{border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);border-radius:18px}
+.sc-card .s{background:#E8692B;font:800 1.6rem var(--display);color:#fff}
+.sc-card .v{font-weight:700}
+.stop h2{font:800 2.1rem var(--display)}
+.stop .vbadge{border:3px solid var(--ink)}
+.sheet{border-top:3px solid var(--ink)}
+.toast{background:var(--ink);font-weight:700}
+.pop{font:800 2.8rem var(--display);-webkit-text-stroke:2px var(--ink)}
 @media (max-height:720px){.screen{gap:10px}.big{font-size:1.9rem}.card .slot{padding:12px}.scene{min-height:230px}.ctrl .btn{min-height:54px}.vig{width:58px;height:58px}.ctrl{grid-template-columns:1fr 58px 1fr}}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.01ms!important}}
 </style>
@@ -360,7 +451,7 @@ const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const app = $("#app");
 
 /* ---------- regole ---------- */
-const TEAMS = [{n:"Sabbia", c:"#C8661A", t:"#8E4508"}, {n:"Ardesia", c:"#2F6C8F", t:"#235671"}];
+const TEAMS = [{n:"Sabbia", c:"#E8692B", t:"#A8440F"}, {n:"Ardesia", c:"#2B7FB8", t:"#1D5F8C"}];
 const DURS = [45, 60, 90], ROUNDS = [3, 5, 8], LVLS = [["f","Facili"],["m","Medie"],["t","Toste"]];
 const PASSES = 3, TB_DUR = 30, MIN_PLAYERS = 4, MAX_PLAYERS = 12;
 const RES = {ok:{t:"Indovinata", p:1, c:"#22764A"}, pass:{t:"Passata", p:0, c:"#54473D"}, foul:{t:"Fallo", p:-1, c:"#B8361F"}};
@@ -828,12 +919,13 @@ function screenName(){
   if(!G || !G.players.some(p => p.dev === NET.me)) return "connecting";
   return G.phase === "lobby" ? "wait" : G.phase;
 }
+const ZIP = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M3.5 12c2.5-3 14.5-3 17 0-2.5 3-14.5 3-17 0z"/><path d="M7 10.6v2.8M10.3 10v4M13.7 10v4M17 10.6v2.8"/></svg>`;
 const MLOGO = `<div class="mlogo" role="img" aria-label="AfterDinner"><span class="ldots" aria-hidden="true"><i></i><i></i><i></i></span><span>AfterDinner</span></div>`;
 function topbar(){
   const mid = G && G.phase === "play" ? `<div class="round"><b>${G.tb && G.i >= G.rounds * 2 ? "—" : Math.min(Math.floor(G.i / 2) + 1, G.rounds) + "/" + G.rounds}</b><small>${G.tb && G.i >= G.rounds * 2 ? "spareggio" : "giro"}</small></div>` : `<div></div>`;
   const host = amHost() && G && G.phase === "play";
-  return `<header class="top">${MLOGO}${mid}
-    <div class="tools"><button class="ib" data-a="snd" aria-label="${sndOn() ? "Spegni musica ed effetti" : "Accendi musica ed effetti"}">${sndOn() ? SPK_ON : SPK_OFF}</button><button class="ib" data-a="rules" aria-label="Regole">i</button>${host ? `<button class="ib" data-a="menu" aria-label="Menu dell'host">${I.more}</button>` : ""}</div></header>`;
+  return `<header class="top"><div class="tools tl"><button class="ib" data-a="rules" aria-label="Regole">i</button>${mid}</div>${MLOGO}
+    <div class="tools"><button class="ib" data-a="snd" aria-label="${sndOn() ? "Spegni musica ed effetti" : "Accendi musica ed effetti"}">${sndOn() ? SPK_ON : SPK_OFF}</button>${host ? `<button class="ib" data-a="menu" aria-label="Menu dell'host">${I.more}</button>` : ""}</div></header>`;
 }
 function scoreBar(){
   const T = G.turn;
@@ -978,7 +1070,7 @@ function playBody(){
     mid = `<div class="blind"><h2>Indovina!</h2><b>${ok}</b></div>`;
   } else {
     mid = `<div class="card" id="card" style="--c:${team.c}"><div class="slot"><span class="word" style="--len:${Math.max(8, ...String(T.card.w).split(/\s+/).map(x => x.length))}">${esc(T.card.w)}</span></div>
-      <div class="ban"><small>Senza dire</small>${T.card.b.map(b => `<span>${esc(b)}</span>`).join("")}</div></div>`;
+      <div class="ban"><small class="sdtag">${ZIP}Senza dire</small>${T.card.b.map(b => `<span>${esc(b)}</span>`).join("")}</div></div>`;
   }
   let hint = "";
   if(!stop && r === "speaker" && helpOnce("speaker")) hint = "Indovinata quando la dicono";
@@ -1242,18 +1334,18 @@ document.addEventListener("keydown", e => {
 function adSplash(){
   try{ if(sessionStorage.getItem("ad.splash." + location.pathname)) return; sessionStorage.setItem("ad.splash." + location.pathname, "1"); }catch(_){}
   const st = document.createElement("style");
-  st.textContent = `#adsplash{position:fixed;inset:0;z-index:200;background:#EFE8E1;display:grid;place-items:center;cursor:pointer;animation:adOut .45s ease-in 2.5s forwards}
+  st.textContent = `#adsplash{position:fixed;inset:0;z-index:200;background:#F4E7D8;display:grid;place-items:center;cursor:pointer;animation:adOut .45s ease-in 2.5s forwards}
 #adsplash .wrap{display:flex;flex-direction:column;align-items:center;gap:20px}
 #adsplash .addots{display:flex;gap:14px}
 #adsplash .addots i{width:24px;height:24px;border-radius:50%;display:block;transform:translateY(-60px) scale(0);animation:adDrop .6s cubic-bezier(.3,1.6,.5,1) forwards,adHop .5s ease-in-out 1.55s 2}
 #adsplash .addots i:nth-child(1){background:#ffa41b;animation-delay:.1s,1.55s}
 #adsplash .addots i:nth-child(2){background:#ff3d72;animation-delay:.25s,1.65s}
 #adsplash .addots i:nth-child(3){background:#14d494;animation-delay:.4s,1.75s}
-#adsplash .name{font:700 clamp(2.8rem,14vw,3.8rem) "Cormorant Garamond",Georgia,serif;color:#3B332D;display:flex}
+#adsplash .name{font:800 clamp(2.8rem,14vw,3.8rem) "Baloo 2",system-ui,sans-serif;color:#2A1E17;display:flex}
 #adsplash .name span{display:inline-block;opacity:0;transform:translateY(14px);animation:adLetter .35s ease-out forwards}
 #adsplash .sign{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 34px);display:flex;flex-direction:column;align-items:center;gap:4px;opacity:0;animation:adSignIn .6s ease-out 1.2s forwards}
 #adsplash .sign small{font:500 .6rem Jost,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:#6B5F56}
-#adsplash .sign b{font:600 1.05rem "Cormorant Garamond",serif;letter-spacing:.06em;color:#3B332D}
+#adsplash .sign b{font:700 1.05rem "Baloo 2",sans-serif;letter-spacing:.06em;color:#2A1E17}
 @keyframes adSignIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @keyframes adDrop{to{transform:none}}@keyframes adHop{50%{transform:translateY(-14px)}}@keyframes adLetter{to{opacity:1;transform:none}}@keyframes adOut{to{opacity:0;visibility:hidden}}
 @media (prefers-reduced-motion:reduce){#adsplash{animation:adOut .3s ease-in 1s forwards!important}#adsplash *{opacity:1!important;transform:none!important}}`;
