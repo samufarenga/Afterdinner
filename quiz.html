@@ -72,6 +72,7 @@ h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;line-height:1.05;te
 .big{font-size:clamp(2rem,10vw,2.6rem)}
 .lead{color:var(--muted);margin:0}
 .hint{color:var(--muted);font-size:.86rem;margin:0;text-align:center}
+.hostset{align-self:center;display:inline-flex;align-items:center;gap:8px;max-width:100%;margin:-6px auto -2px;padding:5px 12px;border-radius:999px;background:var(--night-2);border:1.5px solid var(--line);color:var(--paper);font:700 .8rem var(--body);line-height:1.2;text-align:center}.hostset .hsd{flex:none;width:8px;height:8px;border-radius:50%;background:var(--mango);animation:hsd 1.4s ease-in-out infinite}@keyframes hsd{50%{opacity:.25;transform:scale(.7)}}@media (max-width:370px){.hostset .hsx{display:none}}
 .lbl{font-weight:700;font-size:.82rem;color:var(--muted);margin:0}
 
 /* pulsanti */
@@ -1019,10 +1020,12 @@ const VIEWS = {
     <p class="hint in" style="--d:2">Aspettiamo che ${nm(G.host)} dia il via${WD}</p>
     <div class="in" style="--d:3">${playerChips()}</div>
     <div class="grow"></div></div>`,
+  /* agli ospiti: perché i tasti non si premono (12/12, richiesta Samu) */
   set: () => { const h = amHost(), ok = setOk(), mix = !G.cats.length;
     const seg = (a, list, cur) => `<div class="seg">${list.map(([v, l]) => `<button class="opt ${String(cur) === String(v) ? "on" : ""}" ${h ? `data-a="${a}" data-v="${v}"` : "disabled"}>${l}</button>`).join("")}</div>`;
     return `<div class="screen ${G.mode === "split" ? "split" : ""}">
     ${topbar()}
+    ${h ? "" : HOSTSET}
     <div class="in" style="text-align:center"><span class="eyebrow">${modeLbl()}</span><h1 class="big" style="margin-top:4px">${G.mode === "split" ? "Squadre e domande" : "Le domande"}</h1></div>
     ${G.mode === "split" ? `<div class="in" style="--d:1;display:flex;flex-direction:column;gap:8px">
       ${h && ntOk(3) ? `<div class="setrow"><span class="lbl">Squadre</span>${seg("nt", [2, 3, 4].filter(ntOk).map(n => [n, String(n)]), G.nt)}</div>` : ""}
@@ -1036,7 +1039,7 @@ const VIEWS = {
     <p class="hint in" style="--d:5">Circa ${estMin()} minuti${G.mode === "split" && !ok ? " · servono 2 persone per squadra" : ""}</p>
     </div>
     ${h ? `<div class="row"><button class="btn ghost" data-a="${G.mode === "split" ? "shuffle" : "to-lobby"}">${G.mode === "split" ? "Mescola" : "Indietro"}</button><button class="btn" data-a="start" ${ok ? "" : "disabled"}>Si comincia ${I.arrow}</button></div>${G.mode === "split" ? `<button class="link" data-a="to-lobby" style="align-self:center">Torna al QR</button>` : ""}`
-      : `<p class="hint">Aspettiamo che ${nm(G.host)} dia il via${WD}</p>`}
+      : ""}
   </div>`; },
   intro: () => introView(),
   play: () => `<div class="screen">${topbar()}${scoreBar()}${playBody()}</div>`,
@@ -1044,6 +1047,7 @@ const VIEWS = {
 };
 
 /* ---------- la domanda ---------- */
+const HOSTSET = `<p class="hostset" role="status"><i class="hsd" aria-hidden="true"></i><span>L'host sta scegliendo le impostazioni<span class="hsx"> della partita</span></span></p>`;
 const leftMs = () => { const Q = G.Q; return Math.max(0, amHost() ? Q.endAt - Date.now() : UI.endLocal - Date.now()); };
 function timerHTML(){
   const s = Math.ceil(leftMs() / 1000), pct = leftMs() / (askS() * 1000) * 100;
