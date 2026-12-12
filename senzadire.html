@@ -430,6 +430,7 @@ h1,h2,h3,.big{font-family:var(--display);font-weight:800;letter-spacing:-.01em}
 <div id="fx" aria-hidden="true"></div>
 <script src="senzadire-parole.js"></script>
 <script src="lib/occhio.js"></script>
+<script src="lib/foto.js?v=3"></script>
 <script src="lib/indietro.js?v=1212"></script>
 <script>
 "use strict";
@@ -500,6 +501,10 @@ const helpSeen = k => { if(!HELP[k]){ HELP[k] = 1; ls.set("ad.sd.help", HELP); }
 let G = null;
 const UI = { scr:"boot", err:"", joined:false, sheet:null, endLocal:0, mode:ls.get("ad.sd.mode", "duo"), n:ls.get("ad.sd.n", 6) };
 const NET = { role:null, code:null, me:myPid(), name:"", peer:null, conns:new Map(), conn:null, bc:null, status:"idle", seen:{}, lastHost:0, lostAt:0, retryT:null };
+/* foto dei giocatori (lib/foto.js): la propria passa da un gioco all'altro, l'host le gira a tutti */
+FOTO.me = NET.me;
+const fotoToAll = (id, img) => { if(G && NET.sendTo) G.players.forEach(p => { if(p.id !== NET.me && p.id !== id && !isBot(p.id)) NET.sendTo(p.id, {t:"photo", id, img}); }); };
+FOTO.send = img => { if(amHost()) fotoToAll(NET.me, img); else if(NET.toHost) NET.toHost({t:"photo", img}); render(); };
 
 /* ---------- audio: lounge morbida ed effetti sintetizzati, stesse impostazioni di AfterDinner ---------- */
 const AS = () => { try{ const v = JSON.parse(localStorage.getItem("dopocena.v1") || "null"); return Object.assign({sfx:true, gameMusic:true, volume:70, silentOk:false}, v && v.settings); }catch(e){ return {sfx:true, gameMusic:true, volume:70, silentOk:false}; } };
@@ -796,8 +801,11 @@ function hostReceive(pid, msg){
           G.players.push(newPlayer(pid, uniqueName(name, pid))); placeDev(pid); toast(`${esc(uniqueName(name, pid))} è entrato`); sfx("join");
         }
       } else { setDevOn(pid, true); if(G.phase === "lobby") p.name = uniqueName(name, pid); }
-      commit(); break;
+      commit(); FOTO.all(m => NET.sendTo(pid, m)); break;
     }
+    case "photo": // foto facoltativa: piccola, solo in memoria, girata a tutti
+      if(p && FOTO.take(pid, msg.img)){ fotoToAll(pid, msg.img); render(); }
+      break;
     case "act": hostAct(pid, msg.a, msg.v); break;
     case "bye":
       if(!p) return;
@@ -811,7 +819,7 @@ function uniqueName(name, selfId){
   while(taken(n)) n = name + " " + k++; return n;
 }
 function swapDev(oldDev, newDev){
-  const map = {};
+  const map = {}; FOTO.move(oldDev, newDev);
   G.players.filter(p => p.dev === oldDev).forEach(p => { const nid = p.id === oldDev ? newDev : p.id.replace(oldDev, newDev); map[p.id] = nid; p.id = nid; p.dev = newDev; });
   G.teams.forEach(t => t.ids = t.ids.map(x => map[x] || x));
   if(G.turn && map[G.turn.speaker]) G.turn.speaker = map[G.turn.speaker];
@@ -833,7 +841,7 @@ async function guestOpen(){
   try{ await loadScript("lib/peerjs.min.js", "Peer"); }catch(e){ NET.status = "lost"; render(); return; }
   guestConnect();
 }
-const hello = () => NET.toHost({t:"hello", name:NET.name});
+const hello = () => { NET.toHost({t:"hello", name:NET.name}); const f = FOTO.mine(); if(f) NET.toHost({t:"photo", img:f}); };
 function guestConnect(){
   clearTimeout(NET.retryT);
   if(!NET.peer || NET.peer.destroyed){
@@ -874,6 +882,7 @@ function guestReceive(m){
   else if(m.t === "full"){ NET.status = "full"; render(); }
   else if(m.t === "closed"){ NET.status = "closed"; G = null; render(); }
   else if(m.t === "rehello"){ hello(); }
+  else if(m.t === "photo"){ if(FOTO.take(m.id, m.img)) render(); }
 }
 /* battito: ogni 3 s, dopo 10 s di silenzio si è offline */
 setInterval(() => {
@@ -935,7 +944,7 @@ function scoreBar(){
 const chip = (p, cls, x) => `<span class="wt ${cls || ""}">${esc(p.name)}${x ? `<button class="x" data-a="delname" data-v="${esc(p.id)}" aria-label="Togli ${esc(p.name)}">×</button>` : ""}</span>`;
 function phoneChips(){
   return `<div class="waits">${devs().map(d => { const ps = devPlayers(d), on = ps.some(online);
-    return `<span class="wt ${on ? "" : "off"}">${I.phone}${ps.map(p => `${esc(p.name)}${p.id !== p.dev && (amHost() || d === NET.me) && G.phase === "lobby" ? `<button class="x" data-a="delname" data-v="${esc(p.id)}" aria-label="Togli ${esc(p.name)}">×</button>` : ""}`).join(" + ")}</span>`; }).join("")}</div>`;
+    return `<span class="wt ${on ? "" : "off"}">${FOTO.dot(d) || I.phone}${ps.map(p => `${esc(p.name)}${p.id !== p.dev && (amHost() || d === NET.me) && G.phase === "lobby" ? `<button class="x" data-a="delname" data-v="${esc(p.id)}" aria-label="Togli ${esc(p.name)}">×</button>` : ""}`).join(" + ")}</span>`; }).join("")}</div>`;
 }
 function addRow(){
   return ""; // più persone su un telefono = modalità due telefoni, con i nomi delle squadre
@@ -946,7 +955,7 @@ function addRow(){
 function teamsHTML(edit){
   return `<div class="teams">${G.teams.map((t, i) => `<div class="teamcol" style="--c:${TEAMS[i].c}"><span class="bar"></span><b>${esc(tName(i))}</b>
     ${DUO() ? `<span class="pl">${I.phone}<span>un telefono</span></span>` : t.ids.map(id => { const p = P(id); if(!p) return ""; const shared = devPlayers(p.dev).length > 1;
-      return edit ? `<button class="pl mv ${online(p) ? "" : "off"}" data-a="move" data-v="${esc(id)}">${shared ? I.phone : ""}<span>${esc(p.name)}</span></button>` : `<span class="pl ${online(p) ? "" : "off"}">${shared ? I.phone : ""}<span>${esc(p.name)}</span></span>`; }).join("") || `<span class="hint">…</span>`}</div>`).join("")}</div>`;
+      return edit ? `<button class="pl mv ${online(p) ? "" : "off"}" data-a="move" data-v="${esc(id)}">${FOTO.dot(id) || (shared ? I.phone : "")}<span>${esc(p.name)}</span></button>` : `<span class="pl ${online(p) ? "" : "off"}">${FOTO.dot(id) || (shared ? I.phone : "")}<span>${esc(p.name)}</span></span>`; }).join("") || `<span class="hint">…</span>`}</div>`).join("")}</div>`;
 }
 /* tempo reale: ogni turno = tempo di gioco + circa 60 s tra «Tocca a…», riepilogo, «pronto» di tutti e qualche fischio del vigile; più 1 minuto per «Come si gioca» */
 const estMin = () => Math.round(G.rounds * 2 * (G.dur + 60) / 60 + 1);
@@ -980,7 +989,7 @@ const VIEWS = {
     <div class="in" style="text-align:center"><span class="eyebrow">${duo ? "Due telefoni · uno per squadra" : `${G.n} telefoni · uno a testa`}</span><h1 class="big" style="margin-top:4px">Inquadrate il QR</h1></div>
     <div class="qr in" style="--d:1" id="qrbox"></div>
     <div class="row sm in" style="--d:2"><button class="btn ghost" data-a="copy">Copia link</button><span class="code">${NET.code}</span><button class="btn ghost" data-a="share">Condividi</button></div>
-    <div class="in" style="--d:3"><input class="field" id="hname" aria-label="${duo ? "Il nome della vostra squadra" : "Il tuo nome"}" value="${esc(me.name)}" maxlength="14" placeholder="${duo ? "Il nome della vostra squadra" : "Il tuo nome"}" autocomplete="off"></div>
+    <div class="in frow" style="--d:3">${FOTO.btn()}<input class="field" id="hname" aria-label="${duo ? "Il nome della vostra squadra" : "Il tuo nome"}" value="${esc(me.name)}" maxlength="14" placeholder="${duo ? "Il nome della vostra squadra" : "Il tuo nome"}" autocomplete="off"></div>
     <div class="in" style="--d:4;display:flex;flex-direction:column;gap:8px">${phoneChips()}
       <p class="hint">Prove: <button class="link" data-a="bot-add" ${ok ? "disabled" : ""}>+ Bot</button>${G.players.some(p => isBot(p.dev)) ? ` · <button class="link" data-a="bot-del">Togli i bot</button>` : ""}</p></div>
     <div class="grow"></div>
@@ -1006,6 +1015,7 @@ const VIEWS = {
     ${topbar()}<div class="grow"></div>
     ${mas("attesa", 100, true)}
     <div class="in" style="--d:1;text-align:center"><span class="eyebrow">Senza dire · a squadre</span><h1 class="big" style="margin-top:4px">${DUO() ? `Squadra ${nm(NET.me)}, ci siete` : `Sei dentro, ${nm(NET.me)}`}</h1></div>
+    <div class="in" style="--d:2">${FOTO.big(true)}</div>
     <p class="hint in" style="--d:2">Aspettiamo che ${DUO() ? "l'altra squadra dia il via" : `${nm(G.host)} faccia le squadre`}${WD}</p>
     <div class="in" style="--d:3">${phoneChips()}</div>
     <div class="grow"></div></div>`,
@@ -1047,7 +1057,7 @@ function playBody(){
   const mateTxt = mates.length > 1 ? mates.slice(0, -1).join(", ") + " e " + mates[mates.length - 1] : mates[0] || "";
   if(T.ph === "pass"){
     const shared = sp && devPlayers(sp.dev).length > 1, spOff = sp && !devOn(sp.dev);
-    return `<div class="in" style="--d:1;text-align:center"><span class="eyebrow" style="color:${team.t}">${esc(tName(T.team))}${G.tb && G.i >= G.rounds * 2 ? " · spareggio" : ""}</span><h1 class="big" style="margin-top:4px">${DUO() ? `Tocca a ${spName}` : `Tocca a ${spName}`}</h1></div>
+    return `<div class="in" style="--d:1;text-align:center">${sp && FOTO.get(sp.id) ? `<div style="margin-bottom:8px;color:${team.c}">${FOTO.dot(sp.id, 56)}</div>` : ""}<span class="eyebrow" style="color:${team.t}">${esc(tName(T.team))}${G.tb && G.i >= G.rounds * 2 ? " · spareggio" : ""}</span><h1 class="big" style="margin-top:4px">${DUO() ? `Tocca a ${spName}` : `Tocca a ${spName}`}</h1></div>
       <div class="grow"></div>
       <div class="ring in" style="--d:2;--c:${team.c}"><b>${turnDur()}</b><small>secondi</small></div>
       <div class="grow"></div>
