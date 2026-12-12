@@ -263,6 +263,7 @@ h1,h2,h3{font-family:var(--display);font-weight:600;margin:0;line-height:1.1;tex
 <script src="stima-domande.js"></script>
 <script src="lib/occhio.js"></script>
 <script src="lib/foto.js?v=7"></script>
+<script src="lib/ingresso.js?v=3"></script>
 <script src="lib/indietro.js?v=1212"></script>
 <script>
 "use strict";
@@ -784,15 +785,10 @@ const VIEWS = {
     <p class="hint">Circa ${estMin()} minuti</p>
     <div class="row"><button class="btn ghost" data-a="to-lobby">Indietro</button><button class="btn" data-a="start">Si comincia ${I.arrow}</button></div>
   </div>`; },
-  join: () => `<div class="screen center">
-    <div class="in" style="margin-top:8px">${LOGO}</div>
-    <div class="grow"></div>
-    <div class="in" style="--d:1"><span class="eyebrow">Stai entrando in un fantastico mondo…</span><h1 class="big" style="margin-top:8px">Stima</h1></div>
-    <p class="lead in" style="--d:2">Un numero a testa. Chi ci va più vicino vince.</p>
-    <input class="field in" style="--d:3;text-align:center" id="jname" value="${esc(rawName())}" maxlength="14" placeholder="Come ti chiami?" autocomplete="off" enterkeyhint="go">
-    <div class="grow"></div>
-    <button class="btn in" style="--d:4" data-a="join">Entro ${I.arrow}</button>
-  </div>`,
+  join: () => INGRESSO.view({color: "#22c4ff", logo: LOGO, emblem: INGRESSO.disc("target"), game: "Stima",
+    tag: "Un numero a testa. Chi ci va più vicino vince.", room: ROOM, foto: FOTO.btn(),
+    input: `<input class="field" data-ing="name" style="text-align:center" id="jname" value="${esc(INGRESSO.val(rawName()))}" maxlength="14" placeholder="Come ti chiami?" aria-label="Il tuo nome" autocomplete="off" enterkeyhint="go">`,
+    btn: `<button class="btn" data-a="join">Entro ${I.arrow}</button>`}),
   connecting: () => `<div class="screen center"><div class="grow"></div>
     <h2 class="in" style="--d:1">${NET.status === "reconnecting" ? "Mi ricollego" : "Entro nella stanza"}${WD}</h2>
     <p class="lead in" style="--d:2">${NET.slow ? "Il collegamento non parte, ci riprovo da solo. Se continua, mettetevi sullo stesso Wi-Fi." : "Tieni il telefono acceso e l'app aperta."}</p><div class="grow"></div></div>`,
