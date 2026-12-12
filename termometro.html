@@ -363,7 +363,7 @@ h2 .wdots i{width:10px;height:10px}
 <div id="fx" aria-hidden="true"></div>
 <script src="termometro-frasi.js"></script>
 <script src="lib/occhio.js"></script>
-<script src="lib/foto.js?v=5"></script>
+<script src="lib/foto.js?v=6"></script>
 <script src="lib/indietro.js?v=1212"></script>
 <script>
 "use strict";
@@ -452,6 +452,7 @@ const UI = { scr:"boot", n:ls.get("ad.term.n", 2), mode:ls.get("ad.term.mode", "
 const NET = { role:null, code:null, me:myPid(), name:"", peer:null, conns:new Map(), conn:null, bc:null, status:"idle", seen:{}, lastHost:0, lostAt:0, retryT:null };
 /* foto dei giocatori (lib/foto.js): la propria passa da un gioco all'altro, l'host le gira a tutti */
 FOTO.me = NET.me;
+FOTO.redraw = () => render();
 FOTO.send = img => { if(amHost()){ if(G && G.mode === "all" && NET.sendTo) G.players.forEach(p => { if(p.id !== NET.me && !isBot(p.id)) NET.sendTo(p.id, {t:"photo", id:NET.me, img}); }); } else if(NET.toHost) NET.toHost({t:"photo", img}); render(); };
 
 /* ---------- audio: musica allegra leggera ed effetti sintetizzati, stesse impostazioni di AfterDinner ---------- */
@@ -1023,13 +1024,13 @@ const VIEWS = {
     <div class="row stick"><button class="btn ghost" data-a="exit">Esci</button><button class="btn" data-a="setup-go" ${UI.hot || UI.temi.length ? "" : "disabled"}>Avanti ${I.arrow}</button></div>
   </div>`,
   names: () => { const n = UI.n, ok = UI.names.slice(0, n).map(cleanName).filter(Boolean).length === n;
-    const row = i => `<div class="nrow"><span class="av" style="--c:${n === 2 ? DUO.c : TEAMS[i % 2].c}">${initial(UI.names[i] || String(i + 1))}</span><input class="field" data-name="${i}" value="${esc(UI.names[i] || "")}" placeholder="Giocatore ${i + 1}" maxlength="14" autocomplete="off" enterkeyhint="next"></div>`;
+    const row = i => `<div class="nrow">${FOTO.keyBtn("t" + i, `<span class="av" style="--c:${n === 2 ? DUO.c : TEAMS[i % 2].c}">${initial(UI.names[i] || String(i + 1))}</span>`, UI.names[i])}<input class="field" data-name="${i}" value="${esc(UI.names[i] || "")}" placeholder="Giocatore ${i + 1}" maxlength="14" autocomplete="off" enterkeyhint="next"></div>`;
     return `<div class="screen">${topbar()}
     <div class="in" style="text-align:center"><span class="eyebrow">Un telefono che gira</span><h1 class="big" style="margin-top:6px">Chi gioca?</h1></div>
     <div class="names in" style="--d:1">${n === 2 ? row(0) + row(1)
       : `<p class="teamhead" style="--c:${TEAMS[0].c}">${TEAMS[0].n}</p>${row(0)}${row(2)}<p class="teamhead" style="--c:${TEAMS[1].c}">${TEAMS[1].n}</p>${row(1)}${row(3)}`}</div>
     <div class="grow"></div>
-    <p class="hint">${n === 2 ? "Giocate insieme: più punti fate, meglio è." : "Chi è nella stessa squadra gioca insieme."}</p>
+    <p class="hint">${n === 2 ? "Giocate insieme: più punti fate, meglio è." : "Chi è nella stessa squadra gioca insieme."} Tocca un cerchietto per la foto, se vi va.</p>
     <div class="row stick"><button class="btn ghost" data-a="back-setup">Indietro</button><button class="btn" data-a="names-go" ${ok ? "" : "disabled"}>Avanti ${I.arrow}</button></div>
   </div>`; },
   consent: () => { const list = UI.consentList || [], all = list.length && list.every(x => UI.ok[x]);
@@ -1410,6 +1411,7 @@ async function hostRoom(){
 }
 function startOne(){
   G = newGame("one", UI.oneNames.map((n, i) => newPlayer("p" + i, n))); makeTeams();
+  G.players.forEach((p, i) => FOTO.bind(p.id, "t" + i)); // le foto fatte nella schermata dei nomi
   UI.scr = null; startIntro(false);
 }
 document.addEventListener("input", e => {
