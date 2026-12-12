@@ -363,6 +363,7 @@ h2 .wdots i{width:10px;height:10px}
 <div id="fx" aria-hidden="true"></div>
 <script src="termometro-frasi.js"></script>
 <script src="lib/occhio.js"></script>
+<script src="lib/foto.js?v=1212"></script>
 <script src="lib/indietro.js?v=1212"></script>
 <script>
 "use strict";
@@ -449,6 +450,9 @@ const UI = { scr:"boot", n:ls.get("ad.term.n", 2), mode:ls.get("ad.term.mode", "
   temi:(() => { let t = ls.get("ad.term.temi", CLASSIC).filter(k => CLASSIC.includes(k)); if(!ls.get("ad.term.temi.v3", false)){ ["assurdo","gente"].forEach(k => t.includes(k) || t.push(k)); ls.set("ad.term.temi.v3", true); ls.set("ad.term.temi", t); } return t; })(), names:ls.get("ad.term.names", ["", "", "", ""]), ok:{}, err:"", joined:false, sheet:null,
   t:.5, g:.5, touched:false, revealed:{}, closing:false };
 const NET = { role:null, code:null, me:myPid(), name:"", peer:null, conns:new Map(), conn:null, bc:null, status:"idle", seen:{}, lastHost:0, lostAt:0, retryT:null };
+/* foto dei giocatori (lib/foto.js): la propria passa da un gioco all'altro, l'host le gira a tutti */
+FOTO.me = NET.me;
+FOTO.send = img => { if(amHost()){ if(G && G.mode === "all" && NET.sendTo) G.players.forEach(p => { if(p.id !== NET.me && !isBot(p.id)) NET.sendTo(p.id, {t:"photo", id:NET.me, img}); }); } else if(NET.toHost) NET.toHost({t:"photo", img}); render(); };
 
 /* ---------- audio: musica allegra leggera ed effetti sintetizzati, stesse impostazioni di AfterDinner ---------- */
 const AS = () => { try{ const v = JSON.parse(localStorage.getItem("dopocena.v1") || "null"); return Object.assign({sfx:true, gameMusic:true, volume:70, silentOk:false}, v && v.settings); }catch(e){ return {sfx:true, gameMusic:true, volume:70, silentOk:false}; } };
@@ -837,8 +841,11 @@ function hostReceive(pid, msg){
           G.players.push(newPlayer(pid, uniqueName(name, pid))); makeTeams(); toast(`${esc(uniqueName(name, pid))} è entrato`); sfx("join");
         }
       } else { p.on = true; if(G.phase === "lobby") p.name = uniqueName(name, pid); }
-      commit(); break;
+      commit(); FOTO.all(m => NET.sendTo(pid, m)); break;
     }
+    case "photo": // foto facoltativa: piccola, solo in memoria, girata a tutti
+      if(p && FOTO.take(pid, msg.img)){ G.players.forEach(x => { if(x.id !== NET.me && x.id !== pid && !isBot(x.id)) NET.sendTo(x.id, {t:"photo", id:pid, img:msg.img}); }); render(); }
+      break;
     case "act": hostAct(pid, msg.a, msg.v); break;
     case "bye":
       if(!p) return;
@@ -852,7 +859,7 @@ function uniqueName(name, selfId){
   while(taken(n)) n = name + " " + k++; return n;
 }
 function swapId(oldId, newId){
-  const p = P(oldId); if(!p) return; p.id = newId;
+  const p = P(oldId); if(!p) return; p.id = newId; FOTO.move(oldId, newId);
   G.teams.forEach(t => t.ids = t.ids.map(x => x === oldId ? newId : x));
   const T = G.turn; if(T){ if(T.placer === oldId) T.placer = newId; if(T.guesser === oldId) T.guesser = newId; }
   if(G.ready && G.ready[oldId]){ G.ready[newId] = true; }
@@ -872,7 +879,7 @@ async function guestOpen(){
   try{ await loadScript("lib/peerjs.min.js", "Peer"); }catch(e){ NET.status = "lost"; render(); return; }
   guestConnect();
 }
-const hello = () => NET.toHost({t:"hello", name:NET.name, ok18:!!UI.ok18});
+const hello = () => { NET.toHost({t:"hello", name:NET.name, ok18:!!UI.ok18}); const f = FOTO.mine(); if(f) NET.toHost({t:"photo", img:f}); };
 function guestConnect(){
   clearTimeout(NET.retryT);
   if(!NET.peer || NET.peer.destroyed){
@@ -914,6 +921,7 @@ function guestReceive(m){
   else if(m.t === "need18"){ UI.joined = false; UI.need18 = true; render(); }
   else if(m.t === "closed"){ NET.status = "closed"; G = null; render(); }
   else if(m.t === "rehello"){ hello(); }
+  else if(m.t === "photo"){ if(FOTO.take(m.id, m.img)) render(); }
   else if(m.t === "aim"){ if(G && G.turn && G.turn.key === m.k) G.turn.aim = m.v; aimView(m.k, m.v); }
 }
 /* battito: ogni 3 s, dopo 10 s di silenzio si è offline */
@@ -947,7 +955,7 @@ async function openRoom(resume){
 /* =====================================================================
    VISTE
    ===================================================================== */
-const av = (p, c) => `<span class="av" style="--c:${c || (G && teamOf(p.id) >= 0 ? teamInfo(teamOf(p.id)).c : "#ffd21f")}">${initial(p.name)}</span>`;
+const av = (p, c) => FOTO.av(`<span class="av" style="--c:${c || (G && teamOf(p.id) >= 0 ? teamInfo(teamOf(p.id)).c : "#ffd21f")}">${initial(p.name)}</span>`, p.id);
 const nm = id => { const p = P(id); return p ? esc(p.name) : "?"; };
 const meIs = id => G.mode === "all" && id === NET.me;
 function screenName(){
@@ -1044,7 +1052,7 @@ const VIEWS = {
     <div class="in" style="text-align:center"><span class="eyebrow">${G.n === 2 ? "In due" : "In quattro"} · ${G.rounds} round${G.hot ? " · Hot 18+" : ""}</span><h1 class="big" style="margin-top:6px">Inquadrate il QR</h1></div>
     <div class="qr in" style="--d:1" id="qrbox"></div>
     <div class="row sm in" style="--d:2"><button class="btn ghost" data-a="copy">Copia link</button><span class="code">${NET.code}</span><button class="btn ghost" data-a="share">Condividi</button></div>
-    <div class="in" style="--d:3"><input class="field" id="hname" aria-label="Il tuo nome" value="${esc(me.name)}" maxlength="14" placeholder="Il tuo nome" autocomplete="off"></div>
+    <div class="in frow" style="--d:3">${FOTO.btn()}<input class="field" id="hname" aria-label="Il tuo nome" value="${esc(me.name)}" maxlength="14" placeholder="Il tuo nome" autocomplete="off"></div>
     <div class="in" style="--d:4">${G.n === 4 ? `<div class="teams">${[0, 1].map(i => `<div class="teamcol" style="--c:${TEAMS[i].c}"><b>${TEAMS[i].n}</b>${(G.teams[i] ? G.teams[i].ids : []).map(id => `<span>${av(P(id))}${nm(id)}</span>`).join("") || `<span style="color:var(--muted)">…</span>`}</div>`).join("")}</div>
 `
       : `<div class="waits">${G.players.map(p => `<span class="wt ok">${av(p)}${esc(p.name)}</span>`).join("")}</div>`}
@@ -1074,6 +1082,7 @@ const VIEWS = {
     ${topbar()}<div class="grow"></div>
     ${hasM() ? `<div class="in">${mas("attesa", 120, "", true)}</div>` : `<div class="emblem ${G.hot ? "hot" : ""} in">${G.hot ? I.flame : I.gauge}</div>`}
     <div class="in" style="--d:1;text-align:center"><span class="eyebrow">${G.n === 2 ? "In due" : "In quattro"} · ${G.rounds} round</span><h1 class="big" style="margin-top:6px">Sei dentro, ${esc(P(NET.me).name)}</h1></div>
+    <div class="in" style="--d:2">${FOTO.big()}</div>
     <p class="hint in" style="--d:2">Aspettiamo che ${nm(G.host)} dia il via<span class="wdots" aria-hidden="true"><i></i><i></i><i></i></span></p>
     <div class="waits in" style="--d:3">${G.players.map(p => `<span class="wt ok">${av(p)}${esc(p.name)}</span>`).join("")}</div>
     <div class="grow"></div></div>`,
