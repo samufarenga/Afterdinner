@@ -322,7 +322,8 @@ h2 .wdots i{width:10px;height:10px}
 .gwrap.sc-mini{width:min(62vw,230px);min-width:0}
 .setup{gap:12px}.setup .opt{padding:9px 8px;flex-direction:row;flex-wrap:wrap;justify-content:center;align-content:center;column-gap:6px}.setup .opt small{flex-basis:100%}.setup .opt .ic{width:20px;height:20px}
 .setup .big{font-size:clamp(1.6rem,7vw,2rem)}
-.stick{position:sticky;bottom:0;z-index:5;margin:0 calc(var(--g)*-1);padding:14px var(--g) calc(env(safe-area-inset-bottom,0px) + 2px);background:linear-gradient(180deg,transparent,var(--bg0) 40%)}.setup .opt small{font-size:.72rem}.setup .lbl{margin-bottom:6px}.setup .tema{padding:7px 12px;font-size:.82rem}
+.stick{position:sticky;bottom:0;z-index:5;margin:0 calc(var(--g)*-1);padding:14px var(--g) calc(env(safe-area-inset-bottom,0px) + 2px);background:linear-gradient(180deg,transparent,var(--bg0) 40%)}
+.stick::after{content:"";position:absolute;left:0;right:0;top:100%;height:calc(env(safe-area-inset-bottom,0px) + 40px);background:var(--bg0);pointer-events:none} /* sotto i tasti continua lo stesso fondo: niente banda colorata in fondo allo schermo */.setup .opt small{font-size:.72rem}.setup .lbl{margin-bottom:6px}.setup .tema{padding:7px 12px;font-size:.82rem}
 .sc-vis .poles{display:none}
 .sc-card{width:100%;max-width:290px}
 .sc-card .q{font-size:1.15rem}
@@ -363,7 +364,7 @@ h2 .wdots i{width:10px;height:10px}
 <div id="fx" aria-hidden="true"></div>
 <script src="termometro-frasi.js"></script>
 <script src="lib/occhio.js"></script>
-<script src="lib/foto.js?v=6"></script>
+<script src="lib/foto.js?v=7"></script>
 <script src="lib/ingresso.js?v=2"></script>
 <script src="lib/indietro.js?v=1212"></script>
 <script>
@@ -448,7 +449,7 @@ function loadScript(src, globalName){
 let G = null;
 const CLASSIC = Object.keys(TERM_TEMI).filter(k => !TERM_TEMI[k].hot);
 const UI = { scr:"boot", n:ls.get("ad.term.n", 2), mode:ls.get("ad.term.mode", "one"), rounds:ls.get("ad.term.rounds", 6), hot:false,
-  temi:(() => { let t = ls.get("ad.term.temi", CLASSIC).filter(k => CLASSIC.includes(k)); if(!ls.get("ad.term.temi.v3", false)){ ["assurdo","gente"].forEach(k => t.includes(k) || t.push(k)); ls.set("ad.term.temi.v3", true); ls.set("ad.term.temi", t); } return t; })(), names:ls.get("ad.term.names", ["", "", "", ""]), ok:{}, err:"", joined:false, sheet:null,
+  temi:(() => { let t = ls.get("ad.term.temi", CLASSIC).filter(k => CLASSIC.includes(k)); if(!ls.get("ad.term.temi.v4", false)){ t = CLASSIC.slice(); ls.set("ad.term.temi.v4", true); ls.set("ad.term.temi", t); } return t; })(), names:ls.get("ad.term.names", ["", "", "", ""]), ok:{}, err:"", joined:false, sheet:null,
   t:.5, g:.5, touched:false, revealed:{}, closing:false };
 const NET = { role:null, code:null, me:myPid(), name:"", peer:null, conns:new Map(), conn:null, bc:null, status:"idle", seen:{}, lastHost:0, lostAt:0, retryT:null };
 /* foto dei giocatori (lib/foto.js): la propria passa da un gioco all'altro, l'host le gira a tutti */
@@ -678,7 +679,8 @@ function makeTeams(){
    Solo se i temi scelti non bastano si riprende la frase uscita da più tempo */
 const PAST_KEY = "ad.term.past", PAST_GAMES = 3;
 function drawCard(){
-  const temi = G.hot ? Object.keys(TERM_TEMI).filter(k => TERM_TEMI[k].hot) : G.temi;
+  let temi = G.hot ? Object.keys(TERM_TEMI).filter(k => TERM_TEMI[k].hot) : (G.temi || []).filter(k => TERM_TEMI[k]);
+  if(!temi.length) temi = CLASSIC;
   const pool = TERM_FRASI.filter(f => temi.includes(f.c));
   let past = ls.get(PAST_KEY, []).filter(x => x && Array.isArray(x.q));
   if(!past.some(x => x.id === G.gid)) past.push({id:G.gid, q:[]});
@@ -1171,7 +1173,7 @@ function endView(){
 
 /* ---------- il trailer: 5 s per scena, un tocco va avanti, col dito si scorre ---------- */
 const SCENE_MS = 5000;
-const SC_CARD = {c:"italia", q:"Spezzare gli spaghetti prima di buttarli", l:"Italianissimo", r:"Per niente italiano"};
+const SC_CARD = {c:"soldi", q:"Pagare alla romana al primo appuntamento", l:"Giusto", r:"Tirchio"};
 const SCENES = [
   {t:"Una frase, due estremi", d:"Ogni frase ha la sua scala, da un estremo all'altro.",
    v:() => `<div style="display:flex;flex-direction:column;align-items:center;width:100%">${cardHTML(SC_CARD).replace('class="card in"', 'class="card sc-card sc-up"')}<div class="sc-poles"><span class="pole l sc-up" style="--at:.8s">${esc(SC_CARD.l)}</span><span class="pole r sc-up" style="--at:1.2s">${esc(SC_CARD.r)}</span></div></div>`},
@@ -1466,7 +1468,9 @@ function adSplash(){
   if(ROOM){ NET.role = "guest"; NET.code = ROOM; UI.scr = null; render(); adSplash(); return; }
   if(LOCK_ON){ let ok = false; try{ ok = localStorage.getItem("ad.host") === PIN_HASH; }catch(e){} if(!ok){ location.replace("./"); return; } }
   NET.role = "host";
-  const sv = ls.get(SAVE_KEY, null);
+  let sv = ls.get(SAVE_KEY, null);
+  // partita salvata con temi che non esistono più (mazzo rifatto il 12/12): non si riprende
+  if(sv && sv.G && sv.G.turn && sv.G.turn.card && !TERM_TEMI[sv.G.turn.card.c]){ ls.del(SAVE_KEY); sv = null; }
   UI.scr = sv && sv.G && Date.now() - sv.at < SAVE_TTL ? "resume" : "setup";
   render();
 })();
