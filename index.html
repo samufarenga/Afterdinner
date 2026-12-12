@@ -1025,7 +1025,7 @@ const CATALOG = [
   {id:"senzadire", name:"Senza dire", icon:"nosay", color:"#B8916A", ready:true, players:"4-12", mins:"10-40", phones:"all", desc:"A squadre: fai indovinare la parola senza dire le cinque vietate. Il vigile controlla."},
   {id:"intruso", name:"L'Intruso", icon:"mask", color:"#8f63ff", players:"4-10", mins:"10-15", phones:"both", desc:"Tutti conoscono il luogo segreto, tranne uno. Scovalo."},
   {id:"catena", name:"Disegno a catena", icon:"pencil", color:"#14d494", players:"4-10", mins:"15-20", phones:"all", desc:"Frase, disegno, frase: guarda come si deforma il messaggio."},
-  {id:"bomba", name:"Bomba", icon:"bomb", color:"#ff7a2e", ready:true, players:"3-12", mins:"10-25", phones:"all", desc:"Una sillaba, una parola detta al volo, un tocco: la bomba passa al prossimo prima che esploda."},
+  {id:"bomba", name:"Miccia", icon:"bomb", color:"#ff7a2e", ready:true, players:"3-12", mins:"10-25", phones:"all", desc:"Una sillaba, una parola detta al volo, un tocco: la bomba passa al prossimo prima che esploda."},
   {id:"fronte", name:"Fronte", icon:"head", color:"#3d8bff", players:"3-10", mins:"10-15", phones:"one", desc:"Telefono sulla fronte: gli altri ti aiutano a indovinare."},
   {id:"termometro", name:"Termometro", icon:"gauge", color:"#ffd21f", ready:true, players:"2-4", mins:"10-25", phones:"both", desc:"Una frase, una scala, una raggiera: piazza la lancetta dove l'ha messa il tuo compagno."},
   {id:"verofalso", name:"Vero o falso su di me", icon:"truth", color:"#9be21c", players:"4-10", mins:"15-20", phones:"all", desc:"Tre fatti su di te, uno è falso. Chi ci casca?"},
@@ -1689,7 +1689,7 @@ let pressT = null, suppressClick = false;
 function openGame(id){
   document.getElementById("preview")?.remove();
   const g = CATALOG.find(x=>x.id===id), tile = document.querySelector(`.gtile[data-game="${id}"]`);
-  const dest = () => { if(id==="lampo") go("players"); else if(id==="porcellino") location.href = "porcellino.html"; else if(id==="bomba") location.href = "bomba.html"; else if(id==="edil") location.href = "edil.html"; else if(id==="termometro") location.href = "termometro.html"; else if(id==="senzadire") location.href = "senzadire.html"; else if(id==="stima") location.href = "stima.html"; else if(id==="quiz") location.href = "quiz.html"; else if(id==="scarabocchi" || id==="coppia"){ const sv = roomLoad(); sv && (sv.M.game || "scarabocchi") === id ? mpResumeAsk(sv, true) : mpHostStart(id); } };
+  const dest = () => { if(id==="lampo") go("players"); else if(id==="porcellino") location.href = "porcellino.html"; else if(id==="bomba") location.href = "miccia.html"; else if(id==="edil") location.href = "edil.html"; else if(id==="termometro") location.href = "termometro.html"; else if(id==="senzadire") location.href = "senzadire.html"; else if(id==="stima") location.href = "stima.html"; else if(id==="quiz") location.href = "quiz.html"; else if(id==="scarabocchi" || id==="coppia"){ const sv = roomLoad(); sv && (sv.M.game || "scarabocchi") === id ? mpResumeAsk(sv, true) : mpHostStart(id); } };
   if(!tile || matchMedia("(prefers-reduced-motion: reduce)").matches){ dest(); return; }
   const r = tile.getBoundingClientRect();
   const z = document.createElement("div");
@@ -1783,7 +1783,7 @@ function currentRulesGame(){
   return null;
 }
 const RULES = {
-  bomba: () => `<h2>Bomba: le regole</h2>
+  bomba: () => `<h2>Miccia: le regole</h2>
     <p class="hint" style="margin:0">Ognuno gioca col suo telefono: passa la bomba, non il telefono. Da 3 a 12 giocatori.</p>
     <h3>Il turno</h3><ol>
       <li>Tutti vedono la stessa <b>sillaba</b> e dove va messa: all'inizio, alla fine o in mezzo alla parola.</li>
@@ -2302,7 +2302,7 @@ const DUO_TURN = 95;                                   // coppia: in media si in
 const estMin = (turns, per) => { const m = (turns * per + 60) / 60; return m < 10 ? Math.round(m) : Math.round(m / 5) * 5; };
 function recRounds(){ const n = Math.max(M.players.filter(p => p.on).length, 3), est = r => estMin(n * r, GROUP_TURN(M.seconds)); return [3,2,1].find(r => est(r) <= 30) || 1; }
 /* ---------- trailer: prima del primo turno, poche scene che scorrono da sole (2,8 s), poi «Sono pronto a giocare» ---------- */
-/* Come in Bomba: un tocco va avanti, col dito si scorre avanti e indietro; tornando indietro o arrivati in fondo l'autoplay si ferma */
+/* Come in Miccia: un tocco va avanti, col dito si scorre avanti e indietro; tornando indietro o arrivati in fondo l'autoplay si ferma */
 const SC_MS = 5000; // ogni scena del trailer resta 5 s (Rob)
 const SC_CAT = `<path pathLength="1" d="M18 32A12 12 0 1 0 42 32A12 12 0 1 0 18 32M20 26L21 13L28 21M32 21L39 13L40 26M25 31v1M35 31v1M28 36l2 2 2-2M8 33h12M40 33h12M10 39l10-3M50 39l-10-3"/>`;
 const scCat = (still) => `<svg class="scat${still ? " still" : ""}" viewBox="0 0 60 60" aria-hidden="true">${SC_CAT}</svg>`;

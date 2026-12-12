@@ -1,0 +1,1624 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#140904">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="robots" content="noindex">
+<title>Miccia · AfterDinner</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<!-- anteprima del link (WhatsApp, Telegram...): logo con i puntini SOPRA la scritta -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AfterDinner">
+<meta property="og:title" content="Miccia · AfterDinner">
+<meta property="og:description" content="Giochi per la serata con gli amici">
+<meta property="og:image" content="https://samufarenga.github.io/Afterdinner/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="AfterDinner">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Figtree:wght@400;500;700&display=swap">
+<style>
+:root{
+  --bg0:#140904; --bg1:#2a1206; --or:#ff7a2e; --or2:#ff9a3c; --amber:#ffc24d; --red:#ff3b2f; --green:#2fd27a;
+  --paper:#fff6ee; --muted:rgba(255,236,220,.68); --line:rgba(255,200,160,.18); --glass:rgba(255,255,255,.06);
+  --display:"Fredoka",system-ui,sans-serif; --body:"Figtree",system-ui,sans-serif; --g:16px; --r:22px;
+  --spd:2.2s;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:var(--bg0);color:var(--paper);font-family:var(--body);font-size:16px;line-height:1.45}
+body{overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+input{-webkit-user-select:text;user-select:text}
+button{font:inherit;color:inherit;cursor:pointer}
+h1,h2,h3{font-family:var(--display);font-weight:600;margin:0;line-height:1.1;text-wrap:balance}
+[hidden]{display:none!important}
+
+/* ---------- sfondo ---------- */
+#bg{position:fixed;inset:0;overflow:hidden;z-index:0;pointer-events:none;background:radial-gradient(130% 85% at 50% 115%,#4a1a06,var(--bg0) 72%)}
+#bg .glow{position:absolute;border-radius:50%;filter:blur(70px);background:#c2410c;opacity:.35;animation:breathe 7s ease-in-out infinite}
+#bg .glow:nth-child(1){width:80vw;height:80vw;left:-25vw;bottom:-30vw}
+#bg .glow:nth-child(2){width:70vw;height:70vw;right:-25vw;bottom:-15vw;animation-delay:-3s}
+@keyframes breathe{0%,100%{transform:scale(1);opacity:.28}50%{transform:scale(1.15);opacity:.5}}
+#bg .spark{position:absolute;bottom:-10px;width:3px;height:3px;border-radius:50%;background:#ffd28a;box-shadow:0 0 8px 2px #ff7a2e;opacity:0;animation:rise 9s linear infinite}
+@keyframes rise{0%{transform:translate(0,0);opacity:0}10%{opacity:.9}100%{transform:translate(var(--dx,20px),-105vh) scale(.3);opacity:0}}
+/* chi ha la bomba: lo schermo pulsa sui toni dell'arancione */
+#hot{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0;transition:opacity .35s;
+  background:radial-gradient(120% 90% at 50% 55%,#ff9a3c 0%,#ff6a1a 38%,#b33a06 72%,#4a1404 100%)}
+body[data-mode="hot"] #hot{opacity:1;animation:hotpulse var(--spd) ease-in-out infinite}
+@keyframes hotpulse{0%,100%{filter:brightness(.78) saturate(1)}50%{filter:brightness(1.12) saturate(1.25)}}
+body[data-mode="hot"] #bg{opacity:0}
+/* pulsazione lenta e costante: non dice nulla sul tempo che resta */
+/* a chi è esplosa resta il rosso */
+#red{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0;transition:opacity .5s;background:radial-gradient(120% 90% at 50% 50%,#ff3b2f,#a10e08 55%,#3a0402)}
+body[data-mode="dead"] #red{opacity:1}
+body[data-mode="dead"] #bg{opacity:0}
+
+#app{position:relative;z-index:1;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;max-width:520px;margin:0 auto;
+  padding:calc(env(safe-area-inset-top,0px) + 12px) var(--g) calc(env(safe-area-inset-bottom,0px) + 18px)}
+.screen{flex:1;display:flex;flex-direction:column;gap:16px}
+.center{justify-content:center;text-align:center}
+.grow{flex:1}
+#app[data-fresh="1"] .in{animation:enter .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--d,0)*80ms)}
+@keyframes enter{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:none}}
+
+/* ---------- barra in alto ---------- */
+.top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;min-height:44px}
+/* logo AfterDinner piccolo, sempre verticale (puntini sopra la scritta): in alto in tutte le schermate di gioco */
+.mlogo{display:inline-flex;flex-direction:column;align-items:center;gap:3px;line-height:1;font:700 .98rem var(--display);letter-spacing:-.01em;white-space:nowrap;justify-self:center;color:#fff}
+.mlogo .ldots{display:flex;gap:4px}.mlogo .ldots i{width:7px;height:7px;border-radius:50%;display:block}
+.mlogo .ldots i:nth-child(1){background:#ffa41b}.mlogo .ldots i:nth-child(2){background:#ff3d72}.mlogo .ldots i:nth-child(3){background:#14d494}
+.mlogo .ld{color:#ffa41b}
+@media (max-width:350px){.mlogo{font-size:.86rem}.mlogo .ldots i{width:6px;height:6px}}
+.brand{display:flex;align-items:center;gap:8px;font-family:var(--display);font-weight:700;font-size:1.05rem}
+.brand .ic{width:28px;height:28px}
+.tools{display:flex;justify-content:flex-end;gap:8px}
+.tools.tl{justify-content:flex-start}
+.fusesrow{display:flex;justify-content:center;margin-top:-4px} /* le bombe della partita, sotto il logo */
+.ib{width:38px;height:38px;border-radius:50%;border:0;background:var(--glass);box-shadow:inset 0 0 0 1.5px var(--line);font-family:var(--display);font-weight:700;display:grid;place-items:center;transition:transform .15s}
+.ib:active{transform:scale(.9)}
+.ib .ic{width:20px;height:20px}
+.fuses{display:flex;gap:4px;align-items:center}
+.fuses i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.14)}
+.fuses i.done{background:var(--or)}
+.fuses i.now{background:var(--amber);box-shadow:0 0 10px var(--amber);animation:blink 1s ease-in-out infinite}
+@keyframes blink{50%{opacity:.4}}
+
+/* ---------- testi ---------- */
+.eyebrow{font-family:var(--display);font-weight:600;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--or2)}
+.big{font-size:clamp(1.9rem,8vw,2.5rem)}
+.lead{color:var(--muted);margin:0}
+.hint{color:var(--muted);font-size:.92rem;margin:0;text-align:center}
+.lbl{font-family:var(--display);font-weight:600;font-size:.95rem;margin:0 0 8px}
+
+/* ---------- pulsanti ---------- */
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:56px;padding:12px 18px;border:0;border-radius:18px;width:100%;
+  font-family:var(--display);font-weight:600;font-size:1.08rem;color:#2a0e00;
+  background:linear-gradient(180deg,#ffb04d,#ff6a1a);box-shadow:0 12px 26px -12px rgba(255,110,30,.9),inset 0 1px 0 rgba(255,255,255,.45);
+  transition:transform .15s cubic-bezier(.2,.8,.2,1),opacity .2s,filter .2s}
+.btn:active{transform:scale(.96)}
+.btn.ghost{color:var(--paper);background:var(--glass);box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn.danger{color:#ffb3a8;background:var(--glass);box-shadow:inset 0 0 0 1.5px rgba(255,80,60,.5)}
+.btn[disabled]{opacity:.4;filter:saturate(.4);pointer-events:none}
+.btn.pulse{animation:bpulse 1.8s ease-in-out infinite}
+@keyframes bpulse{50%{box-shadow:0 12px 34px -4px rgba(255,120,30,1),inset 0 1px 0 rgba(255,255,255,.45)}}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.link{background:none;border:0;color:var(--muted);text-decoration:underline;text-underline-offset:3px;padding:8px;font-size:.92rem}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg.three{grid-template-columns:repeat(3,1fr)}
+.opt{border:0;border-radius:18px;padding:12px 10px;background:var(--glass);box-shadow:inset 0 0 0 1.5px var(--line);text-align:center;display:flex;flex-direction:column;align-items:center;gap:3px;transition:transform .15s,background .25s,box-shadow .25s}
+.opt:active{transform:scale(.96)}
+.opt b{font-family:var(--display);font-weight:600;font-size:1rem}
+.opt small{color:var(--muted);font-size:.78rem;line-height:1.25}
+.opt.on{background:linear-gradient(180deg,rgba(255,140,50,.32),rgba(255,90,20,.18));box-shadow:inset 0 0 0 2px var(--or),0 10px 24px -14px var(--or)}
+.field{width:100%;min-height:56px;border-radius:18px;border:0;padding:0 18px;font:600 1.3rem var(--display);color:var(--paper);background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1.5px var(--line);outline:none;text-align:center}
+.field:focus{box-shadow:inset 0 0 0 2px var(--or),0 0 0 4px rgba(255,122,46,.18)}
+.field.l{text-align:left;font-size:1.05rem}
+.panel{border-radius:var(--r);padding:16px;background:rgba(30,12,4,.55);box-shadow:inset 0 0 0 1.5px var(--line);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.dots::after{content:"";animation:dots 1.4s steps(4) infinite}
+@keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+.av{font-style:normal;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:.9rem;background:var(--c);color:#2a0e00;flex:none}
+
+/* ---------- QR ---------- */
+.qr{width:min(58vw,220px);aspect-ratio:1;margin:0 auto;border-radius:24px;background:#fff;padding:12px;box-shadow:0 0 0 6px rgba(255,122,46,.35),0 24px 50px -18px rgba(255,110,30,.8);display:grid;place-items:center}
+.qr svg{width:100%;height:100%}
+.code{font-family:var(--display);font-weight:700;letter-spacing:.3em;font-size:1.25rem;text-align:center}
+
+/* ---------- il tavolo (posti in cerchio) ---------- */
+.table{position:relative;width:min(100%,300px);aspect-ratio:1;margin:0 auto}
+.table.mini{width:min(78vw,250px)}
+.table .wood{position:absolute;inset:22%;border-radius:50%;background:radial-gradient(circle at 40% 35%,#6b3412,#3a1a08 70%);box-shadow:inset 0 0 0 3px rgba(255,180,120,.15),0 20px 40px -20px #000}
+.table .dir{position:absolute;inset:14%;color:rgba(255,200,150,.28)}
+.seat{position:absolute;left:calc(50% + var(--x)*41%);top:calc(50% + var(--y)*41%);transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:none;padding:0;transition:left .5s cubic-bezier(.3,.8,.2,1),top .5s cubic-bezier(.3,.8,.2,1)}
+.seat .av{width:40px;height:40px;font-size:1.05rem;box-shadow:0 0 0 3px rgba(20,9,4,.9);transition:transform .25s,box-shadow .25s}
+.table.mini .seat .av{width:34px;height:34px;font-size:.92rem}
+.seat b{font-family:var(--display);font-weight:600;font-size:.74rem;max-width:72px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:1px 6px;border-radius:99px;background:rgba(20,9,4,.7)}
+.seat.tappable{cursor:grab;touch-action:none;padding:6px;margin:-6px;-webkit-touch-callout:none}
+.seat.lift{transition:none;z-index:5;cursor:grabbing}
+.seat.lift .av{transform:scale(1.35);box-shadow:0 0 0 3px var(--amber),0 12px 26px rgba(0,0,0,.6),0 0 24px var(--amber)}
+.seat.lift b{background:var(--amber);color:#2a0e00}
+.table.dragging .wood{box-shadow:inset 0 0 0 3px rgba(255,194,77,.45),0 20px 40px -20px #000}
+.seat.tappable .av{box-shadow:0 0 0 3px rgba(20,9,4,.9),0 0 0 5px rgba(255,194,77,.35)}
+.seat.sel .av{transform:scale(1.2);box-shadow:0 0 0 3px var(--amber),0 0 22px var(--amber);animation:selp 1s ease-in-out infinite}
+@keyframes selp{50%{transform:scale(1.32)}}
+.seat.sel b{background:var(--amber);color:#2a0e00}
+.seat.swapped .av{animation:swp .7s cubic-bezier(.2,1.6,.4,1)}
+@keyframes swp{0%{transform:scale(.4) rotate(-180deg)}100%{transform:none}}
+.swaphint{margin:8px 0 0;text-align:center;font:600 .95rem var(--display);color:var(--muted);transition:color .2s}
+.swaphint.on{color:var(--amber)}
+.swaphint b{color:#fff}
+.seat.me b{color:var(--amber)}
+.seat.off{opacity:.4}
+.seat.hold .av{box-shadow:0 0 0 3px var(--or),0 0 22px var(--or)}
+.seat.next .av{box-shadow:0 0 0 3px rgba(255,194,77,.7)}
+.seat .k{position:absolute;top:-6px;right:-8px;font:700 .7rem var(--display);background:var(--or);color:#2a0e00;border-radius:99px;min-width:18px;height:18px;display:grid;place-items:center;padding:0 4px}
+.tbomb{position:absolute;width:44px;height:44px;left:calc(50% + var(--x)*20%);top:calc(50% + var(--y)*20%);transform:translate(-50%,-50%);transition:left .45s cubic-bezier(.3,1.4,.4,1),top .45s cubic-bezier(.3,1.4,.4,1)}
+.tbomb .bombsvg{width:100%;height:100%;animation:shake .5s linear infinite}
+
+/* ---------- la bomba ---------- */
+.bombsvg{display:block;overflow:visible}
+.bombsvg .spk{transform-origin:center;transform-box:fill-box;animation:spark .18s linear infinite alternate}
+@keyframes spark{from{transform:scale(.7) rotate(0)}to{transform:scale(1.25) rotate(40deg)}}
+@keyframes shake{0%,100%{transform:translate(0,0) rotate(0)}25%{transform:translate(calc(var(--amp,1)*-1px),calc(var(--amp,1)*1px)) rotate(calc(var(--amp,1)*-.6deg))}50%{transform:translate(calc(var(--amp,1)*1px),calc(var(--amp,1)*-1px)) rotate(0)}75%{transform:translate(calc(var(--amp,1)*1px),calc(var(--amp,1)*1px)) rotate(calc(var(--amp,1)*.6deg))}}
+.hero{width:min(58vw,240px);margin:0 auto;position:relative}
+.hero .bombsvg{width:100%;height:auto;animation:shake .32s linear infinite;filter:drop-shadow(0 24px 30px rgba(60,10,0,.55))}
+body[data-heat="0"] .hero{--amp:1.5}body[data-heat="1"] .hero{--amp:3}body[data-heat="2"] .hero{--amp:5}body[data-heat="3"] .hero{--amp:8}
+.hero.small{width:min(30vw,120px)}
+
+/* sillaba */
+.syl{font:700 clamp(3.6rem,22vw,6rem) var(--display);letter-spacing:.06em;line-height:1;text-align:center;color:#fff;text-shadow:0 4px 0 rgba(120,30,0,.45),0 0 40px rgba(255,160,60,.55)}
+#app[data-sylnew="1"] .syl{animation:sylIn .5s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes sylIn{from{transform:scale(.3) rotate(-8deg);opacity:0}}
+.sylbox{border-radius:28px;padding:18px 10px 14px;background:rgba(20,9,4,.35);box-shadow:inset 0 0 0 2px rgba(255,255,255,.14)}
+.sylbox small{display:block;text-align:center;font:600 .8rem var(--display);letter-spacing:.14em;text-transform:uppercase;color:rgba(255,246,238,.75);margin-bottom:6px}
+body[data-mode="hot"] .sylbox{background:rgba(70,20,0,.28);box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
+.say{text-align:center;font:600 1.15rem var(--display);margin:0}
+.say small{display:block;font:500 .92rem var(--body);opacity:.85;margin-top:4px}
+.play{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.cd{position:relative;height:10rem;width:100%}
+.cd span{position:absolute;inset:0;display:grid;place-items:center;font:700 9rem var(--display);color:var(--paper);text-shadow:0 8px 0 rgba(122,14,4,.8),0 0 50px rgba(255,90,31,.7);opacity:0;animation:cd 1s cubic-bezier(.2,1.4,.4,1) both;animation-delay:calc(var(--k)*1s)}
+@keyframes cd{0%{transform:scale(2.4);opacity:0}22%{transform:scale(1);opacity:1}78%{opacity:1}100%{transform:scale(.6);opacity:0}}
+.holder{display:inline-flex;align-items:center;gap:10px;padding:6px 16px 6px 6px;border-radius:99px;background:rgba(255,122,46,.18);box-shadow:inset 0 0 0 1.5px var(--or);font:600 1.05rem var(--display);margin:0 auto}
+.holder .av{width:34px;height:34px}
+.ready{text-align:center;font:700 1.25rem var(--display);color:var(--amber);animation:blink 1s ease-in-out infinite}
+
+
+/* ---------- schermata di gioco: pulita, tutta touch ---------- */
+.screen.play{gap:0}
+.band{position:relative;z-index:3;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;min-height:48px;padding:4px;border-radius:99px;background:rgba(20,8,2,.38);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.mark{font:700 1.02rem var(--display);letter-spacing:-.01em;white-space:nowrap}
+.mark span{color:var(--or2)}
+body[data-mode="hot"] .mark span{color:#fff3c4}
+.band .mine small{display:none} /* compatte: il logo resta al centro */
+.mine{justify-self:start;display:flex;align-items:center;gap:6px;font-family:var(--display);padding:5px 12px;border-radius:99px;background:rgba(255,255,255,.08)}
+.mine .ic{width:20px;height:20px}
+.mine b{font-weight:700;font-size:1rem}
+.mine i{width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.5;margin:0 2px}
+.mine small{font-size:.72rem;opacity:.75;white-space:nowrap;margin-left:3px}
+.mine .st{display:inline-flex;align-items:baseline;gap:2px}
+.mine .st .ic{align-self:center;margin-right:3px}
+@media (max-width:350px){.turnban{font-size:.88rem;padding:7px 12px}.mine{padding:5px 9px;gap:4px}.mark{font-size:.9rem}.mine small{display:none}.bandr .snd{width:38px;height:38px}}
+.pz{justify-self:end;width:42px;height:42px;color:#fff;background:radial-gradient(circle at 50% 35%,#ff4b4b,#d71920 70%);box-shadow:0 0 0 2px rgba(255,255,255,.9),0 0 0 5px rgba(215,25,32,.35),0 6px 14px -4px rgba(120,0,0,.8),inset 0 -3px 0 rgba(0,0,0,.22)}
+.pz:active{transform:scale(.92)}
+.bandr{justify-self:end;display:flex;align-items:center}
+.bmore{position:absolute;right:4px;top:calc(100% + 10px);width:42px;height:34px;border-radius:99px;background:rgba(20,8,2,.45);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}
+.hlist{display:flex;flex-direction:column;gap:8px;margin:4px 0 12px}
+.hitem{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border:0;border-radius:16px;padding:12px 14px;background:var(--glass);box-shadow:inset 0 0 0 1.5px var(--line);color:var(--paper);font:600 1.02rem var(--display)}
+.hitem span{font:500 .82rem var(--body);opacity:.75}
+.hitem b{display:flex;align-items:center;gap:8px}
+.hitem.danger{color:#ffb3a8;box-shadow:inset 0 0 0 1.5px rgba(255,80,60,.5)}
+.hitem.armed{background:rgba(255,122,46,.2);box-shadow:inset 0 0 0 2px var(--or)}
+.hitem.danger.armed{background:rgba(215,25,32,.25);box-shadow:inset 0 0 0 2px #ff4b4b}
+.hitem em{font:600 .8rem var(--display);font-style:normal;color:var(--amber);margin-top:2px}
+.pz .ic{width:23px;height:23px;margin-top:-2px}
+.bandr .snd{width:42px;height:42px;background:rgba(255,255,255,.08)}
+.stagec{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding-bottom:6vh}
+/* gioco: riquadro della sillaba (si tocca solo lì per passare) + pausa grande al centro */
+.stage2{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;gap:18px;padding:12px 0 4px}
+.sylpad{position:relative;width:100%;min-height:clamp(210px,40vh,340px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:22px 12px 18px;border:0;border-radius:32px;color:#fff;
+  background:rgba(20,8,2,.28);box-shadow:inset 0 0 0 2px rgba(255,255,255,.16);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;outline:none;touch-action:manipulation;transition:transform .12s,background .2s,box-shadow .2s}
+button.sylpad{cursor:pointer;background:rgba(70,20,0,.3);box-shadow:inset 0 0 0 3px rgba(255,255,255,.85),0 0 0 6px rgba(255,255,255,.14),0 18px 40px -18px rgba(60,10,0,.8);animation:padglow var(--spd) ease-in-out infinite}
+@keyframes padglow{50%{box-shadow:inset 0 0 0 3px #fff,0 0 0 9px rgba(255,255,255,.2),0 18px 40px -18px rgba(60,10,0,.8)}}
+button.sylpad:active{transform:scale(.97);background:rgba(255,255,255,.18)}
+.sylpad .padcta{display:inline-flex;align-items:center;gap:8px;font:600 1.02rem var(--display);padding:8px 16px;border-radius:99px;background:#fff;color:#a33a06;box-shadow:0 6px 16px -8px rgba(60,10,0,.8)}
+.sylpad .padcta .ic{width:20px;height:20px}
+.sylpad .rule{white-space:nowrap;font-size:clamp(.74rem,3.7vw,.95rem);letter-spacing:.1em}
+.pzbig{display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:none;padding:0;color:#fff;font:600 .95rem var(--display);touch-action:manipulation}
+.pzbig span{display:grid;place-items:center;width:clamp(78px,22vw,96px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 35%,#ff4b4b,#d71920 70%);box-shadow:0 0 0 3px rgba(255,255,255,.9),0 0 0 8px rgba(215,25,32,.3),0 12px 30px -8px rgba(120,0,0,.9),inset 0 -4px 0 rgba(0,0,0,.22);transition:transform .12s}
+.pzbig .ic{width:46%;height:46%;margin-top:-4%}
+.pzbig:active span{transform:scale(.92)}
+.rule{font:600 .95rem var(--display);letter-spacing:.14em;text-transform:uppercase;padding:7px 16px;border-radius:99px;background:rgba(20,8,2,.3);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.22)}
+.sylrow{display:flex;align-items:baseline;justify-content:center;gap:.14em;font:700 clamp(3.2rem,20vw,7rem) var(--display);line-height:1;max-width:100%}
+.sylrow.long{font-size:clamp(2.4rem,14vw,5.4rem)}
+.sylrow .syl{font:inherit;letter-spacing:.04em}
+.gap{display:inline-flex;gap:.1em;align-items:flex-end;height:.9em;padding-bottom:.02em}
+.gap i{display:block;width:.24em;height:.08em;border-radius:.04em;background:currentColor;opacity:.45}
+.foot{position:relative;z-index:1;text-align:center;margin:0;font:600 1.05rem var(--display);opacity:.9;min-height:2.6em;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.foot small{font:500 .88rem var(--body);opacity:.85}
+.foot .ic{width:22px;height:22px;margin-right:4px}
+.foot.ready{color:var(--amber);animation:blink 1s ease-in-out infinite}
+.turnban{align-self:center;max-width:calc(100% - 104px);margin-top:14px;padding:8px 18px;border-radius:99px;font:600 1rem var(--display);background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1.5px var(--line);text-align:center}
+.turnban b{color:var(--or2)}
+.turnban.me{background:rgba(70,20,0,.28);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35)}
+.turnban.soon{color:#2a0e00;background:linear-gradient(180deg,#ffd27a,#ffb04d);box-shadow:0 0 24px -4px var(--amber);animation:soon 1s ease-in-out infinite}
+@keyframes soon{50%{transform:scale(1.05);box-shadow:0 0 34px 0 var(--amber)}}
+.pbig{display:inline-grid;place-items:center;width:84px;height:84px;border-radius:50%;color:#fff;background:radial-gradient(circle at 50% 35%,#ff4b4b,#d71920 70%);box-shadow:0 0 0 3px rgba(255,255,255,.9),0 0 0 8px rgba(215,25,32,.3),0 12px 30px -8px rgba(215,25,32,.9)}
+.pbig .ic{width:42px;height:42px;margin-top:-3px}
+.wheelbox{position:relative;height:128px;margin:0 calc(var(--g)*-1)}
+.wheelbox::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:104px;margin-left:-52px;border-radius:22px;background:rgba(255,122,46,.18);box-shadow:inset 0 0 0 2px var(--or);pointer-events:none}
+.wheel{height:100%;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-mask:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);mask:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent)}
+.wheel::before,.wheel::after{content:"";flex:none;width:calc(50% - 52px)}
+.wheel::-webkit-scrollbar{display:none}
+.wi{flex:none;width:104px;height:100%;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0 4px;font:600 1rem var(--display);opacity:.5;transition:opacity .2s,transform .2s;cursor:pointer}
+.wi .av{width:46px;height:46px;font-size:1.25rem}
+.wi span{max-width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wi em{line-height:1.1;text-align:center}
+.wi.on{opacity:1;transform:scale(1.08)}
+.wi.off{text-decoration:line-through}
+.wi em{font:500 .75rem var(--body);font-style:normal;color:var(--amber)}
+
+
+/* ---------- trailer ---------- */
+.screen.intro{gap:12px}
+.howto{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}.howto-t{font:700 clamp(1.75rem,8vw,2.15rem)/1.05 var(--display);margin:0;color:var(--or2);letter-spacing:.01em}@media (max-height:700px){.howto{gap:2px}.howto-t{font-size:1.6rem}}
+.scene{border-radius:28px;padding:20px 18px 18px;background:rgba(30,12,4,.55);box-shadow:inset 0 0 0 1.5px var(--line);text-align:center;cursor:pointer;min-height:330px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.scene.swap{animation:swapIn .5s cubic-bezier(.2,.9,.3,1)}
+@keyframes swapIn{from{opacity:0;transform:translateX(30px)}}
+.scene h2{font-size:1.5rem}
+.scene .lead{font-size:.98rem;max-width:30ch}
+.sc-vis{height:170px;width:100%;display:flex;align-items:center;justify-content:center;gap:16px;position:relative}
+.sc-rule{position:absolute;top:8px;font:600 .72rem var(--display);letter-spacing:.14em;text-transform:uppercase;padding:5px 12px;border-radius:99px;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.25)}
+.sc-syl{display:flex;align-items:baseline;gap:.12em;font:700 3.6rem var(--display);animation:sylIn .6s cubic-bezier(.2,1.5,.4,1) both .2s}
+.sc-words{position:absolute;bottom:4px;display:flex;gap:8px}
+.sc-words span{font:600 .9rem var(--display);padding:4px 10px;border-radius:99px;background:rgba(255,122,46,.2);color:var(--amber);opacity:0;animation:wpop .4s cubic-bezier(.2,1.5,.4,1) forwards}
+.sc-words span:nth-child(1){animation-delay:.9s}.sc-words span:nth-child(2){animation-delay:1.4s}.sc-words span:nth-child(3){animation-delay:1.9s}
+@keyframes wpop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
+.sc-phone{width:78px;height:140px;border-radius:16px;box-shadow:inset 0 0 0 3px rgba(255,255,255,.3);display:grid;place-items:center;position:relative;overflow:hidden}
+.sc-phone.hot{background:radial-gradient(circle,#ff9a3c,#c2410c);animation:hotpulse 2.2s ease-in-out infinite}
+.sc-phone.ok{background:radial-gradient(circle,#4af09a,#0a5a2e);opacity:0;animation:okshow 3.6s ease forwards}
+@keyframes okshow{0%,45%{opacity:0;transform:scale(.8)}55%,100%{opacity:1;transform:none}}
+.sc-phone .ic-wrap .ic{width:44px;height:44px;color:#fff}
+.sc-mini{font:700 1.4rem var(--display);width:62px;height:62px;display:grid;place-items:center;border-radius:12px;box-shadow:inset 0 0 0 2px #fff;background:rgba(70,20,0,.25)}
+.sc-tap{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px;border-radius:50%;background:rgba(255,255,255,.7);animation:tap 3.6s ease infinite}
+@keyframes tap{0%,30%{transform:scale(0);opacity:0}38%{transform:scale(1);opacity:1}50%{transform:scale(2.2);opacity:0}100%{opacity:0}}
+.sc-bomb{width:120px;height:120px}
+.sc-bomb .bombsvg{width:100%;height:100%;animation:shake .4s linear infinite;--amp:3}
+.sc-q{font:700 4rem var(--display);color:var(--amber);animation:blink 1.2s ease-in-out infinite}
+.sc-pause{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 2px var(--line);animation:bump 1.6s ease-in-out infinite}
+.sc-pause .ic{width:40px;height:40px;color:var(--or2)}
+@keyframes bump{50%{transform:scale(1.1)}}
+.sc-no{font:700 1.5rem var(--display);color:#fff;background:var(--red);padding:6px 14px;border-radius:14px;transform:rotate(-8deg);animation:stampin .6s cubic-bezier(.2,1.6,.4,1) both .6s}
+@keyframes stampin{from{transform:scale(2.4) rotate(-20deg);opacity:0}}
+.sc-band{position:absolute;top:6px;display:flex;align-items:center;gap:8px;padding:6px 14px;border-radius:99px;background:rgba(255,255,255,.08);font:600 .9rem var(--display);box-shadow:0 0 0 2px var(--amber);animation:bump 1.6s ease-in-out infinite}
+.sc-band span{display:inline-flex;align-items:center;gap:4px}.sc-band b{font-size:1.05rem}.sc-band i{width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.5}
+.sc-rank{position:absolute;bottom:4px;display:flex;flex-direction:column;gap:5px;width:180px}
+.sc-rank div{display:flex;align-items:center;gap:4px;padding:4px 8px;border-radius:12px;background:rgba(255,255,255,.06);animation:drop .5s cubic-bezier(.2,1.3,.4,1) both;animation-delay:calc(var(--d)*200ms + 300ms)}
+.sc-rank div:last-child{box-shadow:inset 0 0 0 1.5px var(--red);background:rgba(255,59,47,.2)}
+.sc-rank .av{width:24px;height:24px;font-size:.75rem;margin-right:4px}
+.scene.back{animation-name:swapBack}
+@keyframes swapBack{from{opacity:0;transform:translateX(-30px)}}
+.scene{touch-action:pan-y}
+.scene h2{font-size:1.6rem}.scene .lead{font-size:1.05rem}
+.navrow{display:grid;grid-template-columns:40px 1fr 40px;align-items:center;gap:8px}
+.nav[hidden]{display:grid!important;visibility:hidden}
+.nav[disabled]{opacity:.3}
+.dots5 i{cursor:pointer}
+.dots5{display:flex;justify-content:center;gap:6px}
+.dots5 i{width:8px;height:8px;border-radius:99px;background:rgba(255,255,255,.18);transition:all .3s}
+.dots5 i.done{background:var(--or)}
+.dots5 i.on{width:22px;background:var(--amber)}
+.waits{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.wt{display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 4px;border-radius:99px;background:var(--glass);font:600 .85rem var(--display);opacity:.6;transition:all .3s}
+.wt .av{width:22px;height:22px;font-size:.7rem}
+.wt.ok{opacity:1;background:rgba(47,210,122,.2);box-shadow:inset 0 0 0 1.5px var(--green)}
+.wt.off{text-decoration:line-through}
+
+/* ---------- recap e classifica ---------- */
+.scroller{overflow:hidden;position:relative;border-radius:18px;max-height:calc(100dvh - 290px);min-height:120px;-webkit-mask:linear-gradient(180deg,transparent 0,#000 14px,#000 calc(100% - 22px),transparent 100%);mask:linear-gradient(180deg,transparent 0,#000 14px,#000 calc(100% - 22px),transparent 100%)}
+.scroller.free{overflow-y:auto}
+.rank{list-style:none;margin:0;padding:10px 0 18px;display:flex;flex-direction:column;gap:8px}
+@media (max-height:700px){.rank{gap:6px}.rank li{padding:7px 10px!important}.rank .nm small{font-size:.72rem}}
+.rank li{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;background:rgba(30,12,4,.6);box-shadow:inset 0 0 0 1px var(--line)}
+#app[data-fresh="1"] .rank li{animation:drop .55s cubic-bezier(.2,1.3,.4,1) both;animation-delay:calc(var(--d,0)*110ms + 150ms)}
+@keyframes drop{from{opacity:0;transform:translateY(-26px) scaleY(.7)}}
+.rank .pos{width:1.5em;text-align:center;font:700 1rem var(--display);color:var(--muted)}
+.rank .nm{flex:1;min-width:0;font:600 1rem var(--display);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank .nm small{display:block;font:500 .78rem var(--body);color:var(--amber);white-space:normal}
+.rank li.just{background:linear-gradient(90deg,rgba(255,59,47,.35),rgba(255,122,46,.15));box-shadow:inset 0 0 0 1.5px var(--red)}
+.rank li.win{background:linear-gradient(90deg,rgba(255,194,77,.25),rgba(255,122,46,.12));box-shadow:inset 0 0 0 1.5px var(--amber)}
+.rank li.lose{background:linear-gradient(90deg,rgba(255,59,47,.3),rgba(120,10,4,.2));box-shadow:inset 0 0 0 1.5px var(--red)}
+.bombs{display:flex;align-items:center;gap:1px;flex:none}
+.bombs .ic{width:22px;height:22px}
+.bombs .zero{font:600 .85rem var(--display);color:var(--muted)}
+.bombs b{font:700 1rem var(--display);margin-left:4px;color:var(--or2)}
+.bombs .ic.new{animation:newb .9s cubic-bezier(.2,1.6,.4,1) both .9s}
+@keyframes newb{from{transform:scale(3) rotate(-30deg);opacity:0}}
+.ic.crown{display:block;margin:0 auto;width:54px;height:54px;color:var(--amber);animation:float 2.4s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-6px) rotate(-4deg)}}
+.mean{font:600 1.02rem var(--display);text-align:center;color:#ffd0c4;margin:0}
+.mean b{color:#fff}
+
+/* ---------- emblema e regole ---------- */
+.emblem{width:140px;height:140px;margin:0 auto;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle at 35% 30%,#ffb04d,#ff6a1a 55%,#7a2405);box-shadow:0 0 0 8px rgba(255,122,46,.18),0 0 60px rgba(255,110,30,.6);animation:float 4s ease-in-out infinite}
+.emblem .bombsvg{width:66%;height:66%;animation:shake .5s linear infinite}
+.rules{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px;text-align:left}
+.rules li{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:14px;background:var(--glass)}
+.rules li .ic{width:22px;height:22px;flex:none;color:var(--or2);margin-top:1px}
+
+/* ---------- effetti ---------- */
+#fx{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 62px);transform:translateX(-50%);z-index:50;pointer-events:none;padding:6px 14px;border-radius:99px;background:rgba(30,12,4,.92);box-shadow:inset 0 0 0 1.5px var(--line);font:600 .84rem var(--display);animation:toast 2.2s ease forwards;white-space:nowrap}
+@keyframes toast{0%{opacity:0;transform:translate(-50%,-12px)}12%,80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-8px)}}
+/* passaggio riuscito: lampo verde */
+.okflash{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(circle,#4af09a,#1fae5f 60%,#0a5a2e);animation:okf .75s ease-out forwards}
+.okflash .ic{width:34vw;max-width:150px;height:auto;color:#fff;filter:drop-shadow(0 6px 18px rgba(0,60,20,.5));animation:okc .75s cubic-bezier(.2,1.5,.4,1) forwards}
+@keyframes okf{0%{opacity:0}15%{opacity:1}60%{opacity:.95}100%{opacity:0}}
+@keyframes okc{0%{transform:scale(.3)}40%{transform:scale(1.1)}100%{transform:scale(1.25);opacity:.2}}
+.passfly{position:fixed;left:50%;top:50%;width:72px;height:72px;margin:-36px 0 0 -36px;animation:passfly .7s cubic-bezier(.5,0,.4,1) forwards}
+@keyframes passfly{0%{transform:scale(1.4)}100%{transform:translate(var(--tx),var(--ty)) scale(.4) rotate(540deg);opacity:0}}
+/* accensione della miccia */
+.lightup{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(20,9,4,.85);animation:ovl 1.6s ease forwards}
+.lightup b{font:700 clamp(2.2rem,11vw,3.4rem) var(--display);color:var(--amber);text-shadow:0 0 30px var(--or)}
+.lightup .bombsvg{width:110px;height:110px;animation:shake .3s linear infinite}
+@keyframes ovl{0%{opacity:0}12%,80%{opacity:1}100%{opacity:0}}
+
+/* ---------- ESPLOSIONE ---------- */
+.boom{position:fixed;inset:0;overflow:hidden;display:grid;place-items:center;animation:boomBg 3.6s ease forwards}
+@keyframes boomBg{0%{background:rgba(20,9,4,.0)}12%{background:rgba(20,9,4,.85)}20%{background:#fff}26%{background:#ffd24d}40%{background:#ff5a1f}70%{background:#7a0e04}100%{background:rgba(58,4,2,0)}}
+.boom .core{position:absolute;left:50%;top:44%;width:0;height:0}
+.boom .bm{position:absolute;width:150px;height:150px;left:-75px;top:-75px;animation:bmSwell .75s cubic-bezier(.5,0,1,.5) forwards}
+.boom .bm .bombsvg{width:100%;height:100%;animation:shake .07s linear infinite;--amp:6}
+@keyframes bmSwell{0%{transform:scale(1)}85%{transform:scale(1.5)}100%{transform:scale(1.9);opacity:0}}
+.boom .flash{position:absolute;width:40px;height:40px;left:-20px;top:-20px;border-radius:50%;background:radial-gradient(circle,#fff,#fff6c2 35%,#ffb02e 60%,rgba(255,80,20,0) 72%);opacity:0;animation:flash 1.1s ease-out forwards .7s}
+@keyframes flash{0%{transform:scale(.2);opacity:1}35%{opacity:1}100%{transform:scale(32);opacity:0}}
+.boom .ring{position:absolute;width:60px;height:60px;left:-30px;top:-30px;border-radius:50%;border:6px solid rgba(255,230,180,.9);opacity:0;animation:ring 1.1s cubic-bezier(.1,.7,.3,1) forwards;animation-delay:var(--t)}
+@keyframes ring{0%{transform:scale(.3);opacity:1;border-width:10px}100%{transform:scale(13);opacity:0;border-width:1px}}
+.boom .ball{position:absolute;width:300px;height:300px;left:-150px;top:-150px;border-radius:50%;opacity:0;
+  background:radial-gradient(circle,#fff 0,#fff3b0 18%,#ffc23d 34%,#ff6a1a 52%,rgba(196,29,8,.7) 66%,rgba(120,10,0,0) 74%);animation:ball 1.5s cubic-bezier(.1,.8,.3,1) forwards .7s}
+@keyframes ball{0%{transform:scale(.05);opacity:1}30%{transform:scale(1);opacity:1}100%{transform:scale(1.5);opacity:0}}
+.boom .fire{position:absolute;width:var(--s);height:var(--s);left:calc(var(--s)/-2);top:calc(var(--s)/-2);border-radius:50%;
+  background:radial-gradient(circle,#fffbe0 0,#ffd24d 22%,#ff7a1f 48%,rgba(210,40,8,.55) 66%,rgba(150,15,0,0) 72%);opacity:0;animation:fire var(--dur) cubic-bezier(.1,.8,.3,1) forwards .72s}
+@keyframes fire{0%{transform:translate(0,0) scale(.2);opacity:1}55%{opacity:.95}100%{transform:translate(var(--x),var(--y)) scale(1.8);opacity:0}}
+.boom .ember{position:absolute;width:5px;height:5px;left:-2px;top:-2px;border-radius:50%;background:#fff1a8;box-shadow:0 0 8px 3px #ff9a3c;opacity:0;animation:emb 1.4s cubic-bezier(.1,.7,.4,1) forwards .74s}
+@keyframes emb{0%{transform:translate(0,0);opacity:1}100%{transform:translate(var(--x),calc(var(--y) + 120px));opacity:0}}
+.boom .deb{position:absolute;width:var(--s);height:calc(var(--s)*.6);left:0;top:0;border-radius:3px;background:#2a160c;box-shadow:inset 0 0 0 1px #5a3018;opacity:0;animation:deb 1.6s cubic-bezier(.15,.6,.4,1) forwards .74s}
+@keyframes deb{0%{transform:translate(0,0) rotate(0);opacity:1}100%{transform:translate(var(--x),calc(var(--y) + 260px)) rotate(var(--r));opacity:0}}
+.boom .smoke{position:absolute;width:var(--s);height:var(--s);left:calc(var(--s)/-2);top:calc(var(--s)/-2);border-radius:50%;background:radial-gradient(circle,rgba(70,50,40,.85),rgba(40,28,22,0) 70%);opacity:0;animation:smoke 2.6s ease-out forwards;animation-delay:var(--t)}
+@keyframes smoke{0%{transform:translate(0,0) scale(.4);opacity:0}20%{opacity:.9}100%{transform:translate(var(--x),var(--y)) scale(2.4);opacity:0}}
+.boom .word{position:absolute;left:0;right:0;top:56%;text-align:center;font:700 clamp(4.4rem,25vw,7.5rem) var(--display);color:#fff;letter-spacing:.02em;
+  -webkit-text-stroke:3px #7a0e04;text-shadow:0 6px 0 #7a0e04,0 0 40px #ff5a1f;opacity:0;animation:word 2.8s cubic-bezier(.2,1.5,.4,1) forwards .82s}
+@keyframes word{0%{transform:scale(3) rotate(-12deg);opacity:0}14%{transform:scale(1) rotate(-6deg);opacity:1}20%{transform:scale(1.08) rotate(-5deg)}80%{opacity:1}100%{transform:scale(1.15) rotate(-5deg);opacity:0}}
+.boom .who{position:absolute;left:var(--g);right:var(--g);top:calc(56% + clamp(5rem,26vw,8rem));text-align:center;font:600 1.35rem var(--display);color:#fff;opacity:0;animation:who 2.4s ease forwards 1.25s}
+@keyframes who{0%{opacity:0;transform:translateY(12px)}15%,85%{opacity:1;transform:none}100%{opacity:0}}
+.shake{animation:scrShake .6s cubic-bezier(.36,.07,.19,.97) both .72s}
+@keyframes scrShake{10%,90%{transform:translate(-2px,1px)}20%,80%{transform:translate(5px,-3px)}30%,50%,70%{transform:translate(-9px,4px)}40%,60%{transform:translate(9px,-4px)}}
+
+/* ---------- foglio regole / menu ---------- */
+.sheetbg{position:fixed;inset:0;z-index:40;background:rgba(10,4,0,.6);display:flex;align-items:flex-end;justify-content:center;animation:fade .25s both}
+@keyframes fade{from{opacity:0}}
+.sheet{width:100%;max-width:520px;max-height:86vh;overflow:auto;border-radius:28px 28px 0 0;padding:22px var(--g) calc(env(safe-area-inset-bottom,0px) + 22px);background:linear-gradient(180deg,#3a1a08,#1c0c04);box-shadow:inset 0 1px 0 rgba(255,255,255,.12);animation:up .4s cubic-bezier(.2,.9,.2,1) both;display:flex;flex-direction:column;gap:14px}
+@keyframes up{from{transform:translateY(100%)}}
+.sheet p,.sheet li{color:var(--muted)}
+.sheet ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.sheet b{color:var(--paper)}
+
+.ic{width:1.15em;height:1.15em;vertical-align:-.22em;display:inline-block;flex:none;overflow:visible}
+.btn .ic{width:1.3em;height:1.3em}
+
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.01ms!important}
+  .boom{animation:none;background:#7a0e04}
+  .boom .word,.boom .who{opacity:1;animation:none}
+  .cd span{animation:none;opacity:0}.cd span:nth-child(1){opacity:1}
+}
+</style>
+</head>
+<body data-mode="calm" data-heat="0">
+<div id="bg" aria-hidden="true"><div class="glow"></div><div class="glow"></div></div>
+<div id="hot" aria-hidden="true"></div>
+<div id="red" aria-hidden="true"></div>
+<main id="app"></main>
+<div id="fx" aria-hidden="true"></div>
+<script src="lib/occhio.js"></script>
+<script>
+"use strict";
+/* =====================================================================
+   MICCIA (ex Bomba): la bomba passa di telefono in telefono (nessuno si passa il
+   telefono vero). Tutti vedono la stessa sillaba; chi ha la bomba dice
+   ad alta voce una parola che la contiene e tocca lo schermo per passarla.
+   Il timer è nascosto e vive solo sull'host. Stanza PeerJS con QR come
+   Porcellino; ?local per provare con più schede sullo stesso computer.
+   ===================================================================== */
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const QS = new URLSearchParams(location.search);
+const USE_LOCAL = QS.has("local");
+const ROOM = (QS.get("room") || "").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 4);
+const PEER_PREFIX = "afterdinner-bomba-v1-";
+const PIN_HASH = "318aee3fed8c9d040d35a7fc1fa776fb31303833aa2de885354ddf3d44d8fb69"; // come in index.html
+const LOCK_ON = !!PIN_HASH && /github\.io$/.test(location.hostname);
+const SAVE_KEY = "ad.bomba", SAVE_TTL = 3 * 3600e3;
+const MIN_P = 3, MAX_P = 12;
+const TURN_BANNER = true; // scritta «Tocca a…» / «Sta per arrivare il tuo turno»: in prova, false per toglierla
+const FAST = USE_LOCAL && QS.has("fast"); // solo per le prove
+const FUSE_MIN = FAST ? 5000 : 15000, FUSE_MAX = FAST ? 7000 : 60000, SHORT_MIN = 5000, SHORT_P = 1 / 8, LIGHT_MS = 1600, BOOM_MS = 3700;
+const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const app = $("#app");
+
+/* ---------- disegni (niente emoji della tastiera) ---------- */
+let bombN = 0;
+function bombSVG(spark = true){
+  const g = "bg" + (++bombN);
+  return `<svg class="bombsvg" viewBox="0 0 120 120" aria-hidden="true">
+    <defs><radialGradient id="${g}" cx="38%" cy="34%" r="70%"><stop offset="0" stop-color="#6a6f80"/><stop offset=".35" stop-color="#2b2e3a"/><stop offset="1" stop-color="#0b0c12"/></radialGradient></defs>
+    <path d="M70 30c6-12 16-16 26-12" fill="none" stroke="#c9a46a" stroke-width="5" stroke-linecap="round"/>
+    <path d="M70 30c6-12 16-16 26-12" fill="none" stroke="#7a5a2e" stroke-width="5" stroke-linecap="round" stroke-dasharray="3 5"/>
+    <rect x="52" y="25" width="22" height="16" rx="4" transform="rotate(28 63 33)" fill="#3a3d4a" stroke="#0b0c12" stroke-width="2"/>
+    <circle cx="54" cy="70" r="38" fill="url(#${g})"/>
+    <ellipse cx="40" cy="54" rx="11" ry="7" transform="rotate(-35 40 54)" fill="#fff" opacity=".28"/>
+    <circle cx="33" cy="64" r="3" fill="#fff" opacity=".18"/>
+    ${spark ? `<g class="spk"><path d="M97 3l3 9 9-4-5 8 9 4-9 2 3 9-8-6-5 8-1-9-9 1 7-6-6-7 9 1z" fill="#ffd24d"/><circle cx="97" cy="17" r="4" fill="#fff"/></g>` : ""}
+  </svg>`;
+}
+const sv = (cls, body, vb = "0 0 24 24") => `<svg class="ic i-${cls}" viewBox="${vb}" aria-hidden="true">${body}</svg>`;
+const STK = 'fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"';
+const I = {
+  bomb: sv("bomb", `<circle cx="10.5" cy="14" r="7.5" fill="#22242e"/><ellipse cx="7.8" cy="11" rx="2.2" ry="1.4" transform="rotate(-35 7.8 11)" fill="#fff" opacity=".35"/><rect x="11" y="4.6" width="4.4" height="3.4" rx="1" transform="rotate(30 13.2 6.3)" fill="#3a3d4a"/><path d="M14.6 5.2c1.2-2.4 3.2-3.2 5.2-2.4" fill="none" stroke="#c9a46a" stroke-width="1.4" stroke-linecap="round"/><circle cx="20" cy="2.8" r="1.6" fill="#ffc24d"/>`),
+  check: sv("check", `<path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`),
+  crown: sv("crown", `<path d="M3 8.2l4.6 4L12 4.8l4.4 7.4L21 8.2l-1.9 10.6H4.9z" fill="currentColor"/><path d="M5 21h14" ${STK}/>`),
+  snd: sv("snd", `<path d="M4 9.5h3.2L12 5.6v12.8l-4.8-3.9H4z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.6a7.4 7.4 0 0 1 0 10.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>`),
+  mute: sv("mute", `<path d="M4 9.5h3.2L12 5.6v12.8l-4.8-3.9H4z" fill="currentColor"/><path d="m16 9.5 5 5m0-5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>`),
+  more: sv("more", `<circle cx="5" cy="12" r="2.2" fill="currentColor"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/><circle cx="19" cy="12" r="2.2" fill="currentColor"/>`),
+  mouth: sv("mouth", `<path d="M4 9.5c2.4-2 5-3 8-3s5.6 1 8 3c-1.3 5-4.4 8-8 8s-6.7-3-8-8z" ${STK}/><path d="M5.5 10.5c4.3 1.6 8.7 1.6 13 0" ${STK}/>`),
+  tap: sv("tap", `<path d="M9 11V5.5a1.6 1.6 0 0 1 3.2 0V10l4.6.8a2.4 2.4 0 0 1 2 2.7l-.7 4.6A3.4 3.4 0 0 1 14.7 21h-3.4a3.4 3.4 0 0 1-2.8-1.5L5.3 15a1.6 1.6 0 0 1 2.4-2.1z" ${STK}/><path d="M6.6 6.2a4.8 4.8 0 0 1 8 0" ${STK}/>`),
+  seat: sv("seat", `<circle cx="12" cy="12" r="5" ${STK}/><circle cx="12" cy="3.4" r="1.8" fill="currentColor"/><circle cx="20.6" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="20.6" r="1.8" fill="currentColor"/><circle cx="3.4" cy="12" r="1.8" fill="currentColor"/>`),
+  dice: sv("dice", `<rect x="3.5" y="3.5" width="17" height="17" rx="4" ${STK}/><circle cx="8.5" cy="8.5" r="1.5" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/>`),
+  boom: sv("boom", `<path d="M12 1.8l2.2 5.4 5.2-2.6-1.9 5.6 5.4 1.8-5.4 2 2.4 5.3-5.5-2.2L12 22.2l-2.3-5.1-5.5 2.2 2.4-5.3-5.4-2 5.4-1.8-1.9-5.6 5.2 2.6z" fill="currentColor"/>`),
+  pause: sv("pause", `<path d="M10.27 3.5a2 2 0 0 1 3.46 0l8.5 14.75a2 2 0 0 1-1.73 3H3.5a2 2 0 0 1-1.73-3z" fill="currentColor"/><rect x="10.9" y="8.4" width="2.2" height="6.6" rx="1.1" fill="var(--alertc,#d71920)"/><circle cx="12" cy="17.9" r="1.35" fill="var(--alertc,#d71920)"/>`),
+  prev: sv("prev", `<path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`),
+  next: sv("next", `<path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`),
+  play: sv("play", `<path d="M6 4.6v14.8c0 .9 1 1.4 1.7.9l11-7.4c.6-.4.6-1.4 0-1.8l-11-7.4C7 3.2 6 3.7 6 4.6z" fill="currentColor"/>`),
+  flag: sv("flag", `<path d="M5.5 21.5V3" ${STK}/><path d="M5.5 4.2c3-1.6 5.2 1.4 8.2-.1s4.6-.8 4.6-.8v8.3s-1.6-.7-4.6.8-5.2-1.5-8.2.1z" fill="currentColor"/>`)
+};
+
+/* ---------- sillabe: facili all'inizio, poi sempre più toste ---------- */
+/* per ogni livello: dove va la sillaba (i = inizio, f = fine, m = in mezzo) */
+const SYL = [
+  { i:"CA PA MA LA TA CO PO MO RI SE DI VE BA FA GA PE TE FI MI PI BO TO SA LI NO RE SO VI GI CI FO LU MU CU BU",
+    f:"TO TA NE RE LA NO CO CA RO RA NA LE LO TE SA SO ME MA DO DA NI RI TI LI VA VO PO PA GO CE CI BO ZA ZO IA IO",
+    m:"AR ER AN EN IN ON OR AL EL AT IS ES OS AS ST NT RT LL TT SS RA RO TA NA LA CO TO RE NE MA" },
+  { i:"STA PRE CON TRA PER PRO CAR MAR SPO SCA ACC ALL ATT PAN SOL FER VER GIO CIA POR COL MON BAR CAN FOR PAS TER VEN MAN SAL CAM PIA FIO LUN SCO DIS IMP INT CEN GRA",
+    f:"ATO INO ORE ONE URA OSA ETTA TTO LLO OLA ARE ERE IRE ANO ATA ITO ENTE ELLA ESSA ISTA AIO ICO OSO ANZA ORIA ANTE ALE ILE ETO UTO INA ONA OTTO IERE OLO",
+    m:"ART ENT OST ANT ORT ELL ATT ACC ESS IST OLL ERR ARR ASS OTT ALL ERT ARI ORI ERO INT ONT AND END OND RTA NTE STE STO LLA TTA CCI GLI CHE SCI" },
+  { i:"STR SCH SPR SGU SBA GNO SFI ZUC GHI CHI QUA SCI GLI TRU BRU FRA GRI SCR SFO CRO",
+    f:"GLIA GNO ZZA CCHIO GHI SCO STRO NDO ZZO CCIA GGIO MBA LLE RCO RGO PPO NZA TRO CHI CHE GLIO ZIO",
+    m:"STR NTR MPR GHI CCH ZZ GN GL MBR NDR SCH RCH QU CQU PP FF BB GG ZZI RTI" }
+].map(o => ({i:o.i.split(" "), f:o.f.split(" "), m:o.m.split(" ")}));
+const POS = {
+  i:{t:"All'inizio della parola", pre:"", post:"_ _ _"},
+  f:{t:"Alla fine della parola", pre:"_ _ _", post:""},
+  m:{t:"In mezzo alla parola", pre:"_ _", post:"_ _"}
+};
+
+const COLORS = ["#ffb86b","#ffe07a","#ff9d7a","#ffd28a","#9be7ff","#b6f28a","#ffadc6","#d9b3ff","#ffc4a0","#8ee3c8","#ff8a8a","#f5e6a8"];
+const MEAN = [
+  "{n}: più bombe di un artificiere distratto.",
+  "{n}, la prossima volta gioca da casa. È più sicuro per tutti.",
+  "{n} non è sfortunato: è proprio un detonatore.",
+  "Gli amici vogliono bene a {n}, ma da almeno tre metri.",
+  "Il vocabolario ha mollato {n} a metà parola.",
+  "Con {n} al tavolo il timer era quasi inutile.",
+  "{n} ha trasformato la cena in una zona rossa.",
+  "Qualcuno avvisi l'assicurazione di casa: {n} era seduto lì.",
+  "{n} conosce tante parole. Purtroppo dopo l'esplosione."
+];
+
+const ls = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} },
+  del(k){ try{ localStorage.removeItem(k); }catch(e){} }
+};
+function rawName(){ try{ return localStorage.getItem("ad.name") || ""; }catch(e){ return ""; } }
+function storeName(n){ try{ localStorage.setItem("ad.name", n); }catch(e){} }
+function myPid(){
+  const mk = () => "u" + Math.random().toString(36).slice(2, 10);
+  try{
+    const st = USE_LOCAL ? sessionStorage : localStorage; // in prova ogni scheda è un giocatore diverso
+    let id = st.getItem("ad.pid"); if(!id){ id = mk(); st.setItem("ad.pid", id); } return id;
+  }catch(e){ return mk(); }
+}
+const cleanName = n => String(n || "").replace(/\s+/g, " ").trim().slice(0, 16);
+const initial = n => (cleanName(n)[0] || "?").toUpperCase();
+const newCode = () => Array.from({length:4}, () => "ABCDEFGHJKLMNPQRSTUVWXYZ"[Math.floor(Math.random() * 24)]).join("");
+const joinUrl = () => location.origin + location.pathname + "?room=" + NET.code + (USE_LOCAL ? "&local" : "");
+function loadScript(src, globalName){
+  if(window[globalName]) return Promise.resolve();
+  return new Promise((res, rej) => { const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = () => rej(new Error(src)); document.head.appendChild(s); });
+}
+
+/* ---------- stato ---------- */
+let G = null;                 // partita (lo stato vero sta sull'host)
+const UI = { scr:"boot", err:"", joined:false, sheet:null, sel:null, passed:-1, holdAt:0, roundKey:"", roundAt:0 };
+const NET = { role:null, code:null, me:myPid(), name:"", peer:null, conns:new Map(), conn:null, bc:null, status:"idle", seen:{}, lastHost:0, lostAt:0, retryT:null };
+let lastKey = "", lastFx = -1, lastSyl = "", fuseT = null, boomT = null;
+
+const P = id => G && G.players.find(p => p.id === id);
+const amHost = () => NET.role !== "guest";
+const online = p => p.id === G.host || p.on !== false;
+
+/* =====================================================================
+   LOGICA (solo sull'host)
+   ===================================================================== */
+function newPlayer(id, name, n){ return {id, name, bombs:0, on:true, color:COLORS[n % COLORS.length]}; }
+function recolor(){ G.players.forEach((p, i) => p.color = COLORS[i % COLORS.length]); }
+function pickSyl(){
+  const lvl = [0,1,2].includes(G.diff) ? G.diff : 1;   // difficoltà scelta dall'host
+  G.recent = G.recent || [];
+  const pos = G.pos || "m";                       // la regola resta la stessa finché la bomba scoppia
+  let list = SYL[lvl][pos].filter(s => !G.recent.includes(pos + s));
+  if(!list.length) list = SYL[lvl][pos];
+  const s = list[Math.floor(Math.random() * list.length)];
+  G.recent.push(pos + s); G.recent = G.recent.slice(-40);
+  return s;
+}
+function armFuse(ms){
+  clearTimeout(fuseT);
+  G.fuse = Date.now() + ms;                // resta sull'host: agli altri non arriva mai
+  fuseT = setTimeout(explode, ms);
+}
+function nextOf(id){
+  const ps = G.players.filter(online);
+  if(G.order === "rand"){
+    const others = ps.filter(p => p.id !== id);
+    const pool = others.filter(p => p.id !== G.prev) .length ? others.filter(p => p.id !== G.prev) : others; // niente ping-pong
+    return pool.length ? pool[Math.floor(Math.random() * pool.length)].id : id;
+  }
+  const all = G.players, i = all.findIndex(p => p.id === id);
+  for(let k = 1; k <= all.length; k++){ const p = all[(i + k) % all.length]; if(online(p)) return p.id; }
+  return id;
+}
+/* tutorial prima della prima bomba: si parte quando tutti hanno premuto «Sono pronto» */
+/* tra una bomba e l'altra non si riparte da soli: tutti premono «Pronto», poi chi accende la bomba avvia il 3-2-1 */
+function initRdy(){ G.ready = {}; G.players.forEach(p => { if(typeof isBot === "function" && isBot(p.id)) G.ready[p.id] = true; }); }
+function recapStarter(){
+  const id = G.resumed ? G.holder : G.boom && G.boom.id;
+  if(P(id) && online(P(id))) return id;
+  return G.resumed ? G.players.filter(online)[0].id : nextOf(id);
+}
+const recapMissing = () => G.players.filter(p => online(p) && !(G.ready && G.ready[p.id]));
+const COUNT_MS = 3000;
+function startIntro(){ G.phase = "intro"; G.ready = {}; G.players.forEach(p => { if(typeof isBot === "function" && isBot(p.id)) G.ready[p.id] = true; }); commit(); }
+function checkReady(){ if(G && G.phase === "intro" && G.players.filter(online).every(p => G.ready[p.id])) startGame(); }
+function startGame(){
+  G.players.forEach(p => p.bombs = 0);
+  Object.assign(G, {phase:"play", i:0, boom:null, fxq:[], resumed:false, recent:[]});
+  const ps = G.players.filter(online);
+  lightBomb(ps[Math.floor(Math.random() * ps.length)].id);
+}
+function lightBomb(starter){
+  Object.assign(G, {phase:"play", holder:starter, prev:null, passes:0, turn:(G.turn || 0) + 1, key:Math.random().toString(36).slice(2, 8), resumed:false});
+  { const ks = ["i","f","m"].filter(k => k !== G.pos); G.pos = ks[Math.floor(Math.random() * ks.length)]; } // regola nuova a ogni bomba
+  G.syl = pickSyl(); G.last = null;
+  G.fxq.push({k:"light"});
+  // di rado (1 bomba su 8, a caso) una miccia corta, da 5 a 15 s; di solito a caso tra 15 e 60 s
+  const short = !FAST && Math.random() < SHORT_P;
+  armFuse(LIGHT_MS + (short ? SHORT_MIN + Math.random() * (FUSE_MIN - SHORT_MIN) : FUSE_MIN + Math.random() * (FUSE_MAX - FUSE_MIN)));
+  commit();
+}
+function explode(){
+  if(!G || G.phase !== "play") return;
+  clearTimeout(fuseT);
+  const p = P(G.holder); if(p) p.bombs++;
+  G.boom = {id:G.holder, syl:G.syl, n:G.i};
+  G.phase = "boom"; G.fxq.push({k:"boom", id:G.holder});
+  commit();
+  clearTimeout(boomT);
+  boomT = setTimeout(() => { if(!G || G.phase !== "boom") return; G.phase = G.i + 1 >= G.total ? "end" : "recap"; if(G.phase === "recap") initRdy(); commit(); }, BOOM_MS);
+}
+function commit(){
+  if(G.fxq && G.fxq.length){ G.fxn = (G.fxn || 0) + 1; G.fx = {n:G.fxn, l:G.fxq}; G.fxq = []; }
+  save(); publish(); render();
+}
+function save(){
+  if(!amHost() || !G) return;
+  if(G.phase === "end") ls.del(SAVE_KEY);
+  else ls.set(SAVE_KEY, {G, code:NET.code, at:Date.now()});
+}
+function hostAct(pid, a, v){
+  if(!G) return;
+  const isHost = pid === NET.me;
+  switch(a){
+    case "pass":
+      if(G.phase !== "play" || pid !== G.holder || +v !== G.turn) return;
+      G.last = {id:pid, syl:G.syl, pos:G.pos};      // serve se il tavolo contesta la parola
+      G.prev = pid; G.holder = nextOf(pid); G.turn++; G.passes++;                       // la sillaba resta la stessa per tutta la bomba
+      G.fxq.push({k:"pass", from:pid, to:G.holder});
+      return commit();
+    case "ready":
+      if(G.phase !== "intro" || !P(pid)) return;
+      G.ready[pid] = true; commit(); return checkReady();
+    case "go-anyway":
+      if(!isHost || G.phase !== "intro") return;
+      return startGame();
+    case "pause":                                    // la pausa la può chiedere chiunque
+      if(G.phase !== "play" || !P(pid)) return;
+      clearTimeout(fuseT);
+      G.left = Math.max(0, (G.fuse || Date.now()) - Date.now());
+      G.phase = "pause"; G.pausedBy = pid;
+      return commit();
+    case "resume":                                   // la ripartenza solo l'host, scegliendo a chi torna la bomba
+      if(!isHost || G.phase !== "pause") return;
+      { const to = P(v) && online(P(v)) ? v : G.holder;
+        if(to !== G.holder){
+          if(G.last && G.last.id === to){ G.syl = G.last.syl; G.pos = G.last.pos; } // stessa sillaba: deve trovare un'altra parola
+          G.holder = to; G.prev = null;
+        }
+        G.phase = "play"; G.turn++; G.last = null;
+        armFuse(Math.max(4000, G.left || 0));
+        G.fxq.push({k:"resume", to});
+        return commit(); }
+    case "rready":
+      if(G.phase !== "recap" || !P(pid)) return;
+      G.ready = G.ready || {}; G.ready[pid] = true; return commit();
+    case "next": {
+      if(G.phase !== "recap") return;
+      const st = recapStarter(), all = !recapMissing().length;
+      if(!((all && (pid === st || (isHost && !(P(st) && online(P(st)))))) || (isHost && v === "force"))) return;
+      G.phase = "count"; G.countFrom = st; commit();
+      clearTimeout(boomT);
+      boomT = setTimeout(() => {
+        if(!G || G.phase !== "count") return;
+        const from = P(G.countFrom) && online(P(G.countFrom)) ? G.countFrom : G.players.filter(online)[0].id;
+        if(!G.resumed) G.i++;
+        lightBomb(from);
+      }, COUNT_MS);
+      return; }
+    case "end":
+      if(!isHost || G.phase === "lobby") return;
+      clearTimeout(fuseT); clearTimeout(boomT); G.phase = "end"; return commit();
+  }
+}
+/* comandi dell'host (tre puntini), come negli altri giochi */
+function hostItems(){
+  if(!G) return [];
+  const it = [];
+  if(G.phase === "intro") it.push(["go-anyway", "Parti senza aspettare tutti", "Il trailer si chiude e parte la prima bomba"]);
+  if(G.phase === "recap") it.push(["force", "Accendi la bomba senza aspettare tutti", "Parte subito il 3-2-1"]);
+  if(G.phase === "play" || G.phase === "pause") it.push(["void", "Annulla questa bomba", "Nessuno prende la bomba, si torna alla classifica"]);
+  if(G.phase === "play") it.push(["pause", "Metti in pausa", "Il timer si ferma"]);
+  if(G.players.length > 1 && !["lobby","end"].includes(G.phase)) it.push(["kick-list", "Togli un giocatore", "Scegli chi"]);
+  if(G.phase !== "end") it.push(["end", "Termina partita", "Si va alla classifica finale", "danger"]);
+  return it;
+}
+function hostDo(a, arg){
+  if(!amHost() || !G) return;
+  if(a === "go-anyway") return hostAct(NET.me, "go-anyway");
+  if(a === "force") return hostAct(NET.me, "next", "force");
+  if(a === "pause") return hostAct(NET.me, "pause");
+  if(a === "end") return hostAct(NET.me, "end");
+  if(a === "void" && (G.phase === "play" || G.phase === "pause")){
+    clearTimeout(fuseT); G.phase = "recap"; G.resumed = true; G.holder = G.holder || G.players[0].id; initRdy(); return commit();
+  }
+  if(a === "kick" && arg && P(arg) && arg !== NET.me){
+    if(G.holder === arg) G.holder = nextOf(arg);
+    if(G.boom && G.boom.id === arg) G.boom.id = G.holder || nextOf(arg);
+    if(G.countFrom === arg) G.countFrom = nextOf(arg);
+    if(G.last && G.last.id === arg) G.last = null;
+    G.players = G.players.filter(p => p.id !== arg); delete (G.ready || {})[arg];
+    const c = NET.conns && NET.conns.get(arg); if(NET.sendTo) NET.sendTo(arg, {t:"closed"}); try{ c && c.close(); }catch(e){} NET.conns && NET.conns.delete(arg);
+    recolor();
+    if(G.players.length < 2){ clearTimeout(fuseT); G.phase = "end"; }
+    commit(); checkReady(); return;
+  }
+}
+function uniqueName(name, selfId){
+  let n = cleanName(name) || "Giocatore", k = 2;
+  const taken = x => G.players.some(p => p.id !== selfId && p.name.toLowerCase() === x.toLowerCase());
+  const base = n; while(taken(n)) n = base + " " + k++;
+  return n;
+}
+function swapId(oldId, newId){
+  const p = P(oldId); if(!p) return; p.id = newId;
+  if(G.holder === oldId) G.holder = newId;
+  if(G.prev === oldId) G.prev = newId;
+  if(G.boom && G.boom.id === oldId) G.boom.id = newId;
+}
+
+/* ---------- bot di prova (solo per lo sviluppatore): giocatori finti sul telefono dell'host. Si spengono con BOTS_ON = false ---------- */
+const BOTS_ON = true;
+const BOT_NAMES = ["Bot Pino","Bot Gina","Bot Rocco","Bot Tea","Bot Nando","Bot Wanda","Bot Ugo","Bot Lia","Bot Ciro","Bot Nives","Bot Elio"];
+const isBot = id => typeof id === "string" && id.startsWith("bot-");
+const BOT = {};
+const botRnd = (a, b) => a + Math.random() * (b - a);
+function botAdd(){
+  if(!BOTS_ON || !amHost() || !G || G.phase !== "lobby" || G.players.length >= MAX_P) return;
+  const name = BOT_NAMES.find(n => !G.players.some(p => p.name === n)) || "Bot " + (G.players.length + 1);
+  hostReceive("bot-" + Math.random().toString(36).slice(2, 8), {t:"hello", name});
+}
+function botRemoveAll(){ if(G && G.phase === "lobby"){ G.players = G.players.filter(p => !isBot(p.id)); recolor(); commit(); } }
+function botTick(){
+  if(!BOTS_ON || !amHost() || !G) return;
+  const now = Date.now();
+  G.players.forEach(p => {
+    if(!isBot(p.id)) return;
+    NET.seen[p.id] = now; // un bot non va mai offline
+    const id = p.id;
+    const plan = (key, a, b) => { let x = BOT[id]; if(!x || x.key !== key) x = BOT[id] = {key, at:now + botRnd(a, b), done:false}; return x; };
+    if(G.phase === "play" && G.holder === id){ // il bot "dice" la sua parola e passa; ogni tanto ci mette troppo
+      const x = plan("p" + G.turn, 1500, Math.random() < .15 ? 9000 : 5000);
+      if(!x.done && now >= x.at){ x.done = true; hostAct(id, Math.random() < .03 ? "pause" : "pass", G.turn); }
+    } else if(G.phase === "recap" && recapStarter() === id && !recapMissing().length){
+      const x = plan("r" + G.i, 1200, 2500);
+      if(!x.done && now >= x.at){ x.done = true; hostAct(id, "next"); }
+    }
+  });
+}
+setInterval(botTick, 400);
+
+/* ---------- rete: host ---------- */
+async function hostOpen(){
+  if(USE_LOCAL){
+    NET.bc = new BroadcastChannel("adb-" + NET.code);
+    NET.bc.onmessage = e => { const d = e.data; if(d.to === "host") hostReceive(d.from, d.msg); };
+    NET.sendTo = (id, msg) => NET.bc.postMessage({from:"host", to:id, msg});
+    NET.bc.postMessage({from:"host", to:"*", msg:{t:"rehello"}});
+    return;
+  }
+  await loadScript("lib/peerjs.min.js", "Peer");
+  await new Promise((res, rej) => {
+    const peer = new Peer(PEER_PREFIX + NET.code); NET.peer = peer; let opened = false;
+    peer.on("open", () => { opened = true; res(); });
+    peer.on("error", e => { if(!opened) rej(e); else console.warn(e); });
+    peer.on("disconnected", () => { try{ peer.reconnect(); }catch(e){} });
+    peer.on("connection", conn => {
+      conn.on("data", msg => { if(msg && msg.pid){ conn._pid = msg.pid; NET.conns.set(msg.pid, conn); } hostReceive(conn._pid, msg); });
+      conn.on("close", () => { if(conn._pid && NET.conns.get(conn._pid) === conn){ NET.conns.delete(conn._pid); hostReceive(conn._pid, {t:"bye"}); } });
+    });
+  });
+  NET.sendTo = (id, msg) => { const c = NET.conns.get(id); if(c && c.open) try{ c.send(msg); }catch(e){} };
+}
+function forGuest(){ const g = JSON.parse(JSON.stringify(G)); delete g.fuse; delete g.fxq; delete g.recent; return g; }
+function publish(){
+  if(!amHost() || !G || !NET.sendTo) return;
+  const g = forGuest();
+  G.players.forEach(p => { if(p.id !== NET.me) NET.sendTo(p.id, {t:"state", G:g}); });
+}
+function hostReceive(pid, msg){
+  if(!G || !pid || !msg) return;
+  NET.seen[pid] = Date.now();
+  const p = P(pid);
+  if(msg.t === "hb"){ if(p && p.on === false){ p.on = true; commit(); } return; }
+  switch(msg.t){
+    case "hello": {
+      const name = cleanName(msg.name);
+      if(!p){
+        // stesso nome = stessa persona che rientra (in partita sempre, nella lobby se il vecchio telefono tace da 4 s)
+        const ghost = G.players.find(x => x.id !== NET.me && x.name.toLowerCase() === name.toLowerCase() && (G.phase !== "lobby" || x.on === false || Date.now() - (NET.seen[x.id] || 0) > 4000));
+        if(ghost){ const old = NET.conns.get(ghost.id); NET.conns.delete(ghost.id); try{ old && old.close(); }catch(_){} delete NET.seen[ghost.id]; }
+        if(ghost){ swapId(ghost.id, pid); ghost.on = true; }
+        else {
+          if(G.players.length >= MAX_P){ NET.sendTo(pid, {t:"full"}); return; }
+          const nn = uniqueName(name, pid);
+          G.players.push(newPlayer(pid, nn, G.players.length));
+          G.fxq = G.fxq || []; G.fxq.push({k:"toast", txt:`${nn} si è seduto`});
+        }
+      } else { p.on = true; if(name && G.phase === "lobby") p.name = uniqueName(name, pid); }
+      commit(); break;
+    }
+    case "act": hostAct(pid, msg.a, msg.v); break;
+    case "bye":
+      if(!p) return;
+      if(G.phase === "lobby"){ G.players = G.players.filter(x => x.id !== pid); recolor(); } else p.on = false;
+      commit(); checkReady(); break;
+    default: if(p && p.on === false){ p.on = true; commit(); }
+  }
+}
+
+/* ---------- rete: ospite ---------- */
+async function guestOpen(){
+  NET.toHost = msg => {
+    msg = {...msg, pid:NET.me};
+    if(USE_LOCAL){ NET.bc && NET.bc.postMessage({from:NET.me, to:"host", msg}); return; }
+    if(NET.conn && NET.conn.open){ try{ NET.conn.send(msg); }catch(e){} }
+  };
+  NET.status = "connecting"; render();
+  if(USE_LOCAL){
+    NET.bc = new BroadcastChannel("adb-" + NET.code);
+    NET.bc.onmessage = e => { const d = e.data; if(d.to === NET.me || d.to === "*") guestReceive(d.msg); };
+    NET.status = "open"; NET.lastHost = Date.now(); NET.toHost({t:"hello", name:NET.name}); render(); return;
+  }
+  try{ await loadScript("lib/peerjs.min.js", "Peer"); }catch(e){ NET.status = "lost"; render(); return; }
+  guestConnect();
+}
+function guestConnect(){
+  clearTimeout(NET.retryT);
+  if(!NET.peer || NET.peer.destroyed){
+    const peer = new Peer(); NET.peer = peer;
+    peer.on("error", e => { if(NET.peer !== peer) return; guestLost(e.type === "peer-unavailable"); });
+    peer.on("disconnected", () => { try{ !peer.destroyed && peer.reconnect(); }catch(e){} });
+  }
+  // se in 9 s il collegamento non parte (rete che blocca, server lento), ricomincio da capo con un peer nuovo
+  clearTimeout(NET.dialT);
+  NET.dialT = setTimeout(() => {
+    if((NET.conn && NET.conn.open) || ["noroom","closed","full","lost","error"].includes(NET.status)) return;
+    if(NET.lostAt && Date.now() - NET.lostAt > 5 * 60e3) return;
+    NET.slow = (NET.slow || 0) + 1;
+    const c = NET.conn, p = NET.peer; NET.conn = null; NET.peer = null;
+    try{ c && c.close(); }catch(e){} try{ p && p.destroy(); }catch(e){}
+    render(); guestConnect();
+  }, 9000);
+  const peer = NET.peer;
+  const dial = () => {
+    try{ NET.conn && NET.conn.close(); }catch(e){}
+    const conn = peer.connect(PEER_PREFIX + NET.code, {reliable:true}); NET.conn = conn;
+    conn.on("open", () => { if(NET.conn !== conn) return; clearTimeout(NET.dialT); NET.slow = 0; NET.status = "open"; NET.lostAt = 0; NET.lastHost = Date.now(); NET.toHost({t:"hello", name:NET.name}); render(); });
+    conn.on("data", m => { NET.lastHost = Date.now(); guestReceive(m); });
+    conn.on("close", () => { if(NET.conn === conn) guestLost(false); });
+  };
+  if(peer.open) dial(); else peer.once("open", dial);
+}
+function guestLost(noroom){
+  if(["closed","full"].includes(NET.status)) return;
+  if(noroom && !G){ NET.status = "noroom"; render(); return; }
+  if(!NET.lostAt) NET.lostAt = Date.now();
+  if(Date.now() - NET.lostAt > 5 * 60e3){ NET.status = "lost"; render(); return; }
+  if(NET.status !== "reconnecting"){ NET.status = "reconnecting"; render(); }
+  clearTimeout(NET.retryT); NET.retryT = setTimeout(guestConnect, 3000);
+}
+function guestReceive(m){
+  if(!m) return;
+  if(m.t === "state"){ const first = !G; G = m.G; if(first && G.fx) lastFx = G.fx.n; NET.status = "open"; render(); }
+  else if(m.t === "full"){ NET.status = "full"; render(); }
+  else if(m.t === "closed"){ NET.status = "closed"; G = null; render(); }
+  else if(m.t === "rehello"){ NET.toHost({t:"hello", name:NET.name}); }
+}
+/* battito: ogni 3 s, dopo 10 s di silenzio si è offline */
+setInterval(() => {
+  const now = Date.now();
+  if(NET.role === "host" && G && NET.sendTo){
+    let changed = false;
+    G.players.forEach(p => { if(p.id !== NET.me && p.on !== false && NET.seen[p.id] && now - NET.seen[p.id] > 10000){ p.on = false; changed = true; } });
+    G.players.forEach(p => { if(p.id !== NET.me) NET.sendTo(p.id, {t:"hb"}); });
+    if(changed){
+      // se la bomba è in mano a chi è sparito, passa da sola al prossimo
+      if(G.phase === "play" && P(G.holder) && P(G.holder).on === false){ G.prev = G.holder; G.holder = nextOf(G.holder); G.turn++; }
+      commit(); checkReady();
+    }
+  } else if(NET.role === "guest" && UI.joined && NET.toHost){
+    if(NET.status === "open") NET.toHost({t:"hb"});
+    if(!USE_LOCAL && NET.status === "open" && NET.lastHost && now - NET.lastHost > 10000){ const c = NET.conn; NET.conn = null; try{ c && c.close(); }catch(e){} guestLost(false); }
+  }
+}, 3000);
+
+function send(a, v){ if(amHost()) hostAct(NET.me, a, v); else if(NET.toHost) NET.toHost({t:"act", a, v}); }
+function closeRoom(){
+  clearTimeout(fuseT); clearTimeout(boomT);
+  if(amHost() && G && NET.sendTo) G.players.forEach(p => p.id !== NET.me && NET.sendTo(p.id, {t:"closed"}));
+  try{ NET.peer && NET.peer.destroy(); }catch(e){}
+  try{ NET.bc && NET.bc.close(); }catch(e){}
+}
+async function openRoom(resume){
+  UI.err = ""; UI.scr = "opening"; render();
+  for(let tries = 0; tries < 3; tries++){
+    try{ if(!resume) NET.code = newCode(); await hostOpen(); UI.scr = null; return true; }
+    catch(e){ console.warn(e); try{ NET.peer && NET.peer.destroy(); }catch(_){} if(resume) break; }
+  }
+  UI.err = "Non riesco ad aprire la stanza. Controlla la connessione e riprova."; UI.scr = "fail"; render(); return false;
+}
+
+/* =====================================================================
+   VISTE
+   ===================================================================== */
+const av = p => `<span class="av" style="--c:${p.color}">${esc(initial(p.name))}</span>`;
+const nm = id => { const p = P(id); return p ? esc(p.name) : ""; };
+function screenName(){
+  if(amHost()){
+    if(UI.scr) return UI.scr;
+    return G ? (G.phase === "lobby" ? "lobby" : G.phase) : "boot";
+  }
+  if(!UI.joined) return "join";
+  if(["noroom","full","closed","lost"].includes(NET.status)) return "netmsg";
+  if(!G || !P(NET.me)) return "connecting";
+  return G.phase === "lobby" ? "wait" : G.phase;
+}
+function fuses(){
+  if(!G || G.phase === "lobby") return "<span></span>";
+  return `<div class="fuses" aria-label="Bomba ${Math.min(G.i + 1, G.total)} di ${G.total}">${Array.from({length:G.total}, (_, k) => `<i class="${k < G.i || (k === G.i && G.phase !== "play") ? "done" : k === G.i ? "now" : ""}"></i>`).join("")}</div>`;
+}
+const MLOGO = `<div class="mlogo" role="img" aria-label="AfterDinner"><span class="ldots" aria-hidden="true"><i></i><i></i><i></i></span><span>After<span class="ld">D</span>inner</span></div>`;
+function topbar(){
+  const host = amHost() && G && G.phase !== "lobby" && G.phase !== "end";
+  const f = fuses();
+  return `<header class="top"><div class="tools tl"><button class="ib" data-a="rules" aria-label="Regole">i</button></div>${MLOGO}
+    <div class="tools">${soundBtn()}${host ? `<button class="ib" data-a="menu" aria-label="Menu dell'host">${I.more}</button>` : ""}</div></header>${f.startsWith("<div") ? `<div class="fusesrow">${f}</div>` : ""}`;
+}
+/* posti al tavolo: in cerchio, si parte da te in basso e si gira a sinistra (senso orario visto dall'alto) */
+function seatXY(i, n){ const a = Math.PI / 2 + i * 2 * Math.PI / n; return [Math.cos(a), Math.sin(a)]; }
+function tableHTML(opts = {}){
+  const ps = G.players, n = ps.length;
+  const meIx = Math.max(0, ps.findIndex(p => p.id === NET.me));
+  const rot = i => (i - meIx + n) % n;        // ognuno si vede in basso
+  const nextId = G.phase === "play" && G.order !== "rand" ? nextOf(G.holder) : null;
+  let bomb = "";
+  if(opts.bomb && G.holder){ const hi = ps.findIndex(p => p.id === G.holder); if(hi >= 0){ const [x, y] = seatXY(rot(hi), n); bomb = `<div class="tbomb" style="--x:${x.toFixed(3)};--y:${y.toFixed(3)}">${bombSVG()}</div>`; } }
+  return `<div class="table ${opts.mini ? "mini" : ""}">
+    <div class="wood"></div>
+    ${G.order !== "rand" ? `<svg class="dir" viewBox="0 0 100 100" aria-hidden="true"><path d="M32.25 88.07A42 42 0 0 1 12.4 31.2" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 4"/><path d="M13.47 39.59L11.93 32.25L5.31 35.79" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>` : ""}
+    ${ps.map((p, i) => { const [x, y] = seatXY(rot(i), n);
+      const cls = [p.id === NET.me ? "me" : "", UI.sel === p.id ? "sel" : "", UI.swapped && UI.swapped.includes(p.id) ? "swapped" : "", opts.swap ? "tappable" : "", online(p) ? "" : "off", opts.bomb && p.id === G.holder ? "hold" : "", p.id === nextId ? "next" : ""].join(" ");
+      const tag = opts.swap ? "button" : "div";
+      return `<${tag} class="seat ${cls}" style="--x:${x.toFixed(3)};--y:${y.toFixed(3)}" ${opts.swap ? `data-seat="${p.id}"` : ""}>${av(p)}<b>${p.id === NET.me ? "Tu" : esc(p.name)}</b>${opts.scores && p.bombs ? `<span class="k">${p.bombs}</span>` : ""}</${tag}>`; }).join("")}
+    ${bomb}
+  </div>`;
+}
+function bombsHTML(n, fresh){
+  if(!n) return `<span class="bombs"><span class="zero">nessuna</span></span>`;
+  if(n > 5) return `<span class="bombs">${I.bomb}<b>×${n}</b></span>`;
+  return `<span class="bombs">${Array.from({length:n}, (_, k) => k === n - 1 && fresh ? I.bomb.replace('class="ic', 'class="ic new') : I.bomb).join("")}</span>`;
+}
+const andList = ps => { const n = ps.map(p => esc(p.name)); return n.length > 1 ? n.slice(0, -1).join(", ") + " e " + n[n.length - 1] : n[0] || ""; };
+function standings(){ return [...G.players].sort((a, b) => a.bombs - b.bombs || a.name.localeCompare(b.name)); }
+function rankHTML(final){
+  const rank = standings(), lo = rank[0].bombs, hi = rank[rank.length - 1].bombs;
+  let pos = 0, prev = -1;
+  return `<div class="scroller" id="scroller"><ul class="rank">${rank.map((p, k) => {
+    if(p.bombs !== prev){ pos = k + 1; prev = p.bombs; }
+    const just = !final && G.boom && G.boom.id === p.id;
+    const cls = final ? (hi > lo && p.bombs === lo ? "win" : hi > lo && p.bombs === hi ? "lose" : "") : just ? "just" : "";
+    const sub = final ? (hi > lo && p.bombs === lo ? "Mai saltato per aria" : hi > lo && p.bombs === hi ? "Artificiere peggiore" : "") : just ? `Gli è esplosa con «${esc(G.boom.syl)}»` : "";
+    return `<li class="${cls}" style="--d:${k}"><span class="pos">${pos}</span>${av(p)}<div class="nm">${esc(p.name)}${p.id === NET.me ? " (tu)" : ""}${sub ? `<small>${sub}</small>` : ""}</div>${bombsHTML(p.bombs, just)}</li>`;
+  }).join("")}</ul></div>`;
+}
+
+const VIEWS = {
+  boot: () => `<div class="screen center"></div>`,
+  opening: () => `<div class="screen center"><div class="emblem in">${bombSVG()}</div><h2 class="in" style="--d:1">Preparo la stanza<span class="dots"></span></h2></div>`,
+  fail: () => `<div class="screen center"><div class="grow"></div><div class="emblem in">${bombSVG(false)}</div><h2 class="in" style="--d:1">Miccia bagnata</h2><p class="lead in" style="--d:2">${esc(UI.err)}</p><div class="grow"></div>
+    <div class="row in" style="--d:3"><button class="btn ghost" data-a="exit">Esci</button><button class="btn" data-a="newgame">Riprova</button></div></div>`,
+  resume: () => { const s = ls.get(SAVE_KEY, null), g = s && s.G;
+    return `<div class="screen center"><div class="grow"></div><div class="emblem in">${bombSVG()}</div>
+    <h2 class="in" style="--d:1">C'è una partita in corso</h2>
+    <p class="lead in" style="--d:2">${g ? `${g.players.length} giocatori, ${g.phase === "lobby" ? "ancora nella stanza d'attesa" : `bomba ${Math.min(g.i + 1, g.total)} di ${g.total}`}.` : ""}</p>
+    <div class="grow"></div>
+    <div class="row in" style="--d:3"><button class="btn ghost" data-a="newgame">Nuova</button><button class="btn" data-a="reload">Riprendi</button></div></div>`; },
+  lobby: () => { const n = G.players.length, me = P(NET.me);
+    return `<div class="screen">
+    ${topbar()}
+    <div class="in" style="text-align:center"><span class="eyebrow">Ognuno col suo telefono</span><h1 class="big" style="margin-top:6px">Sedetevi, si accende</h1></div>
+    <div class="qr in" style="--d:1" id="qrbox"></div>
+    <div class="code in" style="--d:1">${NET.code}</div>
+    <div class="row in" style="--d:2"><button class="btn ghost" data-a="copy">Copia link</button><button class="btn ghost" data-a="share">Condividi</button></div>
+    <p class="hint in" style="--d:2">Inquadrate il QR facendo il giro del tavolo verso sinistra: l'ordine d'ingresso diventa l'ordine dei posti.</p>
+    <div class="in" style="--d:3"><p class="lbl">Il tuo nome</p><input class="field l" id="hname" value="${esc(me.name)}" maxlength="16" placeholder="Il tuo nome" autocomplete="off"></div>
+    <div class="in" style="--d:4"><p class="lbl">Al tavolo (${n})</p>${tableHTML({swap:true})}
+      <p class="swaphint">${n < 2 ? "" : "Tieni premuto un nome e trascinalo al suo posto"}</p>${BOTS_ON ? `<div class="row" style="margin-top:10px"><button class="btn ghost" data-a="bot-add" ${n >= MAX_P ? "disabled" : ""}>+ Bot</button>${G.players.some(p => isBot(p.id)) ? `<button class="btn ghost" data-a="bot-del">Togli i bot</button>` : ""}</div><p class="hint" style="margin-top:4px">Bot: solo per le prove</p>` : ""}</div>
+    <div class="in" style="--d:5"><p class="lbl">A chi passa la bomba</p><div class="seg">
+      <button class="opt ${G.order !== "rand" ? "on" : ""}" data-set="order" data-v="seat">${I.seat}<b>Al vicino</b><small>Si gira a sinistra intorno al tavolo</small></button>
+      <button class="opt ${G.order === "rand" ? "on" : ""}" data-set="order" data-v="rand">${I.dice}<b>A caso</b><small>Nessuno sa chi sarà il prossimo</small></button></div></div>
+    <div class="in" style="--d:6"><p class="lbl">Difficoltà</p><div class="seg three">
+      ${[[0,"Facile","Due lettere comuni"],[1,"Medio","Tre lettere"],[2,"Difficile","Sillabe toste"]].map(([v, l, d]) => `<button class="opt ${(G.diff ?? 1) === v ? "on" : ""}" data-set="diff" data-v="${v}"><b>${l}</b><small>${d}</small></button>`).join("")}</div></div>
+    <div class="in" style="--d:6"><p class="lbl">Quante bombe</p><div class="seg three">
+      ${[[5,"Veloce","circa 10 min"],[8,"Normale","circa 15 min"],[12,"Lunga","circa 25 min"]].map(([t, l, d]) => `<button class="opt ${G.total === t ? "on" : ""}" data-set="total" data-v="${t}"><b>${t}</b><small>${l}</small><small style="opacity:.7">${d}</small></button>`).join("")}</div></div>
+    <p class="hint">${n < MIN_P ? `Servono almeno ${MIN_P} giocatori, ne ${MIN_P - n === 1 ? "manca" : "mancano"} ${MIN_P - n}.` : "Quando siete tutti seduti, si parte."}</p>
+    <div class="row in" style="--d:7"><button class="btn ghost" data-a="exit-ask">Esci</button><button class="btn" data-a="lobby-go" ${n >= MIN_P ? "" : "disabled"}>Accendi la miccia</button></div>
+  </div>`; },
+  join: () => `<div class="screen center">
+    <div class="grow"></div>
+    <div class="emblem in">${bombSVG()}</div>
+    <div class="in" style="--d:1"><span class="eyebrow">Stai entrando in un fantastico mondo…</span><h1 class="big" style="margin-top:8px">…che sta per esplodere</h1></div>
+    <p class="lead in" style="--d:2">Una parola, un tocco, e la bomba passa al prossimo.</p>
+    <input class="field in" style="--d:3" id="jname" value="${esc(rawName())}" maxlength="16" placeholder="Come ti chiami?" autocomplete="off" enterkeyhint="go">
+    <div class="grow"></div>
+    <button class="btn pulse in" style="--d:4" data-a="join">Entro</button>
+  </div>`,
+  connecting: () => `<div class="screen center"><div class="grow"></div><div class="emblem in">${bombSVG()}</div>
+    <h2 class="in" style="--d:1">${NET.status === "reconnecting" ? "Mi ricollego" : "Entro nella stanza"}<span class="dots"></span></h2>
+    <p class="lead in" style="--d:2">${NET.slow ? "Il collegamento non parte, ci riprovo da solo. Se continua, mettetevi tutti sullo stesso Wi-Fi: con i dati del telefono a volte non ci si vede." : "Tieni il telefono acceso e l'app aperta."}</p><div class="grow"></div></div>`,
+  netmsg: () => { const M = {noroom:["Stanza non trovata","Il QR è vecchio o l'host ha chiuso l'app. Chiedi di mostrarti quello nuovo."], full:["Tavolo pieno",`Siete già in ${MAX_P}, il massimo.`], closed:["Partita chiusa","L'host ha chiuso la stanza. Grazie di aver giocato."], lost:["Connessione persa","Non riesco più a raggiungere l'host."]}[NET.status];
+    return `<div class="screen center"><div class="grow"></div><div class="emblem in">${bombSVG(false)}</div><h2 class="in" style="--d:1">${M[0]}</h2><p class="lead in" style="--d:2">${M[1]}</p><div class="grow"></div>
+    ${NET.status === "closed" || NET.status === "full" ? "" : `<button class="btn in" style="--d:3" data-a="retry">Riprova</button>`}</div>`; },
+  wait: () => { const ps = G.players, i = ps.findIndex(p => p.id === NET.me), n = ps.length;
+    const L = n > 1 ? ps[(i + n - 1) % n] : null, R = n > 1 ? ps[(i + 1) % n] : null;
+    return `<div class="screen">
+    ${topbar()}
+    <div class="in" style="text-align:center"><span class="eyebrow">Sei dentro</span><h1 class="big" style="margin-top:6px">Ciao ${esc(P(NET.me).name)}</h1></div>
+    <div class="in" style="--d:1">${tableHTML()}</div>
+    <p class="hint in" style="--d:2">${G.order === "rand" ? "La bomba passerà a caso: tieni gli occhi aperti." : n > 2 ? `Ricevi la bomba da <b>${esc(L.name)}</b> e la passi a <b>${esc(R.name)}</b>. Se i posti non tornano, dillo all'host.` : "Aspettiamo gli altri."}</p>
+    <div class="grow"></div>
+    <p class="hint">Aspettiamo che ${nm(G.host)} accenda la miccia<span class="dots"></span></p>
+  </div>`; },
+  play: () => playView(),
+  pause: () => pauseView(),
+  intro: () => introView(),
+  boom: () => { const mine = G.boom && G.boom.id === NET.me;
+    return `<div class="screen center">${topbar()}<div class="grow"></div>
+    <div class="in"><span class="eyebrow">${mine ? "Ti è esplosa in mano" : `Esplosa in mano a ${nm(G.boom.id)}`}</span></div>
+    <div class="grow"></div></div>`; },
+  recap: () => { const st = recapStarter(), miss = recapMissing(), me = G.ready && G.ready[NET.me];
+    const canLight = !miss.length && (st === NET.me || (amHost() && !(P(st) && online(P(st)))));
+    const who = G.boom && P(G.boom.id);
+    return `<div class="screen">${topbar()}
+    <div class="in" style="text-align:center"><span class="eyebrow">${G.resumed ? "Partita ripresa" : `Bomba ${G.i + 1} di ${G.total}`}</span>
+      <h1 class="big" style="margin-top:6px">${G.resumed ? "Si riparte" : who ? (who.id === NET.me ? "Sei saltato in aria" : `Boom, ${esc(who.name)}`) : "Boom"}</h1></div>
+    ${rankHTML(false)}
+    <div class="grow"></div>
+    <div class="rdybox">${readyList()}
+      <p class="hint" style="margin:8px 0 10px">${miss.length ? `${miss.length === 1 ? "Manca:" : "Mancano:"} <b>${andList(miss.map(p => p.id === NET.me ? {name:"tu"} : p))}</b>` : canLight ? "Tutti pronti: accendi tu la bomba" : `Tutti pronti: la accende <b>${nm(st)}</b><span class="dots"></span>`}</p>
+      ${!me ? `<button class="btn pulse" data-a="rready">${I.check} ${G.resumed ? "Pronto a ripartire" : "Pronto per la prossima bomba"}</button>`
+        : canLight ? `<button class="btn pulse" data-a="next">${I.bomb} ${G.resumed ? "Riaccendi la bomba" : "Accendi la bomba"}</button>`
+        : `<button class="btn ghost" disabled>${I.check} Pronto${miss.length ? ", aspettiamo gli altri" : ""}</button>`}
+      ${amHost() && miss.length && Object.keys(G.ready || {}).length ? `<button class="link" data-a="next" data-v="force" style="display:block;margin:6px auto 0">Parti lo stesso</button>` : ""}</div>
+  </div>`; },
+  count: () => `<div class="screen center">${topbar()}<div class="grow"></div>
+    <div class="cd" aria-live="polite"><span style="--k:0">3</span><span style="--k:1">2</span><span style="--k:2">1</span></div>
+    <p class="lead">La bomba parte da <b>${G.countFrom === NET.me ? "te" : nm(G.countFrom)}</b></p><div class="grow"></div></div>`,
+  end: () => { const rank = standings(), lo = rank[0].bombs, hi = rank[rank.length - 1].bombs;
+    const worst = rank.filter(p => p.bombs === hi), best = rank.filter(p => p.bombs === lo);
+    const line = hi > lo ? MEAN[(G.turn || 0) % MEAN.length].replace("{n}", `<b>${andList(worst)}</b>`) : "Tutti pari. Una serata stranamente pacifica.";
+    return `<div class="screen">${topbar()}
+    <div class="in" style="text-align:center">${I.crown.replace('class="ic', 'class="ic crown')}<span class="eyebrow">Fine delle bombe</span>
+      <h1 class="big" style="margin-top:6px">${hi > lo ? `${best.length > 1 ? "Vincono" : "Vince"} ${andList(best)}` : "Pareggio"}</h1></div>
+    ${rankHTML(true)}
+    <p class="mean in" style="--d:4">${line}</p>
+    <div class="grow"></div>
+    ${amHost() ? `<div class="row in" style="--d:5"><button class="btn ghost" data-a="exit-ask">Esci</button><button class="btn" data-a="again">Rivincita</button></div>` : `<p class="hint">Grazie di aver giocato</p>`}
+  </div>`; }
+};
+
+function myRank(){ const me = P(NET.me); return me ? 1 + G.players.filter(p => p.bombs < me.bombs).length : 0; }
+/* banda in alto durante il gioco: AfterDinner, mini recap personale, pausa */
+function band(){
+  const me = P(NET.me), b = me ? me.bombs : 0;
+  return `<header class="band">
+    <div class="mine"><span class="st" title="Le tue bombe">${I.bomb}<b>${b}</b><small>${b === 1 ? "bomba" : "bombe"}</small></span><i></i><span class="st" title="La tua posizione"><b>${myRank()}°</b><small>posto</small></span></div>
+    ${MLOGO}<div class="bandr">${amHost() ? `<button class="ib bmore" data-a="menu" aria-label="Comandi dell'host">${I.more}</button>` : ""}${soundBtn()}</div></header>`;
+}
+const gap = n => `<span class="gap">${"<i></i>".repeat(n)}</span>`;
+function sylHTML(){
+  const n = {i:[0,3], f:[3,0], m:[2,2]}[G.pos || "m"];
+  return `<div class="rule">${POS[G.pos || "m"].t}</div>
+    <div class="sylrow ${G.syl.length > 3 ? "long" : ""}">${n[0] ? gap(n[0]) : ""}<span class="syl">${esc(G.syl)}</span>${n[1] ? gap(n[1]) : ""}</div>`;
+}
+const TAP_HINT = "ad.bomba.tapHint"; // la scritta d'aiuto nel riquadro si vede solo finché non hai passato la bomba la prima volta
+function playView(){
+  const mine = G.holder === NET.me && UI.passed !== G.turn;
+  const holder = P(G.holder);
+  const pzBtn = `<button class="pzbig" data-a="pause" aria-label="Pausa"><span>${I.pause}</span>Pausa</button>`;
+  if(mine){
+    const nx = G.order === "rand" ? null : P(nextOf(G.holder));
+    return `<div class="screen play">${band()}
+      ${TURN_BANNER ? `<div class="turnban me">Tocca a te</div>` : ""}
+      <div class="stage2">
+        <button class="sylpad" data-a="pass" aria-label="Passa la bomba">${sylHTML()}${ls.get(TAP_HINT, false) ? "" : `<span class="padcta">${I.tap} Detta la parola? Tocca qui</span>`}</button>
+        ${pzBtn}
+      </div>
+      <p class="foot">${nx ? `Passa a ${esc(nx.name)}` : "Passa a qualcuno a caso"}</p>
+    </div>`;
+  }
+  const amNext = G.order !== "rand" && nextOf(G.holder) === NET.me;
+  return `<div class="screen play">${band()}
+    ${TURN_BANNER ? `<div class="turnban ${amNext ? "soon" : ""}">${amNext ? "Sta per arrivare il tuo turno" : `Tocca a <b>${holder ? esc(holder.name) : ""}</b>`}</div>` : ""}
+    <div class="stage2">
+      <div class="sylpad">${sylHTML()}</div>
+      ${pzBtn}
+    </div>
+    <p class="foot ${amNext ? "ready" : ""}">${TURN_BANNER ? "" : amNext ? "Preparati: tocca a te!" : `${I.bomb} ${holder ? esc(holder.name) : ""}`}</p>
+  </div>`;
+}
+function pauseView(){
+  const by = P(G.pausedBy);
+  if(UI.wheel == null || !P(UI.wheel)) UI.wheel = G.last && P(G.last.id) ? G.last.id : G.holder;
+  return `<div class="screen play">${band()}
+    <div class="in" style="text-align:center;margin-top:8px"><span class="pbig">${I.pause}</span>
+      <h1 class="big" style="margin-top:10px">Pausa</h1><p class="lead">${by ? `L'ha chiesta ${by.id === NET.me ? "tu" : esc(by.name)}` : ""}. Il timer è fermo.</p><button class="link" data-a="sound" style="margin-top:2px">${SND.on() ? "Spegni l'audio" : "Accendi l'audio"}</button></div>
+    ${amHost() ? `<div class="in" style="--d:1;margin-top:18px"><p class="lbl" style="text-align:center">A chi torna la bomba?</p>
+      <div class="wheelbox"><div class="wheel" id="wheel">${G.players.map(p => `<div class="wi ${online(p) ? "" : "off"}" data-w="${p.id}">${av(p)}<span>${p.id === NET.me ? "Tu" : esc(p.name)}</span>${p.id === G.holder ? `<em>ha la bomba</em>` : G.last && p.id === G.last.id ? `<em>ha appena passato</em>` : ""}</div>`).join("")}</div></div>
+      <p class="hint" style="margin-top:8px">Se la parola non valeva, torna a chi l'ha detta: stessa sillaba, deve trovarne un'altra.</p></div>
+      <div class="grow"></div>
+      <button class="btn pulse in" style="--d:2" data-a="go-on">${I.play} Riparti</button>`
+    : `<div class="grow"></div><p class="hint">${nm(G.host)} sceglie a chi torna la bomba e fa ripartire il gioco<span class="dots"></span></p><div class="grow"></div>`}
+  </div>`;
+}
+/* ruota: si gira con il dito, vale quello al centro */
+const WH = 104; // larghezza di una persona nel selettore orizzontale
+function wheelInit(){
+  const w = $("#wheel"); if(!w) return;
+  const i = Math.max(0, G.players.findIndex(p => p.id === UI.wheel));
+  w.scrollLeft = i * WH; wheelMark();
+  w.onscroll = () => { const k = Math.round(w.scrollLeft / WH); const p = G.players[Math.max(0, Math.min(G.players.length - 1, k))]; if(p && p.id !== UI.wheel){ UI.wheel = p.id; } wheelMark(); };
+}
+function wheelMark(){ const w = $("#wheel"); if(!w) return; w.querySelectorAll(".wi").forEach(el => el.classList.toggle("on", el.dataset.w === UI.wheel)); }
+
+
+/* ---------- il trailer: 5 scene che scorrono da sole, poi «Sono pronto a giocare» ---------- */
+const SCENES = [
+  {t:"Una sillaba per tutti", d:"Trova una parola che la contiene, nel punto indicato.",
+   v:() => `<div class="sc-rule">Alla fine della parola</div><div class="sc-syl"><span class="gap"><i></i><i></i><i></i></span><b>STA</b></div><div class="sc-words"><span>pasta</span><span>festa</span><span>pista</span></div>`},
+  {t:"Schermo arancione? Tocca a te", d:"Di' la parola ad alta voce, poi tocca il riquadro della sillaba: la bomba passa.",
+   v:() => `<div class="sc-phone hot"><div class="sc-mini">STA</div><span class="sc-tap"></span></div><div class="sc-phone ok"><span class="ic-wrap">${I.check}</span></div>`},
+  {t:"Timer nascosto", d:"Può esplodere in qualsiasi momento.",
+   v:() => `<div class="sc-bomb">${bombSVG()}</div><div class="sc-q">?</div>`},
+  {t:"Parola sbagliata o ripetuta?", d:"Pausa: l'host ridà la bomba a chi l'ha detta.",
+   v:() => `<div class="sc-pause">${I.pause}</div><div class="sc-no">Non vale!</div>`},
+  {t:"Chi ha più bombe perde", d:"In alto vedi le tue bombe e il tuo posto.",
+   v:() => `<div class="sc-band"><span>${I.bomb}<b>2</b> bombe</span><i></i><span><b>3°</b> posto</span></div><div class="sc-rank">${["#ffb86b","#9be7ff","#ffadc6"].map((c, k) => `<div style="--d:${k}"><span class="av" style="--c:${c}">${"ACM"[k]}</span>${I.bomb.repeat(k)}</div>`).join("")}</div>`}
+];
+const SCENE_MS = 5000; // ogni scena del trailer resta 5 s (Rob)
+function readyList(){
+  return `<div class="waits">${G.players.map(p => `<span class="wt ${G.ready && G.ready[p.id] ? "ok" : ""} ${online(p) ? "" : "off"}">${av(p)}${p.id === NET.me ? "Tu" : esc(p.name)}</span>`).join("")}</div>`;
+}
+function introView(){
+  const me = G.ready && G.ready[NET.me], k = UI.scene || 0, end = k >= SCENES.length, sc = SCENES[Math.min(k, SCENES.length - 1)];
+  const missing = G.players.filter(p => online(p) && !(G.ready && G.ready[p.id])).length;
+  return `<div class="screen intro">${topbar()}
+    <div class="in"><div class="howto"><span class="eyebrow">Miccia</span><h1 class="howto-t">Come si gioca</h1></div></div>
+    <div class="scene" data-a="scene-tap" id="scene">
+      <div class="sc-vis" id="scvis">${sc.v()}</div>
+      <h2 id="sct">${sc.t}</h2><p class="lead" id="scd">${sc.d}</p>
+    </div>
+    <div class="navrow"><button class="ib nav" data-a="scene-prev" aria-label="Indietro" ${UI.introDone ? "" : "hidden"}>${I.prev}</button>
+      <div class="dots5">${SCENES.map((_, i) => `<i data-scene="${i}" class="${i === Math.min(k, SCENES.length - 1) ? "on" : i < k ? "done" : ""}"></i>`).join("")}</div>
+      <button class="ib nav" data-a="scene-next" aria-label="Avanti" ${UI.introDone ? "" : "hidden"}>${I.next}</button></div>
+    <p class="hint" id="rivedi" ${UI.introDone ? "" : "hidden"} style="margin-top:-4px">Scorri per rivedere</p>
+    <div class="grow"></div>
+    <div id="readybox">${readyBox()}</div>
+  </div>`;
+}
+function readyBox(){
+  const me = G.ready && G.ready[NET.me], end = UI.introDone;
+  const missing = G.players.filter(p => online(p) && !(G.ready && G.ready[p.id]));
+  return `${readyList()}
+    <p class="hint" style="margin:10px 0">${missing.length ? `Si parte quando sono tutti pronti: ne ${missing.length === 1 ? "manca" : "mancano"} ${missing.length}.` : "Tutti pronti!"}</p>
+    ${me ? `<button class="btn ghost" disabled>${I.check} Pronto, aspettiamo gli altri</button>`
+      : `<button class="btn ${end ? "pulse" : "ghost"}" data-a="ready">Sono pronto a giocare</button>`}
+    ${amHost() && missing.length && Object.keys(G.ready || {}).length ? `<button class="link" data-a="go-anyway" style="display:block;margin:6px auto 0">Parti lo stesso</button>` : ""}`;
+}
+let sceneT = null;
+function goScene(k){
+  if(k < 0 || k > SCENES.length - 1){ if(k > SCENES.length - 1 && !UI.introDone){ UI.introDone = true; showScene(); } return; }
+  const back = k < (UI.scene || 0); UI.scene = k;
+  if(back || k === SCENES.length - 1){ UI.introDone = true; clearTimeout(sceneT); }   // all'ultima scena o tornando indietro l'autoplay si ferma
+  showScene(back); if(!UI.introDone) sceneTick();
+}
+/* a fine trailer si scorre col dito avanti e indietro */
+let swX = null;
+app.addEventListener("pointerdown", e => { if(e.target.closest("#scene")) swX = e.clientX; });
+app.addEventListener("pointerup", e => { if(swX == null) return; const dx = e.clientX - swX; swX = null;
+  if(Math.abs(dx) > 40){ UI.swiped = Date.now(); goScene((UI.scene || 0) + (dx < 0 ? 1 : -1)); } });
+function sceneTick(){
+  clearTimeout(sceneT);
+  if(!G || G.phase !== "intro") return;
+  if(UI.introDone) return;
+  sceneT = setTimeout(() => { goScene((UI.scene || 0) + 1); }, SCENE_MS);
+}
+function showScene(back){
+  const k = Math.min(UI.scene || 0, SCENES.length - 1), sc = SCENES[k], box = $("#scene");
+  if(!box){ render(); return; }
+  box.classList.remove("swap", "back"); void box.offsetWidth; box.classList.add("swap"); if(back) box.classList.add("back");
+  $("#scvis").innerHTML = sc.v(); $("#sct").textContent = sc.t; $("#scd").textContent = sc.d;
+  app.querySelectorAll(".dots5 i").forEach((d, i) => d.className = i === k ? "on" : i < k ? "done" : "");
+  app.querySelectorAll(".nav").forEach(b => { b.hidden = !UI.introDone; });
+  const rv = $("#rivedi"); if(rv) rv.hidden = !UI.introDone;
+  app.querySelector('[data-a="scene-prev"]')?.toggleAttribute("disabled", k === 0);
+  app.querySelector('[data-a="scene-next"]')?.toggleAttribute("disabled", k === SCENES.length - 1);
+  const rb = $("#readybox"); if(rb) rb.innerHTML = readyBox();
+}
+
+/* ---------- disegno ---------- */
+function setMode(){
+  const scr = screenName();
+  let m = "calm";
+  if(G && scr === "play" && G.holder === NET.me && UI.passed !== G.turn) m = "hot";
+  else if(G && (scr === "boom" || scr === "recap") && G.boom && G.boom.id === NET.me && !G.resumed) m = "dead";
+  document.body.dataset.mode = m;
+  document.querySelector('meta[name="theme-color"]').content = m === "hot" ? "#c2410c" : m === "dead" ? "#7a0e04" : "#140904";
+}
+function render(){
+  if(DRAG){ DRAG.dirty = true; return; }      // durante il trascinamento non ridisegno
+  soundSync();
+  if(screenName() === "intro" && $("#scene") && !UI.sheet){ const rb = $("#readybox"); if(rb) rb.innerHTML = readyBox(); if(G.fx && G.fx.n > lastFx){ lastFx = G.fx.n; playFx(G.fx.l); } return; }
+  if(screenName() !== "intro"){ UI.scene = 0; clearTimeout(sceneT); UI.sceneOn = false; UI.introDone = false; ADOcchio.hide(); }
+  const scr = screenName();
+  if(G && G.key && UI.roundKey !== G.key){ UI.roundKey = G.key; UI.roundAt = Date.now(); }
+  if(G && G.holder === NET.me && UI.holdTurn !== G.turn){ UI.holdTurn = G.turn; UI.holdAt = Date.now(); }
+  const key = scr + "|" + (G ? G.phase + (G.phase === "lobby" ? "" : G.i) : "");
+  const fresh = key !== lastKey; lastKey = key;
+  const sylNew = G && G.syl && G.syl + G.key !== lastSyl; if(G) lastSyl = (G.syl || "") + G.key;
+  const keep = {};
+  app.querySelectorAll("input[id]").forEach(el => keep[el.id] = {v:el.value, f:document.activeElement === el});
+  const sc = $("#scroller"), scTop = sc ? sc.scrollTop : 0;
+  app.dataset.fresh = fresh ? "1" : "0";
+  app.dataset.sylnew = sylNew && scr === "play" ? "1" : "0";
+  app.innerHTML = VIEWS[scr]();
+  for(const id in keep){ const el = document.getElementById(id); if(el && !fresh){ el.value = keep[id].v; if(keep[id].f) el.focus(); } }
+  setMode(); heat();
+  if(scr === "lobby") drawQR();
+  if(scr === "intro" && !UI.sceneOn){ UI.sceneOn = true; ADOcchio.show({game:"Miccia", sound:i => SND.play(i ? "attn" + i : "attn"), onDone:sceneTick}); }
+  if(scr === "pause") wheelInit(); else UI.wheel = null;
+  if(scr === "recap" || scr === "end"){ if(fresh) autoScroll(); else { const s = $("#scroller"); if(s){ s.classList.add("free"); s.scrollTop = scTop; } } }
+  if(G && G.fx && G.fx.n > lastFx){ lastFx = G.fx.n; playFx(G.fx.l); }
+  if(UI.sheet) showSheet(UI.sheet);
+}
+function drawQR(){
+  loadScript("lib/qrcode.js", "qrcode").then(() => { const q = qrcode(0, "M"); q.addData(joinUrl()); q.make(); const b = $("#qrbox"); if(b) b.innerHTML = q.createSvgTag(6, 2); }).catch(() => {});
+}
+/* la bomba trema sempre di più: dipende dal tempo passato, non da quello che manca */
+function heat(){
+  const t = G && G.phase === "play" ? Date.now() - UI.roundAt : 0;
+  document.body.dataset.heat = t < 12000 ? 0 : t < 24000 ? 1 : t < 36000 ? 2 : 3;
+}
+setInterval(heat, 1000);
+/* recap a tendina: se la lista non sta nello schermo, scorre da sola dal primo all'ultimo */
+let scrollRaf = 0;
+function autoScroll(){
+  cancelAnimationFrame(scrollRaf);
+  const s = $("#scroller"); if(!s) return;
+  const go = () => {
+    const el = $("#scroller"); if(!el) return;
+    const max = el.scrollHeight - el.clientHeight;
+    if(max <= 4 || REDUCED){ el.classList.add("free"); return; }
+    const dur = Math.max(1800, max * 11), t0 = performance.now();
+    const step = now => {
+      const e = $("#scroller"); if(!e) return;
+      const k = Math.min(1, (now - t0) / dur), ease = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      e.scrollTop = max * ease;
+      if(k < 1) scrollRaf = requestAnimationFrame(step); else e.classList.add("free");
+    };
+    scrollRaf = requestAnimationFrame(step);
+  };
+  setTimeout(go, 500 + Math.min(G.players.length, 6) * 110);
+}
+
+/* ---------- effetti (niente audio né vibrazione: tutto a vista) ---------- */
+function fxEl(cls, html, style, life){
+  const d = document.createElement("div"); d.className = cls; d.innerHTML = html;
+  if(style) for(const k in style) d.style.setProperty(k, style[k]);
+  $("#fx").appendChild(d);
+  setTimeout(() => d.remove(), life || 1800); return d;
+}
+/* copia il link: prima gli appunti moderni, poi il metodo vecchio (funziona nei browser dentro WhatsApp, Instagram…) */
+function copyLink(u){
+  const old = () => new Promise((ok, ko) => { try{ const t = document.createElement("textarea"); t.value = u; t.setAttribute("readonly", ""); t.style.cssText = "position:fixed;top:0;left:0;opacity:0"; document.body.appendChild(t); t.select(); t.setSelectionRange(0, u.length); const r = document.execCommand("copy"); t.remove(); r ? ok() : ko(); }catch(e){ ko(e); } });
+  return navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(u).catch(old) : old();
+}
+function toast(html){ fxEl("toast", html, null, 2300); }
+function okFlash(){ fxEl("okflash", I.check, null, 800); }
+
+/* ---------- suoni: sintetizzati al volo, niente file. Il ticchettio è costante: non accelera mai e non dice quanto manca ---------- */
+const SND = (() => {
+  let ac = null, unlocked = false, tickT = null, tickN = 0, idleT = null, mus = null;
+  const on = () => ls.get("ad.bomba.sound", true) !== false;
+  const gst = () => { try{ return JSON.parse(localStorage.getItem("dopocena.v1"))?.settings || {}; }catch(e){ return {}; } };
+  const vol = () => { const v = gst().volume; return typeof v === "number" ? Math.max(0, Math.min(1, v / 100)) : .8; };
+  const ctx = () => { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if(ac.state !== "running") ac.resume().catch(() => {}); return ac; };
+  const session = () => { try{ if(navigator.audioSession) navigator.audioSession.type = gst().silentOk ? "playback" : "ambient"; }catch(e){} };
+  function unlock(){ if(unlocked || !on()) return; session(); try{ const a = ctx(), b = a.createBuffer(1, 1, 22050), src = a.createBufferSource(); src.buffer = b; src.connect(a.destination); src.start(0); unlocked = true; }catch(e){} }
+  ["pointerdown","touchend","keydown"].forEach(ev => document.addEventListener(ev, unlock, {passive:true, capture:true}));
+  function idle(ms){ clearTimeout(idleT); idleT = setTimeout(() => { if(!tickT && !mus && ac && ac.state === "running") ac.suspend().catch(() => {}); }, ms); }
+  function tone(f, at, dur, o = {}){
+    const a = ac, t = a.currentTime + at, osc = a.createOscillator(), g = a.createGain();
+    osc.type = o.type || "triangle"; osc.frequency.setValueAtTime(f, t); if(o.to) osc.frequency.exponentialRampToValueAtTime(o.to, t + dur);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime((o.gain || .15) * vol() + .0001, t + (o.attack || .006)); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    let node = osc; if(o.lp){ const fl = a.createBiquadFilter(); fl.type = "lowpass"; fl.frequency.value = o.lp; osc.connect(fl); node = fl; }
+    node.connect(g).connect(a.destination); osc.start(t); osc.stop(t + dur + .02);
+  }
+  function noise(at, dur, o = {}){
+    const a = ac, t = a.currentTime + at, n = Math.floor(a.sampleRate * dur), buf = a.createBuffer(1, n, a.sampleRate), d = buf.getChannelData(0);
+    for(let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+    const src = a.createBufferSource(), fl = a.createBiquadFilter(), g = a.createGain();
+    src.buffer = buf; fl.type = o.type || "bandpass"; fl.frequency.setValueAtTime(o.from || 800, t); if(o.to) fl.frequency.exponentialRampToValueAtTime(o.to, t + dur); fl.Q.value = o.q || 1;
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime((o.gain || .12) * vol() + .0001, t + (o.attack || .005)); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    src.connect(fl).connect(g).connect(a.destination); src.start(t); src.stop(t + dur);
+  }
+  const FX = {
+    tick(){ noise(0, .035, {type:"highpass", from:3200, gain:.22}); tone(2100, 0, .03, {type:"square", gain:.03, lp:4000}); },
+    tock(){ noise(0, .04, {type:"bandpass", from:1300, q:2, gain:.2}); tone(1100, 0, .04, {type:"square", gain:.025, lp:2500}); },
+    light(){ noise(0, .12, {type:"highpass", from:2500, gain:.25}); noise(.08, 1.3, {type:"bandpass", from:3500, to:5000, q:.7, gain:.1, attack:.1}); tone(160, 0, .2, {type:"sine", gain:.12, to:90}); },
+    pass(){ noise(0, .22, {type:"bandpass", from:600, to:2600, q:1.2, gain:.2, attack:.03}); },
+    get(){ tone(880, 0, .07, {type:"sine", gain:.14}); tone(1320, .06, .12, {type:"sine", gain:.12}); },
+    ok(){ tone(988, 0, .06, {type:"sine", gain:.1}); },
+    boom(){ noise(0, 1.8, {type:"lowpass", from:1800, to:90, q:.8, gain:.9, attack:.004}); noise(0, .25, {type:"highpass", from:1200, gain:.5}); tone(70, 0, 1.4, {type:"sine", gain:.6, to:32}); tone(45, .05, 1.8, {type:"triangle", gain:.4, to:25}); },
+    alarm(){ for(let i = 0; i < 3; i++){ tone(880, i * .26, .12, {type:"square", gain:.07, lp:2600}); tone(660, i * .26 + .13, .12, {type:"square", gain:.07, lp:2600}); } },
+    beep(){ tone(660, 0, .16, {type:"sine", gain:.2}); },
+    go(){ tone(990, 0, .35, {type:"sine", gain:.22}); tone(1485, 0, .35, {type:"sine", gain:.08}); },
+    ready(){ tone(784, 0, .08, {type:"sine", gain:.12}); tone(1175, .07, .18, {type:"sine", gain:.12}); },
+    attn(){ tone(784, 0, .22, {type:"sine", gain:.13}); tone(587, .2, .5, {type:"sine", gain:.12}); },
+    attn1(){ tone(523, 0, .12, {type:"sine", gain:.08}); }, attn2(){ tone(659, 0, .12, {type:"sine", gain:.08}); }, attn3(){ tone(784, 0, .12, {type:"sine", gain:.08}); },
+    end(){ [[392,0],[523,.13],[659,.26],[784,.39]].forEach(([f, t]) => tone(f, t, .16, {type:"square", gain:.05, lp:2200})); }
+  };
+  function play(name, ms){ if(!on() || document.hidden) return; try{ ctx(); FX[name](); idle(ms || 1500); }catch(e){} }
+  /* ticchettio: tic-tac a ritmo fisso (2 colpi al secondo) solo sul telefono di chi ha la bomba */
+  function tickSync(want){
+    if(want && on() && !document.hidden){ if(tickT) return; tickN = 0; try{ ctx(); }catch(e){} tickT = setInterval(() => { try{ ctx(); FX[tickN++ % 2 ? "tock" : "tick"](); }catch(e){} }, 500); }
+    else if(tickT){ clearInterval(tickT); tickT = null; idle(800); }
+  }
+  /* base musicale: tesa ma sempre uguale, a tempo fisso (120 bpm, come il tic-tac). Non sa nulla della miccia:
+     non accelera e non cambia mai, così non fa capire quando scoppia. Suoni bassi e morbidi, il tic-tac resta in primo piano. */
+  const MUS = { step:.125, roots:[45,45,41,41,38,38,40,40],      // 8 battute: La-, La-, Fa, Fa, Re-, Re-, Mi, Mi (note MIDI del basso)
+    chord:[[57,60,64],[57,60,64],[53,57,60],[53,57,60],[50,53,57],[50,53,57],[52,56,59],[52,56,59]],
+    bass:[0,null,0,null,12,null,0,null,0,null,0,7,12,null,7,null] };
+  const hz = m => 440 * Math.pow(2, (m - 69) / 12);
+  function mnote(f, t, dur, o){
+    const a = ac, osc = a.createOscillator(), g = a.createGain(), fl = a.createBiquadFilter();
+    osc.type = o.type; osc.frequency.setValueAtTime(f, t); if(o.to) osc.frequency.exponentialRampToValueAtTime(o.to, t + dur);
+    if(o.det) osc.detune.value = o.det;
+    fl.type = "lowpass"; fl.frequency.value = o.lp || 900;
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(o.gain + .0001, t + (o.attack || .01)); g.gain.setValueAtTime(o.gain + .0001, t + Math.max(o.attack || .01, dur * (o.hold || 0))); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    osc.connect(fl).connect(g).connect(mus.g); osc.start(t); osc.stop(t + dur + .05);
+  }
+  function mstep(k, t){
+    const bar = Math.floor(k / 16) % 8, s = k % 16, root = MUS.roots[bar];
+    const b = MUS.bass[s]; if(b != null) mnote(hz(root + b), t, .2, {type:"sawtooth", gain:.075, lp:420, attack:.008});
+    if(s === 0 || s === 3 || s === 8 || s === 11) mnote(s % 8 ? 52 : 64, t, .22, {type:"sine", gain:s % 8 ? .16 : .24, to:34, attack:.004});   // battito: tum-tum
+    if(s === 0) MUS.chord[bar].forEach((m, i) => { mnote(hz(m), t, 2.05, {type:"triangle", gain:.022, lp:800, attack:.5, hold:.6, det:i % 2 ? 7 : -7}); });
+    if(s === 14 && bar % 2) mnote(hz(MUS.chord[bar][2] + 12), t, .5, {type:"sine", gain:.018, lp:1400, attack:.05});
+  }
+  function musicSync(want){
+    if(want && on() && !document.hidden){
+      if(mus) return;
+      try{ const a = ctx(); const g = a.createGain(); g.gain.setValueAtTime(.0001, a.currentTime); g.gain.exponentialRampToValueAtTime(.55 * vol() + .0001, a.currentTime + 1.5); g.connect(a.destination);
+        mus = {g, k:0, t:a.currentTime + .1};
+        mus.timer = setInterval(() => { if(!mus) return; try{ while(mus.t < ac.currentTime + .3){ mstep(mus.k++, mus.t); mus.t += MUS.step; } }catch(e){} }, 80);
+      }catch(e){ mus = null; }
+    } else if(mus){
+      const m = mus; mus = null; clearInterval(m.timer);
+      try{ const n = ac.currentTime; m.g.gain.cancelScheduledValues(n); m.g.gain.setValueAtTime(Math.max(m.g.gain.value, .0001), n); m.g.gain.exponentialRampToValueAtTime(.0001, n + .35); setTimeout(() => { try{ m.g.disconnect(); }catch(e){} }, 800); }catch(e){}
+      idle(1200);
+    }
+  }
+  document.addEventListener("visibilitychange", () => { if(document.hidden){ tickSync(false); musicSync(false); try{ ac && ac.suspend(); }catch(e){} } });
+  return { play, tickSync, musicSync, on, set(v){ ls.set("ad.bomba.sound", !!v); if(v){ unlocked = false; unlock(); play("ok"); } else { tickSync(false); musicSync(false); } } };
+})();
+/* suoni legati ai cambi di fase */
+let sndPhase = null;
+function soundSync(){
+  if(!G) return;
+  const ph = G.phase;
+  SND.tickSync(ph === "play" && G.holder === NET.me && UI.passed !== G.turn);
+  SND.musicSync(ph === "play");                 // la base gira finché la bomba è accesa, uguale per tutti
+  if(ph === sndPhase) return;
+  const prev = sndPhase; sndPhase = ph;
+  if(prev == null) return;
+  if(ph === "pause") SND.play("alarm", 1200);
+  else if(ph === "count"){ SND.play("beep"); setTimeout(() => G && G.phase === "count" && SND.play("beep"), 1000); setTimeout(() => G && G.phase === "count" && SND.play("go"), 2000); }
+  else if(ph === "end") SND.play("end", 1800);
+}
+const soundBtn = () => `<button class="ib snd" data-a="sound" aria-label="${SND.on() ? "Spegni l'audio" : "Accendi l'audio"}">${SND.on() ? I.snd : I.mute}</button>`;
+function playFx(list){
+  (list || []).forEach(f => {
+    if(f.k === "toast") toast(esc(f.txt));
+    else if(f.k === "light") SND.play("light", 1800), fxEl("lightup", `${bombSVG()}<b>Miccia accesa!</b><span class="hint">${G.holder === NET.me ? "Parti tu" : `Parte ${nm(G.holder)}`}</span>`, null, 1650);
+    else if(f.k === "pass"){
+      if(f.from === NET.me && UI.passed !== G.turn - 1) okFlash();   // l'host vede il suo lampo anche se è passato da qui
+      if(f.to === NET.me){ fxEl("passfly", bombSVG(), {"--tx":"0px", "--ty":"0px"}, 700); SND.play("get"); }
+    }
+    else if(f.k === "boom"){ SND.tickSync(false); setTimeout(() => SND.play("boom", 2600), 650); explosion(f.id === NET.me, nm(f.id)); }
+  });
+}
+function explosion(mine, name){
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  let h = `<div class="core"><div class="bm">${bombSVG()}</div><div class="flash"></div>`;
+  for(let i = 0; i < 3; i++) h += `<div class="ring" style="--t:${.72 + i * .14}s"></div>`;
+  h += `<div class="ball"></div>`;
+  for(let i = 0; i < 26; i++){ const a = rnd(0, Math.PI * 2), d = rnd(40, 200); h += `<div class="fire" style="--s:${rnd(50, 120).toFixed(0)}px;--x:${(Math.cos(a) * d).toFixed(0)}px;--y:${(Math.sin(a) * d).toFixed(0)}px;--dur:${rnd(.7, 1.3).toFixed(2)}s"></div>`; }
+  for(let i = 0; i < 28; i++){ const a = rnd(0, Math.PI * 2), d = rnd(160, 420); h += `<div class="ember" style="--x:${(Math.cos(a) * d).toFixed(0)}px;--y:${(Math.sin(a) * d).toFixed(0)}px"></div>`; }
+  for(let i = 0; i < 14; i++){ const a = rnd(0, Math.PI * 2), d = rnd(140, 340); h += `<div class="deb" style="--s:${rnd(8, 18).toFixed(0)}px;--x:${(Math.cos(a) * d).toFixed(0)}px;--y:${(Math.sin(a) * d - 120).toFixed(0)}px;--r:${rnd(-720, 720).toFixed(0)}deg"></div>`; }
+  for(let i = 0; i < 10; i++) h += `<div class="smoke" style="--s:${rnd(90, 170).toFixed(0)}px;--x:${rnd(-140, 140).toFixed(0)}px;--y:${rnd(-260, -80).toFixed(0)}px;--t:${rnd(.9, 1.4).toFixed(2)}s"></div>`;
+  h += `</div><div class="word">BOOM</div><div class="who">${mine ? "Ti è esplosa in mano!" : `Esplosa in mano a ${name}`}</div>`;
+  fxEl("boom", h, null, 3700);
+  app.classList.remove("shake"); void app.offsetWidth; app.classList.add("shake");
+  setTimeout(() => app.classList.remove("shake"), 1500);
+}
+function showSheet(kind){
+  document.querySelector(".sheetbg")?.remove();
+  const bg = document.createElement("div"); bg.className = "sheetbg";
+  let h = "";
+  if(kind === "rules") h = `<h2>Miccia: le regole</h2>
+    <ul>
+      <li>Ognuno gioca col suo telefono: il telefono non passa mai di mano, passa solo la bomba.</li>
+      <li>Tutti vedono la stessa <b>sillaba</b> e dove va messa nella parola . Sillaba e regola restano le stesse finché la bomba scoppia. Chi ha la bomba dice ad alta voce una parola che la contiene e <b>tocca il riquadro della sillaba</b>: la bomba passa al prossimo.</li>
+      <li>Vietato ripetere una parola già detta durante la stessa bomba.</li>
+      <li>Decide il tavolo: se qualcuno grida <b>«non vale!»</b>, bisogna trovare un'altra parola prima di passare.</li>
+      <li>Il timer è <b>nascosto</b>: ogni bomba esplode quando vuole: di solito tra 15 e 60 secondi, ogni tanto dopo appena 5. La bomba trema sempre di più, ma non dice quanto manca.</li>
+      <li>A chi esplode in mano prende <b>una bomba</b> in classifica e riaccende la prossima.</li>
+      <li>Nessuno viene eliminato. Dopo l'ultima bomba <b>chi ha più bombe perde</b>, chi ne ha meno vince.</li>
+      <li>${G && G.order === "rand" ? "Questa partita: la bomba passa a qualcuno a caso." : "Questa partita: la bomba passa al vicino, girando a sinistra intorno al tavolo."}</li>
+    </ul><button class="btn" data-close>Ho capito</button>`;
+  else if(kind === "menu") h = `<h2>Comandi dell'host</h2><p class="hint" style="margin:0 0 6px;text-align:left">Tocca una voce, poi tocca di nuovo per confermare.</p>
+    <div class="hlist">${hostItems().map(([a, t, sub, cls]) => `<button class="hitem ${cls || ""}" data-ha="${a}"><b>${esc(t)}</b>${sub ? `<span>${esc(sub)}</span>` : ""}</button>`).join("")}</div>
+    <button class="btn ghost" data-close>Chiudi</button>`;
+  else if(kind === "kick") h = `<h2>Chi togliamo?</h2><p class="hint" style="margin:0 0 6px;text-align:left">Tocca un nome, poi tocca di nuovo per confermare.</p>
+    <div class="hlist">${G.players.filter(p => p.id !== NET.me).map(p => `<button class="hitem" data-ha="kick" data-kid="${p.id}"><b>${av(p)} ${esc(p.name)}</b><span>${online(p) ? "online" : "offline"} · ${p.bombs || 0} ${p.bombs === 1 ? "bomba" : "bombe"}</span></button>`).join("")}</div>
+    <button class="btn ghost" data-close>Chiudi</button>`;
+  else if(kind === "exit") h = `<h2>Uscire dalla partita?</h2><p>La stanza si chiude per tutti.</p>
+    <div class="row"><button class="btn ghost" data-close>Resto</button><button class="btn" data-a="exit" data-close>Esci</button></div>`;
+  bg.innerHTML = `<div class="sheet">${h}</div>`;
+  bg.addEventListener("click", e => {
+    const hi = e.target.closest(".hitem");
+    if(hi){
+      if(hi.dataset.ha === "kick-list"){ bg.remove(); showSheet("kick"); return; }
+      if(!hi.classList.contains("armed")){ bg.querySelectorAll(".hitem.armed").forEach(x => { x.classList.remove("armed"); x.querySelector("em")?.remove(); });
+        hi.classList.add("armed"); hi.insertAdjacentHTML("beforeend", "<em>Tocca di nuovo per confermare</em>"); return; }
+      bg.remove(); hostDo(hi.dataset.ha, hi.dataset.kid); return;
+    }
+    if(e.target === bg || e.target.closest("[data-close]")){ UI.sheet = null; bg.remove(); } });
+  document.body.appendChild(bg);
+  UI.sheet = null;
+}
+
+
+/* ---------- tavolo: tieni premuto un nome e trascinalo dove vuoi ---------- */
+let DRAG = null;
+function visualOrder(){ const ps = G.players, n = ps.length, me = Math.max(0, ps.findIndex(p => p.id === NET.me)); return Array.from({length:n}, (_, k) => ps[(me + k) % n]); }
+function layoutSeats(order, skipId){
+  const n = order.length;
+  order.forEach((p, k) => { if(p.id === skipId) return; const el = app.querySelector(`[data-seat="${p.id}"]`); if(!el) return;
+    const [x, y] = seatXY(k, n); el.style.setProperty("--x", x.toFixed(3)); el.style.setProperty("--y", y.toFixed(3)); });
+}
+app.addEventListener("pointerdown", e => {
+  const el = e.target.closest("[data-seat]");
+  if(!el || !amHost() || !G || G.phase !== "lobby" || G.players.length < 3) return;
+  const tb = el.closest(".table"); const r = tb.getBoundingClientRect();
+  DRAG = {id:el.dataset.seat, el, tb, r, x0:e.clientX, y0:e.clientY, on:false, pid:e.pointerId, order:visualOrder(), k:-1, dirty:false};
+  DRAG.k = DRAG.order.findIndex(p => p.id === DRAG.id);
+  DRAG.t = setTimeout(() => startDrag(e.clientX, e.clientY), 220);   // tenendo premuto si "solleva"
+  try{ el.setPointerCapture(e.pointerId); }catch(_){}
+});
+function startDrag(x, y){
+  if(!DRAG || DRAG.on) return;
+  DRAG.on = true; DRAG.el.classList.add("lift"); DRAG.tb.classList.add("dragging");
+  moveDrag(x, y);
+}
+function moveDrag(x, y){
+  const d = DRAG, r = d.r, cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  d.el.style.left = (x - r.left) + "px"; d.el.style.top = (y - r.top) + "px";
+  const n = d.order.length;
+  let a = Math.atan2(y - cy, x - cx) - Math.PI / 2; a = ((a % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+  const k = Math.round(a / (2 * Math.PI / n)) % n;
+  if(k !== d.k){
+    const rest = d.order.filter(p => p.id !== d.id); rest.splice(k, 0, d.order.find(p => p.id === d.id));
+    d.order = rest; d.k = k; layoutSeats(d.order, d.id);
+  }
+}
+app.addEventListener("pointermove", e => {
+  const d = DRAG; if(!d || e.pointerId !== d.pid) return;
+  if(!d.on){ if(Math.hypot(e.clientX - d.x0, e.clientY - d.y0) > 8) startDrag(e.clientX, e.clientY); return; }
+  e.preventDefault(); moveDrag(e.clientX, e.clientY);
+});
+function endDrag(e){
+  const d = DRAG; if(!d || (e && e.pointerId !== d.pid)) return;
+  clearTimeout(d.t); DRAG = null;
+  if(d.on){
+    const me = d.order.findIndex(p => p.id === NET.me);
+    G.players = d.order.slice(me).concat(d.order.slice(0, me)); // l'host resta il primo, l'ordine intorno al tavolo è quello scelto
+    UI.swapped = [d.id]; setTimeout(() => { UI.swapped = null; }, 900);
+    commit();
+  } else if(d.dirty) render();
+}
+app.addEventListener("pointerup", endDrag);
+app.addEventListener("pointercancel", endDrag);
+
+/* ---------- tocchi ---------- */
+function doPass(){
+  if(!G || G.phase !== "play" || G.holder !== NET.me || UI.passed === G.turn) return;
+  if(Date.now() - UI.holdAt < 500) return;                 // niente passaggi per sbaglio
+  UI.passed = G.turn; ls.set(TAP_HINT, true); okFlash(); SND.tickSync(false); SND.play("pass");
+  if(amHost()) send("pass", G.turn); else { send("pass", G.turn); render(); }
+}
+document.addEventListener("pointerdown", e => { if(e.target.closest('[data-a="pass"]')){ e.preventDefault(); doPass(); } }, {passive:false});
+document.addEventListener("click", async e => {
+  const dt = e.target.closest("[data-scene]"); if(dt && UI.introDone){ goScene(+dt.dataset.scene); return; }
+  const wi = e.target.closest("[data-w]");
+  if(wi){ const w = $("#wheel"), i = G.players.findIndex(p => p.id === wi.dataset.w); if(w && i >= 0) w.scrollTo({left:i * WH, behavior:REDUCED ? "auto" : "smooth"}); return; }
+  if(e.target.closest("[data-seat]")) return; // i posti si spostano trascinando
+  const st = e.target.closest("[data-set]");
+  if(st && amHost() && G && G.phase === "lobby"){ const k = st.dataset.set; G[k] = k === "total" || k === "diff" ? +st.dataset.v : st.dataset.v; commit(); return; }
+  const b = e.target.closest("[data-a]"); if(!b) return;
+  const a = b.dataset.a;
+  switch(a){
+    case "pass": break; // gestito al tocco
+    case "go-on": send("resume", UI.wheel); break;
+    case "sound": SND.set(!SND.on()); render(); toast(SND.on() ? "Audio acceso" : "Audio spento"); break;
+    case "scene-next": goScene((UI.scene || 0) + 1); break;
+    case "scene-prev": goScene((UI.scene || 0) - 1); break;
+    case "scene-tap": if(Date.now() - (UI.swiped || 0) > 300) goScene((UI.scene || 0) + 1); break;
+    case "ready": SND.play("ready"); send("ready"); break;
+    case "rready": SND.play("ready"); send("rready"); break;
+    case "exit": closeRoom(); ls.del(SAVE_KEY); location.href = "./"; break;
+    case "exit-ask": UI.sheet = "exit"; render(); break;
+    case "rules": UI.sheet = "rules"; render(); break;
+    case "menu": UI.sheet = "menu"; render(); break;
+    case "newgame": ls.del(SAVE_KEY); newRoom(); break;
+    case "bot-add": botAdd(); break;
+    case "bot-del": botRemoveAll(); break;
+    case "lobby-go": if(G.players.filter(online).length >= MIN_P){ UI.sel = null; startIntro(); } break;
+    case "copy": try{ await copyLink(joinUrl()); toast("Link copiato"); }catch(_){ toast("Copia non riuscita: fate inquadrare il QR"); } break;
+    case "share": if(navigator.share) navigator.share({title:"Miccia", text:"Vieni a giocare a Miccia", url:joinUrl()}).catch(() => {}); else { try{ await navigator.clipboard.writeText(joinUrl()); toast("Link copiato"); }catch(_){} } break;
+    case "reload": {
+      const s = ls.get(SAVE_KEY, null); if(!s){ newRoom(); break; }
+      G = s.G; G.fxq = []; lastFx = G.fx ? G.fx.n : -1; NET.code = s.code;
+      G.players.forEach(p => { if(p.id !== NET.me) p.on = false; });
+      if(G.phase === "play" || G.phase === "boom" || G.phase === "pause" || G.phase === "count"){ G.phase = "recap"; G.resumed = true; initRdy(); } // il timer non si salva: si riaccende la bomba in corso
+      if(!(await openRoom(true))){ G = null; break; }
+      UI.scr = null; commit(); break;
+    }
+    case "join": {
+      const n = cleanName($("#jname")?.value);
+      if(!n){ $("#jname")?.focus(); toast("Scrivi il tuo nome"); break; }
+      storeName(n); NET.name = n; UI.joined = true; guestOpen(); break;
+    }
+    case "retry": NET.status = "connecting"; NET.lostAt = 0; render(); if(USE_LOCAL) guestOpen(); else guestConnect(); break;
+    case "again": {
+      G.players = G.players.filter(p => p.on !== false || p.id === NET.me); recolor();
+      if(G.players.length < MIN_P){ toast(`Servono almeno ${MIN_P} giocatori`); break; }
+      startGame(); break;
+    }
+    default: send(a, b.dataset.v); // next, end
+  }
+});
+document.addEventListener("input", e => {
+  if(e.target.id === "hname" && G && amHost()){ const p = P(NET.me); const v = cleanName(e.target.value); if(v){ p.name = uniqueName(v, NET.me); storeName(v); save(); publish(); } }
+});
+document.addEventListener("keydown", e => { if(e.key === "Enter" && e.target.id === "jname") $('[data-a="join"]')?.click(); });
+/* l'host che torna sull'app: se il timer è scaduto mentre era in background, esplode subito */
+document.addEventListener("visibilitychange", () => { if(!document.hidden && amHost() && G && G.phase === "play" && G.fuse && Date.now() >= G.fuse) explode(); });
+
+/* ---------- scintille ---------- */
+(function(){ const bg = $("#bg"); if(REDUCED) return; for(let i = 0; i < 12; i++){ const e = document.createElement("span"); e.className = "spark";
+  Object.assign(e.style, {left:Math.random() * 100 + "%", animationDelay:(-Math.random() * 9) + "s", animationDuration:(7 + Math.random() * 6) + "s"}); e.style.setProperty("--dx", (Math.random() * 80 - 40) + "px"); bg.appendChild(e); } })();
+
+
+/* ---------- animazione di AfterDinner per chi entra dal QR (uguale a quella della home) ---------- */
+function adSplash(){
+  try{ if(sessionStorage.getItem("ad.splash." + location.pathname)) return; sessionStorage.setItem("ad.splash." + location.pathname, "1"); }catch(_){}
+  const st = document.createElement("style");
+  st.textContent = `#adsplash{--night:#14173f;--paper:#fff6e6;--mango:#ffa41b;--pink:#ff3d72;--mint:#14d494;--display:"Fredoka",system-ui,sans-serif;position:fixed;inset:0;z-index:200;background:var(--night);display:grid;place-items:center;cursor:pointer;animation:adOut .45s ease-in 2.5s forwards}
+#adsplash .wrap{display:flex;flex-direction:column;align-items:center;gap:22px}
+#adsplash .addots{display:flex;gap:14px}
+#adsplash .addots i{width:26px;height:26px;border-radius:50%;display:block;transform:translateY(-60px) scale(0);animation:adDrop .6s cubic-bezier(.3,1.6,.5,1) forwards,adHop .5s ease-in-out 1.55s 2}
+#adsplash .addots i:nth-child(1){background:var(--mango);animation-delay:.1s,1.55s}
+#adsplash .addots i:nth-child(2){background:var(--pink);animation-delay:.25s,1.65s}
+#adsplash .addots i:nth-child(3){background:var(--mint);animation-delay:.4s,1.75s}
+#adsplash .name{font:700 clamp(2.4rem,12vw,3.4rem) var(--display);color:var(--paper);display:flex;letter-spacing:.01em}
+#adsplash .name span{display:inline-block;opacity:0;transform:translateY(14px);animation:adLetter .35s ease-out forwards}
+#adsplash .name span.d{color:var(--mango)}
+#adsplash .sign{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 34px);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;opacity:0;animation:adSignIn .6s ease-out 1.2s forwards}
+#adsplash .sign small{font:500 .6rem var(--display);letter-spacing:.22em;text-transform:uppercase;color:rgba(255,246,230,.5);padding-left:.22em}
+#adsplash .sign b{font:600 .95rem var(--display);letter-spacing:.08em;color:var(--paper);position:relative;padding-bottom:6px}
+#adsplash .sign b::after{content:"";position:absolute;left:50%;bottom:0;height:2px;width:0;transform:translateX(-50%);border-radius:2px;background:linear-gradient(90deg,var(--mango),var(--pink),var(--mint));animation:adSignLine .7s ease-out 1.55s forwards}
+@keyframes adSignIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes adSignLine{to{width:100%}}
+
+@keyframes adDrop{to{transform:none}}@keyframes adHop{50%{transform:translateY(-14px)}}@keyframes adLetter{to{opacity:1;transform:none}}@keyframes adOut{to{opacity:0;visibility:hidden}}
+@media (prefers-reduced-motion:reduce){#adsplash{animation:adOut .3s ease-in 1s forwards!important}#adsplash *{opacity:1!important;transform:none!important}}`;
+  document.head.appendChild(st);
+  const sp = document.createElement("div"); sp.id = "adsplash"; sp.setAttribute("role", "img"); sp.setAttribute("aria-label", "AfterDinner");
+  sp.innerHTML = `<div class="wrap"><div class="addots"><i></i><i></i><i></i></div><div class="name">${[..."AfterDinner"].map((ch, i) => `<span class="${i === 5 ? "d" : ""}" style="animation-delay:${.7 + i * .06}s">${ch}</span>`).join("")}</div></div><div class="sign"><b>Farenga Games</b><small>production</small></div>`;
+  const kill = () => sp.remove();
+  sp.addEventListener("animationend", e => { if(e.target === sp) kill(); });
+  sp.addEventListener("click", kill); setTimeout(kill, 3200);
+  document.body.appendChild(sp);
+}
+
+/* ---------- avvio ---------- */
+async function newRoom(){
+  G = {phase:"lobby", host:NET.me, order:"seat", total:8, diff:1, players:[newPlayer(NET.me, cleanName(rawName()) || "Host", 0)], fxq:[], i:0, turn:0};
+  if(await openRoom(false)) commit(); else G = null;
+}
+(function boot(){
+  if(ROOM){ NET.role = "guest"; NET.code = ROOM; UI.scr = null; render(); adSplash(); return; }
+  if(LOCK_ON){ let ok = false; try{ ok = localStorage.getItem("ad.host") === PIN_HASH; }catch(e){} if(!ok){ location.replace("./"); return; } }
+  NET.role = "host";
+  const s = ls.get(SAVE_KEY, null);
+  if(s && s.G && Date.now() - s.at < SAVE_TTL){ UI.scr = "resume"; render(); }
+  else newRoom();
+})();
+window.addEventListener("pagehide", () => { if(NET.role === "guest" && NET.toHost) NET.toHost({t:"bye"}); });
+</script>
+</body>
+</html>
