@@ -2167,7 +2167,7 @@ async function guestOpen(){
   if(USE_LOCAL){
     NET.bc = new BroadcastChannel("ad-" + NET.code);
     NET.bc.onmessage = e => { const d = e.data; if(d.to === NET.myId || d.to === "*") guestReceive(d.msg); };
-    NET.status = "open"; NET.toHost({t:"peek"}); if(NET.name) NET.toHost({t:"hello", name:NET.name}); return;
+    NET.status = "open"; NET.toHost({t:"peek"}); if(NET.name){ NET.toHost({t:"hello", name:NET.name}); sendMyFoto(); } return;
   }
   await loadScript("lib/peerjs.min.js", "Peer");
   guestConnect();
@@ -2196,7 +2196,7 @@ function guestConnect(){
     conn.on("open", () => {
       if(NET.conn !== conn) return;
       clearTimeout(NET.dialT); NET.slow = 0; NET.status = "open"; NET.lostAt = 0; NET.lastHost = Date.now(); NET.wasIn = NET.wasIn || !!NET.name;
-      NET.toHost({t:"peek"}); if(NET.name) NET.toHost({t:"hello", name:NET.name});
+      NET.toHost({t:"peek"}); if(NET.name){ NET.toHost({t:"hello", name:NET.name}); sendMyFoto(); }
       NET.outbox.splice(0).forEach(m => { if(m.t !== "send") try{ conn.send(m); }catch(e){} }); if(NET.pend) sendRetry(); // il disegno lo rimanda sendRetry
       M ? (mpNotes(), mpRender()) : mpRender(true);
     });
@@ -2760,7 +2760,7 @@ function guestReceive(msg){
   else if(msg.t === "drawings"){ MD = msg.imgs || {}; onDrawings(); }
   else if(msg.t === "draw1"){ MD[msg.id] = msg.img; onDrawings(); }
   else if(msg.t === "photo"){ if(msg.img) PH[msg.id] = msg.img; else delete PH[msg.id]; mpRender(); }
-  else if(msg.t === "rehello"){ if(NET.name) NET.toHost({t:"hello", name:NET.name}); }
+  else if(msg.t === "rehello"){ if(NET.name){ NET.toHost({t:"hello", name:NET.name}); sendMyFoto(); } }
   else if(msg.t === "closed"){ NET.status = "closed"; clearTimeout(NET.retryT); try{ sessionStorage.removeItem("ad.joined"); }catch(_){} M = null; mpNotes(); mpRender(true); }
 }
 let prevPhase = null;
@@ -3305,6 +3305,7 @@ async function mpHostStart(game){
   NET.role = "host"; NET.myId = myPid(); NET.code = newCode(); NET.status = "connecting"; NET.lobbyStep = 1; NET.inviteN = Math.floor(Math.random()*100);
   M = {game, phase:"lobby", host:NET.myId, players:[{id:NET.myId, name:cleanName(savedName() || "Host"), color:COLORS[0], on:true}],
        scores:{[NET.myId]:0}, order:[], turn:0, round:1, rounds:game === "coppia" ? 5 : 1, seconds:game === "coppia" ? 60 : 120, sprint:false, level:"medium", word:null, cat:null, last:null, queue:[], tries:[], view:0};
+  { const mf = myFoto(); if(mf) PH[NET.myId] = mf; }
   prevPhase = "lobby";
   go("mp");
   for(let i = 0; i < 3; i++){
@@ -3318,6 +3319,7 @@ async function mpHostResume(sv){
   mpClose();
   NET.role = "host"; NET.myId = myPid(); NET.code = sv.code; NET.status = "connecting"; NET.lobbyStep = 2; NET.inviteN = 0;
   M = sv.M; MD = sv.MD || {}; NET.deck = sv.deck; NET.deckLevel = sv.deckLevel;
+  { const mf = myFoto(); if(mf) PH[NET.myId] = mf; }
   if(M.host !== NET.myId){ const h = mpPlayer(M.host); if(h) h.id = NET.myId; M.scores[NET.myId] = M.scores[M.host]; M.order = M.order.map(x => x === M.host ? NET.myId : x); M.host = NET.myId; }
   M.players.forEach(p => { if(p.id !== NET.myId && p.on){ p.on = false; p.offAt = Date.now(); } });
   if(M.phase === "turn" && M.paused == null) M.endsAt = Date.now() + Math.max(15000, sv.M.endsAt - sv.at); // il tempo era fermo mentre l'app era chiusa
@@ -3441,7 +3443,11 @@ function takeSelfie(){
     img.onerror = () => URL.revokeObjectURL(url); img.src = url; };
   inp.click();
 }
-function setPhoto(img){ if(NET.role === "host") hostReceive(NET.myId, {t:"photo", img}); else if(NET.toHost){ PH[NET.myId] = img; NET.toHost({t:"photo", img}); mpRender(true); } }
+/* la propria foto resta nella sessione del telefono (come negli altri giochi, lib/foto.js): passa da un gioco all'altro */
+function myFoto(){ try{ return sessionStorage.getItem("ad.foto") || null; }catch(e){ return null; } }
+function keepFoto(img){ try{ img ? sessionStorage.setItem("ad.foto", img) : sessionStorage.removeItem("ad.foto"); }catch(e){} }
+function sendMyFoto(){ const f = myFoto(); if(f && NET.toHost){ PH[NET.myId] = f; NET.toHost({t:"photo", img:f}); } }
+function setPhoto(img){ keepFoto(img); if(NET.role === "host") hostReceive(NET.myId, {t:"photo", img}); else if(NET.toHost){ PH[NET.myId] = img; NET.toHost({t:"photo", img}); mpRender(true); } }
 function meBar(){
   const me = mpPlayer(NET.myId); if(!me || !M || M.phase === "lobby") return "";
   const pos = 1 + M.players.filter(p => (M.scores[p.id]||0) > (M.scores[me.id]||0)).length;
@@ -3842,7 +3848,7 @@ view.addEventListener("click", e => {
   else if(d.zoom){ zoomDrawing(d.zoom); }
   else if(d.hostmenu){ openHostMenu(); }
   else if(d.selfie){ takeSelfie(); }
-  else if(d.selfieDel){ if(NET.role === "host") hostReceive(NET.myId, {t:"photo", img:null}); else { delete PH[NET.myId]; NET.toHost({t:"photo", img:null}); mpRender(true); } }
+  else if(d.selfieDel){ keepFoto(null); if(NET.role === "host") hostReceive(NET.myId, {t:"photo", img:null}); else { delete PH[NET.myId]; NET.toHost({t:"photo", img:null}); mpRender(true); } }
   else if(id === "mp-again"){ NET.lobbyStep = 2; M.phase = "lobby"; M.last = null; MD = {}; M.queue = []; M.tries = []; publish(); }
   else if(id === "mp-exit"){ mpEndRoom(); go("home"); }
   else if(id === "mp-retry"){ mpHostStart(M && M.game); }
@@ -3864,7 +3870,7 @@ view.addEventListener("submit", e => {
   if(e.target.id !== "g-form") return;
   e.preventDefault();
   const n = cleanName($("#g-name").value); if(!$("#g-name").value.trim()) return;
-  NET.name = n; storeName(n); try{ sessionStorage.setItem("ad.joined", NET.code); }catch(_){} NET.toHost({t:"hello", name:n}); mpRender(true);
+  NET.name = n; storeName(n); try{ sessionStorage.setItem("ad.joined", NET.code); }catch(_){} NET.toHost({t:"hello", name:n}); sendMyFoto(); mpRender(true);
 });
 view.addEventListener("submit", e => {
   if(e.target.id !== "g-guess") return;
