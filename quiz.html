@@ -344,14 +344,11 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:50;width:100%
 @media (max-height:700px){.sblock .seg .opt{min-height:42px}.setbox .argb .chip{min-height:40px}.setbox.tight .setrow.hv .seg{padding:3px}.setbox.tight .setrow.hv .seg .opt{min-height:30px}.setbox.tight .setrow.hv .lbl{font-size:.74rem;line-height:1.15}.setbox.tight .sblock .lbl{font-size:.66rem}.setbox.tight .hint{margin:0;font-size:.8rem}}
 .sblock.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}.sblock.duo>div{display:grid;gap:inherit;align-content:start;min-width:0}
 /* tempo dimezzato: avviso grande su chi deve ancora rispondere */
-.halfbg{position:fixed;inset:0;z-index:55;display:grid;place-items:center;background:rgba(8,10,30,.55);animation:halfbg 2.6s ease forwards;pointer-events:none}
-.halfbx{width:min(86vw,360px);border-radius:26px;background:var(--bad);color:#fff;text-align:center;padding:22px 18px;box-shadow:0 10px 0 -2px #a52a2a,0 30px 60px rgba(0,0,0,.45);animation:halfbx 2.6s ease-out forwards}
-.halfbx small{display:block;font:700 .78rem var(--body);letter-spacing:.14em;text-transform:uppercase;opacity:.9}
-.halfbx h2{font-size:1.7rem;margin:6px 0 10px;overflow-wrap:anywhere}
-.halfbx .hs{display:flex;align-items:center;justify-content:center;gap:12px;font:700 1.1rem var(--display)}
-.halfbx .hs s{opacity:.7;font-size:1.4rem}.halfbx .hs b{font-size:2.6rem;line-height:1}
-@keyframes halfbg{0%{opacity:0}8%,85%{opacity:1}100%{opacity:0}}
-@keyframes halfbx{0%{transform:scale(.6) rotate(-4deg);opacity:0}12%{transform:scale(1.06) rotate(1deg);opacity:1}20%,88%{transform:none;opacity:1}100%{transform:scale(.9);opacity:0}}
+.halfbg{position:fixed;left:50%;top:max(6px,env(safe-area-inset-top,0px));z-index:55;width:min(calc(100vw - 16px),500px);transform:translateX(-50%);border-radius:18px;background:var(--bad);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 14px;box-sizing:border-box;box-shadow:0 6px 0 -1px #a52a2a,0 14px 30px rgba(0,0,0,.4);pointer-events:none;animation:halfbn 1.9s cubic-bezier(.3,1.3,.5,1) forwards;text-align:center}
+.halfbg b{font:700 1.15rem/1.15 var(--display);overflow-wrap:anywhere}
+.halfbg span{font:700 .9rem var(--body)}
+.halfbg span em{font:700 1.25rem var(--display);font-style:normal}
+@keyframes halfbn{0%{transform:translate(-50%,-120%)}14%,82%{transform:translate(-50%,0)}100%{transform:translate(-50%,-130%)}}
 .timer.cut .tb i{animation:cut .5s ease-in-out 4}
 @keyframes cut{50%{filter:brightness(1.8);transform:scaleY(1.6)}}
 /* avvisi piccoli, mai sopra i tasti */
@@ -1396,7 +1393,8 @@ function halfNotice(h){
   const who = G.mode === "split" ? `La squadra ${esc(tName(h.ti))}` : G.mode === "team" ? `La squadra «${esc(tName(h.ti))}»` : esc(tName(h.ti));
   const tot = askS(), voi = G.mode !== "solo";
   sfx("bad");
-  const d = fxEl("halfbg", `<div class="halfbx"><small>Tempo dimezzato</small><h2>${who} ha risposto!</h2><div class="hs"><span>${voi ? "Avete" : "Hai"} ancora</span><b>${h.s}</b><span>secondi</span></div></div>`, null, 2700);
+  const sc = $(".score"), bh = sc ? Math.max(64, sc.getBoundingClientRect().bottom - 6) : 72; // copre solo logo e punteggi, mai la domanda né le risposte
+  const d = fxEl("halfbg", `<b>${who} ha consegnato!</b><span>Tempo dimezzato · ${voi ? "avete" : "hai"} ancora <em>${h.s}</em> secondi</span>`, {height:bh + "px"}, 2000);
   const t = $(".timer"); if(t){ t.classList.add("cut"); setTimeout(() => t.classList.remove("cut"), 2200); }
   return d;
 }
