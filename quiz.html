@@ -72,6 +72,7 @@ h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;line-height:1.05;te
 .big{font-size:clamp(2rem,10vw,2.6rem)}
 .lead{color:var(--muted);margin:0}
 .hint{color:var(--muted);font-size:.86rem;margin:0;text-align:center}
+.hostset{align-self:center;display:inline-flex;align-items:center;gap:8px;max-width:100%;margin:-6px auto -2px;padding:5px 12px;border-radius:999px;background:var(--night-2);border:1.5px solid var(--line);color:var(--paper);font:700 .8rem var(--body);line-height:1.2;text-align:center}.hostset .hsd{flex:none;width:8px;height:8px;border-radius:50%;background:var(--mango);animation:hsd 1.4s ease-in-out infinite}@keyframes hsd{50%{opacity:.25;transform:scale(.7)}}@media (max-width:370px){.hostset .hsx{display:none}}
 .lbl{font-weight:700;font-size:.82rem;color:var(--muted);margin:0}
 
 /* pulsanti */
@@ -344,14 +345,11 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:50;width:100%
 @media (max-height:700px){.sblock .seg .opt{min-height:42px}.setbox .argb .chip{min-height:40px}.setbox.tight .setrow.hv .seg{padding:3px}.setbox.tight .setrow.hv .seg .opt{min-height:30px}.setbox.tight .setrow.hv .lbl{font-size:.74rem;line-height:1.15}.setbox.tight .sblock .lbl{font-size:.66rem}.setbox.tight .hint{margin:0;font-size:.8rem}}
 .sblock.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}.sblock.duo>div{display:grid;gap:inherit;align-content:start;min-width:0}
 /* tempo dimezzato: avviso grande su chi deve ancora rispondere */
-.halfbg{position:fixed;inset:0;z-index:55;display:grid;place-items:center;background:rgba(8,10,30,.55);animation:halfbg 2.6s ease forwards;pointer-events:none}
-.halfbx{width:min(86vw,360px);border-radius:26px;background:var(--bad);color:#fff;text-align:center;padding:22px 18px;box-shadow:0 10px 0 -2px #a52a2a,0 30px 60px rgba(0,0,0,.45);animation:halfbx 2.6s ease-out forwards}
-.halfbx small{display:block;font:700 .78rem var(--body);letter-spacing:.14em;text-transform:uppercase;opacity:.9}
-.halfbx h2{font-size:1.7rem;margin:6px 0 10px;overflow-wrap:anywhere}
-.halfbx .hs{display:flex;align-items:center;justify-content:center;gap:12px;font:700 1.1rem var(--display)}
-.halfbx .hs s{opacity:.7;font-size:1.4rem}.halfbx .hs b{font-size:2.6rem;line-height:1}
-@keyframes halfbg{0%{opacity:0}8%,85%{opacity:1}100%{opacity:0}}
-@keyframes halfbx{0%{transform:scale(.6) rotate(-4deg);opacity:0}12%{transform:scale(1.06) rotate(1deg);opacity:1}20%,88%{transform:none;opacity:1}100%{transform:scale(.9);opacity:0}}
+.halfbg{position:fixed;left:50%;top:max(6px,env(safe-area-inset-top,0px));z-index:55;width:min(calc(100vw - 16px),500px);transform:translateX(-50%);border-radius:18px;background:var(--bad);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 14px;box-sizing:border-box;box-shadow:0 6px 0 -1px #a52a2a,0 14px 30px rgba(0,0,0,.4);pointer-events:none;animation:halfbn 1.9s cubic-bezier(.3,1.3,.5,1) forwards;text-align:center}
+.halfbg b{font:700 1.15rem/1.15 var(--display);overflow-wrap:anywhere}
+.halfbg span{font:700 .9rem var(--body)}
+.halfbg span em{font:700 1.25rem var(--display);font-style:normal}
+@keyframes halfbn{0%{transform:translate(-50%,-120%)}14%,82%{transform:translate(-50%,0)}100%{transform:translate(-50%,-130%)}}
 .timer.cut .tb i{animation:cut .5s ease-in-out 4}
 @keyframes cut{50%{filter:brightness(1.8);transform:scaleY(1.6)}}
 /* avvisi piccoli, mai sopra i tasti */
@@ -1022,10 +1020,12 @@ const VIEWS = {
     <p class="hint in" style="--d:2">Aspettiamo che ${nm(G.host)} dia il via${WD}</p>
     <div class="in" style="--d:3">${playerChips()}</div>
     <div class="grow"></div></div>`,
+  /* agli ospiti: perché i tasti non si premono (12/12, richiesta Samu) */
   set: () => { const h = amHost(), ok = setOk(), mix = !G.cats.length;
     const seg = (a, list, cur) => `<div class="seg">${list.map(([v, l]) => `<button class="opt ${String(cur) === String(v) ? "on" : ""}" ${h ? `data-a="${a}" data-v="${v}"` : "disabled"}>${l}</button>`).join("")}</div>`;
     return `<div class="screen ${G.mode === "split" ? "split" : ""}">
     ${topbar()}
+    ${h ? "" : HOSTSET}
     <div class="in" style="text-align:center"><span class="eyebrow">${modeLbl()}</span><h1 class="big" style="margin-top:4px">${G.mode === "split" ? "Squadre e domande" : "Le domande"}</h1></div>
     ${G.mode === "split" ? `<div class="in" style="--d:1;display:flex;flex-direction:column;gap:8px">
       ${h && ntOk(3) ? `<div class="setrow"><span class="lbl">Squadre</span>${seg("nt", [2, 3, 4].filter(ntOk).map(n => [n, String(n)]), G.nt)}</div>` : ""}
@@ -1039,7 +1039,7 @@ const VIEWS = {
     <p class="hint in" style="--d:5">Circa ${estMin()} minuti${G.mode === "split" && !ok ? " · servono 2 persone per squadra" : ""}</p>
     </div>
     ${h ? `<div class="row"><button class="btn ghost" data-a="${G.mode === "split" ? "shuffle" : "to-lobby"}">${G.mode === "split" ? "Mescola" : "Indietro"}</button><button class="btn" data-a="start" ${ok ? "" : "disabled"}>Si comincia ${I.arrow}</button></div>${G.mode === "split" ? `<button class="link" data-a="to-lobby" style="align-self:center">Torna al QR</button>` : ""}`
-      : `<p class="hint">Aspettiamo che ${nm(G.host)} dia il via${WD}</p>`}
+      : ""}
   </div>`; },
   intro: () => introView(),
   play: () => `<div class="screen">${topbar()}${scoreBar()}${playBody()}</div>`,
@@ -1047,6 +1047,7 @@ const VIEWS = {
 };
 
 /* ---------- la domanda ---------- */
+const HOSTSET = `<p class="hostset" role="status"><i class="hsd" aria-hidden="true"></i><span>L'host sta scegliendo le impostazioni<span class="hsx"> della partita</span></span></p>`;
 const leftMs = () => { const Q = G.Q; return Math.max(0, amHost() ? Q.endAt - Date.now() : UI.endLocal - Date.now()); };
 function timerHTML(){
   const s = Math.ceil(leftMs() / 1000), pct = leftMs() / (askS() * 1000) * 100;
@@ -1396,7 +1397,8 @@ function halfNotice(h){
   const who = G.mode === "split" ? `La squadra ${esc(tName(h.ti))}` : G.mode === "team" ? `La squadra «${esc(tName(h.ti))}»` : esc(tName(h.ti));
   const tot = askS(), voi = G.mode !== "solo";
   sfx("bad");
-  const d = fxEl("halfbg", `<div class="halfbx"><small>Tempo dimezzato</small><h2>${who} ha risposto!</h2><div class="hs"><span>${voi ? "Avete" : "Hai"} ancora</span><b>${h.s}</b><span>secondi</span></div></div>`, null, 2700);
+  const sc = $(".score"), bh = sc ? Math.max(64, sc.getBoundingClientRect().bottom - 6) : 72; // copre solo logo e punteggi, mai la domanda né le risposte
+  const d = fxEl("halfbg", `<b>${who} ha consegnato!</b><span>Tempo dimezzato · ${voi ? "avete" : "hai"} ancora <em>${h.s}</em> secondi</span>`, {height:bh + "px"}, 2000);
   const t = $(".timer"); if(t){ t.classList.add("cut"); setTimeout(() => t.classList.remove("cut"), 2200); }
   return d;
 }
