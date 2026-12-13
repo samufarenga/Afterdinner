@@ -53,6 +53,7 @@ header.top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;ga
 .lname .ld{color:var(--mango)} /* la D gialla, come nell'animazione d'avvio */
 .logo .dots i{width:11px;height:11px;border-radius:50%;display:block}
 .logo .dots i:nth-child(1){background:var(--mango)}.logo .dots i:nth-child(2){background:var(--pink)}.logo .dots i:nth-child(3){background:var(--mint)}
+.hostset{align-self:center;display:inline-flex;align-items:center;gap:8px;max-width:100%;margin:0 auto;padding:5px 12px;border-radius:999px;background:var(--night-2);border:1.5px solid var(--night-3);color:var(--paper);font:700 .8rem var(--body);line-height:1.2;text-align:center}.hostset .hsd{flex:none;width:8px;height:8px;border-radius:50%;background:var(--mango);animation:hsd 1.4s ease-in-out infinite}@keyframes hsd{50%{opacity:.25;transform:scale(.7)}}@media (max-width:370px){.hostset .hsx{display:none}}
 .iconbtn{font:600 .9rem var(--body);color:var(--paper);background:var(--night-2);border:1px solid var(--night-3);border-radius:999px;padding:8px 14px;cursor:pointer}
 .iconbtn:hover{background:var(--night-3)}
 button:focus-visible,input:focus-visible{outline:3px solid var(--mango);outline-offset:2px}
@@ -305,12 +306,10 @@ html:has(.modal),html:has(.modal) body{overflow:hidden}
 #ptr svg{width:22px;height:22px;color:var(--mango)}
 #ptr.armed{border-color:var(--mango)}
 #ptr.go svg{animation:spin .8s linear infinite}
-.newver{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:96;border:0;border-radius:999px;background:var(--mango);color:var(--ink);font:700 .95rem var(--body);padding:12px 18px;box-shadow:0 10px 30px rgba(0,0,0,.45);width:max-content;max-width:calc(100% - 32px);cursor:pointer;animation:in .3s ease-out}
 .gly{width:1em;height:1em;display:inline-block;vertical-align:-.14em;flex:none}
 .xclose .gly,.pclear .gly{width:18px;height:18px}
 #host-btn .gly,.dhost .gly{width:22px;height:22px}
 .liveview .livetag .ldot{display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;margin-right:6px;vertical-align:1px}
-.newver.quiet{background:rgba(33,38,106,.92);color:var(--muted);border:1px solid var(--night-3);font-size:.8rem;padding:7px 14px;box-shadow:none;bottom:auto;top:calc(6px + env(safe-area-inset-top,0px));z-index:40}
 .hleft{grid-column:1;grid-row:1;justify-self:start;display:flex;gap:8px;align-items:center}
 .hright{grid-column:3;grid-row:1;justify-self:end;display:flex;gap:8px;align-items:center}
 #host-btn,.dhost{font-size:1.4rem;width:40px;height:40px;border-radius:50%;padding:0;display:grid;place-items:center;flex:none;line-height:1;letter-spacing:-.05em}
@@ -970,6 +969,7 @@ html.gwaitmode .iconbtn{background:rgba(20,23,63,.35);border-color:rgba(255,255,
 
 <script src="lib/occhio.js"></script>
 <script src="lib/ingresso.js?v=3"></script>
+<script src="lib/aggiorna.js"></script>
 <script>
 (() => {
 const COLORS = ["#ffa41b","#ff3d72","#14d494","#3d8bff","#8f63ff","#ffd21f","#ff7a2e","#22c4ff","#9be21c","#ff6fcf"];
@@ -1629,7 +1629,7 @@ view.addEventListener("click", e => {
   else if(id==="ask-end"){ $("#end-slot").innerHTML = `<div class="confirm"><b>Chiudere la partita adesso?</b><span class="hint">Si va alla classifica finale con i punti attuali.</span><div class="row"><button class="btn pink" id="end-now">Sì, chiudi</button><button class="btn ghost" id="end-no">No</button></div></div>`; }
   else if(id==="end-no"){ $("#end-slot").innerHTML=""; }
   else if(id==="end-now"){ S.game.over=true; go("final"); confetti(160); }
-  else if(id==="again"){ newGame(); go("pass"); }
+  else if(id==="again"){ go("players"); window.scrollTo(0,0); } // rivincita: stessi giocatori, si possono cambiare giri e secondi
   else if(id==="to-home"){ go("home"); }
 });
 
@@ -2027,50 +2027,12 @@ function copyLink(u){
   const old = () => new Promise((ok, ko) => { try{ const t = document.createElement("textarea"); t.value = u; t.setAttribute("readonly", ""); t.style.cssText = "position:fixed;top:0;left:0;opacity:0"; document.body.appendChild(t); t.select(); t.setSelectionRange(0, u.length); const r = document.execCommand("copy"); t.remove(); r ? ok() : ko(); }catch(e){ ko(e); } });
   return navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(u).catch(old) : old();
 }
-/* versione dell'app: se online ce n'è una più nuova, lo dico e si aggiorna con un tocco */
-const APP_VERSION = "13.12 · 15:05";
-/* aggiornamento vero: aggiorna il service worker, svuota le cache e riapre la pagina saltando la cache */
-function hardReload(){
-  let gone = false;
-  const done = () => { if(gone) return; gone = true; const q = new URLSearchParams(location.search); q.set("v", Date.now()); location.replace(location.pathname + "?" + q); };
-  const steps = [fetch(location.pathname, {cache:"reload"}).catch(()=>{})];
-  if(navigator.serviceWorker) steps.push(navigator.serviceWorker.getRegistration().then(r => r && r.update()).catch(()=>{}));
-  if(window.caches) steps.push(caches.keys().then(k => Promise.all(k.map(x => caches.delete(x)))).catch(()=>{}));
-  Promise.all(steps).then(done, done); setTimeout(done, 3000);
-}
-// tolgo il ?v=... dall'indirizzo dopo l'aggiornamento
-if(QS_V()) { try{ const q = new URLSearchParams(location.search); q.delete("v"); history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q : "")); }catch(e){} }
-function QS_V(){ return new URLSearchParams(location.search).has("v"); }
-/* a ogni riapertura (anche dalla home del telefono) controllo se c'è una versione nuova:
-   se non c'è una partita in corso ricarico da solo, altrimenti un avviso discreto e si aggiorna a fine partita */
+/* versione dell'app: lib/aggiorna.js la confronta con quella online e mostra «Nuova versione · tocca», anche in partita */
+const APP_VERSION = "13.12 · 15:30";
+function hardReload(){ AGGIORNA.reload({resume:false}); } // «trascina giù» nella home
+/* nella home, senza partita né finestre aperte, si aggiorna da sola; altrimenti la pillola in alto */
 const busyGame = () => !!NET.role || !!(S.game && !S.game.over && ["pass","play","who","result","board"].includes(S.screen));
-let verChecking = false, hiddenAt = 0;
-function checkVersion(){
-  if(QS.get("room") || verChecking || !navigator.onLine) return;
-  verChecking = true;
-  fetch(location.pathname + "?check=" + Date.now(), {cache:"no-store"}).then(r => r.text()).then(t => {
-    const v = (t.match(/APP_VERSION = "([^"]+)"/) || [])[1];
-    if(!v || v === APP_VERSION) return;
-    let tried = null; try{ tried = sessionStorage.getItem("ad.autoUpd"); }catch(_){}
-    if(!busyGame() && tried !== v){ // niente partita in corso: aggiorno subito (una volta sola per versione, niente giri a vuoto)
-      try{ sessionStorage.setItem("ad.autoUpd", v); }catch(_){}
-      document.getElementById("newver")?.remove();
-      const b = document.createElement("div"); b.id = "newver"; b.className = "newver"; b.textContent = "Aggiorno all'ultima versione…"; document.body.appendChild(b);
-      hardReload(); return;
-    }
-    if(document.getElementById("newver")) return;
-    const b = document.createElement("button"); b.id = "newver"; b.className = "newver" + (busyGame() ? " quiet" : "");
-    b.textContent = busyGame() ? "Nuova versione: aggiorna a fine partita" : "Nuova versione disponibile · tocca per aggiornare";
-    b.onclick = () => { if(busyGame()){ b.remove(); return; } b.textContent = "Aggiorno…"; hardReload(); };
-    document.body.appendChild(b);
-  }).catch(() => {}).finally(() => { verChecking = false; });
-}
-setTimeout(checkVersion, 1500);
-document.addEventListener("visibilitychange", () => {
-  if(document.visibilityState === "hidden"){ hiddenAt = Date.now(); return; }
-  if(hiddenAt && Date.now() - hiddenAt > 15000) checkVersion(); // riaperta dopo un po': controllo subito
-});
-setInterval(() => { const b = document.getElementById("newver"); if(b && b.classList.contains("quiet") && !busyGame()) { b.remove(); checkVersion(); } }, 5000); // partita finita: aggiorno
+AGGIORNA.init({auto: () => !busyGame() && S.screen === "home" && !document.querySelector(".modal")});
 /* trascina giù nella home per aggiornare l'app all'ultima versione */
 (() => {
   let y0 = null, dy = 0, el = null;
@@ -3628,6 +3590,9 @@ function mpView(){
           <button class="btn pink stickybtn" id="mp-start" ${online < 2 ? "disabled" : ""}>${online < 2 ? `Aspetta almeno un amico` : "Inizia la partita"}</button>`}
         </section>`;
       }
+      if(M.again) return `<section class="screen pass"><p class="hostset" role="status"><i class="hsd" aria-hidden="true"></i><span>L'host sta scegliendo le impostazioni<span class="hsx"> della partita</span></span></p>${selfieAv(me)}
+        <div><p class="lead" style="margin:0 0 6px">Rivincita!</p><h2>${esc(host.name)} può cambiare le impostazioni, poi si riparte</h2></div>
+        ${mpPlayersChips()}</section>`;
       return `<section class="screen pass">${selfieAv(me)}
         <div><p class="lead" style="margin:0 0 6px">Sei dentro, ${esc(me.name)}!</p><h2>Aspettiamo che ${esc(host.name)} inizi la partita</h2></div>
         ${mpPlayersChips()}</section>`;
@@ -3874,7 +3839,7 @@ view.addEventListener("click", e => {
   else if(d.hostmenu){ openHostMenu(); }
   else if(d.selfie){ takeSelfie(); }
   else if(d.selfieDel){ keepFoto(null); if(NET.role === "host") hostReceive(NET.myId, {t:"photo", img:null}); else { delete PH[NET.myId]; NET.toHost({t:"photo", img:null}); mpRender(true); } }
-  else if(id === "mp-again"){ NET.lobbyStep = 2; M.phase = "lobby"; M.last = null; MD = {}; M.queue = []; M.tries = []; publish(); }
+  else if(id === "mp-again"){ NET.lobbyStep = 2; M.phase = "lobby"; M.again = true; M.last = null; MD = {}; M.queue = []; M.tries = []; publish(); }
   else if(id === "mp-exit"){ mpEndRoom(); go("home"); }
   else if(id === "mp-retry"){ mpHostStart(M && M.game); }
   else if(id === "g-retry"){ location.reload(); }

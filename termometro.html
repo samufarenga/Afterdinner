@@ -338,6 +338,7 @@ h2 .wdots i{width:10px;height:10px}
 .setup{gap:12px}.setup .opt{padding:9px 8px;flex-direction:row;flex-wrap:wrap;justify-content:center;align-content:center;column-gap:6px}.setup .opt small{flex-basis:100%}.setup .opt .ic{width:20px;height:20px}
 .setup .big{font-size:clamp(1.6rem,7vw,2rem)}
 .stick{position:sticky;bottom:0;z-index:5;margin:0 calc(var(--g)*-1);padding:14px var(--g) calc(env(safe-area-inset-bottom,0px) + 2px);background:linear-gradient(180deg,transparent,var(--bg0) 40%)}
+.hostset{align-self:center;display:inline-flex;align-items:center;gap:8px;max-width:100%;margin:0 auto;padding:5px 12px;border-radius:999px;background:var(--glass);border:1.5px solid var(--line);color:var(--paper);font:700 .8rem var(--body);line-height:1.2;text-align:center}.hostset .hsd{flex:none;width:8px;height:8px;border-radius:50%;background:var(--sun);animation:hsd 1.4s ease-in-out infinite}@keyframes hsd{50%{opacity:.25;transform:scale(.7)}}@media (max-width:370px){.hostset .hsx{display:none}}
 .stick{box-shadow:0 calc(env(safe-area-inset-bottom,0px) + 40px) 0 0 var(--bg0)} /* sotto i tasti continua lo stesso fondo: niente banda colorata in fondo allo schermo */.setup .opt small{font-size:.72rem}.setup .lbl{margin-bottom:6px}.setup .tema{padding:7px 12px;font-size:.82rem}
 .sc-vis .poles{display:none}
 .sc-card{width:100%;max-width:290px}
@@ -382,6 +383,7 @@ h2 .wdots i{width:10px;height:10px}
 <script src="lib/foto.js?v=7"></script>
 <script src="lib/ingresso.js?v=3"></script>
 <script src="lib/indietro.js?v=1212"></script>
+<script src="lib/aggiorna.js"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -764,6 +766,7 @@ function hostAct(pid, a, v){
   if(!G) return;
   const isHost = pid === NET.me, one = G.mode === "one", T = G.turn;
   if(a === "ready"){ if(G.phase !== "intro") return; G.ready[pid] = true; if(G.players.filter(online).every(p => G.ready[p.id])) startGame(); else commit(); return; }
+  if(a === "ok18"){ if(G.phase !== "consent18") return; G.ok18[pid] = true; if(G.players.filter(p => !isBot(p.id) && online(p)).every(p => G.ok18[p.id])){ G.hot = true; startIntro(true); } else commit(); return; }
   if(a === "go-anyway"){ if(G.phase === "intro" && (isHost || one)) startGame(); return; }
   if(a === "end"){ if(isHost && G.phase === "play") finish(); return; }
   if(a === "skip"){ if(isHost && G.phase === "play") nextTurn(); return; }
@@ -984,7 +987,7 @@ async function openRoom(resume){
   UI.err = ""; UI.scr = "opening"; render();
   for(let tries = 0; tries < 3; tries++){
     try{ if(!resume) NET.code = newCode(); await hostOpen(); UI.scr = null; return true; }
-    catch(e){ console.warn(e); try{ NET.peer && NET.peer.destroy(); }catch(_){} if(resume) break; }
+    catch(e){ console.warn(e); try{ NET.peer && NET.peer.destroy(); }catch(_){} if(resume) await new Promise(r => setTimeout(r, 2500)); } // dopo un aggiornamento il codice della stanza può restare occupato qualche secondo
   }
   UI.err = "Non riesco ad aprire la stanza. Controlla la connessione e riprova."; UI.scr = "setup"; render(); return false;
 }
@@ -1030,6 +1033,7 @@ const hasM = () => typeof window.mascotSVG === "function";
 const MAIN = () => (G && G.hot) || ROOM_HOT ? "lola" : "pepe";
 const mas = (mood, w, cls, still) => hasM() ? `<div class="mbox ${cls || ""} ${still ? "still" : ""}" style="width:${w}px">${window.mascotSVG(MAIN(), mood, still ? {anim:false} : {})}</div>` : "";
 const trio = mood => mood === "titubante" ? `<div class="wdots-c"><span class="wdots" aria-hidden="true"><i></i><i></i><i></i></span></div>` : ""; // da soli: centrati (13/12, Samu) // mascotte tolte dall'app (11/12, Samu): nelle attese restano i tre puntini
+const HOSTSET = `<p class="hostset" role="status"><i class="hsd" aria-hidden="true"></i><span>L'host sta scegliendo le impostazioni<span class="hsx"> della partita</span></span></p>`;
 const LOGO = `<div class="adlogo" role="img" aria-label="AfterDinner"><span class="ldots" aria-hidden="true"><i></i><i></i><i></i></span><span class="lname">After<span class="ld">D</span>inner</span></div>`;
 
 const VIEWS = {
@@ -1121,6 +1125,40 @@ const VIEWS = {
     <p class="hint in" style="--d:2">Aspettiamo che ${nm(G.host)} dia il via<span class="wdots" aria-hidden="true"><i></i><i></i><i></i></span></p>
     <div class="waits in" style="--d:3">${G.players.map(p => `<span class="wt ok">${av(p)}${esc(p.name)}</span>`).join("")}</div>
     <div class="grow"></div></div>`,
+  /* rivincita: l'host rivede round, frasi e temi (le scelte di prima già accese); gli altri aspettano */
+  resetup: () => { if(!amHost()) return `<div class="screen">${topbar()}${HOSTSET}<div class="grow"></div>
+      <div class="emblem ${G.hot ? "hot" : ""} in">${G.hot ? I.flame : I.gauge}</div>
+      <div class="in" style="--d:1;text-align:center"><span class="eyebrow">Rivincita</span><h1 class="big" style="margin-top:6px">Si riparte tra poco</h1></div>
+      <p class="hint in" style="--d:2">${nm(G.host)} può cambiare round e frasi<span class="wdots" aria-hidden="true"><i></i><i></i><i></i></span></p>
+      <div class="waits in" style="--d:3">${G.players.map(p => `<span class="wt ok">${av(p)}${esc(p.name)}</span>`).join("")}</div>
+      <div class="grow"></div></div>`;
+    return `<div class="screen setup">
+    <div class="in" style="text-align:center">${LOGO}<span class="eyebrow" style="display:block;margin-top:10px">Rivincita · ${G.n === 2 ? "In due" : "In quattro"} · ${G.mode === "one" ? "Uno che gira" : "Ognuno il suo"}</span><h1 class="big" style="margin-top:4px">Cambiamo qualcosa?</h1></div>
+    <div class="grow"></div>
+    <div class="in" style="--d:1"><p class="lbl">Round</p><div class="seg three">
+      ${ROUNDS.map(([n, l]) => `<button class="opt ${UI.rounds === n ? "on" : ""}" data-set="rounds" data-v="${n}"><b>${l}</b><small style="white-space:nowrap">${n} round · ${estMin(n)} min</small></button>`).join("")}</div></div>
+    <div class="in" style="--d:2"><p class="lbl">Frasi</p><div class="seg">
+      <button class="opt ${!UI.hot ? "on" : ""}" data-set="hot" data-v="0">${I.sparkle}<b>Classiche</b><small>Per tutti</small></button>
+      <button class="opt hot ${UI.hot ? "on" : ""}" data-set="hot" data-v="1">${I.flame}<b>Hot 18+</b><small>Esplicite, tra adulti</small></button></div></div>
+    ${UI.hot ? "" : `<div class="in" style="--d:3"><p class="lbl">Temi</p><button class="temibtn" data-a="temi"><span class="tdots">${CLASSIC.filter(k => UI.temi.includes(k)).map(k => `<i style="--th:${TERM_TEMI[k].h}"></i>`).join("")}</span><b>${UI.temi.length === CLASSIC.length ? "Tutti i temi" : UI.temi.length ? `${UI.temi.length} temi su ${CLASSIC.length}` : "Nessun tema"}</b><span class="tch">Cambia ${I.arrow}</span></button></div>`}
+    <div class="grow"></div>
+    <div class="waits in" style="--d:4">${G.players.map(p => `<span class="wt ok">${av(p)}${esc(p.name)}</span>`).join("")}</div>
+    <div class="row stick"><button class="btn ghost" data-a="resetup-back">Indietro</button><button class="btn" data-a="resetup-go" ${UI.hot || UI.temi.length ? "" : "disabled"}>Avanti ${I.arrow}</button></div>
+  </div>`; },
+  /* rivincita passata a Hot con più telefoni: ognuno conferma dal suo */
+  consent18: () => { const ok = G.ok18 || {}, list = G.players.filter(p => !isBot(p.id)), mine = !!ok[NET.me], all = list.filter(online).every(p => ok[p.id]);
+    return `<div class="screen">${topbar()}
+    <div class="in" style="text-align:center"><div class="emblem hot cem">${I.flame}<span class="b18">18+</span></div></div>
+    <div class="in" style="--d:1;text-align:center"><span class="eyebrow" style="color:#ff7aa8">Rivincita Hot</span><h1 class="big" style="margin-top:6px">Prima, una cosa seria</h1></div>
+    <ul class="rules in" style="--d:2">
+      <li><div>Le frasi parlano di sesso in modo <b>esplicito</b>, tra adulti consenzienti.</div></li>
+      <li><div>Si gioca solo se <b>tutti</b> hanno almeno 18 anni e accettano di partecipare.</div></li>
+    </ul>
+    <p class="lbl in" style="--d:3;text-align:center;margin:2px 0 0">Ognuno tocca il suo nome sul suo telefono<br><span style="color:#ff9cc0">«ho almeno 18 anni e accetto»</span></p>
+    <div class="consent ${list.length > 1 ? "two" : ""} in" style="--d:4">${list.map(p => `<button class="cs ${ok[p.id] ? "on" : ""}" ${p.id === NET.me && !mine ? `data-a="ok18"` : "disabled"}><span class="csn">${p.id === NET.me ? "Tu" : esc(p.name)}</span><span class="ck">${ok[p.id] ? I.check : ""}</span></button>`).join("")}</div>
+    <div class="grow"></div>
+    ${amHost() ? `<div class="row stick"><button class="btn ghost" data-a="consent18-back">Indietro</button><button class="btn pink" data-a="consent18-go" ${all ? "" : "disabled"}>Si gioca ${I.flame}</button></div>` : `<p class="hint">${mine ? "Aspettiamo gli altri" : "Se non te la senti, dillo: l'host torna alle frasi classiche."}</p>`}
+  </div>`; },
   intro: () => introView(),
   play: () => `<div class="screen">${topbar()}${scoreBar()}<div class="mid">${playBody()}</div></div>`,
   end: () => endView()
@@ -1391,7 +1429,7 @@ document.addEventListener("click", async e => {
       break; }
     case "menu": UI.sheet = "menu"; render(); break;
     case "snd": sndToggle(); break;
-    case "back-setup": UI.scr = "setup"; render(); break;
+    case "back-setup": if(UI.re && G){ UI.scr = null; render(); break; } UI.scr = "setup"; render(); break;
     case "setup-go":
       if(UI.mode === "one"){ UI.scr = "names"; render(); break; }
       if(UI.hot){ UI.consentList = [cleanName(rawName()) || "Io"]; UI.ok = {}; UI.scr = "consent"; render(); break; }
@@ -1405,6 +1443,7 @@ document.addEventListener("click", async e => {
     }
     case "consent-go":
       if(!(UI.consentList || []).every(x => UI.ok[x])) break;
+      if(UI.re && G){ G.hot = true; UI.re = false; UI.scr = null; sfx("go"); startIntro(true); break; }
       if(UI.mode === "one") startOne(); else await hostRoom();
       break;
     case "lobby-back": closeRoom(); ls.del(SAVE_KEY); G = null; UI.scr = "setup"; render(); break;
@@ -1442,8 +1481,20 @@ document.addEventListener("click", async e => {
     case "retry": NET.status = "connecting"; NET.lostAt = 0; render(); if(USE_LOCAL) guestOpen(); else guestConnect(); break;
     case "again": {
       if(G.mode === "all" && G.players.some(p => !online(p))){ toast("Manca qualcuno: aspettate che rientri"); break; }
-      sfx("go"); startIntro(true); break;
+      sfx("go"); UI.rounds = G.rounds; UI.hot = !!G.hot; if(!G.hot) UI.temi = (G.temi || UI.temi).slice(); UI.re = true;
+      G.phase = "resetup"; commit(); break;
     }
+    case "resetup-back": UI.re = false; G.phase = "end"; commit(); break;
+    case "resetup-go": {
+      const toHot = UI.hot && !G.hot;
+      G.rounds = UI.rounds; G.temi = UI.temi.slice();
+      if(!toHot){ G.hot = UI.hot; UI.re = false; sfx("go"); startIntro(true); break; }
+      if(G.mode === "one"){ UI.consentList = G.players.map(p => p.name); UI.ok = {}; UI.scr = "consent"; render(); break; }
+      G.ok18 = {}; G.phase = "consent18"; commit(); break;
+    }
+    case "consent18-go": if(G.phase === "consent18" && G.players.filter(p => !isBot(p.id) && online(p)).every(p => (G.ok18 || {})[p.id])){ G.hot = true; sfx("go"); startIntro(true); } break;
+    case "consent18-back": G.phase = "resetup"; commit(); break;
+    case "ok18": b.disabled = true; sfx("ready"); send("ok18"); break;
     default: send(a, b.dataset.v); // show, swap, open, next, skip, end
   }
 });
