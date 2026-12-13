@@ -418,6 +418,13 @@ h1,h2,h3,.big{font-family:var(--display);font-weight:800;letter-spacing:-.01em}
 .sc-card{border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);border-radius:18px}
 .sc-card .s{background:#E8692B;font:800 1.6rem var(--display);color:#fff}
 .sc-card .v{font-weight:700}
+.sc-card .s.hl{box-shadow:inset 0 0 0 4px #FFC52E;display:flex;flex-direction:column;align-items:center;gap:2px}
+.sc-card .s i{font:800 .62rem var(--body);font-style:normal;letter-spacing:.12em;text-transform:uppercase;background:#FFC52E;color:var(--ink);padding:2px 8px;border-radius:8px}
+.sc-card .v.dim{opacity:.35;font-size:.82rem;gap:0;padding:5px}
+.sc-card .s.hl{padding:6px 10px 8px}
+.sc-card .v.vt+*,.sc-card .s:has(+.v.vt){padding:7px}
+.sc-card .v.vt{gap:3px;align-items:center;padding:6px}
+.sc-card .v.vt s{background:#F6D9D2;border:2px solid #C0392B;color:#8E2A1E;border-radius:8px;padding:0 10px;font-weight:800;line-height:1.3}
 .stop h2{font:800 2.1rem var(--display)}
 .stop .vbadge{border:3px solid var(--ink)}
 .sheet{border-top:3px solid var(--ink)}
@@ -441,7 +448,7 @@ h1,h2,h3,.big{font-family:var(--display);font-weight:800;letter-spacing:-.01em}
 "use strict";
 /* =====================================================================
    SENZA DIRE: a squadre, con più telefoni (ognuno il suo, o più persone sullo stesso).
-   Chi parla vede la carta e fa indovinare la parola ai compagni senza dire le 5 vietate.
+   A turno uno della squadra vede la carta e fa indovinare la parola ai compagni senza dire le 5 vietate.
    Gli avversari vedono la stessa carta. Chiunque tocca il vigile ferma il tempo e l'host decide.
    L'host tiene lo stato vero (G) e lo manda agli altri (PeerJS; ?local per provare in più schede).
    ===================================================================== */
@@ -1130,14 +1137,14 @@ const SCENE_MS = 5000;
 const SCENES = [
   {t:"Due squadre", d:"Un turno a testa.",
    v:() => `<div class="teams" style="width:100%;max-width:280px">${TEAMS.map((t, i) => `<div class="teamcol" style="--c:${t.c}"><span class="bar"></span><b>${esc(tName(i))}</b></div>`).join("")}</div>`},
-  {t:"Chi parla vede la carta", d:"La fa indovinare alla sua squadra.",
-   v:() => `<div class="sc-card"><div class="s">SPIAGGIA</div><div class="v"><span>sabbia</span><span>mare</span><span>ombrellone</span><span>estate</span><span>asciugamano</span></div></div>`},
-  {t:"Senza dire le cinque", d:"Niente parole vietate, niente gesti.",
-   v:() => `<div class="sc-card"><div class="s">SPIAGGIA</div><div class="v"><b>Senza dire</b><s>sabbia</s><s>mare</s><s>ombrellone</s><s>estate</s><s>asciugamano</s></div></div>`},
-  {t:"Il vigile", d:"Lo tocca chiunque: tempo fermo, decide l'host.",
+  {t:"Uno descrive", d:"A turno uno della squadra vede la carta e fa indovinare ai compagni la parola in alto.",
+   v:() => `<div class="sc-card"><div class="s hl"><i>Da indovinare</i>SPIAGGIA</div><div class="v dim"><span>sabbia</span><span>mare</span><span>ombrellone</span><span>estate</span><span>asciugamano</span></div></div>`},
+  {t:"Le 5 parole vietate", d:"Descrive la parola in alto senza dire le 5 parole sotto. Niente gesti né mimi.",
+   v:() => `<div class="sc-card"><div class="s">SPIAGGIA</div><div class="v vt"><b>Vietate</b><s>sabbia</s><s>mare</s><s>ombrellone</s><s>estate</s><s>asciugamano</s></div></div>`},
+  {t:"Il vigile", d:"Qualcuno ha detto una parola vietata o c'è da chiarire? Tocca il vigile: il gioco si ferma e decide l'host.",
    v:() => `<button class="vig" tabindex="-1" style="width:90px;height:90px">${VIG.replace("<svg", '<svg style="width:50px;height:50px"')}</button>`},
-  {t:"I punti", d:"Indovinata +1, fallo −1. Tre passi a turno.",
-   v:() => `<div style="display:flex;gap:10px"><span class="lg" style="--c:#4F6A45">+1<em>Indovinata</em></span><span class="lg" style="--c:#A4543F">−1<em>Fallo</em></span></div>`}
+  {t:"I punti", d:"Hai 3 passi a turno. Una risposta sbagliata non costa nulla: si riprova.",
+   v:() => `<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><span class="lg" style="--c:#4F6A45">+1<em>Indovinata</em></span><span class="lg" style="--c:#A4543F">−1<em>Parola vietata</em></span><span class="lg" style="--c:#7A6E64">3<em>Passi</em></span></div>`}
 ];
 function introView(){
   const k = Math.min(UI.scene || 0, SCENES.length - 1), sc = SCENES[k];
@@ -1253,8 +1260,8 @@ function showSheet(kind){
       <li>Due squadre. Si gioca con <b>due telefoni</b>, uno per squadra (si sceglie solo il nome delle squadre), oppure con <b>un telefono a testa</b>, da 4 a 12.</li>
       <li>A turno uno della squadra è <b>chi parla</b>: vede la parola e le <b>5 vietate</b> e la fa indovinare ai compagni, che la carta non la vedono.</li>
       <li>Vietato dire le 5 parole, anche a pezzi o in un'altra lingua, e vietati gesti e mimi.</li>
-      <li>Gli avversari vedono la stessa carta. Chiunque tocca il <b>vigile</b> ferma il tempo: se ne parla e l'host decide (fallo, tutto regolare, cambia carta, annulla l'ultimo tocco, rifai o chiudi il turno).</li>
-      <li><b>Indovinata +1</b>, <b>fallo −1</b>, passo 0. Tre passi per turno. Allo scadere la carta in corso non conta.</li>
+      <li>Gli avversari vedono la stessa carta. Il <b>vigile</b> serve a fermare il gioco quando qualcuno dice una parola vietata o c'è da chiarire qualcosa: chiunque lo tocca, il tempo si ferma, se ne parla e l'host decide (fallo, tutto regolare, cambia carta, annulla l'ultimo tocco, rifai o chiudi il turno).</li>
+      <li><b>Indovinata +1</b>, <b>parola vietata −1</b>, passo 0. Tre passi per turno. Una risposta sbagliata non costa nulla: si riprova. Allo scadere la carta in corso non conta.</li>
       <li>Nel riepilogo chi parlava può correggere un tocco sbagliato. Si va avanti quando siete tutti pronti.</li>
       <li>Dopo l'ultimo giro vince chi ha più punti. In caso di pareggio, un giro di spareggio da 30 secondi.</li>
     </ul><button class="btn" data-close>Ho capito</button>`;
