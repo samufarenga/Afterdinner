@@ -429,6 +429,7 @@ button.sylpad:active{transform:scale(.97);background:rgba(255,255,255,.18)}
 <script src="lib/foto.js?v=7"></script>
 <script src="lib/ingresso.js?v=3"></script>
 <script src="lib/indietro.js?v=1212"></script>
+<script src="lib/aggiorna.js"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -919,7 +920,7 @@ async function openRoom(resume){
   UI.err = ""; UI.scr = "opening"; render();
   for(let tries = 0; tries < 3; tries++){
     try{ if(!resume) NET.code = newCode(); await hostOpen(); UI.scr = null; return true; }
-    catch(e){ console.warn(e); try{ NET.peer && NET.peer.destroy(); }catch(_){} if(resume) break; }
+    catch(e){ console.warn(e); try{ NET.peer && NET.peer.destroy(); }catch(_){} if(resume) await new Promise(r => setTimeout(r, 2500)); } // dopo un aggiornamento il codice della stanza può restare occupato qualche secondo
   }
   UI.err = "Non riesco ad aprire la stanza. Controlla la connessione e riprova."; UI.scr = "fail"; render(); return false;
 }
