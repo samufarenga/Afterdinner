@@ -121,7 +121,7 @@ h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;line-height:1.05;te
 .sblock .seg .opt{min-height:50px;font-size:1.05rem}
 .setbox.tight{gap:6px}.setbox.tight .argb{min-height:112px;max-height:190px}.setbox.tight .argb .chip{min-height:34px;font-size:.9rem}.setbox.tight .sblock{gap:5px}.setbox.tight .sblock .seg .opt{min-height:40px}
 .screen.split{gap:8px}.screen.split .teamcol{padding:6px 4px;gap:1px}.screen.split .teamcol .pl{padding:1px 2px}.screen.split .big{font-size:1.9rem}
-@media (max-height:700px){.screen.split .eyebrow{display:none}.screen.split .big{font-size:1.6rem;margin-top:0!important}.setbox.tight .argb{min-height:84px}.setbox.tight .argb .chip{min-height:28px;font-size:.85rem}.setbox.tight .sblock .seg .opt{min-height:36px}.screen.split{gap:6px}.screen.split .teamcol .pl{font-size:.84rem;line-height:1.2}.screen.split .teamhint{display:none}.screen.split .link{padding:2px 4px}.screen.split .row .btn{min-height:48px}}
+@media (max-height:700px){.screen.split .eyebrow{display:none}.screen.split .big{font-size:1.6rem;margin-top:0!important}.setbox.tight .argb{min-height:84px}.setbox.tight .argb .chip{min-height:28px;font-size:.85rem}.setbox.tight .sblock .seg .opt{min-height:36px}.screen.split{gap:6px}.screen.split .teamcol .pl{font-size:.84rem;line-height:1.2}.screen.split .teamhint{display:none}.screen.split .setrow .seg .opt{min-height:36px}.screen.split .teamcol .pl{line-height:1.15}.screen.split .teamcol{gap:0}.screen.split .link{padding:2px 4px}.screen.split .row .btn{min-height:48px}.setbox.tight .argb .chip{white-space:nowrap;font-size:.8rem;min-height:27px;padding:0 4px;gap:4px}.setbox.tight .argb .chips{gap:4px}.setbox.tight{gap:4px}.screen.split{gap:4px}}
 
 /* niente vuoti: il contenuto si distribuisce nello spazio */
 .fill{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;gap:12px;min-height:0}
@@ -162,9 +162,14 @@ h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;line-height:1.05;te
 .tnb{display:inline-flex;align-items:center;justify-content:center;gap:5px;border:0;background:none;color:var(--c);padding:0 2px;cursor:pointer;max-width:100%;min-width:0}
 .tnb b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tnb .ic{width:13px;height:13px;opacity:.8;flex:none}
+.teams:has(> .teamcol:nth-child(4)) .tnb .ic{width:10px;height:10px}
+.teams:has(> .teamcol:nth-child(4)) .tnb{gap:2px;padding:0}.teams:has(> .teamcol:nth-child(4)) .teamcol b{font-size:.95rem}
 .teamcol .pl.mv{touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;transition:background .2s,opacity .2s}
 .teamcol .pl.pk{background:color-mix(in srgb,var(--c) 30%,transparent);box-shadow:inset 0 0 0 1.5px var(--c)}
 .dsrc{opacity:.35}
+.teams.many .teamcol{flex-direction:row;flex-wrap:wrap;justify-content:center;align-content:flex-start;gap:2px}
+.teams.many .teamcol > b,.teams.many .teamcol > .tnb{width:100%;margin-bottom:2px}
+.teams.many .teamcol .pl{width:auto;max-width:100%;padding:1px 5px}
 .dghost{position:fixed;z-index:60;pointer-events:none;transform:translate(-50%,-60%) scale(1.06);display:flex;align-items:center;gap:6px;background:var(--night-2,#222);color:#fff;font:600 .95rem var(--display);border-radius:14px;padding:6px 12px;box-shadow:0 0 0 2px var(--c,#fff),0 14px 30px rgba(0,0,0,.5);white-space:nowrap}
 .teamcol.dover{background:color-mix(in srgb,var(--c) 26%,var(--night-2));box-shadow:inset 0 0 0 2px var(--c)}
 
@@ -414,7 +419,7 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:50;width:100%
 <script src="lib/indietro.js?v=1212"></script>
 <script src="lib/pin.js?v=1312b"></script>
 <script src="lib/aggiorna.js"></script>
-<script src="lib/squadre.js?v=1312"></script>
+<script src="lib/squadre.js?v=1312b"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -999,7 +1004,7 @@ function scoreBar(){
 const estMin = () => Math.round(G.nq * (20 + askS() * .5) / 60 + 1);
 function teamsHTML(edit){
   const ren = amHost() || !G.tnLock;
-  return `<div class="teams">${G.split.map((ids, i) => `<div class="teamcol" ${edit ? `data-tcol="${i}"` : ""} style="--c:${COLS[i]}">${ren ? `<button class="tnb" data-a="tname" data-i="${i}"><b>${esc(sName(i))}</b>${I.pen}</button>` : `<b>${esc(sName(i))}</b>`}
+  return `<div class="teams ${G.nt === 2 && G.split.some(t => t.length > 3) ? "many" : ""}">${G.split.map((ids, i) => `<div class="teamcol" ${edit ? `data-tcol="${i}"` : ""} style="--c:${COLS[i]}">${ren ? `<button class="tnb" data-a="tname" data-i="${i}"><b>${esc(sName(i))}</b>${I.pen}</button>` : `<b>${esc(sName(i))}</b>`}
     ${ids.map(id => { const p = P(id); if(!p) return ""; return edit ? `<span class="pl mv ${online(p) ? "" : "off"} ${UI.pick === id ? "pk" : ""}" data-pid="${esc(id)}">${FOTO.dot(id)}${esc(p.name)}</span>` : `<span class="pl ${online(p) ? "" : "off"}">${FOTO.dot(id)}${esc(p.name)}</span>`; }).join("") || `<span class="hint">…</span>`}</div>`).join("")}</div>`;
 }
 
@@ -1072,9 +1077,9 @@ const VIEWS = {
     <div class="in sblock" style="--d:3"><span class="lbl">Livello</span>${seg("lvl", LVLS, G.lvl)}</div>
     <div class="in sblock duo" style="--d:4"><div><span class="lbl">Domande</span>${seg("nq", NQS.map(n => [n, String(n)]), G.nq)}</div><div><span class="lbl">Tempo</span>${seg("dur", DURS.map(d => [d, d + " s"]), askS())}</div></div>
     <div class="in setrow hv" style="--d:4"><span class="lbl">Chi risponde<br>dimezza il tempo</span>${seg("half", [[1, "Sì"], [0, "No"]], G.half ? 1 : 0)}</div>
-    <p class="hint in" style="--d:5">Circa ${estMin()} minuti${G.mode === "split" && !ok ? " · servono 2 persone per squadra" : ""}</p>
+    <p class="hint in" style="--d:5">Circa ${estMin()} minuti${G.mode === "split" && !ok ? " · servono 2 per squadra" : ""}${h && G.mode === "split" ? ` · <button class="link" data-a="to-lobby">Torna al QR</button>` : ""}</p>
     </div>
-    ${h ? `<div class="row"><button class="btn ghost" data-a="${G.mode === "split" ? "shuffle" : "to-lobby"}">${G.mode === "split" ? "Mescola" : "Indietro"}</button><button class="btn" data-a="start" ${ok ? "" : "disabled"}>Si comincia ${I.arrow}</button></div>${G.mode === "split" ? `<button class="link" data-a="to-lobby" style="align-self:center">Torna al QR</button>` : ""}`
+    ${h ? `<div class="row"><button class="btn ghost" data-a="${G.mode === "split" ? "shuffle" : "to-lobby"}">${G.mode === "split" ? "Mescola" : "Indietro"}</button><button class="btn" data-a="start" ${ok ? "" : "disabled"}>Si comincia ${I.arrow}</button></div>`
       : ""}
   </div>`; },
   intro: () => introView(),
@@ -1483,7 +1488,7 @@ function newGame(players){
 }
 /* tocco sul riquadro di una squadra (a squadre, un telefono a testa): tendina con chi ne fa parte */
 document.addEventListener("click", e => { const tm = e.target.closest("[data-team]"); if(!tm || !G || !G.teams || G.mode !== "split") return; const t = G.teams[+tm.dataset.team]; if(!t) return;
-  ADSquadre.toggle(tm, t.ids.map(id => ({name:(P(id) || {}).name, dot:FOTO.dot(id)})), {c:tCol(+tm.dataset.team), bg:"#21266a"}); });
+  ADSquadre.toggle(tm, t.ids.map(id => ({name:(P(id) || {}).name, dot:FOTO.dot(id)})), {c:tCol(+tm.dataset.team), bg:"#14173f", sh:"inset 0 0 0 2px var(--c)", cr:"inset 2px 2px 0 var(--c)", r:"14px", f:"var(--display)"}); });
 /* squadre: l'host trascina un nome in un'altra squadra (o lo tocca e poi tocca un'altra squadra o un nome da scambiare) */
 let DRG = null;
 const dropAt = (x, y) => { const el = document.elementFromPoint(x, y); return el ? (el.closest("[data-pid]") || el.closest("[data-tcol]")) : null; };

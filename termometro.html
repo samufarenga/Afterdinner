@@ -418,7 +418,7 @@ h2 .wdots i{width:10px;height:10px}
 <script src="lib/indietro.js?v=1212"></script>
 <script src="lib/pin.js?v=1312b"></script>
 <script src="lib/aggiorna.js"></script>
-<script src="lib/squadre.js?v=1312"></script>
+<script src="lib/squadre.js?v=1312b"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -1580,7 +1580,7 @@ async function hostRoom(){
 document.addEventListener("keydown", e => { if(e.key === "Enter" && e.target.id === "tnin"){ e.preventDefault(); const b = document.querySelector('[data-a="tname-ok"]'); if(b) b.click(); } });
 /* tocco sul riquadro di una squadra: tendina con chi ne fa parte */
 document.addEventListener("click", e => { const tm = e.target.closest("[data-team]"); if(!tm || !G || !G.teams || G.teams.length < 2) return; const t = G.teams[+tm.dataset.team]; if(!t) return;
-  ADSquadre.toggle(tm, t.ids.map(id => ({name:(P(id) || {}).name, dot:FOTO.dot(id)})), {c:TEAMS[+tm.dataset.team].c, bg:"#2e0f78"}); });
+  ADSquadre.toggle(tm, t.ids.map(id => ({name:(P(id) || {}).name, dot:FOTO.dot(id)})), {c:TEAMS[+tm.dataset.team].c, bg:"#1c0b52", sh:"inset 0 0 0 1.5px color-mix(in srgb,var(--c) 70%,transparent)", cr:"inset 1.5px 1.5px 0 color-mix(in srgb,var(--c) 70%,transparent)", r:"20px", f:"var(--display)"}); });
 let DRG = null;
 const dropAt = (x, y) => { const el = document.elementFromPoint(x, y); return el ? (el.closest("[data-pid]") || el.closest("[data-tcol]") || el.closest("[data-slot]")) : null; };
 function swapSlots(a, b){ if(a === b) return; [UI.names[a], UI.names[b]] = [UI.names[b], UI.names[a]];
