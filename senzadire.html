@@ -128,6 +128,7 @@ h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;line-height:1.05;te
 .wt.off{opacity:.45;text-decoration:line-through}
 .wt .x{border:0;background:none;padding:0 0 0 2px;color:var(--muted);font-size:1rem;line-height:1}
 .wdots{display:inline-flex;gap:5px;margin-left:8px;vertical-align:middle}
+.wdots-c{display:flex;justify-content:center;width:100%;margin:0 0 12px}.wready .wdots-c{width:auto;margin:0}.wdots-c .wdots{margin-left:0}.wdots-c .wdots i{width:11px;height:11px}
 .wdots i{width:8px;height:8px;border-radius:50%;display:block;animation:wdot 1.2s ease-in-out infinite}
 .wdots i:nth-child(1){background:#ffa41b}.wdots i:nth-child(2){background:#ff3d72;animation-delay:.12s}.wdots i:nth-child(3){background:#14d494;animation-delay:.24s}
 @keyframes wdot{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-7px)}}
@@ -923,7 +924,7 @@ const WD = `<span class="wdots" aria-hidden="true"><i></i><i></i><i></i></span>`
 /* mascotte: Lola, la furba, è quella di Senza dire */
 const hasM = () => typeof window.mascotSVG === "function";
 const mas = (mood, w, still) => hasM() ? `<div class="mbox ${still ? "still" : ""}" style="width:${w}px">${window.mascotSVG("lola", mood, still ? {anim:false} : {})}</div>` : "";
-const trio = mood => mood === "titubante" ? `<span class="wdots" aria-hidden="true"><i></i><i></i><i></i></span>` : ""; // mascotte tolte dall'app (11/12, Samu): nelle attese restano i tre puntini
+const trio = mood => mood === "titubante" ? `<div class="wdots-c"><span class="wdots" aria-hidden="true"><i></i><i></i><i></i></span></div>` : ""; // da soli: centrati (13/12, Samu) // mascotte tolte dall'app (11/12, Samu): nelle attese restano i tre puntini
 function screenName(){
   if(amHost()){ if(UI.scr) return UI.scr; return G ? G.phase : "error"; }
   if(!UI.joined) return "join";

@@ -189,6 +189,8 @@ h1,h2,h3{font-family:var(--display);font-weight:600;margin:0;line-height:1.1;tex
 .wt.off{opacity:.4;text-decoration:line-through}
 /* attesa: i tre puntini dell'app che ondeggiano, come all'avvio */
 .wdots{display:inline-flex;gap:5px;margin-left:8px;vertical-align:middle}
+.wdots-c{display:flex;justify-content:center;width:100%;margin:0 0 8px}.wready .wdots-c{width:auto;margin:0}.wready.col{flex-direction:column;gap:6px;padding:8px 0}
+@media (max-height:680px){.intro .scene{min-height:236px}.intro .sc-vis{height:136px}.intro .sc-vis .gwrap{width:160px}.intro .sc-card .q{font-size:1rem}}.wdots-c .wdots{margin-left:0}.wdots-c .wdots i{width:11px;height:11px}
 .wdots i{width:8px;height:8px;border-radius:50%;display:block;animation:wdot 1.2s ease-in-out infinite}
 .wdots i:nth-child(1){background:#ffa41b}.wdots i:nth-child(2){background:#ff3d72;animation-delay:.12s}.wdots i:nth-child(3){background:#14d494;animation-delay:.24s}
 h2 .wdots i{width:10px;height:10px}
@@ -268,6 +270,7 @@ h2 .wdots i{width:10px;height:10px}
 .consent.two{display:grid;grid-template-columns:1fr 1fr}
 .cs{min-height:48px}.csn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .emblem.cem{width:64px;height:64px;margin-top:16px}
+@media (max-height:700px){.emblem.cem{width:46px;height:46px;margin-top:0}.emblem.cem .b18{transform:scale(.8)}}
 .row.sm{grid-template-columns:1fr auto 1fr;align-items:center}
 .row.sm .btn{min-height:44px;font-size:.95rem}
 @media (max-width:350px){.row.sm{gap:6px}.row.sm .btn{font-size:.86rem;padding-left:6px;padding-right:6px;white-space:nowrap}.row.sm .code{font-size:1.1rem;letter-spacing:.1em}} /* telefoni piccoli: «Copia link» su una riga */
@@ -323,7 +326,7 @@ h2 .wdots i{width:10px;height:10px}
 .setup{gap:12px}.setup .opt{padding:9px 8px;flex-direction:row;flex-wrap:wrap;justify-content:center;align-content:center;column-gap:6px}.setup .opt small{flex-basis:100%}.setup .opt .ic{width:20px;height:20px}
 .setup .big{font-size:clamp(1.6rem,7vw,2rem)}
 .stick{position:sticky;bottom:0;z-index:5;margin:0 calc(var(--g)*-1);padding:14px var(--g) calc(env(safe-area-inset-bottom,0px) + 2px);background:linear-gradient(180deg,transparent,var(--bg0) 40%)}
-.stick::after{content:"";position:absolute;left:0;right:0;top:100%;height:calc(env(safe-area-inset-bottom,0px) + 40px);background:var(--bg0);pointer-events:none} /* sotto i tasti continua lo stesso fondo: niente banda colorata in fondo allo schermo */.setup .opt small{font-size:.72rem}.setup .lbl{margin-bottom:6px}.setup .tema{padding:7px 12px;font-size:.82rem}
+.stick{box-shadow:0 calc(env(safe-area-inset-bottom,0px) + 40px) 0 0 var(--bg0)} /* sotto i tasti continua lo stesso fondo: niente banda colorata in fondo allo schermo */.setup .opt small{font-size:.72rem}.setup .lbl{margin-bottom:6px}.setup .tema{padding:7px 12px;font-size:.82rem}
 .sc-vis .poles{display:none}
 .sc-card{width:100%;max-width:290px}
 .sc-card .q{font-size:1.15rem}
@@ -996,7 +999,7 @@ const poles = c => [c.l, c.r];
 const hasM = () => typeof window.mascotSVG === "function";
 const MAIN = () => (G && G.hot) || ROOM_HOT ? "lola" : "pepe";
 const mas = (mood, w, cls, still) => hasM() ? `<div class="mbox ${cls || ""} ${still ? "still" : ""}" style="width:${w}px">${window.mascotSVG(MAIN(), mood, still ? {anim:false} : {})}</div>` : "";
-const trio = mood => mood === "titubante" ? `<span class="wdots" aria-hidden="true"><i></i><i></i><i></i></span>` : ""; // mascotte tolte dall'app (11/12, Samu): nelle attese restano i tre puntini
+const trio = mood => mood === "titubante" ? `<div class="wdots-c"><span class="wdots" aria-hidden="true"><i></i><i></i><i></i></span></div>` : ""; // da soli: centrati (13/12, Samu) // mascotte tolte dall'app (11/12, Samu): nelle attese restano i tre puntini
 const LOGO = `<div class="adlogo" role="img" aria-label="AfterDinner"><span class="ldots" aria-hidden="true"><i></i><i></i><i></i></span><span class="lname">After<span class="ld">D</span>inner</span></div>`;
 
 const VIEWS = {
@@ -1208,8 +1211,8 @@ function readyBox(){
   if(G.mode === "one") return `<button class="btn ${end ? "pulse" : "ghost"}" data-a="go-anyway">Siamo pronti, si gioca ${I.arrow}</button>`;
   const R = G.ready || {}, me = R[NET.me], missing = G.players.filter(p => online(p) && !R[p.id]);
   return `<div class="waits">${G.players.map(p => `<span class="wt ${R[p.id] ? "ok" : ""} ${online(p) ? "" : "off"}">${av(p)}${p.id === NET.me ? "Tu" : esc(p.name)}</span>`).join("")}</div>
-    <p class="hint" style="margin:10px 0">${missing.length ? `Si parte quando siete tutti pronti: ${missing.length === 1 ? "ne manca 1" : `ne mancano ${missing.length}`}.` : "Tutti pronti!"}</p>
-    ${me && missing.length ? trio("titubante", 150) : ""}${me ? `<button class="btn ghost" disabled>${I.check} Pronto, aspettiamo gli altri</button>` : `<button class="btn ${end ? "pulse" : "ghost"}" data-a="ready">Sono pronto a giocare</button>`}
+    <p class="hint" style="margin:8px 0">${missing.length ? `Si parte quando siete tutti pronti: ${missing.length === 1 ? "ne manca 1" : `ne mancano ${missing.length}`}.` : "Tutti pronti!"}</p>
+    ${me ? `<div class="wready col">${missing.length ? trio("titubante") : ""}<span>${missing.length ? "Pronto, aspettiamo gli altri" : `${I.check} Pronti tutti`}</span></div>` : `<button class="btn ${end ? "pulse" : "ghost"}" data-a="ready">Sono pronto a giocare</button>`}
     ${amHost() && missing.length && Object.keys(R).length ? `<button class="link" data-a="go-anyway" style="display:block;margin:6px auto 0">Parti lo stesso</button>` : ""}`;
 }
 let sceneT = null;
