@@ -269,6 +269,8 @@ h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;line-height:1.05;te
 @keyframes selp{to{box-shadow:0 0 0 4px rgba(255,255,255,.25)}}
 
 /* esito */
+@media (max-height:760px){.ans.rev{gap:8px;flex:none}.ans.rev .an{min-height:40px;flex:none;font-size:1.05rem;padding-top:2px;padding-bottom:2px}.ans.rev .an .L{width:30px;height:30px;border-radius:9px;font-size:1rem}.screen:has(.ans.rev) .nxbox .link{padding:0 4px}
+  .screen:has(.ans.rev){gap:8px}.screen:has(.ans.rev) .res h1{font-size:2.1rem;line-height:1}.screen:has(.ans.rev) .qcard{padding:10px 14px 12px;gap:4px}.screen:has(.ans.rev) .qcard h2{font-size:1.2rem}}
 .res{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
 .res h1{font-size:clamp(2.2rem,11vw,3rem)}
 .res.win h1{color:var(--ok)}
@@ -1207,7 +1209,7 @@ function playBody(){
   /* soluzione */
   const head = res ? (res.ok ? `<div class="res win"><h1>+${res.pts} PT</h1></div>` : res.o < 0 ? `<div class="res lose"><h1>Nessuna risposta</h1></div>` : `<div class="res lose"><h1>Sbagliata</h1></div>`) : "";
   const list = G.teams.length > 1 && G.teams.length <= 4 ? `<div class="rlist">${G.teams.map((t, i) => { const r = Q.res[i]; return `<span class="rl ${r.ok ? "" : "no"}" style="--c:${tCol(i)}"><b>${i === ti && G.mode === "solo" ? "Tu" : esc(tName(i))}</b>${r.o >= 0 ? LET[ord.indexOf(r.o)] : "–"}<em>${r.ok ? "+" + r.pts : "0"}</em></span>`; }).join("")}</div>` : "";
-  return `${head}${qcard}<div class="ans">${ans}</div>${list}${nxBox(Q.i + 1 >= G.nq ? "Classifica" : "Prossima domanda")}`;
+  return `${head}${qcard}<div class="ans rev">${ans}</div>${list}${nxBox(Q.i + 1 >= G.nq ? "Classifica" : "Prossima domanda")}`;
 }
 /* nella soluzione, su ogni risposta: chi l'ha data (tu o la tua squadra per primi, poi gli avversari) */
 function revTags(o, ti, myV){
@@ -1224,7 +1226,7 @@ function revTags(o, ti, myV){
 function nxBox(label){
   const Q = G.Q, R = Q.nx || {}, need = G.players.filter(online), missing = need.filter(p => !R[p.id]);
   return `<div class="nxbox">
-    ${G.players.length <= 6 ? `<div class="waits">${need.map(p => `<span class="wt ${R[p.id] ? "ok" : ""}">${FOTO.dot(p.id)}${p.id === NET.me ? "Tu" : esc(p.name)}</span>`).join("")}</div>` : `<p class="hint">${need.length - missing.length} di ${need.length} pronti</p>`}
+    ${G.players.length <= (innerHeight < 700 ? 4 : 6) ? `<div class="waits">${need.map(p => `<span class="wt ${R[p.id] ? "ok" : ""}">${FOTO.dot(p.id)}${p.id === NET.me ? "Tu" : esc(p.name)}</span>`).join("")}</div>` : `<p class="hint">${need.length - missing.length} di ${need.length} pronti</p>`}
     ${R[NET.me] ? `<div class="wready">${WD}</div>` : `<button class="btn" data-a="nx">${label} ${I.arrow}</button>`}
     ${amHost() && missing.length && Object.keys(R).length ? `<button class="link" data-a="force" style="align-self:center">Parti lo stesso</button>` : ""}</div>`;
 }
