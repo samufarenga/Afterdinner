@@ -414,6 +414,7 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:50;width:100%
 <script src="lib/indietro.js?v=1212"></script>
 <script src="lib/pin.js?v=1312b"></script>
 <script src="lib/aggiorna.js"></script>
+<script src="lib/squadre.js?v=1312"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -1406,6 +1407,7 @@ function render(){
   if(scr === "play" && Q){ if(Q.ph === "cat" && Q.i > 0) helpSeen("jolly"); if(Q.ph === "ask" && Q.votes[NET.me]) helpSeen("vote"); }
   if(scr === "end" && $(".finale.fseq")) finSeq();
   if(G && G.teams && scr === "play") G.teams.forEach((t, i) => { if(lastPts[i] !== undefined && t.pts !== lastPts[i]){ const el = app.querySelector(`[data-team="${i}"]`); if(el) el.classList.add("bump"); } lastPts[i] = t.pts; });
+  ADSquadre.sync(app);
   if(UI.sheet) showSheet(UI.sheet);
 }
 /* il tempo scorre senza ridisegnare tutto */
@@ -1479,6 +1481,9 @@ function newGame(players){
   const cats = Array.isArray(cfg.cats) ? cfg.cats.filter(c => QZ_AMBITI.some(a => a.id === c)) : [];
   return {phase:"lobby", mode:UI.mode, host:NET.me, players, nt:2, split:[[], []], cats, lvl:LVLS.some(l => l[0] === cfg.lvl) ? cfg.lvl : "x", nq:NQS.includes(cfg.nq) ? cfg.nq : 15, dur:DURS.includes(cfg.dur) ? cfg.dur : 30, half:cfg.half !== false, teams:null, Q:null, stats:{}};
 }
+/* tocco sul riquadro di una squadra (a squadre, un telefono a testa): tendina con chi ne fa parte */
+document.addEventListener("click", e => { const tm = e.target.closest("[data-team]"); if(!tm || !G || !G.teams || G.mode !== "split") return; const t = G.teams[+tm.dataset.team]; if(!t) return;
+  ADSquadre.toggle(tm, t.ids.map(id => ({name:(P(id) || {}).name, dot:FOTO.dot(id)})), {c:tCol(+tm.dataset.team), bg:"#21266a"}); });
 /* squadre: l'host trascina un nome in un'altra squadra (o lo tocca e poi tocca un'altra squadra o un nome da scambiare) */
 let DRG = null;
 const dropAt = (x, y) => { const el = document.elementFromPoint(x, y); return el ? (el.closest("[data-pid]") || el.closest("[data-tcol]")) : null; };

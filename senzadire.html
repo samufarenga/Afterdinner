@@ -465,6 +465,7 @@ h1,h2,h3,.big{font-family:var(--display);font-weight:800;letter-spacing:-.01em}
 <script src="lib/indietro.js?v=1212"></script>
 <script src="lib/pin.js?v=1312b"></script>
 <script src="lib/aggiorna.js"></script>
+<script src="lib/squadre.js?v=1312"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -1259,6 +1260,7 @@ function render(){
   if(scr === "play" && T && T.ph === "go"){ helpSeen("pass"); const r = role(); if(r === "speaker") helpSeen("speaker"); helpSeen("vigile"); }
   if(scr === "end" && fresh){ setTimeout(() => sfx("fanfare"), 300); setTimeout(confetti, 400); }
   if(G && G.teams && scr === "play") G.teams.forEach((t, i) => { if(lastPts[i] !== undefined && t.pts !== lastPts[i]){ const el = app.querySelector(`[data-team="${i}"]`); if(el) el.classList.add("bump"); } lastPts[i] = t.pts; });
+  ADSquadre.sync(app);
   if(UI.sheet) showSheet(UI.sheet);
 }
 /* il tempo scorre senza ridisegnare tutto */
@@ -1330,6 +1332,9 @@ function addName(){
   if(!n){ el && el.focus(); return; }
   UI.adding = false; send("addname", n);
 }
+/* tocco sul riquadro di una squadra: tendina con chi ne fa parte */
+document.addEventListener("click", e => { const tm = e.target.closest("[data-team]"); if(!tm || !G || !G.teams) return; const t = G.teams[+tm.dataset.team]; if(!t) return;
+  ADSquadre.toggle(tm, DUO() ? [{name:tName(+tm.dataset.team), dot:FOTO.dot(t.ids[0])}] : t.ids.map(id => ({name:(P(id) || {}).name, dot:FOTO.dot(id)})), {c:TEAMS[+tm.dataset.team].c, bg:"#FFFDF8", fg:"#2A1E17"}); });
 /* squadre: l'host trascina un nome nell'altra squadra (o lo tocca e poi tocca l'altra squadra) */
 let DRG = null;
 const dropAt = (x, y) => { const el = document.elementFromPoint(x, y); return el ? (el.closest("[data-pid]") || el.closest("[data-tcol]")) : null; };
