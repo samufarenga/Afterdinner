@@ -2028,11 +2028,11 @@ function copyLink(u){
   return navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(u).catch(old) : old();
 }
 /* versione dell'app: lib/aggiorna.js la confronta con quella online e mostra «Nuova versione · tocca», anche in partita */
-const APP_VERSION = "13.12 · 15:44";
+const APP_VERSION = "13.12 · 15:50";
 function hardReload(){ AGGIORNA.reload({resume:false}); } // «trascina giù» nella home
 /* nella home, senza partita né finestre aperte, si aggiorna da sola; altrimenti la pillola in alto */
 const busyGame = () => !!NET.role || !!(S.game && !S.game.over && ["pass","play","who","result","board"].includes(S.screen));
-AGGIORNA.init({auto: () => !busyGame() && S.screen === "home" && !document.querySelector(".modal")});
+AGGIORNA.init({auto: () => !busyGame() && S.screen === "home" && !document.querySelector(".modal"), guest: () => NET.role === "guest", connected: () => NET.status === "open"});
 /* trascina giù nella home per aggiornare l'app all'ultima versione */
 (() => {
   let y0 = null, dy = 0, el = null;
