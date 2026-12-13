@@ -680,7 +680,7 @@ function hostAct(dev, a, v){
       case "set": { const [k, x] = String(v).split(":"); if(k === "dur" && DURS.includes(+x)) G.dur = +x; if(k === "rounds" && ROUNDS.includes(+x)) G.rounds = +x; if(k === "lvl" && LVLS.some(l => l[0] === x)) G.lvl = x; ls.set("ad.sd.cfg", {dur:G.dur, rounds:G.rounds, lvl:G.lvl}); commit(); return; }
       case "to-teams": if(full()){ G.phase = "teams"; commit(); } return;
       case "to-lobby": G.phase = "lobby"; commit(); return;
-      case "start": if(teamsOk()) startIntro(false); return;
+      case "start": if(teamsOk()){ const re = !!G.rematch; G.rematch = false; startIntro(re); } return;
     }
     return;
   }
@@ -1025,16 +1025,16 @@ const VIEWS = {
     return `<div class="screen">
     ${topbar()}
     ${h ? "" : `<p class="hostset" role="status"><i class="hsd" aria-hidden="true"></i><span>L'host sta scegliendo le impostazioni<span class="hsx"> della partita</span></span></p>`}
-    <div class="in" style="text-align:center"><span class="eyebrow">${DUO() ? "Due telefoni · uno per squadra" : `${G.players.length} giocatori · ${devs().length} telefoni`}</span><h1 class="big" style="margin-top:4px">Le squadre</h1></div>
+    <div class="in" style="text-align:center"><span class="eyebrow">${G.rematch ? "Rivincita · " : ""}${DUO() ? "Due telefoni · uno per squadra" : `${G.players.length} giocatori · ${devs().length} telefoni`}</span><h1 class="big" style="margin-top:4px">Le squadre</h1></div>
     <div class="in" style="--d:1">${teamsHTML(h && !DUO())}</div>
     ${h && !DUO() ? `<p class="hint in" style="--d:2">Tocca un nome per cambiare squadra.</p>` : ""}
     <div class="in" style="--d:3;display:flex;flex-direction:column;gap:8px">
       <div class="setrow"><span class="lbl">Turno</span>${seg("dur", DURS.map(d => [d, d + " s"]))}</div>
       <div class="setrow"><span class="lbl">Giri</span>${seg("rounds", ROUNDS.map(r => [r, String(r)]))}</div>
       <div class="setrow"><span class="lbl">Parole</span>${seg("lvl", LVLS)}</div></div>
-    <p class="hint in" style="--d:4">Circa ${estMin()} minuti${ok ? "" : " · servono 2 giocatori per squadra"}</p>
+    <p class="hint in" style="--d:4">Circa ${estMin()} minuti${ok ? "" : " · servono 2 giocatori per squadra"}${h && !DUO() ? ` · <button class="link" data-a="to-lobby">Torna al QR</button>` : ""}</p>
     <div class="grow"></div>
-    ${h ? `<div class="row">${DUO() ? `<button class="btn ghost" data-a="to-lobby">Indietro</button>` : `<button class="btn ghost" data-a="shuffle">Mescola</button>`}<button class="btn" data-a="start" ${ok ? "" : "disabled"}>Si comincia ${I.arrow}</button></div>${DUO() ? "" : `<button class="link" data-a="to-lobby" style="align-self:center">Torna al QR</button>`}`
+    ${h ? `<div class="row">${DUO() ? `<button class="btn ghost" data-a="to-lobby">Indietro</button>` : `<button class="btn ghost" data-a="shuffle">Mescola</button>`}<button class="btn" data-a="start" ${ok ? "" : "disabled"}>Si comincia ${I.arrow}</button></div>`
       : `<p class="hint">Aspettiamo che ${nm(G.host)} dia il via${WD}</p>`}
   </div>`; },
   intro: () => introView(),
@@ -1324,7 +1324,7 @@ document.addEventListener("click", async e => {
     case "retry": NET.status = "connecting"; NET.lostAt = 0; render(); if(USE_LOCAL) guestOpen(); else guestConnect(); break;
     case "again": {
       if(devs().some(d => !devOn(d))){ toast("Manca qualcuno: aspettate che rientri"); break; }
-      sfx("go"); startIntro(true); break;
+      sfx("go"); G.rematch = true; G.phase = "teams"; commit(); break; // rivincita: l'host rivede squadre, tempo, giri e parole (scelte di prima già accese)
     }
     default: send(a, v); // go, blow, h-*, fix, next, skip, stop, end, move, shuffle, set, to-teams, to-lobby, start, delname, go-anyway
   }
