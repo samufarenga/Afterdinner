@@ -762,11 +762,14 @@ function finish(){
 function commit(){ save(); publish(); render(); }
 function save(){ if(amHost() && G && G.phase !== "end") ls.set(SAVE_KEY, {G, code:NET.code, at:Date.now()}); }
 
+/* le due squadre nella stanza: il nome lo cambia chiunque, i giocatori li sposta l'host */
+const teamsHTML = () => `<div class="teams">${[0, 1].map(i => `<div class="teamcol" data-tcol="${i}" style="--c:${TEAMS[i].c}"><button class="tnb" data-a="tname" data-i="${i}">${esc(tname(i))}${I.pen}</button>${(G.teams[i] ? G.teams[i].ids : []).map(id => `<span class="${amHost() ? "pchip" : ""} ${UI.pick === id ? "pk" : ""}" data-pid="${esc(id)}">${av(P(id))}${nm(id)}</span>`).join("") || `<span style="color:var(--muted)">…</span>`}</div>`).join("")}</div>`;
 function hostAct(pid, a, v){
   if(!G) return;
   const isHost = pid === NET.me, one = G.mode === "one", T = G.turn;
   if(a === "ready"){ if(G.phase !== "intro") return; G.ready[pid] = true; if(G.players.filter(online).every(p => G.ready[p.id])) startGame(); else commit(); return; }
   if(a === "ok18"){ if(G.phase !== "consent18") return; G.ok18[pid] = true; if(G.players.filter(p => !isBot(p.id) && online(p)).every(p => G.ok18[p.id])){ G.hot = true; startIntro(true); } else commit(); return; }
+  if(a === "tname"){ if(G.phase !== "lobby" || !v || (v.i !== 0 && v.i !== 1)) return; G.tn = [tname(0), tname(1)]; G.tn[v.i] = cleanTeam(v.n) || TEAMS[v.i].n; commit(); return; }
   if(a === "go-anyway"){ if(G.phase === "intro" && (isHost || one)) startGame(); return; }
   if(a === "end"){ if(isHost && G.phase === "play") finish(); return; }
   if(a === "skip"){ if(isHost && G.phase === "play") nextTurn(); return; }
@@ -1094,7 +1097,7 @@ const VIEWS = {
     <div class="qr in" style="--d:1" id="qrbox"></div>
     <div class="row sm in" style="--d:2"><button class="btn ghost" data-a="copy">Copia link</button><span class="code">${NET.code}</span><button class="btn ghost" data-a="share">Condividi</button></div>
     <div class="in frow" style="--d:3">${FOTO.btn()}<input class="field" id="hname" aria-label="Il tuo nome" value="${esc(me.name)}" maxlength="14" placeholder="Il tuo nome" autocomplete="off"></div>
-    <div class="in" style="--d:4">${G.n === 4 ? `<div class="teams">${[0, 1].map(i => `<div class="teamcol" data-tcol="${i}" style="--c:${TEAMS[i].c}"><button class="tnb" data-a="tname" data-i="${i}">${esc(tname(i))}${I.pen}</button>${(G.teams[i] ? G.teams[i].ids : []).map(id => `<span class="pchip ${UI.pick === id ? "pk" : ""}" data-pid="${esc(id)}">${av(P(id))}${nm(id)}</span>`).join("") || `<span style="color:var(--muted)">…</span>`}</div>`).join("")}</div>
+    <div class="in" style="--d:4">${G.n === 4 ? `${teamsHTML()}
 `
       : `<div class="waits">${G.players.map(p => `<span class="wt ok">${av(p)}${esc(p.name)}</span>`).join("")}</div>`}
       <p class="hint botrow">Prove: <button class="link" data-a="bot-add" ${full ? "disabled" : ""}>+ Bot</button>${G.players.some(p => isBot(p.id)) ? ` · <button class="link" data-a="bot-del">Togli i bot</button>` : ""}</p></div>
@@ -1123,7 +1126,7 @@ const VIEWS = {
     <div class="in" style="--d:1;text-align:center"><span class="eyebrow">${G.n === 2 ? "In due" : "In quattro"} · ${G.rounds} round</span><h1 class="big" style="margin-top:6px">Sei dentro, ${esc(P(NET.me).name)}</h1></div>
     <div class="in" style="--d:2">${FOTO.big()}</div>
     <p class="hint in" style="--d:2">Aspettiamo che ${nm(G.host)} dia il via<span class="wdots" aria-hidden="true"><i></i><i></i><i></i></span></p>
-    <div class="waits in" style="--d:3">${G.players.map(p => `<span class="wt ok">${av(p)}${esc(p.name)}</span>`).join("")}</div>
+    ${G.n === 4 ? `<div class="in" style="--d:3">${teamsHTML()}<p class="hint tmh">Tocca il nome della squadra per cambiarlo.</p></div>` : `<div class="waits in" style="--d:3">${G.players.map(p => `<span class="wt ok">${av(p)}${esc(p.name)}</span>`).join("")}</div>`}
     <div class="grow"></div></div>`,
   /* rivincita: l'host rivede round, frasi e temi (le scelte di prima già accese); gli altri aspettano */
   resetup: () => { if(!amHost()) return `<div class="screen">${topbar()}${HOSTSET}<div class="grow"></div>
@@ -1422,8 +1425,9 @@ document.addEventListener("click", async e => {
     case "exit-ask": UI.sheet = "exit"; render(); break;
     case "rules": UI.sheet = "rules"; render(); break;
     case "temi": UI.sheet = "temi"; render(); break;
-    case "tname": if(G && G.mode === "all" && !amHost()) break; UI.tnI = +b.dataset.i; UI.sheet = "tname"; render(); setTimeout(() => { const f = $("#tnin"); if(f){ f.focus(); f.select(); } }, 60); break;
+    case "tname": UI.tnI = +b.dataset.i; UI.sheet = "tname"; render(); setTimeout(() => { const f = $("#tnin"); if(f){ f.focus(); f.select(); } }, 60); break;
     case "tname-ok": { const v = cleanTeam(($("#tnin") || {}).value); const i = UI.tnI; document.querySelectorAll(".sheetbg").forEach(x => x.remove()); UI.sheet = null;
+      if(G && UI.scr !== "names" && G.mode === "all"){ send("tname", {i, n:v}); if(amHost()){ UI.tn = G.tn.slice(); ls.set("ad.term.tn", UI.tn); } break; }
       const t = [tname(0), tname(1)]; t[i] = v || TEAMS[i].n; UI.tn = t.slice(); ls.set("ad.term.tn", UI.tn);
       if(G && UI.scr !== "names"){ G.tn = t; commit(); } else render();
       break; }
