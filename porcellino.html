@@ -160,6 +160,7 @@ h2 .wdots i{width:10px;height:10px}
 @media (max-height:700px){.choice{aspect-ratio:1/.85}.av.big2{width:68px;height:68px;font-size:1.9rem}.scr{gap:12px}.qr{width:min(46vw,170px)}}
 @media (max-width:350px){.title{font-size:40px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.hostset{align-self:center;display:inline-flex;align-items:center;gap:8px;max-width:100%;margin:0 auto;padding:5px 12px;border-radius:999px;background:var(--glass);border:1.5px solid var(--line);color:var(--paper);font:700 .8rem var(--body);line-height:1.2;text-align:center}.hostset .hsd{flex:none;width:8px;height:8px;border-radius:50%;background:var(--red2);animation:hsd 1.4s ease-in-out infinite}@keyframes hsd{50%{opacity:.25;transform:scale(.7)}}@media (max-width:370px){.hostset .hsx{display:none}}
 </style>
 </head>
 <body>
@@ -396,13 +397,13 @@ function hostAct(pid, a, v){
   G.fxs = "";
   switch(a){
     case "ready": // trailer, carta «Tutti», rivincita: si va avanti quando sono pronti tutti quelli collegati
-      if((multi() && !P(pid)) || !["intro","all","end"].includes(G.scr)) return;
+      if((multi() && !P(pid)) || !["intro","all","rready"].includes(G.scr)) return;
       G.rd[pid] = true; G.fxs = "ready";
-      if(!multi() || everyoneReady()){ if(G.scr === "intro"){ startPlay(); G.fxs = "go"; } else if(G.scr === "end"){ startPlay(); G.again = true; G.fxs = "go"; } else advance(); }
+      if(!multi() || everyoneReady()){ if(G.scr === "intro"){ startPlay(); G.fxs = "go"; } else if(G.scr === "rready"){ startPlay(); G.again = true; G.fxs = "go"; } else advance(); }
       break;
     case "go-anyway":
-      if(!isHost || !["intro","all","end"].includes(G.scr)) return;
-      if(G.scr === "all") advance(); else { if(G.scr === "end") G.again = true; startPlay(); G.fxs = "go"; }
+      if(!isHost || !["intro","all","rready"].includes(G.scr)) return;
+      if(G.scr === "all") advance(); else { if(G.scr === "rready") G.again = true; startPlay(); G.fxs = "go"; }
       break;
     case "pick": if(G.scr !== "turn" || !mine) return; G.k = v === "s" && G.mode === "pf" ? "s" : "v"; G.q = draw(G.k === "v" ? "V" : "S"); G.scr = "card"; G.fxs = "flip"; break;
     case "done": if(G.scr !== "card" || !mine) return; G.delta = G.k === "v" ? 1 : 2; who().pts += G.delta; G.scr = "pts"; G.fxs = "pts"; break;
@@ -446,7 +447,7 @@ setInterval(() => {
     const b = BOT[p.id] && BOT[p.id].key === key ? BOT[p.id] : (BOT[p.id] = {key, at:now + 1500 + Math.random() * 2500});
     if(now < b.at || b.done) return;
     const turn = who() && who().id === p.id;
-    if(["intro","all","end"].includes(G.scr) && !G.rd[p.id]){ b.done = true; hostAct(p.id, "ready"); }
+    if(["intro","all","rready"].includes(G.scr) && !G.rd[p.id]){ b.done = true; hostAct(p.id, "ready"); }
     else if(turn && G.scr === "turn"){ b.done = true; hostAct(p.id, "pick", Math.random() < .5 ? "v" : "s"); }
     else if(turn && G.scr === "card"){ b.done = true; hostAct(p.id, Math.random() < .2 ? "refuse" : "done"); }
     else if(turn && (G.scr === "pts" || G.scr === "pen")){ b.done = true; hostAct(p.id, "next"); }
@@ -753,12 +754,27 @@ const VIEWS = {
     <h2>Tocca a tutti</h2>
     <div class="card"><span class="k" style="background:var(--lola)">Tutti</span><p>${esc(G.q)}</p>${G.peg ? `<small>Penalità: ${esc(G.peg)}</small>` : ""}</div>
     <div class="grow"></div>${readyBox(`Fatto, avanti ${I.arrow}`)}</div>`,
+  /* rivincita: l'host rivede modalità e penalità (scelte di prima già accese); gli altri aspettano */
+  reset: () => amHost() ? `${topbar("Rivincita")}<div class="scr c setup">
+    <div><span class="eyebrow">Rivincita · ${G.pl.length} giocatori</span><h1 class="big" style="margin-top:6px">Cambiamo qualcosa?</h1></div>
+    <div class="grow"></div>
+    <div class="sw"><span>Modalità</span><div class="seg"><button class="${G.mode === "p" ? "on" : ""}" data-a="rmode" data-v="p">Solo parole</button><button class="${G.mode === "pf" ? "on" : ""}" data-a="rmode" data-v="pf">Parole e fatti</button></div></div>
+    <div class="sw"><span>Penalità</span><div class="seg"><button class="${G.pen ? "on" : ""}" data-a="rpen" data-v="1">Sì</button><button class="${G.pen ? "" : "on"}" data-a="rpen" data-v="0">No</button></div></div>
+    <p class="note" style="margin-top:-6px">${G.pen ? "Chi non fa la carta fa una penalità." : `Ognuno ha ${PASSES} passo, poi ogni rifiuto toglie un porcellino.`}</p>
+    <div class="grow"></div>
+    <div class="row"><button class="btn ghost" data-a="reset-back">Indietro</button><button class="btn" data-a="reset-go">${multi() ? `Avanti ${I.arrow}` : `Si gioca ${I.flame}`}</button></div></div>`
+    : `${topbar("Rivincita")}<div class="scr c"><p class="hostset" role="status"><i class="hsd" aria-hidden="true"></i><span>L'host sta scegliendo le impostazioni<span class="hsx"> della partita</span></span></p>
+    <div class="grow"></div><div class="emblem">${PIG}</div><h2>Si riparte tra poco</h2>
+    <p class="note">${esc(G.pl[0].n)} può cambiare modalità e penalità ${WDOTS}</p><div class="grow"></div></div>`,
+  rready: () => `${topbar("Rivincita")}<div class="scr c"><div class="grow"></div><div class="emblem">${PIG}</div>
+    <span class="eyebrow">Rivincita · ${G.mode === "p" ? "Solo parole" : "Parole e fatti"} · ${G.pen ? "con penalità" : "senza penalità"}</span><h1 class="big" style="margin-top:6px">Si riparte</h1>
+    <div class="grow"></div>${readyBox(`Pronto per la rivincita ${I.flame}`)}</div>`,
   end: () => { const r = [...G.pl].sort((a, b) => b.pts - a.pts), hi = r[0].pts, lo = r[r.length - 1].pts;
     return `${topbar("Fine")}<div class="scr"><div class="c"><div class="emblem">${I.crown}</div><h1 class="big" style="margin-top:12px">Classifica</h1></div>
     <ul class="rank">${r.map(p => `<li class="${p.pts === hi ? "w" : p.pts === lo && lo < hi ? "lo" : ""}">${FOTO.av(`<span class="dot" style="--c:${p.c}">${esc(initial(p.n))}</span>`, p.id)}
       <div><b>${esc(p.n)}</b>${p.pts === hi ? `<em>Re dei Porcellini</em>` : p.pts === lo && lo < hi ? `<em>Ha perso</em>` : ""}</div><span class="p">${p.pts} ${I.pig}</span></li>`).join("")}</ul>
     <div class="grow"></div>
-    ${multi() ? readyBox(`Pronto per la rivincita ${I.flame}`) + (amHost() ? `<button class="link" data-a="exit">Chiudi la stanza ed esci</button>` : "")
+    ${multi() && !amHost() ? `<p class="note">La rivincita la fa partire ${esc(G.pl[0].n)}.</p>`
       : `<div class="row"><button class="btn ghost" data-a="exit">Esci</button><button class="btn" data-a="again">Rivincita ${I.flame}</button></div>`}</div>`; }
 };
 function screenName(){
@@ -843,7 +859,14 @@ document.addEventListener("click", async e => {
       if(multi()){ NET.code = sv.code; G.pl.forEach(p => { if(p.id !== NET.me && !isBot(p.id)) p.on = false; }); if(!(await openRoom(true))) return; }
       return commit();
     }
-    case "again": if(!multi()){ startPlay(); G.fxs = "go"; commit(); } return;
+    case "again": if(!amHost()) return; G.scr = "reset"; G.rd = {}; G.fxs = "flip"; commit(); return;
+    case "rmode": if(!amHost() || G.scr !== "reset") return; G.mode = b.dataset.v === "pf" ? "pf" : "p"; UI.mode = G.mode; ls.set("ad.porc.mode", G.mode); G.fxs = "flip"; commit(); return;
+    case "rpen": if(!amHost() || G.scr !== "reset") return; G.pen = b.dataset.v === "1"; UI.pen = G.pen; ls.set("ad.porc.pen", G.pen); G.fxs = "flip"; commit(); return;
+    case "reset-back": if(!amHost()) return; G.scr = "end"; G.fxs = ""; commit(); return;
+    case "reset-go": if(!amHost() || G.scr !== "reset") return;
+      if(G.decks){ delete G.decks.T; delete G.decks.P; } // le carte «Tutti» e le penalità dipendono da modalità e penalità
+      if(multi()){ G.scr = "rready"; G.rd = {}; G.fxs = "flip"; } else { startPlay(); G.again = true; G.fxs = "go"; }
+      commit(); return;
     default: send(a, b.dataset.v); // ready, go-anyway, pick, done, refuse, next, skip
   }
 });
