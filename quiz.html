@@ -229,6 +229,12 @@ h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;line-height:1.05;te
 .an:disabled .who span{border:2px solid var(--tc,var(--paper));font-size:.78rem;padding:2px 9px;max-width:120px}
 .an:disabled .who span.me{background:var(--ink);color:var(--paper);border-color:var(--paper)}
 .an.dim:has(.who){opacity:.6}
+.an.tp{background:color-mix(in srgb,var(--oc) calc(12% + var(--g) * .5),var(--night-2));box-shadow:0 0 calc(var(--g) * .22) color-mix(in srgb,var(--oc) var(--g),transparent)}
+.an .who span .fdot{width:14px;height:14px;margin:0 3px 0 -4px;vertical-align:-3px}
+.an .who span.cp{background:var(--ink);color:var(--paper);box-shadow:inset 0 0 0 1.5px var(--oc)}.an .who .cp .ic,.capst .ic,.btn .ic.cr{width:13px;height:13px}
+.an .who span.cp svg{width:11px;height:11px;margin-right:3px;vertical-align:-1px}
+.capst{display:flex;align-items:center;justify-content:center;gap:6px}.capst svg{width:18px;height:18px;color:#ffd21f;flex:none}
+.teamcol .pl .capi{display:inline-block;width:13px;height:13px;margin-right:3px;vertical-align:-1px;color:#ffd21f}.teamcol .pl .capi svg{width:100%;height:100%;display:block}
 .an.pick{background:var(--oc);color:var(--ink)}
 .an.pick .L{background:var(--ink);color:var(--oc)}
 .an[disabled]{cursor:default}
@@ -397,6 +403,7 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:50;width:100%
 .sc-q{width:min(260px,100%);box-sizing:border-box;padding:8px 10px;border-radius:12px;background:var(--paper);color:var(--ink);font:700 .95rem/1.2 var(--display);text-align:center;margin-bottom:6px}
 .sc-ans{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:min(260px,100%)}
 .sc-ans span{display:flex;align-items:center;gap:6px;padding:6px;border-radius:12px;border:2px solid var(--oc);font:600 .9rem var(--display);text-align:left}
+.sc-ans span.tp{background:color-mix(in srgb,var(--oc) calc(var(--g) * .5),transparent);box-shadow:0 0 calc(var(--g) * .2) var(--oc)}
 .sc-ans span b{width:24px;height:24px;border-radius:7px;background:var(--oc);color:var(--ink);display:grid;place-items:center;font-size:.85rem;flex:none}
 .sc-ans span.pick{background:var(--oc);color:var(--ink)}.sc-ans span.pick b{background:var(--ink);color:var(--oc)}
 .navrow{display:flex;align-items:center;justify-content:center;gap:10px}
@@ -426,7 +433,7 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:50;width:100%
 /* =====================================================================
    QUIZ: cultura generale, quattro risposte, una giusta.
    Tre modi: a squadre con un telefono per squadra, a squadre con un telefono a testa
-   (vale la risposta più votata nella squadra), oppure ognuno per sé.
+   (tutti consigliano, il capitano consegna la risposta della squadra), oppure ognuno per sé.
    L'host tiene lo stato vero (G) e lo manda agli altri (PeerJS; ?local per provare in più schede).
    ===================================================================== */
 const $ = (s, r = document) => r.querySelector(s);
@@ -445,7 +452,7 @@ const app = $("#app");
 /* ---------- regole ---------- */
 const MODES = {
   team:{t:"Telefono di squadra", s:"Un solo telefono per squadra: decidete insieme. 2‑4 squadre", min:2, max:4},
-  split:{t:"Squadre al voto", s:"Ognuno col suo telefono vota: vince la più votata. 4‑12 giocatori", min:4, max:12},
+  split:{t:"Squadre col capitano", s:"Tutti consigliano, il capitano consegna. 4‑12 giocatori", min:4, max:12},
   solo:{t:"Ognuno per sé", s:"Ognuno col suo telefono, niente squadre. 2‑12 giocatori", min:2, max:12}
 };
 const TEAMN = ["Arancio", "Rosa", "Menta", "Blu"];
@@ -466,6 +473,7 @@ const I = {
   phone: sv('<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>'),
   people: sv('<circle cx="8" cy="8" r="3"/><circle cx="16.5" cy="9" r="2.5"/><path d="M2.5 19c0-3.2 2.5-5.5 5.5-5.5s5.5 2.3 5.5 5.5M14 14.2c3.2-.6 7 1.3 7 4.8"/>'),
   me: sv('<circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.9 3.1-6.5 7-6.5s7 2.6 7 6.5"/>'),
+  crown: sv('<path d="M3.5 17.5 2.5 7l5.5 4.5L12 5l4 6.5L21.5 7l-1 10.5z"/><path d="M4 20.5h16"/>'),
   check: sv('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
   arrow: sv('<path d="M5 12h14M13 6l6 6-6 6"/>'),
   pen: sv('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/>'),
@@ -612,12 +620,16 @@ const sName = i => (G && G.tn && (G.tn[i] || "").trim()) || TEAMN[i];
 const cleanTeam = n => String(n || "").replace(/\s+/g, " ").trim().slice(0, 14);
 const splitOf = id => G.split.findIndex(t => t.includes(id));
 function moveSplit(id, to, w){
-  const from = splitOf(id); if(from < 0 || to === from || !G.split[to]) return false;
+  const from = splitOf(id); if(from < 0 || !G.split[to] || w === id) return false;
+  if(to === from){ if(!w || !G.split[to].includes(w)) return false; const t = G.split[to], a = t.indexOf(id), b = t.indexOf(w); t[a] = w; t[b] = id; return true; } // scambio nella stessa squadra (es. nuovo capitano)
   if(w && G.split[to].includes(w)){ G.split[from][G.split[from].indexOf(id)] = w; G.split[to][G.split[to].indexOf(w)] = id; }
   else { G.split[from] = G.split[from].filter(x => x !== id); G.split[to].push(id); }
   return true;
 }
 const tCol = i => COLS[i % COLS.length];
+/* squadre col capitano: il primo della squadra (se è collegato, altrimenti il primo collegato) */
+const capOf = ti => { const t = G.teams && G.teams[ti]; if(!t) return null; return t.ids.find(id => online(P(id))) || t.ids[0]; };
+const isCap = id => G.mode === "split" && capOf(teamOf(id)) === id;
 const teamOf = id => G.teams ? G.teams.findIndex(t => t.ids.includes(id)) : -1;
 const myTeam = () => teamOf(NET.me);
 const isFinal = () => false; // niente punti doppi in fondo (11/12, Samu)
@@ -675,12 +687,15 @@ function startGame(){
 }
 function newQ(){
   const d = G.plan[G.qi];
-  G.Q = {i:G.qi, key:G.gid + "-" + G.qi, c:d.c, l:d.l, q:d.q, a:d.a, ok:d.ok, ph:"cat", endAt:0, votes:{}, jol:{}, res:null, all:false, nx:botsReady()};
+  G.Q = {i:G.qi, key:G.gid + "-" + G.qi, c:d.c, l:d.l, q:d.q, a:d.a, ok:d.ok, ph:"cat", endAt:0, votes:{}, tips:{}, jol:{}, res:null, all:false, nx:botsReady()};
 }
-/* la risposta di una squadra: quella più votata; a pari voti vince quella data per prima */
+/* la risposta di una squadra: quella consegnata (o scelta) dal capitano; se il capitano non ha scelto nulla, la più consigliata (a pari, quella consigliata per prima).
+   Negli altri modi: quella data (una sola per squadra) */
 function teamAnswer(ti){
   const Q = G.Q, cnt = [0, 0, 0, 0], first = [Infinity, Infinity, Infinity, Infinity];
-  G.teams[ti].ids.forEach(id => { const v = Q.votes[id]; if(v){ cnt[v[0]]++; first[v[0]] = Math.min(first[v[0]], v[1]); } });
+  const voted = G.teams[ti].ids.find(id => Q.votes[id]); if(G.mode === "split" && voted) return Q.votes[voted][0];
+  const src = G.mode === "split" ? (Q.tips || {}) : Q.votes;
+  G.teams[ti].ids.forEach(id => { const v = src[id]; if(v){ cnt[v[0]]++; first[v[0]] = Math.min(first[v[0]], v[1]); } });
   let best = -1; cnt.forEach((c, o) => { if(c && (best < 0 || c > cnt[best] || (c === cnt[best] && first[o] < first[best]))) best = o; });
   return best;
 }
@@ -694,7 +709,7 @@ function reveal(){
     t.pts += pts; if(ok) t.ok++;
     return {o, ok, pts};
   });
-  Object.entries(Q.votes).forEach(([id, v]) => { G.stats[id] = G.stats[id] || {ok:0, n:0}; G.stats[id].n++; if(v[0] === Q.ok) G.stats[id].ok++; });
+  Object.entries(G.mode === "split" ? Object.assign({}, Q.tips || {}, Q.votes) : Q.votes).forEach(([id, v]) => { G.stats[id] = G.stats[id] || {ok:0, n:0}; G.stats[id].n++; if(v[0] === Q.ok) G.stats[id].ok++; });
   Q.ph = "rev"; Q.endAt = 0; Q.nx = botsReady(); commit();
 }
 const botsReady = () => { const r = {}; G.players.forEach(p => { if(isBot(p.id)) r[p.id] = true; }); return r; };
@@ -704,7 +719,7 @@ function nextQ(){ G.qi++; if(G.qi >= G.nq) return finish(); newQ(); commit(); }
 function finish(){ G.phase = "end"; G.Q = null; ls.del(SAVE_KEY); commit(); }
 function commit(){ G.sv = (G.sv || 0) + 1; save(); publish(); render(); }
 function save(){ if(amHost() && G && G.phase !== "end") ls.set(SAVE_KEY, {G, code:NET.code, at:Date.now()}); }
-const voters = () => G.players.filter(p => online(p) && teamOf(p.id) >= 0);
+const voters = () => G.players.filter(p => online(p) && teamOf(p.id) >= 0 && (G.mode !== "split" || isCap(p.id)));
 
 function hostAct(pid, a, v){
   if(!G) return;
@@ -742,9 +757,10 @@ function hostAct(pid, a, v){
     case "vote": {
       const o = +v; if(Q.ph !== "ask" || ti < 0 || !(o >= 0 && o < 4)) return;
       if(Q.votes[pid]) return; // consegnata: non si cambia più
+      if(G.mode === "split" && !isCap(pid)) return; // squadre col capitano: consegna solo il capitano
       Q.votes[pid] = [o, Date.now()]; if(Q.picks) delete Q.picks[pid];
       /* come lo Sprint di Scarabocchi: la prima squadra (o giocatore) che ha risposto dimezza il tempo rimasto agli altri */
-      const done = k => G.teams[k].ids.filter(id => online(P(id))).every(id => Q.votes[id]);
+      const done = k => G.mode === "split" ? G.teams[k].ids.some(id => Q.votes[id]) : G.teams[k].ids.filter(id => online(P(id))).every(id => Q.votes[id]);
       if(G.half && !Q.half && G.teams.length > 1 && done(ti) && !G.teams.every((_, k) => done(k))){
         const left = Math.max(0, Q.endAt - Date.now()), nl = Math.ceil(left / 2000) * 1000;
         if(left > 3000){ Q.endAt = Date.now() + nl; Q.half = {ti, s:nl / 1000}; }
@@ -753,6 +769,10 @@ function hostAct(pid, a, v){
       commit(); break; }
     case "pick": { // scelta non ancora consegnata: vale solo se il tempo scade prima della consegna
       const o = +v; if(Q.ph !== "ask" || ti < 0 || Q.votes[pid] || !(o >= 0 && o < 4)) return;
+      if(G.mode === "split"){ // consigli: li vedono in diretta i compagni di squadra (anche la scelta del capitano)
+        if(G.teams[ti].ids.some(id => Q.votes[id])) return;
+        Q.tips = Q.tips || {}; if(Q.tips[pid] && Q.tips[pid][0] === o) return;
+        Q.tips[pid] = [o, Date.now()]; if(isCap(pid)){ Q.picks = Q.picks || {}; Q.picks[pid] = Q.tips[pid]; } commit(); return; }
       Q.picks = Q.picks || {}; Q.picks[pid] = [o, Date.now()]; return; }
     case "nx":
       if(Q.ph !== "cat" && Q.ph !== "rev") return;
@@ -792,7 +812,10 @@ setInterval(() => {
     if(Q.ph === "cat" && !BOT[k]){ BOT[k] = 1; if(jLeft(ti) > 0 && Math.random() < .12) setTimeout(() => hostAct(p.id, "jolly"), 800 + Math.random() * 2000); }
     if(Q.ph === "ask" && !Q.votes[p.id]){
       if(!BOT[k]) BOT[k] = now + 2500 + Math.random() * 7000;
-      else if(now >= BOT[k]){ BOT[k] = Infinity; const right = Math.random() < .85 - Q.l * .15; hostAct(p.id, "vote", right ? Q.ok : [0, 1, 2, 3].filter(o => o !== Q.ok)[Math.floor(Math.random() * 3)]); }
+      else if(now >= BOT[k]){ BOT[k] = Infinity; const right = Math.random() < .85 - Q.l * .15, o = right ? Q.ok : [0, 1, 2, 3].filter(o => o !== Q.ok)[Math.floor(Math.random() * 3)];
+        if(G.mode === "split" && !isCap(p.id)) hostAct(p.id, "pick", o); // i compagni consigliano
+        else if(G.mode === "split" && Math.random() < .6 && G.teams[ti].ids.some(id => Q.tips && Q.tips[id] && id !== p.id)) hostAct(p.id, "vote", teamAnswer(ti)); // il capitano segue i consigli
+        else hostAct(p.id, "vote", o); }
     }
   });
 }, 300);
@@ -831,6 +854,7 @@ function forGuest(pid){
       delete Q.ok;
       const ti = teamOf(pid), mates = ti >= 0 ? G.teams[ti].ids : [pid];
       Object.keys(Q.votes).forEach(id => { if(!mates.includes(id)) delete Q.votes[id]; });
+      if(Q.tips) Object.keys(Q.tips).forEach(id => { if(!mates.includes(id)) delete Q.tips[id]; });
       delete Q.picks;
     }
     Q.rem = Math.max(0, Q.endAt - Date.now());
@@ -994,7 +1018,7 @@ function topbar(){
     <div class="adlogo tlogo" role="img" aria-label="AfterDinner"><span class="ldots" aria-hidden="true"><i></i><i></i><i></i></span><span class="lname">AfterDinner</span></div>
     <div class="tools"><button class="ib" data-a="snd" aria-label="${sndOn() ? "Spegni musica ed effetti" : "Accendi musica ed effetti"}">${sndOn() ? SPK_ON : SPK_OFF}</button><button class="ib" data-a="rules" aria-label="Regole">i</button>${host ? `<button class="ib" data-a="menu" aria-label="Menu dell'host">${I.more}</button>` : ""}</div></header>`;
 }
-const modeLbl = () => G.mode === "team" ? "Telefono di squadra" : G.mode === "split" ? "Squadre al voto" : "Ognuno per sé";
+const modeLbl = () => G.mode === "team" ? "Telefono di squadra" : G.mode === "split" ? "Squadre col capitano" : "Ognuno per sé";
 function playerChips(){
   return `<div class="waits">${G.players.map(p => `<span class="wt ${online(p) ? "" : "off"}">${FOTO.dot(p.id) || (G.mode === "team" ? I.phone : "")}${esc(p.name)}</span>`).join("")}</div>`;
 }
@@ -1007,7 +1031,7 @@ const estMin = () => Math.round(G.nq * (20 + askS() * .5) / 60 + 1);
 function teamsHTML(edit){
   const ren = amHost() || !G.tnLock;
   return `<div class="teams ${G.nt === 2 && G.split.some(t => t.length > 3) ? "many" : ""}">${G.split.map((ids, i) => `<div class="teamcol" ${edit ? `data-tcol="${i}"` : ""} style="--c:${COLS[i]}">${ren ? `<button class="tnb" data-a="tname" data-i="${i}"><b>${esc(sName(i))}</b>${I.pen}</button>` : `<b>${esc(sName(i))}</b>`}
-    ${ids.map(id => { const p = P(id); if(!p) return ""; return edit ? `<span class="pl mv ${online(p) ? "" : "off"} ${UI.pick === id ? "pk" : ""}" data-pid="${esc(id)}">${FOTO.dot(id)}${esc(p.name)}</span>` : `<span class="pl ${online(p) ? "" : "off"}">${FOTO.dot(id)}${esc(p.name)}</span>`; }).join("") || `<span class="hint">…</span>`}</div>`).join("")}</div>`;
+    ${ids.map((id, k) => { const p = P(id); if(!p) return ""; const cr = k === 0 ? `<i class="capi" title="Capitano">${I.crown}</i>` : ""; return edit ? `<span class="pl mv ${online(p) ? "" : "off"} ${UI.pick === id ? "pk" : ""}" data-pid="${esc(id)}">${cr}${FOTO.dot(id)}${esc(p.name)}</span>` : `<span class="pl ${online(p) ? "" : "off"}">${cr}${FOTO.dot(id)}${esc(p.name)}</span>`; }).join("") || `<span class="hint">…</span>`}</div>`).join("")}</div>`;
 }
 
 const VIEWS = {
@@ -1072,7 +1096,7 @@ const VIEWS = {
     <div class="in" style="text-align:center"><span class="eyebrow">${modeLbl()}</span><h1 class="big" style="margin-top:4px">${G.mode === "split" ? "Squadre e domande" : "Le domande"}</h1></div>
     ${G.mode === "split" ? `<div class="in" style="--d:1;display:flex;flex-direction:column;gap:8px">
       ${h && ntOk(3) ? `<div class="setrow"><span class="lbl">Squadre</span>${seg("nt", [2, 3, 4].filter(ntOk).map(n => [n, String(n)]), G.nt)}</div>` : ""}
-      ${teamsHTML(h)}${h && helpOnce("move") ? `<p class="hint teamhint">Trascina un nome in un'altra squadra.</p>` : ""}</div>` : ""}
+      ${teamsHTML(h)}${h && helpOnce("move") ? `<p class="hint teamhint">Trascina i nomi: il primo di ogni squadra è il capitano.</p>` : ""}</div>` : ""}
     <div class="setbox tight">
     <div class="in sblock argb" style="--d:2"><span class="lbl">Argomenti</span>
       <div class="chips"><button class="chip mix ${mix ? "on" : ""}" ${h ? `data-a="cat" data-v="mix"` : "disabled"}><i></i>Mix</button>${QZ_AMBITI.map(a => `<button class="chip ${G.cats.includes(a.id) ? "on" : ""}" style="--c:${a.c}" ${h ? `data-a="cat" data-v="${a.id}"` : "disabled"}><i></i>${a.n}</button>`).join("")}</div></div>
@@ -1115,22 +1139,30 @@ function playBody(){
       ${nxBox("Vedi la domanda")}`;
   }
   const mates = ti >= 0 ? G.teams[ti].ids : [], myV = Q.votes[NET.me], rev = Q.ph === "rev";
-  const myPick = UI.pick && UI.pick.k === Q.key ? UI.pick.o : -1;
+  const cap = G.mode === "split" && ti >= 0, capId = cap ? capOf(ti) : null, amCap = cap && capId === NET.me, tips = Q.tips || {};
+  const tDone = cap && mates.some(id => Q.votes[id]); // il capitano ha consegnato
+  const myPick = UI.pick && UI.pick.k === Q.key ? UI.pick.o : tips[NET.me] ? tips[NET.me][0] : -1;
+  /* consigli: la risposta si accende di più quanti più compagni la consigliano */
+  const tipN = o => mates.filter(id => id !== capId && tips[id] && tips[id][0] === o).length, tipMax = Math.max(1, mates.filter(id => id !== capId).length);
   const res = rev && Q.res ? Q.res[ti] : null;
   const ans = Q.a.map((txt, o) => {
     let cls = "";
     if(rev){ cls = o === Q.ok ? "good" : (res && res.o === o ? "wrong" : "dim"); }
+    else if(cap && tDone){ const v = Q.votes[mates.find(id => Q.votes[id])]; cls = v[0] === o ? "pick" : "dim"; }
     else if(myV ? myV[0] === o : myPick === o) cls = myV ? "pick" : "pick sel";
-    const who = rev ? revTags(o, ti, myV) : G.mode === "split" ? mates.filter(id => id !== NET.me && Q.votes[id] && Q.votes[id][0] === o).map(id => `<span>${nm(id)}</span>`).join("") : "";
+    const n = cap && !rev && !tDone ? tipN(o) : 0;
+    if(n) cls += " tp";
+    const who = rev ? revTags(o, ti, myV) : cap ? [...(capId !== NET.me && tips[capId] && tips[capId][0] === o ? [`<span class="cp">${I.crown}${nm(capId)}</span>`] : []), ...mates.filter(id => id !== NET.me && id !== capId && tips[id] && tips[id][0] === o).map(id => `<span>${FOTO.dot(id, 14)}${nm(id)}</span>`)].join("") : "";
     const mark = rev ? (o === Q.ok ? `<span class="mark">✓</span>` : res && res.o === o ? `<span class="mark">✗</span>` : "") : "";
-    return `<button class="an ${cls}" style="--oc:${OPTC[o]}" ${rev || ti < 0 || myV ? "disabled" : `data-a="vote" data-v="${o}"`}><span class="L">${LET[o]}</span><span class="t">${esc(txt)}</span>${mark}${who ? `<span class="who">${who}</span>` : ""}</button>`;
+    return `<button class="an ${cls}" style="--oc:${OPTC[o]}${n ? `;--g:${Math.round(n / tipMax * 100)}%` : ""}" ${rev || ti < 0 || myV || tDone ? "disabled" : `data-a="vote" data-v="${o}"`}><span class="L">${LET[o]}</span><span class="t">${esc(txt)}</span>${mark}${who ? `<span class="who">${who}</span>` : ""}</button>`;
   }).join("");
   const qcard = `<div class="qcard" style="--c:${amb.c}"><div class="qt"><i></i>${esc(amb.n)}<span>${LVN[Q.l]} · ${qPts(Q, ti)} PT${Q.jol[ti] ? " · jolly ×2" : ""}${fin ? " · finale" : ""}</span></div><h2>${esc(Q.q)}</h2></div>`;
   if(!rev){
     let st;
     if(ti < 0) st = `<div class="status"></div>`;
-    else if(myV) st = `<div class="status sent">${Q.all ? "" : WD} ${Q.all ? "Tutti hanno risposto" : G.mode === "split" ? "Consegnata · conta la più votata" : "Consegnata · aspettiamo gli altri"}</div>`;
-    else st = `<div class="sendbox">${helpOnce("vote") ? `<p class="hint">${G.mode === "split" ? "Scegli e consegna: vale la più votata della squadra" : "Scegli la risposta e poi consegna"}</p>` : ""}<button class="btn" data-a="send" ${myPick < 0 ? "disabled" : ""}>Consegna ${I.arrow}</button></div>`;
+    else if(myV || tDone) st = `<div class="status sent">${Q.all ? "" : WD} ${Q.all ? "Tutti hanno risposto" : cap ? (amCap ? "Consegnata · aspettiamo gli altri" : `${esc(nm(capId))} ha consegnato`) : "Consegnata · aspettiamo gli altri"}</div>`;
+    else if(cap && !amCap) st = `<div class="sendbox">${helpOnce("tip") ? `<p class="hint">Tocca la risposta che consigli: la vedono solo i tuoi compagni</p>` : ""}<div class="status capst">${I.crown}<span>Consegna il capitano <b>${esc(nm(capId))}</b></span></div></div>`;
+    else st = `<div class="sendbox">${helpOnce("vote") ? `<p class="hint">${amCap ? "Sei il capitano: guarda i consigli e consegna" : "Scegli la risposta e poi consegna"}</p>` : ""}<button class="btn" data-a="send" ${myPick < 0 ? "disabled" : ""}>${amCap ? I.crown : ""}Consegna ${I.arrow}</button></div>`;
     return `${timerHTML()}${qcard}<div class="ans">${ans}</div>${st}`;
   }
   /* soluzione */
@@ -1142,7 +1174,8 @@ function playBody(){
 function revTags(o, ti, myV){
   const Q = G.Q, solo = G.mode === "solo";
   const tags = [];
-  if(G.mode === "split" && myV && myV[0] === o && Q.res[ti] && Q.res[ti].o !== o) tags.push(`<span class="me">Il tuo voto</span>`);
+  const mine = G.mode === "split" ? (myV || (Q.tips && Q.tips[NET.me])) : null;
+  if(mine && mine[0] === o && Q.res[ti] && Q.res[ti].o !== o) tags.push(`<span class="me">Il tuo consiglio</span>`);
   const order = G.teams.map((t, i) => i).sort((a, b) => (b === ti) - (a === ti));
   const hit = order.filter(i => Q.res[i] && Q.res[i].o === o);
   hit.slice(0, 3).forEach(i => tags.push(`<span class="${i === ti ? "me" : ""}" style="--tc:${tCol(i)}">${i === ti ? (solo ? "Tu" : G.mode === "team" ? "Voi" : "La tua squadra") : esc(tName(i))}</span>`));
@@ -1333,14 +1366,17 @@ const SCENE_MS = 5000;
 const scAns = pick => `<div style="display:flex;flex-direction:column;align-items:center;width:100%"><div class="sc-q">Qual è la capitale dell'Australia?</div><div class="sc-ans">${["Canberra","Sydney","Perth","Melbourne"].map((t, o) => `<span class="${o === pick ? "pick" : ""}" style="--oc:${OPTC[o]}"><b>${LET[o]}</b>${t}</span>`).join("")}</div></div>`;
 const SCENES = [
   {t:"Domanda e 4 risposte", d:"Una sola è giusta.", dd:() => `Leggi la domanda: delle quattro risposte una sola è giusta. Sceglila e tocca Consegna. ${G.mode === "solo" ? "Hai" : "Avete"} ${askS()} secondi.`, v:() => scAns(-1)},
-  {t:"Chi risponde", dd:() => G.mode === "team" ? "Decidete insieme e toccate la risposta sul telefono della squadra." : G.mode === "split" ? "Ognuno vota dal suo telefono: vale la più votata della squadra." : "Ognuno risponde dal suo telefono.", v:() => scAns(0)},
+  {t:"Il capitano", only:"split", d:"Il primo di ogni squadra è il capitano: solo lui consegna la risposta. Resta lo stesso per tutta la partita; se si disconnette tocca al compagno dopo.", v:() => `<div style="display:flex;flex-direction:column;align-items:center;gap:12px"><span style="width:64px;height:64px;color:#ffd21f;display:block">${I.crown.replace('class="ic"', 'style="width:100%;height:100%"')}</span><span class="btn" style="pointer-events:none;width:auto;padding:0 24px">Consegna ${I.arrow}</span></div>`},
+  {t:"I consigli", only:"split", d:"Gli altri toccano la risposta che consigliano: la vedono solo i compagni, e più è consigliata più si accende. Se il capitano non sceglie in tempo, vale la più consigliata.", v:() => scAns(-1).replace('<span class="" style="--oc:#ffa41b">', '<span class="tp" style="--oc:#ffa41b;--g:100%">').replace('<span class="" style="--oc:#3d8bff">', '<span class="tp" style="--oc:#3d8bff;--g:40%">')},
+  {t:"Chi risponde", not:"split", dd:() => G.mode === "team" ? "Decidete insieme e toccate la risposta sul telefono della squadra." : G.mode === "split" ? "Ognuno tocca la risposta che consiglia: la vedono solo i compagni. Il capitano sceglie e consegna per tutta la squadra." : "Ognuno risponde dal suo telefono.", v:() => scAns(0)},
   {t:"Più è difficile, più vale", d:"Facile 1 PT, media 2 PT, difficile 3 PT.", v:() => `<div style="display:flex;gap:16px">${[1, 2, 3].map(l => `<div style="display:flex;flex-direction:column;align-items:center;gap:6px">${pipHTML(l).replace('class="pips"', 'class="pips" style="filter:invert(1)"')}<b style="font:700 1.6rem var(--display)">${l} PT</b></div>`).join("")}</div>`},
   {t:"Il jolly", dd:() => `${jN() === 2 ? "Due" : "Uno"} a partita: raddoppia i punti. Si gioca quando compare l'argomento, prima di vedere la domanda.`, v:() => `<button class="jolly on" tabindex="-1" style="width:auto;padding:0 22px">Jolly <b>×2</b></button>`},
   {t:"Chi vince", d:"Chi ha più punti alla fine. A pari punti, chi ha più risposte giuste.", v:() => `<div class="rank" style="width:min(240px,100%)"><div class="rk first" style="--c:#ffa41b;padding:8px 12px"><em class="n">1</em><i></i><span style="font-size:1rem">Arancio</span><b style="font-size:1.3rem">14</b></div><div class="rk" style="--c:#ff3d72;padding:8px 12px"><em class="n">2</em><i></i><span style="font-size:1rem">Rosa</span><b style="font-size:1.3rem">11</b></div></div>`}
 ];
+const SC = () => SCENES.filter(sc => (!sc.only || (G && G.mode === sc.only)) && (!sc.not || !G || G.mode !== sc.not));
 const scD = sc => sc.dd ? sc.dd() : sc.d;
 function introView(){
-  const k = Math.min(UI.scene || 0, SCENES.length - 1), sc = SCENES[k];
+  const k = Math.min(UI.scene || 0, SC().length - 1), sc = SC()[k];
   return `<div class="screen">${topbar()}
     <div class="howto"><span class="eyebrow">Quizzami</span><h1>Come si gioca</h1></div>
     <div class="scene" data-a="scene-tap" id="scene"><div class="sc-vis" id="scvis">${sc.v()}</div><h2 id="sct">${sc.t}</h2><p class="lead" id="scd">${scD(sc)}</p></div>
@@ -1348,10 +1384,10 @@ function introView(){
     <div id="readybox">${readyBox()}</div></div>`;
 }
 function navHTML(){
-  const k = Math.min(UI.scene || 0, SCENES.length - 1), free = UI.introDone;
+  const k = Math.min(UI.scene || 0, SC().length - 1), free = UI.introDone;
   return `<div class="navrow"><button class="ib nav" data-a="scene-prev" aria-label="Indietro" ${free ? "" : 'style="visibility:hidden"'} ${k ? "" : "disabled"}>${I.arrow.replace("<svg", '<svg style="transform:scaleX(-1)"')}</button>
-    <div class="dots5">${SCENES.map((_, i) => `<i data-scene="${i}" class="${i === k ? "on" : i < k ? "done" : ""}"></i>`).join("")}</div>
-    <button class="ib nav" data-a="scene-next" aria-label="Avanti" ${free ? "" : 'style="visibility:hidden"'} ${k < SCENES.length - 1 ? "" : "disabled"}>${I.arrow}</button></div>`;
+    <div class="dots5">${SC().map((_, i) => `<i data-scene="${i}" class="${i === k ? "on" : i < k ? "done" : ""}"></i>`).join("")}</div>
+    <button class="ib nav" data-a="scene-next" aria-label="Avanti" ${free ? "" : 'style="visibility:hidden"'} ${k < SC().length - 1 ? "" : "disabled"}>${I.arrow}</button></div>`;
 }
 function readyBox(){
   const R = G.ready || {}, me = R[NET.me], need = G.players.filter(online), missing = need.filter(p => !R[p.id]);
@@ -1362,14 +1398,14 @@ function readyBox(){
 }
 let sceneT = null;
 function goScene(k){
-  if(k < 0 || k > SCENES.length - 1) return;
+  if(k < 0 || k > SC().length - 1) return;
   const back = k < (UI.scene || 0); UI.scene = k;
-  if(back || k === SCENES.length - 1){ UI.introDone = true; clearTimeout(sceneT); }
+  if(back || k === SC().length - 1){ UI.introDone = true; clearTimeout(sceneT); }
   showScene(back); if(!UI.introDone) sceneTick();
 }
 function sceneTick(){ clearTimeout(sceneT); if(!G || G.phase !== "intro" || UI.introDone) return; sceneT = setTimeout(() => goScene((UI.scene || 0) + 1), SCENE_MS); }
 function showScene(back){
-  const k = Math.min(UI.scene || 0, SCENES.length - 1), sc = SCENES[k], box = $("#scene");
+  const k = Math.min(UI.scene || 0, SC().length - 1), sc = SC()[k], box = $("#scene");
   if(!box){ render(); return; }
   box.classList.remove("swap", "back"); void box.offsetWidth; box.classList.add(back ? "back" : "swap");
   $("#scvis").innerHTML = sc.v(); $("#sct").textContent = sc.t; $("#scd").textContent = scD(sc);
@@ -1413,7 +1449,7 @@ function render(){
   if(scr === "lobby") drawQR();
   if(scr === "intro" && !UI.sceneOn){ UI.sceneOn = true; if(G.again){ UI.introDone = true; const n = $("#scnav"); if(n) n.innerHTML = navHTML(); } else ADOcchio.show({game:"Quizzami", sound:i => sfx("attn", i), onDone:sceneTick}); }
   if(scr === "set" && amHost() && G.mode === "split") helpSeen("move");
-  if(scr === "play" && Q){ if(Q.ph === "cat" && Q.i > 0) helpSeen("jolly"); if(Q.ph === "ask" && Q.votes[NET.me]) helpSeen("vote"); }
+  if(scr === "play" && Q){ if(Q.ph === "cat" && Q.i > 0) helpSeen("jolly"); if(Q.ph === "ask" && Q.votes[NET.me]) helpSeen("vote"); if(Q.ph === "ask" && Q.tips && Q.tips[NET.me]) helpSeen("tip"); }
   if(scr === "end" && $(".finale.fseq")) finSeq();
   if(G && G.teams && scr === "play") G.teams.forEach((t, i) => { if(lastPts[i] !== undefined && t.pts !== lastPts[i]){ const el = app.querySelector(`[data-team="${i}"]`); if(el) el.classList.add("bump"); } lastPts[i] = t.pts; });
   ADSquadre.sync(app);
@@ -1461,7 +1497,7 @@ function showSheet(kind){
   if(kind === "rules") h = `<h2>Quizzami: le regole</h2>
     <ul>
       <li>Domande di cultura generale: per ogni domanda quattro risposte, una sola giusta. L'host sceglie argomenti (o Mix), livello e quante domande.</li>
-      <li><b>Telefono di squadra</b>: un telefono per squadra, decidete insieme e toccate la risposta. <b>Squadre al voto</b>: ognuno vota dal suo telefono, vale la risposta più votata della squadra (a pari voti, quella data per prima). <b>Ognuno per sé</b>: ognuno risponde per sé.</li>
+      <li><b>Telefono di squadra</b>: un telefono per squadra, decidete insieme e toccate la risposta. <b>Squadre col capitano</b>: il primo di ogni squadra è il capitano (l'host lo sceglie spostando i nomi) e resta lo stesso per tutta la partita: si cambia alla rivincita. Se si disconnette, tocca al compagno dopo. Gli altri toccano la risposta che consigliano: la vedono in diretta solo i compagni, e più consigli ha più si accende. Consegna solo il capitano. Se il tempo scade vale la risposta scelta dal capitano; se non ha scelto nulla, la più consigliata (a pari, quella consigliata per prima). <b>Ognuno per sé</b>: ognuno risponde per sé.</li>
       <li>Tempo per rispondere: 30, 60 o 90 secondi, lo sceglie l'host. Scegli la risposta e tocca <b>Consegna</b>: dopo non si cambia più. Se il tempo scade prima, vale quella che avevi scelto.</li>
       <li><b>Chi risponde dimezza</b> (si può spegnere): appena una squadra (o un giocatore) ha risposto, il tempo che resta agli altri si dimezza. Se è spento, chi ha risposto aspetta gli altri. Quando hanno risposto tutti si chiude subito.</li>
       <li>Risposta giusta: <b>1 PT</b> se facile, <b>2 PT</b> se media, <b>3 PT</b> se difficile. Sbagliata o nessuna risposta: 0.</li>
@@ -1498,7 +1534,7 @@ let DRG = null;
 const dropAt = (x, y) => { const el = document.elementFromPoint(x, y); return el ? (el.closest("[data-pid]") || el.closest("[data-tcol]")) : null; };
 function dropPlayer(id, tgt){ UI.pick = null; if(!tgt || !G || !G.split){ render(); return; }
   const from = splitOf(id), w = tgt.dataset.pid, to = w ? splitOf(w) : +tgt.dataset.tcol;
-  if(to < 0 || to === from){ render(); return; }
+  if(to < 0 || (to === from && !w) || w === id){ render(); return; }
   sfx("tick"); send("move", {id, to, w}); }
 document.addEventListener("pointerdown", e => {
   const c = e.target.closest("[data-pid]");
@@ -1517,7 +1553,7 @@ const dragEnd = e => { if(!DRG) return; const d = DRG; DRG = null;
   document.querySelectorAll(".dover").forEach(x => x.classList.remove("dover"));
   if(d.ghost){ d.ghost.remove(); d.el.classList.remove("dsrc"); dropPlayer(d.id, e.type === "pointerup" ? dropAt(e.clientX, e.clientY) : null); return; }
   if(e.type !== "pointerup") return;
-  if(UI.pick && UI.pick !== d.id && splitOf(UI.pick) !== splitOf(d.id)) dropPlayer(UI.pick, d.el);
+  if(UI.pick && UI.pick !== d.id) dropPlayer(UI.pick, d.el); // anche nella stessa squadra: scambio (es. nuovo capitano)
   else { UI.pick = UI.pick === d.id ? null : d.id; render(); }
 };
 document.addEventListener("pointerup", dragEnd); document.addEventListener("pointercancel", dragEnd);
@@ -1548,7 +1584,7 @@ document.addEventListener("click", async e => {
     case "scene-prev": goScene((UI.scene || 0) - 1); break;
     case "scene-tap": if(Date.now() - (UI.swiped || 0) > 300) goScene((UI.scene || 0) + 1); break;
     case "ready": b.disabled = true; sfx("ready"); send("ready"); break;
-    case "vote": { const Q = G && G.Q; if(!Q || Q.ph !== "ask" || Q.votes[NET.me]) break; sfx("pick"); UI.pick = {k:Q.key, o:+v}; send("pick", +v); render(); break; }
+    case "vote": { const Q = G && G.Q; if(!Q || Q.ph !== "ask" || Q.votes[NET.me] || b.disabled) break; sfx("pick"); UI.pick = {k:Q.key, o:+v}; send("pick", +v); render(); break; }
     case "send": { const Q = G && G.Q; if(!Q || !UI.pick || UI.pick.k !== Q.key) break; b.disabled = true; sfx("ready"); send("vote", UI.pick.o); break; }
     case "nx": b.disabled = true; sfx("ready"); send("nx"); break;
     case "jolly": sfx("jolly"); if(G && G.Q) UI.jolTap = G.Q.key; send("jolly"); break;
@@ -1557,7 +1593,7 @@ document.addEventListener("click", async e => {
       const s = ls.get(SAVE_KEY, null); if(!s){ UI.scr = "setup"; render(); break; }
       G = s.G; NET.code = s.code;
       G.players.forEach(p => { if(p.id !== NET.me && !isBot(p.id)) p.on = false; });
-      if(G.Q){ G.Q.nx = botsReady(); if(G.Q.ph !== "rev"){ G.Q.ph = "cat"; G.Q.endAt = 0; G.Q.votes = {}; G.Q.all = false; } }
+      if(G.Q){ G.Q.nx = botsReady(); if(G.Q.ph !== "rev"){ G.Q.ph = "cat"; G.Q.endAt = 0; G.Q.votes = {}; G.Q.tips = {}; G.Q.all = false; } }
       if(!(await openRoom(true))){ G = null; break; }
       UI.scr = null; commit(); break;
     }
