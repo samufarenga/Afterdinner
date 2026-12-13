@@ -22,7 +22,7 @@
 <meta property="og:image:alt" content="AfterDinner">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Figtree:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Figtree:wght@400;500;700&display=swap" media="print" onload="this.media='all'">
 <style>
 /* Porcellino 11/12: un telefono che passa di mano, verità o sfida, penalità facoltative. Stesso mondo grafico di prima: brace rossa, Fredoka + Figtree. */
 :root{--bg0:#12020a;--red:#e8233f;--red2:#ff3b5c;--pink:#ff7aa2;--gold:#ffc94d;--mango:#ffa41b;--lola:#ff3d72;--mint:#14d494;
@@ -172,7 +172,7 @@ h2 .wdots i{width:10px;height:10px}
 <script src="lib/ingresso.js?v=3"></script>
 <script src="lib/indietro.js?v=1212"></script>
 <script src="lib/pin.js?v=1312b"></script>
-<script src="lib/aggiorna.js"></script>
+<script src="lib/aggiorna.js?v=1312w"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -857,8 +857,10 @@ document.addEventListener("click", async e => {
     case "new": UI.resume = null; ls.del(SAVE_KEY); return show();
     case "resume": {
       const sv = UI.resume; UI.resume = null; G = sv.G;
-      if(multi()){ NET.code = sv.code; G.pl.forEach(p => { if(p.id !== NET.me && !isBot(p.id)) p.on = false; }); if(!(await openRoom(true))) return; }
-      return commit();
+      try{ if(!VIEWS[G.scr]) throw 0; // partita salvata da una versione diversa che non si riesce a riprendere: riparto pulito
+        if(multi()){ NET.code = sv.code; G.pl.forEach(p => { if(p.id !== NET.me && !isBot(p.id)) p.on = false; }); if(!(await openRoom(true))) return; }
+        return commit();
+      }catch(err){ ls.del(SAVE_KEY); G = null; UI.scr = null; return show(); }
     }
     case "again": if(!amHost()) return; G.scr = "reset"; G.rd = {}; G.fxs = "flip"; commit(); return;
     case "rmode": if(!amHost() || G.scr !== "reset") return; G.mode = b.dataset.v === "pf" ? "pf" : "p"; UI.mode = G.mode; ls.set("ad.porc.mode", G.mode); G.fxs = "flip"; commit(); return;
@@ -895,8 +897,9 @@ ADBack.init({
   if(LOCK_ON){ let ok = false; try{ ok = (window.adPinOk || ((h, p) => h === p))(localStorage.getItem("ad.host"), PIN_HASH); }catch(e){} if(!ok){ location.replace("./"); return; } }
   NET.role = "host";
   const sv = ls.get(SAVE_KEY, null);
-  if(sv && sv.G && sv.G.scr && sv.G.scr !== "end" && sv.G.scr !== "lobby" && Date.now() - sv.at < SAVE_TTL) UI.resume = sv;
-  render();
+  if(sv && sv.G && Array.isArray(sv.G.pl) && sv.G.scr && sv.G.scr !== "end" && sv.G.scr !== "lobby" && Date.now() - sv.at < SAVE_TTL) UI.resume = sv;
+  // mai schermo bianco (13/12): se la partita salvata non si riesce a mostrare, la scarto e riparto pulito
+  try{ render(); }catch(e){ ls.del(SAVE_KEY); UI.resume = null; UI.scr = null; UI.sheet = null; G = null; render(); }
 })();
 </script>
 </body>
