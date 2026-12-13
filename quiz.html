@@ -159,6 +159,14 @@ h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;line-height:1.05;te
 .teamcol .pl{display:block;width:100%;border:0;background:none;padding:3px 2px;border-radius:8px;font-size:.9rem;font-weight:600;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .teamcol .pl.mv:active{background:var(--night-3)}
 .teamcol .pl.off{opacity:.45}
+.tnb{display:inline-flex;align-items:center;justify-content:center;gap:5px;border:0;background:none;color:var(--c);padding:0 2px;cursor:pointer;max-width:100%;min-width:0}
+.tnb b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tnb .ic{width:13px;height:13px;opacity:.8;flex:none}
+.teamcol .pl.mv{touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;transition:background .2s,opacity .2s}
+.teamcol .pl.pk{background:color-mix(in srgb,var(--c) 30%,transparent);box-shadow:inset 0 0 0 1.5px var(--c)}
+.dsrc{opacity:.35}
+.dghost{position:fixed;z-index:60;pointer-events:none;transform:translate(-50%,-60%) scale(1.06);display:flex;align-items:center;gap:6px;background:var(--night-2,#222);color:#fff;font:600 .95rem var(--display);border-radius:14px;padding:6px 12px;box-shadow:0 0 0 2px var(--c,#fff),0 14px 30px rgba(0,0,0,.5);white-space:nowrap}
+.teamcol.dover{background:color-mix(in srgb,var(--c) 26%,var(--night-2));box-shadow:inset 0 0 0 2px var(--c)}
 
 /* punteggi in gioco */
 .score{display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:6px}
@@ -453,6 +461,8 @@ const I = {
   me: sv('<circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.9 3.1-6.5 7-6.5s7 2.6 7 6.5"/>'),
   check: sv('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
   arrow: sv('<path d="M5 12h14M13 6l6 6-6 6"/>'),
+  pen: sv('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/>'),
+  lock: sv('<rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'),
   more: sv('<circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/>'),
   pause: sv('<path d="M8 5v14M16 5v14"/>')
 };
@@ -589,7 +599,17 @@ function shuffleSplit(){ const ids = shuffle(G.players.map(p => p.id)); G.split 
 const ntOk = n => G.players.length >= n * 2;
 function setOk(){ if(G.mode !== "split") return enough(); return enough() && G.split.every(t => t.length >= 2); }
 /* nomi e colori delle squadre in gioco */
-const tName = i => { const t = G.teams && G.teams[i]; if(!t) return ""; return G.mode === "split" ? TEAMN[i] : (P(t.ids[0]) ? P(t.ids[0]).name : "?"); };
+const tName = i => { const t = G.teams && G.teams[i]; if(!t) return ""; return G.mode === "split" ? sName(i) : (P(t.ids[0]) ? P(t.ids[0]).name : "?"); };
+/* «un telefono a testa»: il nome della squadra lo cambia chiunque (salvo blocco dell'host dal menu ⋯), i giocatori li sposta l'host */
+const sName = i => (G && G.tn && (G.tn[i] || "").trim()) || TEAMN[i];
+const cleanTeam = n => String(n || "").replace(/\s+/g, " ").trim().slice(0, 14);
+const splitOf = id => G.split.findIndex(t => t.includes(id));
+function moveSplit(id, to, w){
+  const from = splitOf(id); if(from < 0 || to === from || !G.split[to]) return false;
+  if(w && G.split[to].includes(w)){ G.split[from][G.split[from].indexOf(id)] = w; G.split[to][G.split[to].indexOf(w)] = id; }
+  else { G.split[from] = G.split[from].filter(x => x !== id); G.split[to].push(id); }
+  return true;
+}
 const tCol = i => COLS[i % COLS.length];
 const teamOf = id => G.teams ? G.teams.findIndex(t => t.ids.includes(id)) : -1;
 const myTeam = () => teamOf(NET.me);
@@ -683,11 +703,13 @@ function hostAct(pid, a, v){
   if(!G) return;
   const isHost = pid === NET.me, Q = G.Q;
   if(G.phase === "lobby" || G.phase === "set"){
+    if(a === "tname"){ if(G.phase !== "set" || G.mode !== "split" || (G.tnLock && !isHost) || !v || !(v.i >= 0 && v.i < G.nt)) return; G.tn = G.tn || []; const n = cleanTeam(v.n); G.tn[v.i] = n && n !== TEAMN[v.i] ? n : ""; commit(); return; }
     if(!isHost) return;
     switch(a){
       case "to-set": if(enough()){ if(G.mode === "split"){ if(!ntOk(G.nt)) setNt(2); cleanSplit(); } G.phase = "set"; commit(); } return;
       case "to-lobby": G.phase = "lobby"; commit(); return;
-      case "move": { if(G.mode !== "split") return; const k = G.split.findIndex(t => t.includes(v)); if(k < 0) return; G.split[k] = G.split[k].filter(x => x !== v); G.split[(k + 1) % G.nt].push(v); commit(); return; }
+      case "move": { if(G.mode !== "split" || !v) return; if(moveSplit(v.id, +v.to, v.w)) commit(); return; }
+      case "tnlock": G.tnLock = !G.tnLock; commit(); return;
       case "shuffle": if(G.mode === "split"){ shuffleSplit(); commit(); } return;
       case "nt": { const n = +v; if([2, 3, 4].includes(n) && ntOk(n)){ setNt(n); commit(); } return; }
       case "cat": { if(v === "mix") G.cats = []; else { G.cats = G.cats.includes(v) ? G.cats.filter(c => c !== v) : [...G.cats, v]; if(G.cats.length === QZ_AMBITI.length) G.cats = []; } saveCfg(); commit(); return; }
@@ -958,7 +980,7 @@ function screenName(){
   return G.phase === "lobby" ? "wait" : G.phase;
 }
 function topbar(){
-  const play = G && G.phase === "play" && G.Q, host = amHost() && G && G.phase === "play";
+  const play = G && G.phase === "play" && G.Q, host = amHost() && G && (G.phase === "play" || (G.phase === "set" && G.mode === "split"));
   /* sempre il logo AfterDinner al centro (puntini sopra la scritta); a sinistra il gioco e la domanda */
   return `<header class="top ${host ? "t3" : ""}"><div class="brand"><b>Quizzami</b>${play ? `<small>${G.Q.i + 1} di ${G.nq}</small>` : ""}</div>
     <div class="adlogo tlogo" role="img" aria-label="AfterDinner"><span class="ldots" aria-hidden="true"><i></i><i></i><i></i></span><span class="lname">AfterDinner</span></div>
@@ -975,8 +997,9 @@ function scoreBar(){
 /* annuncio e «pronto» circa 8 s, risposta in media metà del tempo (si chiude prima se rispondono tutti, e si dimezza quando qualcuno ha risposto), soluzione e «pronto» circa 12 s; più 1 minuto per le regole. Da tarare con una partita vera */
 const estMin = () => Math.round(G.nq * (20 + askS() * .5) / 60 + 1);
 function teamsHTML(edit){
-  return `<div class="teams">${G.split.map((ids, i) => `<div class="teamcol" style="--c:${COLS[i]}"><b>${TEAMN[i]}</b>
-    ${ids.map(id => { const p = P(id); if(!p) return ""; return edit ? `<button class="pl mv ${online(p) ? "" : "off"}" data-a="move" data-v="${esc(id)}">${FOTO.dot(id)}${esc(p.name)}</button>` : `<span class="pl ${online(p) ? "" : "off"}">${FOTO.dot(id)}${esc(p.name)}</span>`; }).join("") || `<span class="hint">…</span>`}</div>`).join("")}</div>`;
+  const ren = amHost() || !G.tnLock;
+  return `<div class="teams">${G.split.map((ids, i) => `<div class="teamcol" ${edit ? `data-tcol="${i}"` : ""} style="--c:${COLS[i]}">${ren ? `<button class="tnb" data-a="tname" data-i="${i}"><b>${esc(sName(i))}</b>${I.pen}</button>` : `<b>${esc(sName(i))}</b>`}
+    ${ids.map(id => { const p = P(id); if(!p) return ""; return edit ? `<span class="pl mv ${online(p) ? "" : "off"} ${UI.pick === id ? "pk" : ""}" data-pid="${esc(id)}">${FOTO.dot(id)}${esc(p.name)}</span>` : `<span class="pl ${online(p) ? "" : "off"}">${FOTO.dot(id)}${esc(p.name)}</span>`; }).join("") || `<span class="hint">…</span>`}</div>`).join("")}</div>`;
 }
 
 const VIEWS = {
@@ -1041,7 +1064,7 @@ const VIEWS = {
     <div class="in" style="text-align:center"><span class="eyebrow">${modeLbl()}</span><h1 class="big" style="margin-top:4px">${G.mode === "split" ? "Squadre e domande" : "Le domande"}</h1></div>
     ${G.mode === "split" ? `<div class="in" style="--d:1;display:flex;flex-direction:column;gap:8px">
       ${h && ntOk(3) ? `<div class="setrow"><span class="lbl">Squadre</span>${seg("nt", [2, 3, 4].filter(ntOk).map(n => [n, String(n)]), G.nt)}</div>` : ""}
-      ${teamsHTML(h)}${h && helpOnce("move") ? `<p class="hint teamhint">Tocca un nome per cambiargli squadra.</p>` : ""}</div>` : ""}
+      ${teamsHTML(h)}${h && helpOnce("move") ? `<p class="hint teamhint">Trascina un nome in un'altra squadra.</p>` : ""}</div>` : ""}
     <div class="setbox ${G.mode === "split" ? "tight" : ""}">
     <div class="in sblock argb" style="--d:2"><span class="lbl">Argomenti</span>
       <div class="chips"><button class="chip mix ${mix ? "on" : ""}" ${h ? `data-a="cat" data-v="mix"` : "disabled"}><i></i>Mix</button>${QZ_AMBITI.map(a => `<button class="chip ${G.cats.includes(a.id) ? "on" : ""}" style="--c:${a.c}" ${h ? `data-a="cat" data-v="${a.id}"` : "disabled"}><i></i>${a.n}</button>`).join("")}</div></div>
@@ -1434,6 +1457,12 @@ function showSheet(kind){
       <li><b>Jolly ×2</b>: uno a partita per squadra (o per giocatore). Si gioca quando compare l'argomento, prima di vedere le risposte.</li>
       <li>Vince chi ha più punti. A pari punti conta chi ha più risposte giuste; se sono pari anche quelle, è pareggio.</li>
     </ul><button class="btn" data-close>Ho capito</button>`;
+  else if(kind === "tname") h = `<h2>Nome della squadra</h2>
+    <input class="field" id="tnin" maxlength="14" value="${esc(sName(UI.tnI))}" placeholder="${TEAMN[UI.tnI]}" autocomplete="off" enterkeyhint="done">
+    <div class="row eq"><button class="btn ghost" data-close>Annulla</button><button class="btn" data-a="tname-ok">Fatto</button></div>`;
+  else if(kind === "menu" && G && G.phase === "set") h = `<h2>Menu dell'host</h2>
+    <p style="margin:0">${G.tnLock ? "Ora solo tu puoi cambiare i nomi delle squadre." : "Ora tutti possono cambiare i nomi delle squadre."}</p>
+    <button class="btn ghost" data-a="tnlock" data-close>${G.tnLock ? `${I.pen} Sblocca i nomi delle squadre` : `${I.lock} Blocca i nomi delle squadre`}</button><button class="btn" data-close>Chiudi</button>`;
   else if(kind === "menu") h = `<h2>Menu dell'host</h2>
     <button class="btn ghost" data-a="skip" data-close>Salta questa domanda</button><button class="btn red" data-a="end" data-close>Termina il quiz</button><button class="btn ghost" data-close>Chiudi</button>`;
   else if(kind === "exit") h = `<h2>Uscire dal quiz?</h2><p>La stanza si chiude per tutti.</p>
@@ -1450,6 +1479,38 @@ function newGame(players){
   const cats = Array.isArray(cfg.cats) ? cfg.cats.filter(c => QZ_AMBITI.some(a => a.id === c)) : [];
   return {phase:"lobby", mode:UI.mode, host:NET.me, players, nt:2, split:[[], []], cats, lvl:LVLS.some(l => l[0] === cfg.lvl) ? cfg.lvl : "x", nq:NQS.includes(cfg.nq) ? cfg.nq : 15, dur:DURS.includes(cfg.dur) ? cfg.dur : 30, half:cfg.half !== false, teams:null, Q:null, stats:{}};
 }
+/* squadre: l'host trascina un nome in un'altra squadra (o lo tocca e poi tocca un'altra squadra o un nome da scambiare) */
+let DRG = null;
+const dropAt = (x, y) => { const el = document.elementFromPoint(x, y); return el ? (el.closest("[data-pid]") || el.closest("[data-tcol]")) : null; };
+function dropPlayer(id, tgt){ UI.pick = null; if(!tgt || !G || !G.split){ render(); return; }
+  const from = splitOf(id), w = tgt.dataset.pid, to = w ? splitOf(w) : +tgt.dataset.tcol;
+  if(to < 0 || to === from){ render(); return; }
+  sfx("tick"); send("move", {id, to, w}); }
+document.addEventListener("pointerdown", e => {
+  const c = e.target.closest("[data-pid]");
+  if(!c || !G || G.phase !== "set" || G.mode !== "split" || !amHost()) return;
+  DRG = {el:c, id:c.dataset.pid, x:e.clientX, y:e.clientY}; e.preventDefault();
+});
+document.addEventListener("pointermove", e => { if(!DRG) return;
+  if(!DRG.ghost){ if(Math.hypot(e.clientX - DRG.x, e.clientY - DRG.y) < 6) return;
+    const g = document.createElement("div"); g.className = "dghost"; g.innerHTML = DRG.el.innerHTML;
+    g.style.setProperty("--c", getComputedStyle(DRG.el.closest(".teamcol")).getPropertyValue("--c")); document.body.appendChild(g); DRG.ghost = g; DRG.el.classList.add("dsrc"); }
+  DRG.ghost.style.left = e.clientX + "px"; DRG.ghost.style.top = e.clientY + "px";
+  document.querySelectorAll(".dover").forEach(x => x.classList.remove("dover"));
+  const t = dropAt(e.clientX, e.clientY), col = t && t.closest("[data-tcol]"); if(col && +col.dataset.tcol !== splitOf(DRG.id)) col.classList.add("dover");
+});
+const dragEnd = e => { if(!DRG) return; const d = DRG; DRG = null;
+  document.querySelectorAll(".dover").forEach(x => x.classList.remove("dover"));
+  if(d.ghost){ d.ghost.remove(); d.el.classList.remove("dsrc"); dropPlayer(d.id, e.type === "pointerup" ? dropAt(e.clientX, e.clientY) : null); return; }
+  if(e.type !== "pointerup") return;
+  if(UI.pick && UI.pick !== d.id && splitOf(UI.pick) !== splitOf(d.id)) dropPlayer(UI.pick, d.el);
+  else { UI.pick = UI.pick === d.id ? null : d.id; render(); }
+};
+document.addEventListener("pointerup", dragEnd); document.addEventListener("pointercancel", dragEnd);
+document.addEventListener("click", e => {
+  if(!UI.pick || !G || G.phase !== "set" || e.target.closest("[data-pid]") || e.target.closest("[data-a]")) return;
+  const col = e.target.closest("[data-tcol]"); if(col && +col.dataset.tcol !== splitOf(UI.pick)) dropPlayer(UI.pick, col);
+});
 document.addEventListener("click", async e => {
   const dt = e.target.closest("[data-scene]"); if(dt && UI.introDone){ goScene(+dt.dataset.scene); return; }
   const b = e.target.closest("[data-a]"); if(!b) return;
@@ -1459,6 +1520,8 @@ document.addEventListener("click", async e => {
     case "exit-ask": UI.sheet = "exit"; render(); break;
     case "rules": UI.sheet = "rules"; render(); break;
     case "menu": UI.sheet = "menu"; render(); break;
+    case "tname": UI.tnI = +b.dataset.i; UI.sheet = "tname"; render(); setTimeout(() => { const f = $("#tnin"); if(f){ f.focus(); f.select(); } }, 60); break;
+    case "tname-ok": { const n = ($("#tnin") || {}).value || ""; document.querySelectorAll(".sheetbg").forEach(x => x.remove()); UI.sheet = null; send("tname", {i:UI.tnI, n}); break; }
     case "snd": sndToggle(); break;
     case "mode": UI.mode = MODES[v] ? v : "split"; ls.set("ad.qz.mode", UI.mode); render(); break;
     case "open": await hostRoom(); break;
