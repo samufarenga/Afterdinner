@@ -214,9 +214,6 @@ h2{font-size:1.6rem}
 @media (prefers-reduced-motion:reduce){#splash{animation:splashOut .3s ease-in 1s forwards!important}#splash *{opacity:1!important;transform:none!important}}
 /* home: elenco giochi */
 .tester-tag{align-self:center;width:fit-content;margin:0 auto;font:700 .72rem var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--ink);background:var(--mint);border-radius:999px;padding:5px 12px}
-.tester-tag.fbbtn{display:inline-flex;align-items:center;gap:6px;border:0;cursor:pointer;box-shadow:0 3px 0 #0a9468;padding:6px 14px;transition:transform .08s}
-.tester-tag.fbbtn svg{width:13px;height:13px;flex:none}
-.tester-tag.fbbtn:active{transform:translateY(2px);box-shadow:0 1px 0 #0a9468}
 .chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .people{display:flex;flex-direction:column;align-items:center;gap:8px}
 .people .plabel{font:700 .72rem var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
@@ -974,7 +971,6 @@ html.gwaitmode .iconbtn{background:rgba(20,23,63,.35);border-color:rgba(255,255,
 <script src="lib/occhio.js"></script>
 <script src="lib/ingresso.js?v=3"></script>
 <script src="lib/pin.js?v=1312b"></script>
-<script src="lib/feedback.js?v=1312c"></script>
 <script src="lib/aggiorna.js?v=1312w"></script>
 <script>
 (() => {
@@ -1094,7 +1090,7 @@ const screens = {
     const chip = (k,l) => `<button data-filter="${k}" aria-pressed="${f===k}">${l}</button>`;
     return `
     <section class="screen">
-      ${window.adIsTester && adIsTester() ? `<button class="tester-tag fbbtn" id="tester-fb" aria-label="Tester dell'applicazione: scrivi un feedback"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 7l3 3"/></svg>Tester dell'applicazione</button>` : ""}
+      ${window.adIsTester && adIsTester() ? `<p class="tester-tag">Tester dell'applicazione</p>` : ""}
       <div class="hero">
         <h1>A cosa <span>giochiamo?</span></h1>
       </div>
@@ -1620,7 +1616,6 @@ view.addEventListener("click", e => {
   else if(d.filter){ S.filter=d.filter; save(); render(); }
   else if(d.view){ ST().wheel = d.view === "wheel"; save(); render(); window.scrollTo(0,0); }
   else if(d.people){ const k = +d.people; S.people = k === 0 ? null : Math.min(16, Math.max(2, (S.people || (k > 0 ? 3 : 5)) + k)); save(); render(); }
-  else if(id==="tester-fb"){ if(window.adFeedbackOpen) adFeedbackOpen(); }
   else if(id==="resume"){ go(S.game.endsAt && S.game.endsAt>Date.now() ? "play" : (S.screen==="play"?"result":"pass")); }
   else if(d.del){ S.players = S.players.filter(p=>p.id!==d.del); save(); render(); }
   else if(d.rounds){ S.rounds=+d.rounds; save(); render(); }
@@ -1660,7 +1655,6 @@ function openSettings(){
       ${sw("vibration","Vibrazione","Solo Android: un tic quando giri la ruota")}
       ${sw("awake","Schermo sempre acceso","Durante i turni a tempo")}
       ${sw("splash","Animazione iniziale","All'apertura dell'app")}
-      ${isRealHost() && typeof FB_FORM !== "undefined" && FB_FORM.risposte ? `<div class="set-row"><span class="lbl"><b>Feedback dei tester</b><span>Si aprono col tuo account Google</span></span><button class="iconbtn" id="set-fb">Leggi</button></div>` : ""}
       <div class="set-row"><span class="lbl"><b>Cancella dati</b><span>Nomi dei giocatori e partita in corso</span></span><button class="iconbtn" id="set-reset">Cancella</button></div>
       <div id="reset-slot"></div>
     </div>
@@ -1682,7 +1676,6 @@ function openSettings(){
     const vb = t.closest("[data-view]");
     if(vb){ st.wheel = vb.dataset.view === "wheel"; save(); m.querySelectorAll("[data-view]").forEach(x => x.setAttribute("aria-pressed", x === vb)); if(S.screen==="home") render(); return; }
     if(t===m || t.closest("[data-close]")) m.remove();
-    else if(t.id==="set-fb") adFeedbackInbox();
     else if(t.id==="set-reset") $("#reset-slot").innerHTML = `<div class="confirm"><b>Cancellare tutto?</b><span class="hint">Le impostazioni restano.</span><div class="row"><button class="btn ghost" id="reset-no">No</button><button class="btn pink" id="reset-yes">Cancella</button></div></div>`;
     else if(t.id==="reset-no") $("#reset-slot").innerHTML = "";
     else if(t.id==="reset-yes"){ stopTimer(); releaseWake(); const keep = S.settings; S = fresh(); S.settings = keep; save(); m.remove(); render(); }
@@ -2038,7 +2031,7 @@ function copyLink(u){
   return navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(u).catch(old) : old();
 }
 /* versione dell'app: lib/aggiorna.js la confronta con quella online e mostra «Nuova versione · tocca», anche in partita */
-const APP_VERSION = "14.12 · 00:03";
+const APP_VERSION = "14.12 · 00:06";
 function hardReload(){ AGGIORNA.reload({resume:false}); } // «trascina giù» nella home
 /* nella home, senza partita né finestre aperte, si aggiorna da sola; altrimenti la pillola in alto */
 const busyGame = () => !!NET.role || !!(S.game && !S.game.over && ["pass","play","who","result","board"].includes(S.screen));
@@ -3907,7 +3900,6 @@ screens.mp = mpView;
 /* ---------- lucchetto da host: senza invito l'app pubblicata chiede il PIN ---------- */
 const PIN_HASH = "318aee3fed8c9d040d35a7fc1fa776fb31303833aa2de885354ddf3d44d8fb69"; // SHA-256 del PIN dell'host; vuoto = nessun lucchetto
 const LOCK_ON = !!PIN_HASH && /github\.io$/.test(location.hostname);
-function isRealHost(){ try{ return !!PIN_HASH && localStorage.getItem("ad.host") === PIN_HASH; }catch(e){ return false; } }
 function isUnlocked(){ try{ return (window.adPinOk || ((h, p) => h === p))(localStorage.getItem("ad.host"), PIN_HASH); }catch(e){ return false; } }
 async function sha256(t){
   if(window.crypto && crypto.subtle){ const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2,"0")).join(""); }
