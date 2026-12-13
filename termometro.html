@@ -201,11 +201,23 @@ h2 .wdots i{width:10px;height:10px}
 .names{display:flex;flex-direction:column;gap:10px}
 .nrow{display:flex;align-items:center;gap:10px}
 .nrow .av{width:36px;height:36px;font-size:1rem}
+.tnb{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;background:none;color:var(--c);font:600 .8rem var(--display);letter-spacing:.1em;text-transform:uppercase;padding:2px 4px;cursor:pointer;max-width:100%}
+.tnb .ic{width:13px;height:13px;opacity:.75;flex:none}
+.teamhead.tnb{justify-content:flex-start;padding:2px 0}
+.pchip{touch-action:none;cursor:grab;border-radius:12px;padding:1px 4px;margin:0 -4px;transition:background .2s,opacity .2s;-webkit-user-select:none;user-select:none}
+.pchip.pk{background:color-mix(in srgb,var(--c) 28%,transparent);box-shadow:inset 0 0 0 1.5px var(--c)}
+.dsrc{opacity:.35}
+.dghost{position:fixed;z-index:60;pointer-events:none;transform:translate(-50%,-60%) scale(1.06);display:flex;align-items:center;gap:6px;background:var(--bg1);color:#fff;font:600 .95rem var(--display);border-radius:14px;padding:6px 12px;box-shadow:0 0 0 2px var(--c,#fff),0 14px 30px rgba(0,0,0,.5);white-space:nowrap}
+.teamcol.dover{box-shadow:inset 0 0 0 3px var(--c);background:color-mix(in srgb,var(--c) 26%,transparent)}
+.nrow.dover{outline:2px dashed var(--c,#fff);outline-offset:3px;border-radius:14px}
+.grip{touch-action:none;cursor:grab;display:grid;place-items:center;width:26px;height:44px;color:var(--muted);flex:none;margin-right:-4px}
+.grip .ic{width:20px;height:20px}
+.tmh{font-size:.8rem;margin:6px 0 0}
 .teamhead{font:600 .82rem var(--display);letter-spacing:.1em;text-transform:uppercase;color:var(--c);margin:6px 0 -2px}
 .teams{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .teamcol{border-radius:18px;padding:10px;background:color-mix(in srgb,var(--c) 14%,transparent);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--c) 60%,transparent);display:flex;flex-direction:column;gap:6px;min-width:0}
 .teamcol b{font:600 .8rem var(--display);letter-spacing:.1em;text-transform:uppercase;color:var(--c);text-align:center}
-.teamcol span{display:flex;align-items:center;gap:6px;font-family:var(--display);font-weight:600;font-size:.9rem;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.teamcol > span{display:flex;align-items:center;gap:6px;font-family:var(--display);font-weight:600;font-size:.9rem;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .consent{display:flex;flex-direction:column;gap:8px}
 .cs{display:flex;align-items:center;gap:10px;border:0;border-radius:16px;padding:10px 12px;min-height:54px;background:var(--glass);box-shadow:inset 0 0 0 1.5px var(--line);text-align:left;font-family:var(--display);font-weight:600}
 .cs .ck{margin-left:auto;width:26px;height:26px;border-radius:8px;box-shadow:inset 0 0 0 2px var(--line);display:grid;place-items:center}
@@ -275,7 +287,7 @@ h2 .wdots i{width:10px;height:10px}
 .row.sm .btn{min-height:44px;font-size:.95rem}
 @media (max-width:350px){.row.sm{gap:6px}.row.sm .btn{font-size:.86rem;padding-left:6px;padding-right:6px;white-space:nowrap}.row.sm .code{font-size:1.1rem;letter-spacing:.1em}} /* telefoni piccoli: «Copia link» su una riga */
 .row.sm .code{font-size:1.05rem;letter-spacing:.18em}
-.qr{width:clamp(112px,calc(100dvh - 560px),220px)}
+.qr{width:clamp(104px,calc(100dvh - 560px),220px)}
 @media (max-height:700px){.qr{padding:8px;border-radius:18px}}
 .botrow{font-size:.82rem;margin-top:2px}.botrow .link{padding:4px;font-size:.82rem}
 .gwrap.rvm{width:min(100%,350px,max(170px,calc((100dvh - 530px)*1.16)));min-width:0}
@@ -405,6 +417,8 @@ const VERDICT = {6:"Centro perfetto!", 5:"Quasi telepatici", 4:"Ci siete", 3:"No
 /* ---------- icone ---------- */
 const sv = body => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
 const I = {
+  pen: sv('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/>'),
+  grip: sv('<circle cx="9" cy="6" r="1.3" fill="currentColor" stroke="none"/><circle cx="15" cy="6" r="1.3" fill="currentColor" stroke="none"/><circle cx="9" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="9" cy="18" r="1.3" fill="currentColor" stroke="none"/><circle cx="15" cy="18" r="1.3" fill="currentColor" stroke="none"/>'),
   gauge: sv('<path d="M3 17a9 9 0 0 1 18 0"/><path d="M12 17l5-6"/><circle cx="12" cy="17" r="1.5" fill="currentColor"/>'),
   phone: sv('<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>'),
   phones: sv('<rect x="3" y="4.5" width="8" height="15" rx="2"/><rect x="13" y="4.5" width="8" height="15" rx="2"/>'),
@@ -439,6 +453,7 @@ function myPid(){
   const mk = () => "u" + Math.random().toString(36).slice(2, 10);
   try{ const st = USE_LOCAL ? sessionStorage : localStorage; let id = st.getItem("ad.pid"); if(!id){ id = mk(); st.setItem("ad.pid", id); } return id; }catch(e){ return mk(); }
 }
+const cleanTeam = n => String(n || "").replace(/\s+/g, " ").trim().slice(0, 14);
 const cleanName = n => String(n || "").replace(/\s+/g, " ").trim().slice(0, 14);
 const initial = n => esc((Array.from(cleanName(n))[0] || "?").toUpperCase());
 const newCode = () => Array.from({length:4}, () => "ABCDEFGHJKLMNPQRSTUVWXYZ"[Math.floor(Math.random() * 24)]).join("");
@@ -452,7 +467,7 @@ function loadScript(src, globalName){
 let G = null;
 const CLASSIC = Object.keys(TERM_TEMI).filter(k => !TERM_TEMI[k].hot);
 const UI = { scr:"boot", n:ls.get("ad.term.n", 2), mode:ls.get("ad.term.mode", "one"), rounds:ls.get("ad.term.rounds", 6), hot:false,
-  temi:(() => { let t = ls.get("ad.term.temi", CLASSIC).filter(k => CLASSIC.includes(k)); if(!ls.get("ad.term.temi.v4", false)){ t = CLASSIC.slice(); ls.set("ad.term.temi.v4", true); ls.set("ad.term.temi", t); } return t; })(), names:ls.get("ad.term.names", ["", "", "", ""]), ok:{}, err:"", joined:false, sheet:null,
+  temi:(() => { let t = ls.get("ad.term.temi", CLASSIC).filter(k => CLASSIC.includes(k)); if(!ls.get("ad.term.temi.v4", false)){ t = CLASSIC.slice(); ls.set("ad.term.temi.v4", true); ls.set("ad.term.temi", t); } return t; })(), names:ls.get("ad.term.names", ["", "", "", ""]), tn:ls.get("ad.term.tn", null), pick:null, ok:{}, err:"", joined:false, sheet:null,
   t:.5, g:.5, touched:false, revealed:{}, closing:false };
 const NET = { role:null, code:null, me:myPid(), name:"", peer:null, conns:new Map(), conn:null, bc:null, status:"idle", seen:{}, lastHost:0, lostAt:0, retryT:null };
 /* foto dei giocatori (lib/foto.js): la propria passa da un gioco all'altro, l'host le gira a tutti */
@@ -670,13 +685,28 @@ const amHost = () => NET.role !== "guest";
 const online = p => p.on !== false;
 const isBot = id => typeof id === "string" && id.startsWith("bot-");
 const teamOf = id => G.teams.findIndex(t => t.ids.includes(id));
-const teamInfo = i => G.teams.length === 1 ? DUO : TEAMS[i];
+/* nomi delle squadre: si possono cambiare (13/12, Samu). Nella stanza decide l'host, col telefono che gira lo si fa nella schermata dei nomi */
+const tname = i => { const t = (UI.scr !== "names" && G && G.tn) || UI.tn || []; return (t[i] || "").trim() || TEAMS[i].n; };
+const teamInfo = i => G.teams.length === 1 ? DUO : {...TEAMS[i], n:tname(i)};
 const curH = () => { const c = G && G.turn && G.turn.card; return c ? TERM_TEMI[c.c].h : 46; };
 const totalTurns = () => G.rounds * G.teams.length;
 function newPlayer(id, name){ return {id, name, on:true}; }
 function makeTeams(){
   const ids = G.players.map(p => p.id);
-  G.teams = ids.length === 4 ? [{ids:[ids[0], ids[2]], pts:0}, {ids:[ids[1], ids[3]], pts:0}] : [{ids:ids.slice(0, 2), pts:0}];
+  if(G.n !== 4 && ids.length <= 2){ G.teams = [{ids:ids.slice(0, 2), pts:0}]; return; }
+  // 2 contro 2: chi era già in una squadra ci resta (anche se l'host l'ha spostato), i nuovi vanno dove c'è posto
+  const t = G.teams && G.teams.length === 2 ? G.teams.map(x => x.ids.filter(id => ids.includes(id))) : [[], []];
+  ids.forEach(id => { if(!t[0].includes(id) && !t[1].includes(id)) (t[0].length <= t[1].length ? t[0] : t[1]).push(id); });
+  G.teams = t.map(x => ({ids:x, pts:0}));
+}
+/* sposta un giocatore nell'altra squadra: se lì sono già in due, si scambia con quello su cui lo lasci (o con l'ultimo) */
+function movePlayer(id, to, withId){
+  const from = teamOf(id); if(from < 0 || to === from || !G.teams[to]) return false;
+  const A = G.teams[from].ids, B = G.teams[to].ids;
+  if(withId && B.includes(withId)){ A[A.indexOf(id)] = withId; B[B.indexOf(withId)] = id; }
+  else if(B.length < 2){ A.splice(A.indexOf(id), 1); B.push(id); }
+  else { const w = B[B.length - 1]; A[A.indexOf(id)] = w; B[B.length - 1] = id; }
+  return true;
 }
 /* niente frasi ripetute: si ricordano le frasi delle ultime 3 partite (più quella in corso), per testo.
    Solo se i temi scelti non bastano si riprende la frase uscita da più tempo */
@@ -988,7 +1018,7 @@ function scoreBar(){
       <div class="tm on" data-team="0" style="--c:${DUO.c}"><span class="avs">${t.ids.map(id => av(P(id) || {name:"?"}, DUO.c)).join("")}</span><span class="nm">Voi due<small>punti di coppia</small></span><span class="pt">${t.pts}</span></div>
       <div class="tm" style="--c:#ffd21f"><span class="avs"><span class="av" style="--c:#ffd21f">${I.trophy.replace('class="ic"', 'class="ic" style="width:16px;height:16px"')}</span></span><span class="nm">Record<small>${G.rounds} round</small></span><span class="pt">${G.rec || "–"}</span></div></div>`;
   }
-  return `<div class="score in" style="--d:1">${G.teams.map((t, i) => `<div class="tm ${T && T.team === i ? "on" : ""}" data-team="${i}" style="--c:${TEAMS[i].c}"><span class="avs">${t.ids.map(id => av(P(id) || {name:"?"})).join("")}</span><span class="nm">${TEAMS[i].n}<small>${t.ids.map(nm).join(" e ")}</small></span><span class="pt">${t.pts}</span></div>`).join("")}</div>`;
+  return `<div class="score in" style="--d:1">${G.teams.map((t, i) => `<div class="tm ${T && T.team === i ? "on" : ""}" data-team="${i}" style="--c:${TEAMS[i].c}"><span class="avs">${t.ids.map(id => av(P(id) || {name:"?"})).join("")}</span><span class="nm">${esc(tname(i))}<small>${t.ids.map(nm).join(" e ")}</small></span><span class="pt">${t.pts}</span></div>`).join("")}</div>`;
 }
 function cardHTML(c, swap){
   const th = TERM_TEMI[c.c];
@@ -1030,13 +1060,13 @@ const VIEWS = {
     <div class="row stick"><button class="btn ghost" data-a="exit">Esci</button><button class="btn" data-a="setup-go" ${UI.hot || UI.temi.length ? "" : "disabled"}>Avanti ${I.arrow}</button></div>
   </div>`,
   names: () => { const n = UI.n, ok = UI.names.slice(0, n).map(cleanName).filter(Boolean).length === n;
-    const row = i => `<div class="nrow">${FOTO.keyBtn("t" + i, `<span class="av" style="--c:${n === 2 ? DUO.c : TEAMS[i % 2].c}">${initial(UI.names[i] || String(i + 1))}</span>`, UI.names[i])}<input class="field" data-name="${i}" value="${esc(UI.names[i] || "")}" placeholder="Giocatore ${i + 1}" maxlength="14" autocomplete="off" enterkeyhint="next"></div>`;
+    const row = i => `<div class="nrow ${UI.pickSlot === i ? "dover" : ""}" data-slot="${i}" style="--c:${TEAMS[i % 2].c}">${n === 4 ? `<span class="grip" data-grip="${i}" aria-label="Sposta in un'altra squadra">${I.grip}</span>` : ""}${FOTO.keyBtn("t" + i, `<span class="av" style="--c:${n === 2 ? DUO.c : TEAMS[i % 2].c}">${initial(UI.names[i] || String(i + 1))}</span>`, UI.names[i])}<input class="field" data-name="${i}" value="${esc(UI.names[i] || "")}" placeholder="Giocatore ${i + 1}" maxlength="14" autocomplete="off" enterkeyhint="next"></div>`;
     return `<div class="screen">${topbar()}
     <div class="in" style="text-align:center"><span class="eyebrow">Un telefono che gira</span><h1 class="big" style="margin-top:6px">Chi gioca?</h1></div>
     <div class="names in" style="--d:1">${n === 2 ? row(0) + row(1)
-      : `<p class="teamhead" style="--c:${TEAMS[0].c}">${TEAMS[0].n}</p>${row(0)}${row(2)}<p class="teamhead" style="--c:${TEAMS[1].c}">${TEAMS[1].n}</p>${row(1)}${row(3)}`}</div>
+      : `<button class="teamhead tnb" data-a="tname" data-i="0" style="--c:${TEAMS[0].c}">${esc(tname(0))}${I.pen}</button>${row(0)}${row(2)}<button class="teamhead tnb" data-a="tname" data-i="1" style="--c:${TEAMS[1].c}">${esc(tname(1))}${I.pen}</button>${row(1)}${row(3)}`}</div>
     <div class="grow"></div>
-    <p class="hint">${n === 2 ? "Giocate insieme: più punti fate, meglio è." : "Chi è nella stessa squadra gioca insieme."} Tocca un cerchietto per la foto, se vi va.</p>
+    <p class="hint">${n === 2 ? "Giocate insieme: più punti fate, meglio è." : `Trascina ${I.grip.replace('<svg', '<svg style="width:14px;height:14px;vertical-align:-2px"')} per cambiare squadra.`} Tocca un cerchietto per la foto, se vi va.</p>
     <div class="row stick"><button class="btn ghost" data-a="back-setup">Indietro</button><button class="btn" data-a="names-go" ${ok ? "" : "disabled"}>Avanti ${I.arrow}</button></div>
   </div>`; },
   consent: () => { const list = UI.consentList || [], all = list.length && list.every(x => UI.ok[x]);
@@ -1060,12 +1090,12 @@ const VIEWS = {
     <div class="qr in" style="--d:1" id="qrbox"></div>
     <div class="row sm in" style="--d:2"><button class="btn ghost" data-a="copy">Copia link</button><span class="code">${NET.code}</span><button class="btn ghost" data-a="share">Condividi</button></div>
     <div class="in frow" style="--d:3">${FOTO.btn()}<input class="field" id="hname" aria-label="Il tuo nome" value="${esc(me.name)}" maxlength="14" placeholder="Il tuo nome" autocomplete="off"></div>
-    <div class="in" style="--d:4">${G.n === 4 ? `<div class="teams">${[0, 1].map(i => `<div class="teamcol" style="--c:${TEAMS[i].c}"><b>${TEAMS[i].n}</b>${(G.teams[i] ? G.teams[i].ids : []).map(id => `<span>${av(P(id))}${nm(id)}</span>`).join("") || `<span style="color:var(--muted)">…</span>`}</div>`).join("")}</div>
+    <div class="in" style="--d:4">${G.n === 4 ? `<div class="teams">${[0, 1].map(i => `<div class="teamcol" data-tcol="${i}" style="--c:${TEAMS[i].c}"><button class="tnb" data-a="tname" data-i="${i}">${esc(tname(i))}${I.pen}</button>${(G.teams[i] ? G.teams[i].ids : []).map(id => `<span class="pchip ${UI.pick === id ? "pk" : ""}" data-pid="${esc(id)}">${av(P(id))}${nm(id)}</span>`).join("") || `<span style="color:var(--muted)">…</span>`}</div>`).join("")}</div>
 `
       : `<div class="waits">${G.players.map(p => `<span class="wt ok">${av(p)}${esc(p.name)}</span>`).join("")}</div>`}
-      <p class="hint botrow">${G.n === 4 && full ? `<button class="link" data-a="shuffle">Cambia le coppie</button> · ` : ""}Prove: <button class="link" data-a="bot-add" ${full ? "disabled" : ""}>+ Bot</button>${G.players.some(p => isBot(p.id)) ? ` · <button class="link" data-a="bot-del">Togli i bot</button>` : ""}</p></div>
+      <p class="hint botrow">Prove: <button class="link" data-a="bot-add" ${full ? "disabled" : ""}>+ Bot</button>${G.players.some(p => isBot(p.id)) ? ` · <button class="link" data-a="bot-del">Togli i bot</button>` : ""}</p></div>
     <div class="grow"></div>
-    <p class="hint">${full ? "Ci siete tutti!" : `Aspettiamo ${G.n - n === 1 ? "ancora 1 giocatore" : `ancora ${G.n - n} giocatori`}.`}</p>
+    <p class="hint">${full ? (G.n === 4 ? "Trascina i nomi per cambiare le coppie." : "Ci siete tutti!") : `Aspettiamo ${G.n - n === 1 ? "ancora 1 giocatore" : `ancora ${G.n - n} giocatori`}.`}</p>
     <div class="row stick"><button class="btn ghost" data-a="lobby-back">Indietro</button><button class="btn" data-a="lobby-go" ${full ? "" : "disabled"}>Si comincia ${I.arrow}</button></div>
   </div>`; },
   join: () => { const hot = ROOM_HOT || UI.need18;
@@ -1100,10 +1130,10 @@ const estMin = n => Math.max(5, Math.round(n * (UI.n === 4 ? 2 : 1) * 80 / 300) 
 function playBody(){
   const T = G.turn, c = T.card, one = G.mode === "one", h = TERM_TEMI[c.c].h, team = teamInfo(T.team);
   const pl = nm(T.placer), gu = nm(T.guesser), iPlace = one || T.placer === NET.me, iGuess = one || T.guesser === NET.me;
-  const who = `<p class="hint in" style="--d:1">${G.teams.length > 1 ? `<b style="color:${team.c}">${team.n}</b> · ` : ""}piazza <b>${pl}</b>, indovina <b>${gu}</b></p>`;
+  const who = `<p class="hint in" style="--d:1">${G.teams.length > 1 ? `<b style="color:${team.c}">${esc(team.n)}</b> · ` : ""}piazza <b>${pl}</b>, indovina <b>${gu}</b></p>`;
   switch(T.ph){
     case "hand1": return `<div class="grow"></div>${hasM() ? `<div class="in" style="--d:1">${mas("ciao", 120)}</div>` : `<div class="emblem in" style="--d:1">${I.eyeoff}</div>`}
-      <div class="in" style="--d:2;text-align:center"><span class="eyebrow" style="color:${team.c}">${G.teams.length > 1 ? team.n : "Nuovo turno"}</span><h1 class="big" style="margin-top:6px">Passa il telefono a ${pl}</h1></div>
+      <div class="in" style="--d:2;text-align:center"><span class="eyebrow" style="color:${team.c}">${G.teams.length > 1 ? esc(team.n) : "Nuovo turno"}</span><h1 class="big" style="margin-top:6px">Passa il telefono a ${pl}</h1></div>
       <p class="hint in" style="--d:3">${gu} non deve guardare lo schermo!</p><div class="grow"></div>
       <button class="btn pulse in" style="--d:4" data-a="show">Sono ${pl}, vedo la frase ${I.eye}</button>`;
     case "place":
@@ -1166,7 +1196,7 @@ function endView(){
   } else {
     const [a, b] = G.teams, win = a.pts === b.pts ? -1 : a.pts > b.pts ? 0 : 1, mine = G.mode === "all" ? teamOf(NET.me) : -1;
     const mood = win < 0 ? "wow" : mine >= 0 && mine !== win ? "uffa" : "festa";
-    body = `<div class="in" style="text-align:center"><span class="eyebrow">Fine partita</span><h1 class="big" style="margin-top:6px">${win < 0 ? "Pareggio!" : `Vincono i ${TEAMS[win].n}`}</h1></div>
+    body = `<div class="in" style="text-align:center"><span class="eyebrow">Fine partita</span><h1 class="big" style="margin-top:6px">${win < 0 ? "Pareggio!" : (tname(win) === TEAMS[win].n ? `Vincono i ${TEAMS[win].n}` : `Vince ${esc(tname(win))}`)}</h1></div>
       ${hasM() ? `<div class="in" style="--d:1">${mas(mood, 104, "endm")}</div>` : ""}
       <div class="vs in" style="--d:2">${[0, 1].map(i => `${i ? `<span class="x">vs</span>` : ""}<div class="side ${win === i ? "win" : ""}" style="--c:${TEAMS[i].c}">${win === i ? `<span class="crown">${I.crown}</span>` : ""}<b>${G.teams[i].pts}</b><span>${G.teams[i].ids.map(nm).join(" e ")}</span></div>`).join("")}</div>`;
   }
@@ -1321,6 +1351,9 @@ function showSheet(kind){
   else if(kind === "temi") h = `<h2>Temi delle frasi</h2><p style="margin:0">Tocca per accendere o spegnere un tema.</p>
     <div class="temi">${CLASSIC.map(k => `<button class="tema ${UI.temi.includes(k) ? "on" : ""}" style="--th:${TERM_TEMI[k].h}" data-tema="${k}">${esc(TERM_TEMI[k].n)}</button>`).join("")}</div>
     <button class="btn" data-close>Fatto</button>`;
+  else if(kind === "tname") h = `<h2>Nome della squadra</h2>
+    <input class="field" id="tnin" maxlength="14" value="${esc(tname(UI.tnI))}" placeholder="${TEAMS[UI.tnI].n}" autocomplete="off" enterkeyhint="done">
+    <div class="row"><button class="btn ghost" data-close>Annulla</button><button class="btn" data-a="tname-ok">Fatto</button></div>`;
   else if(kind === "menu") h = `<h2>Menu dell'host</h2>
     <button class="btn ghost" data-a="skip" data-close>Salta questo turno</button><button class="btn danger" data-a="end" data-close>Termina la partita</button><button class="btn" data-close>Chiudi</button>`;
   else if(kind === "exit") h = `<h2>Uscire dalla partita?</h2><p>${G && G.mode === "all" ? "La stanza si chiude per tutti." : "La partita finisce qui."}</p>
@@ -1333,7 +1366,7 @@ function showSheet(kind){
 
 /* ---------- tocchi ---------- */
 function newGame(mode, players){
-  return {phase:"lobby", mode, n:UI.n, rounds:UI.rounds, hot:UI.hot, temi:UI.temi.slice(), host:NET.me, players, teams:[], i:0, turn:null, rec:0};
+  return {phase:"lobby", mode, n:UI.n, rounds:UI.rounds, hot:UI.hot, temi:UI.temi.slice(), host:NET.me, players, teams:[], tn:[0, 1].map(i => ((UI.tn || [])[i] || "").trim() || TEAMS[i].n), i:0, turn:null, rec:0};
 }
 document.addEventListener("click", async e => {
   const st = e.target.closest("[data-set]");
@@ -1351,6 +1384,11 @@ document.addEventListener("click", async e => {
     case "exit-ask": UI.sheet = "exit"; render(); break;
     case "rules": UI.sheet = "rules"; render(); break;
     case "temi": UI.sheet = "temi"; render(); break;
+    case "tname": if(G && G.mode === "all" && !amHost()) break; UI.tnI = +b.dataset.i; UI.sheet = "tname"; render(); setTimeout(() => { const f = $("#tnin"); if(f){ f.focus(); f.select(); } }, 60); break;
+    case "tname-ok": { const v = cleanTeam(($("#tnin") || {}).value); const i = UI.tnI; document.querySelectorAll(".sheetbg").forEach(x => x.remove()); UI.sheet = null;
+      const t = [tname(0), tname(1)]; t[i] = v || TEAMS[i].n; UI.tn = t.slice(); ls.set("ad.term.tn", UI.tn);
+      if(G && UI.scr !== "names"){ G.tn = t; commit(); } else render();
+      break; }
     case "menu": UI.sheet = "menu"; render(); break;
     case "snd": sndToggle(); break;
     case "back-setup": UI.scr = "setup"; render(); break;
@@ -1413,6 +1451,46 @@ async function hostRoom(){
   G = newGame("all", [newPlayer(NET.me, cleanName(rawName()) || "Host")]); makeTeams();
   if(await openRoom(false)) commit(); else G = null;
 }
+/* trascinare: i giocatori tra le squadre (stanza, solo host) e le righe dei nomi (telefono che gira).
+   Si può anche toccare un nome e poi un nome dell'altra squadra per scambiarli */
+document.addEventListener("keydown", e => { if(e.key === "Enter" && e.target.id === "tnin"){ e.preventDefault(); const b = document.querySelector('[data-a="tname-ok"]'); if(b) b.click(); } });
+let DRG = null;
+const dropAt = (x, y) => { const el = document.elementFromPoint(x, y); return el ? (el.closest("[data-pid]") || el.closest("[data-tcol]") || el.closest("[data-slot]")) : null; };
+function swapSlots(a, b){ if(a === b) return; [UI.names[a], UI.names[b]] = [UI.names[b], UI.names[a]];
+  const P_ = FOTO.PH, ka = "k:t" + a, kb = "k:t" + b, ia = P_[ka], ib = P_[kb]; delete P_[ka]; delete P_[kb]; if(ib) P_[ka] = ib; if(ia) P_[kb] = ia;
+  ls.set("ad.term.names", UI.names); sfx("tick"); render(); }
+function dropPlayer(id, tgt){ if(!tgt) return; let ok = false;
+  if(tgt.dataset.pid){ const w = tgt.dataset.pid; ok = w !== id && movePlayer(id, teamOf(w), w); }
+  else if(tgt.dataset.tcol != null) ok = movePlayer(id, +tgt.dataset.tcol);
+  UI.pick = null; if(ok){ sfx("tick"); commit(); } else render(); }
+document.addEventListener("pointerdown", e => {
+  const chip = e.target.closest("[data-pid]"), grip = e.target.closest("[data-grip]");
+  if(chip && G && G.phase === "lobby" && G.mode === "all" && amHost()) DRG = {el:chip, id:chip.dataset.pid, x:e.clientX, y:e.clientY};
+  else if(grip && UI.scr === "names") DRG = {el:grip.closest(".nrow"), slot:+grip.dataset.grip, x:e.clientX, y:e.clientY};
+  else return;
+  e.preventDefault();
+});
+document.addEventListener("pointermove", e => { if(!DRG) return;
+  if(!DRG.ghost){ if(Math.hypot(e.clientX - DRG.x, e.clientY - DRG.y) < 6) return;
+    const g = document.createElement("div"); g.className = "dghost";
+    if(DRG.id){ g.innerHTML = DRG.el.innerHTML; g.style.setProperty("--c", getComputedStyle(DRG.el).getPropertyValue("--c")); }
+    else { g.textContent = cleanName(UI.names[DRG.slot]) || "Giocatore " + (DRG.slot + 1); g.style.setProperty("--c", TEAMS[DRG.slot % 2].c); }
+    document.body.appendChild(g); DRG.ghost = g; DRG.el.classList.add("dsrc"); }
+  DRG.ghost.style.left = e.clientX + "px"; DRG.ghost.style.top = e.clientY + "px";
+  document.querySelectorAll(".dover").forEach(x => x.classList.remove("dover"));
+  const t = dropAt(e.clientX, e.clientY); const hl = t && (DRG.id ? t.closest("[data-tcol]") : t.closest("[data-slot]")); if(hl) hl.classList.add("dover");
+});
+const dragEnd = e => { if(!DRG) return; const d = DRG; DRG = null;
+  document.querySelectorAll(".dover").forEach(x => x.classList.remove("dover"));
+  if(d.ghost){ d.ghost.remove(); d.el.classList.remove("dsrc"); const t = e.type === "pointerup" ? dropAt(e.clientX, e.clientY) : null;
+    if(d.id) dropPlayer(d.id, t); else if(t && t.dataset.slot != null) swapSlots(d.slot, +t.dataset.slot); return; }
+  if(e.type !== "pointerup") return;
+  if(d.id){ // tocco: scegli, poi tocca un nome dell'altra squadra
+    if(UI.pick && UI.pick !== d.id && teamOf(UI.pick) !== teamOf(d.id)) dropPlayer(UI.pick, d.el);
+    else { UI.pick = UI.pick === d.id ? null : d.id; render(); } }
+  else { if(UI.pickSlot != null && UI.pickSlot !== d.slot){ const a = UI.pickSlot; UI.pickSlot = null; swapSlots(a, d.slot); } else { UI.pickSlot = UI.pickSlot === d.slot ? null : d.slot; render(); } }
+};
+document.addEventListener("pointerup", dragEnd); document.addEventListener("pointercancel", dragEnd);
 function startOne(){
   G = newGame("one", UI.oneNames.map((n, i) => newPlayer("p" + i, n))); makeTeams();
   G.players.forEach((p, i) => FOTO.bind(p.id, "t" + i)); // le foto fatte nella schermata dei nomi
@@ -1432,8 +1510,18 @@ document.addEventListener("keydown", e => {
 });
 
 /* ---------- scintille sullo sfondo ---------- */
-(function(){ if(REDUCED) return; const bg = $("#bg"); for(let i = 0; i < 18; i++){ const s = document.createElement("span"); s.className = "spark";
-  Object.assign(s.style, {left:Math.random() * 100 + "%", top:Math.random() * 100 + "%", animationDelay:(-Math.random() * 4) + "s", animationDuration:(3 + Math.random() * 3) + "s"}); bg.appendChild(s); } })();
+/* stelline dello sfondo: mai sopra o vicino a riquadri, tasti e scritte (13/12, Samu: «quel pallino non serve a niente»).
+   A ogni giro di luccichio la stellina cerca un posto libero; se non lo trova resta spenta per quel giro */
+(function(){ if(REDUCED) return; const bg = $("#bg");
+  const BUSY = ".btn,.link,.field,.card,.opt,.qr,.scene,.rules li,.wt,.pole,.tm,.gwrap,.teams,.teamcol,.row,.av,.fkey,.fbtn,.cs,.temibtn,.code,h1,h2,p,.eyebrow,.adlogo,.tools,.ic,.waits,.wready,.score,.nrow,.vs,.sheet";
+  const place = s => { const W = innerWidth, H = innerHeight, pad = 18;
+    const rs = [...document.querySelectorAll(BUSY)].map(e => e.getBoundingClientRect()).filter(r => r.width && r.height && r.bottom > 0 && r.top < H);
+    for(let k = 0; k < 24; k++){ const x = Math.random() * W, y = Math.random() * H;
+      if(!rs.some(r => x > r.left - pad && x < r.right + pad && y > r.top - pad && y < r.bottom + pad)){ Object.assign(s.style, {left:x + "px", top:y + "px", visibility:"visible"}); return; } }
+    s.style.visibility = "hidden"; };
+  for(let i = 0; i < 18; i++){ const s = document.createElement("span"); s.className = "spark";
+    Object.assign(s.style, {animationDelay:(-Math.random() * 4) + "s", animationDuration:(3 + Math.random() * 3) + "s", visibility:"hidden"}); bg.appendChild(s);
+    s.addEventListener("animationiteration", () => place(s)); setTimeout(() => place(s), 400 + i * 30); } })();
 
 /* ---------- animazione di AfterDinner per chi entra dal QR (uguale a quella della home) ---------- */
 function adSplash(){
