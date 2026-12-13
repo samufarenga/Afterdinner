@@ -2028,7 +2028,7 @@ function copyLink(u){
   return navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(u).catch(old) : old();
 }
 /* versione dell'app: lib/aggiorna.js la confronta con quella online e mostra «Nuova versione · tocca», anche in partita */
-const APP_VERSION = "13.12 · 15:35";
+const APP_VERSION = "13.12 · 15:36";
 function hardReload(){ AGGIORNA.reload({resume:false}); } // «trascina giù» nella home
 /* nella home, senza partita né finestre aperte, si aggiorna da sola; altrimenti la pillola in alto */
 const busyGame = () => !!NET.role || !!(S.game && !S.game.over && ["pass","play","who","result","board"].includes(S.screen));
@@ -2145,7 +2145,7 @@ function guestConnect(){
   clearTimeout(NET.retryT);
   if(!NET.peer || NET.peer.destroyed){
     const peer = new Peer(); NET.peer = peer;
-    peer.on("error", e => { if(NET.peer !== peer) return; guestLost(e.type === "peer-unavailable"); });
+    peer.on("error", e => { if(NET.peer !== peer) return; if(e.type !== "peer-unavailable" && NET.conn && NET.conn.open) return; guestLost(e.type === "peer-unavailable"); }); // un intoppo del solo server di aggancio non stacca chi è già collegato
     peer.on("disconnected", () => { try{ !peer.destroyed && peer.reconnect(); }catch(e){} });
   }
   // se in 9 s il collegamento non parte (rete che blocca, server lento), ricomincio da capo con un peer nuovo
@@ -2160,7 +2160,7 @@ function guestConnect(){
   }, 9000);
   const peer = NET.peer;
   const dial = () => {
-    try{ NET.conn && NET.conn.close(); }catch(e){}
+    const old = NET.conn; NET.conn = null; try{ old && old.close(); }catch(e){} // staccato prima: la sua chiusura non deve far ripartire il giro
     const conn = peer.connect(PEER_PREFIX + NET.code, {reliable:true}); NET.conn = conn;
     conn.on("open", () => {
       if(NET.conn !== conn) return;

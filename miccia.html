@@ -852,7 +852,7 @@ function guestConnect(){
   clearTimeout(NET.retryT);
   if(!NET.peer || NET.peer.destroyed){
     const peer = new Peer(); NET.peer = peer;
-    peer.on("error", e => { if(NET.peer !== peer) return; guestLost(e.type === "peer-unavailable"); });
+    peer.on("error", e => { if(NET.peer !== peer) return; if(e.type !== "peer-unavailable" && NET.conn && NET.conn.open) return; guestLost(e.type === "peer-unavailable"); }); // un intoppo del solo server di aggancio non stacca chi è già collegato
     peer.on("disconnected", () => { try{ !peer.destroyed && peer.reconnect(); }catch(e){} });
   }
   // se in 9 s il collegamento non parte (rete che blocca, server lento), ricomincio da capo con un peer nuovo
@@ -867,7 +867,7 @@ function guestConnect(){
   }, 9000);
   const peer = NET.peer;
   const dial = () => {
-    try{ NET.conn && NET.conn.close(); }catch(e){}
+    const old = NET.conn; NET.conn = null; try{ old && old.close(); }catch(e){} // staccato prima: la sua chiusura non deve far ripartire il giro
     const conn = peer.connect(PEER_PREFIX + NET.code, {reliable:true}); NET.conn = conn;
     conn.on("open", () => { if(NET.conn !== conn) return; clearTimeout(NET.dialT); NET.slow = 0; NET.status = "open"; NET.lostAt = 0; NET.lastHost = Date.now(); hello(); render(); });
     conn.on("data", m => { NET.lastHost = Date.now(); guestReceive(m); });
