@@ -394,6 +394,7 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:50;width:100%
 .scene h2{font-size:1.6rem}
 .scene .lead{max-width:30ch}
 .sc-vis{min-height:140px;width:100%;display:flex;align-items:center;justify-content:center}
+.sc-q{width:min(260px,100%);box-sizing:border-box;padding:8px 10px;border-radius:12px;background:var(--paper);color:var(--ink);font:700 .95rem/1.2 var(--display);text-align:center;margin-bottom:6px}
 .sc-ans{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:min(260px,100%)}
 .sc-ans span{display:flex;align-items:center;gap:6px;padding:6px;border-radius:12px;border:2px solid var(--oc);font:600 .9rem var(--display);text-align:left}
 .sc-ans span b{width:24px;height:24px;border-radius:7px;background:var(--oc);color:var(--ink);display:grid;place-items:center;font-size:.85rem;flex:none}
@@ -659,7 +660,7 @@ function pickQs(){
   return out;
 }
 function buildTeams(){
-  const z = ids => ({ids, pts:0, ok:0, jolly:false});
+  const z = ids => ({ids, pts:0, ok:0, jolly:0});
   G.teams = G.mode === "split" ? G.split.map(ids => z(ids.slice())) : G.players.map(p => z([p.id]));
 }
 function startIntro(again){
@@ -723,6 +724,7 @@ function hostAct(pid, a, v){
       case "nq": if(NQS.includes(+v)){ G.nq = +v; saveCfg(); commit(); } return;
       case "dur": if(DURS.includes(+v)){ G.dur = +v; saveCfg(); commit(); } return;
       case "half": G.half = +v === 1; saveCfg(); commit(); return;
+      case "jn": if([1, 2].includes(+v)){ G.jn = +v; saveCfg(); commit(); } return;
       case "start": if(G.phase === "set" && setOk()) startIntro(G.played); return;
     }
     return;
@@ -735,8 +737,8 @@ function hostAct(pid, a, v){
   const ti = teamOf(pid);
   switch(a){
     case "jolly": // si gioca vedendo solo ambito e livello, prima delle risposte
-      if(Q.ph !== "cat" || ti < 0 || G.teams[ti].jolly) return;
-      G.teams[ti].jolly = true; Q.jol[ti] = true; commit(); break;
+      if(Q.ph !== "cat" || ti < 0 || Q.jol[ti] || jLeft(ti) <= 0) return;
+      G.teams[ti].jolly = (+G.teams[ti].jolly || 0) + 1; Q.jol[ti] = true; commit(); break;
     case "vote": {
       const o = +v; if(Q.ph !== "ask" || ti < 0 || !(o >= 0 && o < 4)) return;
       if(Q.votes[pid]) return; // consegnata: non si cambia più
@@ -761,7 +763,7 @@ function hostAct(pid, a, v){
     case "skip": if(isHost) nextQ(); break;
   }
 }
-function saveCfg(){ ls.set("ad.qz.cfg", {cats:G.cats, lvl:G.lvl, nq:G.nq, dur:G.dur, half:G.half}); }
+function saveCfg(){ ls.set("ad.qz.cfg", {cats:G.cats, lvl:G.lvl, nq:G.nq, dur:G.dur, half:G.half, jn:G.jn}); }
 /* orologio dell'host */
 setInterval(() => {
   if(!amHost() || !G || G.phase !== "play" || !G.Q) return;
@@ -787,7 +789,7 @@ setInterval(() => {
   G.players.filter(p => isBot(p.id)).forEach(p => {
     const ti = teamOf(p.id); if(ti < 0) return;
     const k = Q.key + Q.ph + p.id;
-    if(Q.ph === "cat" && !BOT[k]){ BOT[k] = 1; if(!G.teams[ti].jolly && Math.random() < .12) setTimeout(() => hostAct(p.id, "jolly"), 800 + Math.random() * 2000); }
+    if(Q.ph === "cat" && !BOT[k]){ BOT[k] = 1; if(jLeft(ti) > 0 && Math.random() < .12) setTimeout(() => hostAct(p.id, "jolly"), 800 + Math.random() * 2000); }
     if(Q.ph === "ask" && !Q.votes[p.id]){
       if(!BOT[k]) BOT[k] = now + 2500 + Math.random() * 7000;
       else if(now >= BOT[k]){ BOT[k] = Infinity; const right = Math.random() < .85 - Q.l * .15; hostAct(p.id, "vote", right ? Q.ok : [0, 1, 2, 3].filter(o => o !== Q.ok)[Math.floor(Math.random() * 3)]); }
@@ -1071,12 +1073,12 @@ const VIEWS = {
     ${G.mode === "split" ? `<div class="in" style="--d:1;display:flex;flex-direction:column;gap:8px">
       ${h && ntOk(3) ? `<div class="setrow"><span class="lbl">Squadre</span>${seg("nt", [2, 3, 4].filter(ntOk).map(n => [n, String(n)]), G.nt)}</div>` : ""}
       ${teamsHTML(h)}${h && helpOnce("move") ? `<p class="hint teamhint">Trascina un nome in un'altra squadra.</p>` : ""}</div>` : ""}
-    <div class="setbox ${G.mode === "split" ? "tight" : ""}">
+    <div class="setbox tight">
     <div class="in sblock argb" style="--d:2"><span class="lbl">Argomenti</span>
       <div class="chips"><button class="chip mix ${mix ? "on" : ""}" ${h ? `data-a="cat" data-v="mix"` : "disabled"}><i></i>Mix</button>${QZ_AMBITI.map(a => `<button class="chip ${G.cats.includes(a.id) ? "on" : ""}" style="--c:${a.c}" ${h ? `data-a="cat" data-v="${a.id}"` : "disabled"}><i></i>${a.n}</button>`).join("")}</div></div>
     <div class="in sblock" style="--d:3"><span class="lbl">Livello</span>${seg("lvl", LVLS, G.lvl)}</div>
     <div class="in sblock duo" style="--d:4"><div><span class="lbl">Domande</span>${seg("nq", NQS.map(n => [n, String(n)]), G.nq)}</div><div><span class="lbl">Tempo</span>${seg("dur", DURS.map(d => [d, d + " s"]), askS())}</div></div>
-    <div class="in setrow hv" style="--d:4"><span class="lbl">Chi risponde<br>dimezza il tempo</span>${seg("half", [[1, "Sì"], [0, "No"]], G.half ? 1 : 0)}</div>
+    <div class="in sblock duo" style="--d:4"><div><span class="lbl">Jolly a partita</span>${seg("jn", [[1, "1"], [2, "2"]], jN())}</div><div><span class="lbl" style="white-space:nowrap">Chi risponde dimezza</span>${seg("half", [[1, "Sì"], [0, "No"]], G.half ? 1 : 0)}</div></div>
     <p class="hint in" style="--d:5">Circa ${estMin()} minuti${G.mode === "split" && !ok ? " · servono 2 per squadra" : ""}${h && G.mode === "split" ? ` · <button class="link" data-a="to-lobby">Torna al QR</button>` : ""}</p>
     </div>
     ${h ? `<div class="row"><button class="btn ghost" data-a="${G.mode === "split" ? "shuffle" : "to-lobby"}">${G.mode === "split" ? "Mescola" : "Indietro"}</button><button class="btn" data-a="start" ${ok ? "" : "disabled"}>Si comincia ${I.arrow}</button></div>`
@@ -1095,19 +1097,21 @@ function timerHTML(){
   return `<div class="timer"><div class="tb"><i id="tbar" class="${s <= 5 ? "hot" : ""}" style="width:${pct}%"></i></div><span class="tn" id="tleft">${s}</span></div>`;
 }
 const pipHTML = l => `<div class="pips">${[1, 2, 3].map(k => `<i class="${k <= l ? "on" : ""}"></i>`).join("")}</div>`;
+const jN = () => G.jn === 2 ? 2 : 1;
+const jLeft = ti => ti >= 0 && G.teams[ti] ? jN() - (+G.teams[ti].jolly || 0) : 0;
 function qPts(Q, ti){ return Q.l * (isFinal(Q.i) ? 2 : 1) * (ti >= 0 && Q.jol[ti] ? 2 : 1); }
 function playBody(){
   const Q = G.Q, ti = myTeam(), amb = AMB(Q.c), fin = isFinal(Q.i);
   if(Q.ph === "cat"){
-    const t = G.teams[ti], can = t && !t.jolly, used = Q.jol[ti];
+    const used = Q.jol[ti], left = jLeft(ti), can = left > 0;
     return `<div class="cat in" style="--c:${amb.c}">
         <small>Domanda ${Q.i + 1} di ${G.nq}</small>
         <h1>${esc(amb.n)}</h1>
         ${pipHTML(Q.l)}
-        <span class="pts">${LVN[Q.l]} · ${qPts(Q, ti)} ${qPts(Q, ti) === 1 ? "punto" : "punti"}</span>
+        <span class="pts">${LVN[Q.l]} · ${qPts(Q, ti)} PT</span>
         ${fin ? `<span class="fin">Gran finale · vale doppio</span>` : ""}
       </div>
-      ${used ? `<button class="jolly on" disabled>Jolly giocato <b>×2</b></button>` : can ? `<button class="jolly" data-a="jolly">Gioca il jolly <b>×2</b></button>${helpOnce("jolly") ? `<p class="hint">Uno solo a partita. Prima di vedere le risposte.</p>` : ""}` : `<p class="hint">${G.mode === "solo" ? "Jolly già usato" : "Jolly della squadra già usato"}</p>`}
+      ${used ? `<button class="jolly on" disabled>Jolly giocato <b>×2</b></button>` : can ? `<button class="jolly" data-a="jolly">Gioca il jolly <b>×2</b></button><p class="hint">Si gioca ora, prima di vedere la domanda · ${left === 1 ? (jN() === 1 ? "uno solo a partita" : "te ne resta 1") : "ne hai 2"}</p>` : `<p class="hint">${G.mode === "solo" ? (jN() === 1 ? "Jolly già usato" : "Jolly già usati") : (jN() === 1 ? "Jolly della squadra già usato" : "Jolly della squadra già usati")}</p>`}
       ${nxBox("Vedi la domanda")}`;
   }
   const mates = ti >= 0 ? G.teams[ti].ids : [], myV = Q.votes[NET.me], rev = Q.ph === "rev";
@@ -1121,7 +1125,7 @@ function playBody(){
     const mark = rev ? (o === Q.ok ? `<span class="mark">✓</span>` : res && res.o === o ? `<span class="mark">✗</span>` : "") : "";
     return `<button class="an ${cls}" style="--oc:${OPTC[o]}" ${rev || ti < 0 || myV ? "disabled" : `data-a="vote" data-v="${o}"`}><span class="L">${LET[o]}</span><span class="t">${esc(txt)}</span>${mark}${who ? `<span class="who">${who}</span>` : ""}</button>`;
   }).join("");
-  const qcard = `<div class="qcard" style="--c:${amb.c}"><div class="qt"><i></i>${esc(amb.n)}<span>${LVN[Q.l]}${Q.jol[ti] ? " · jolly ×2" : ""}${fin ? " · finale" : ""}</span></div><h2>${esc(Q.q)}</h2></div>`;
+  const qcard = `<div class="qcard" style="--c:${amb.c}"><div class="qt"><i></i>${esc(amb.n)}<span>${LVN[Q.l]} · ${qPts(Q, ti)} PT${Q.jol[ti] ? " · jolly ×2" : ""}${fin ? " · finale" : ""}</span></div><h2>${esc(Q.q)}</h2></div>`;
   if(!rev){
     let st;
     if(ti < 0) st = `<div class="status"></div>`;
@@ -1130,7 +1134,7 @@ function playBody(){
     return `${timerHTML()}${qcard}<div class="ans">${ans}</div>${st}`;
   }
   /* soluzione */
-  const head = res ? (res.ok ? `<div class="res win"><h1>+${res.pts} ${res.pts === 1 ? "punto" : "punti"}</h1></div>` : res.o < 0 ? `<div class="res lose"><h1>Nessuna risposta</h1></div>` : `<div class="res lose"><h1>Sbagliata</h1></div>`) : "";
+  const head = res ? (res.ok ? `<div class="res win"><h1>+${res.pts} PT</h1></div>` : res.o < 0 ? `<div class="res lose"><h1>Nessuna risposta</h1></div>` : `<div class="res lose"><h1>Sbagliata</h1></div>`) : "";
   const list = G.teams.length > 1 && G.teams.length <= 4 ? `<div class="rlist">${G.teams.map((t, i) => { const r = Q.res[i]; return `<span class="rl ${r.ok ? "" : "no"}" style="--c:${tCol(i)}"><b>${i === ti && G.mode === "solo" ? "Tu" : esc(tName(i))}</b>${r.o >= 0 ? LET[r.o] : "–"}<em>${r.ok ? "+" + r.pts : "0"}</em></span>`; }).join("")}</div>` : "";
   return `${head}${qcard}<div class="ans">${ans}</div>${list}${nxBox(Q.i + 1 >= G.nq ? "Classifica" : "Prossima domanda")}`;
 }
@@ -1326,12 +1330,12 @@ function finSeq(){
 
 /* ---------- come si gioca: 5 s per scena, un tocco va avanti, col dito si scorre ---------- */
 const SCENE_MS = 5000;
-const scAns = pick => `<div class="sc-ans">${["Canberra","Sydney","Perth","Melbourne"].map((t, o) => `<span class="${o === pick ? "pick" : ""}" style="--oc:${OPTC[o]}"><b>${LET[o]}</b>${t}</span>`).join("")}</div>`;
+const scAns = pick => `<div style="display:flex;flex-direction:column;align-items:center;width:100%"><div class="sc-q">Qual è la capitale dell'Australia?</div><div class="sc-ans">${["Canberra","Sydney","Perth","Melbourne"].map((t, o) => `<span class="${o === pick ? "pick" : ""}" style="--oc:${OPTC[o]}"><b>${LET[o]}</b>${t}</span>`).join("")}</div></div>`;
 const SCENES = [
-  {t:"Quattro risposte", d:"Una sola è giusta.", dd:() => `Una sola è giusta: sceglila e tocca Consegna. ${G.mode === "solo" ? "Hai" : "Avete"} ${askS()} secondi.`, v:() => scAns(-1)},
+  {t:"Domanda e 4 risposte", d:"Una sola è giusta.", dd:() => `Leggi la domanda: delle quattro risposte una sola è giusta. Sceglila e tocca Consegna. ${G.mode === "solo" ? "Hai" : "Avete"} ${askS()} secondi.`, v:() => scAns(-1)},
   {t:"Chi risponde", dd:() => G.mode === "team" ? "Decidete insieme e toccate la risposta sul telefono della squadra." : G.mode === "split" ? "Ognuno vota dal suo telefono: vale la più votata della squadra." : "Ognuno risponde dal suo telefono.", v:() => scAns(0)},
-  {t:"Più è difficile, più vale", d:"Facile 1 punto, media 2, difficile 3.", v:() => `<div style="display:flex;gap:16px">${[1, 2, 3].map(l => `<div style="display:flex;flex-direction:column;align-items:center;gap:6px">${pipHTML(l).replace('class="pips"', 'class="pips" style="filter:invert(1)"')}<b style="font:700 1.6rem var(--display)">${l}</b></div>`).join("")}</div>`},
-  {t:"Il jolly", d:"Uno a partita: raddoppia i punti. Si gioca vedendo solo l'argomento.", v:() => `<button class="jolly on" tabindex="-1" style="width:auto;padding:0 22px">Jolly <b>×2</b></button>`},
+  {t:"Più è difficile, più vale", d:"Facile 1 PT, media 2 PT, difficile 3 PT.", v:() => `<div style="display:flex;gap:16px">${[1, 2, 3].map(l => `<div style="display:flex;flex-direction:column;align-items:center;gap:6px">${pipHTML(l).replace('class="pips"', 'class="pips" style="filter:invert(1)"')}<b style="font:700 1.6rem var(--display)">${l} PT</b></div>`).join("")}</div>`},
+  {t:"Il jolly", dd:() => `${jN() === 2 ? "Due" : "Uno"} a partita: raddoppia i punti. Si gioca quando compare l'argomento, prima di vedere la domanda.`, v:() => `<button class="jolly on" tabindex="-1" style="width:auto;padding:0 22px">Jolly <b>×2</b></button>`},
   {t:"Chi vince", d:"Chi ha più punti alla fine. A pari punti, chi ha più risposte giuste.", v:() => `<div class="rank" style="width:min(240px,100%)"><div class="rk first" style="--c:#ffa41b;padding:8px 12px"><em class="n">1</em><i></i><span style="font-size:1rem">Arancio</span><b style="font-size:1.3rem">14</b></div><div class="rk" style="--c:#ff3d72;padding:8px 12px"><em class="n">2</em><i></i><span style="font-size:1rem">Rosa</span><b style="font-size:1.3rem">11</b></div></div>`}
 ];
 const scD = sc => sc.dd ? sc.dd() : sc.d;
@@ -1456,12 +1460,12 @@ function showSheet(kind){
   let h = "";
   if(kind === "rules") h = `<h2>Quizzami: le regole</h2>
     <ul>
-      <li>Domande di cultura generale, quattro risposte e una sola giusta. L'host sceglie argomenti (o Mix), livello e quante domande.</li>
+      <li>Domande di cultura generale: per ogni domanda quattro risposte, una sola giusta. L'host sceglie argomenti (o Mix), livello e quante domande.</li>
       <li><b>Telefono di squadra</b>: un telefono per squadra, decidete insieme e toccate la risposta. <b>Squadre al voto</b>: ognuno vota dal suo telefono, vale la risposta più votata della squadra (a pari voti, quella data per prima). <b>Ognuno per sé</b>: ognuno risponde per sé.</li>
       <li>Tempo per rispondere: 30, 60 o 90 secondi, lo sceglie l'host. Scegli la risposta e tocca <b>Consegna</b>: dopo non si cambia più. Se il tempo scade prima, vale quella che avevi scelto.</li>
       <li><b>Chi risponde dimezza</b> (si può spegnere): appena una squadra (o un giocatore) ha risposto, il tempo che resta agli altri si dimezza. Se è spento, chi ha risposto aspetta gli altri. Quando hanno risposto tutti si chiude subito.</li>
-      <li>Risposta giusta: <b>1 punto</b> se facile, <b>2</b> se media, <b>3</b> se difficile. Sbagliata o nessuna risposta: 0.</li>
-      <li><b>Jolly ×2</b>: uno a partita per squadra (o per giocatore). Si gioca quando compare l'argomento, prima di vedere le risposte.</li>
+      <li>Risposta giusta: <b>1 PT</b> se facile, <b>2 PT</b> se media, <b>3 PT</b> se difficile. Sbagliata o nessuna risposta: 0.</li>
+      <li><b>Jolly ×2</b>: raddoppia i punti di una domanda. L'host sceglie se 1 o 2 a partita per squadra (o per giocatore), al massimo uno per domanda. Si gioca quando compare l'argomento, <b>prima di vedere la domanda</b>.</li>
       <li>Vince chi ha più punti. A pari punti conta chi ha più risposte giuste; se sono pari anche quelle, è pareggio.</li>
     </ul><button class="btn" data-close>Ho capito</button>`;
   else if(kind === "tname") h = `<h2>Nome della squadra</h2>
@@ -1484,7 +1488,7 @@ function showSheet(kind){
 function newGame(players){
   const cfg = ls.get("ad.qz.cfg", {});
   const cats = Array.isArray(cfg.cats) ? cfg.cats.filter(c => QZ_AMBITI.some(a => a.id === c)) : [];
-  return {phase:"lobby", mode:UI.mode, host:NET.me, players, nt:2, split:[[], []], cats, lvl:LVLS.some(l => l[0] === cfg.lvl) ? cfg.lvl : "x", nq:NQS.includes(cfg.nq) ? cfg.nq : 15, dur:DURS.includes(cfg.dur) ? cfg.dur : 30, half:cfg.half !== false, teams:null, Q:null, stats:{}};
+  return {phase:"lobby", mode:UI.mode, host:NET.me, players, nt:2, split:[[], []], cats, lvl:LVLS.some(l => l[0] === cfg.lvl) ? cfg.lvl : "x", nq:NQS.includes(cfg.nq) ? cfg.nq : 15, dur:DURS.includes(cfg.dur) ? cfg.dur : 30, half:cfg.half !== false, jn:cfg.jn === 2 ? 2 : 1, teams:null, Q:null, stats:{}};
 }
 /* tocco sul riquadro di una squadra (a squadre, un telefono a testa): tendina con chi ne fa parte */
 document.addEventListener("click", e => { const tm = e.target.closest("[data-team]"); if(!tm || !G || !G.teams || G.mode !== "split") return; const t = G.teams[+tm.dataset.team]; if(!t) return;
