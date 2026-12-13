@@ -1091,9 +1091,9 @@ function playBody(){
   let mid;
   if(stop){
     mid = `<div class="stop"><div class="vbadge">${VIG}</div>
-      <div><span class="eyebrow">Fermo · ${Math.ceil(T.left / 1000)} s</span><h2 style="font-size:2.1rem;margin-top:4px">Il vigile ha fischiato</h2><p class="hint" style="margin-top:2px">${esc(T.stopBy)}${T.card && T.card.w ? ` · ${esc(T.card.w)}` : ""}</p></div>
-      ${amHost() ? `<div class="grow"></div><div class="hcmd"><button class="btn red" data-a="h-foul">Fallo −1</button><button class="btn" data-a="h-resume">Regolare, si riprende</button>
-        <div class="g2"><button class="btn ghost" data-a="h-ok">Indovinata +1</button><button class="btn ghost" data-a="h-skip">Cambia carta</button><button class="btn ghost" data-a="h-undo" ${T.log.length ? "" : "disabled"}>Annulla ultimo</button><button class="btn ghost" data-a="h-restart">Rifai il turno</button></div>
+      <div><span class="eyebrow">Tempo fermo · ${Math.ceil(T.left / 1000)} s</span><h2 style="font-size:2.6rem;margin-top:2px;line-height:1">Gioco in pausa</h2><p class="hint" style="margin-top:4px">Il vigile ha fischiato · ${esc(T.stopBy)}</p></div>
+      ${amHost() ? `<div class="grow"></div><div class="hcmd"><button class="btn ok" data-a="h-resume">Regolare, si riprende</button>
+        <div class="g2"><button class="btn ghost" data-a="h-ok">Indovinata +1</button><button class="btn ghost" data-a="h-foul">Fallo −1</button><button class="btn ghost" data-a="h-skip">Cambia carta</button><button class="btn ghost" data-a="h-restart">Rifai il turno</button><button class="btn ghost" data-a="h-undo" style="grid-column:1/-1" ${T.log.length ? "" : "disabled"}>Annulla l'ultima carta</button></div>
         <button class="link" data-a="h-end" style="align-self:center">Chiudi il turno</button></div>`
       : `<div class="grow"></div>${trio("titubante", 150)}<p style="margin:0">Decide ${nm(G.host)}</p><div class="grow"></div>`}</div>`;
   } else if(r === "mate"){
@@ -1270,7 +1270,7 @@ function showSheet(kind){
       <li>Due squadre. Si gioca con <b>due telefoni</b>, uno per squadra (si sceglie solo il nome delle squadre), oppure con <b>un telefono a testa</b>, da 4 a 12.</li>
       <li>A turno uno della squadra è <b>chi parla</b>: vede la parola e le <b>5 vietate</b> e la fa indovinare ai compagni, che la carta non la vedono.</li>
       <li>Vietato dire le 5 parole, anche a pezzi o in un'altra lingua, e vietati gesti e mimi.</li>
-      <li>Gli avversari vedono la stessa carta. Il <b>vigile</b> serve a fermare il gioco quando qualcuno dice una parola vietata o c'è da chiarire qualcosa: chiunque lo tocca, il tempo si ferma, se ne parla e l'host decide (fallo, tutto regolare, cambia carta, annulla l'ultimo tocco, rifai o chiudi il turno).</li>
+      <li>Gli avversari vedono la stessa carta. Il <b>vigile</b> serve a fermare il gioco quando qualcuno dice una parola vietata o c'è da chiarire qualcosa: chiunque lo tocca, il tempo si ferma, se ne parla e l'host decide (fallo, tutto regolare, cambia carta, annulla l'ultima carta, rifai o chiudi il turno).</li>
       <li><b>Indovinata +1</b>, <b>parola vietata −1</b>, passo 0. Tre passi per turno. Una risposta sbagliata non costa nulla: si riprova. Allo scadere la carta in corso non conta.</li>
       <li>Nel riepilogo chi parlava può correggere un tocco sbagliato. Si va avanti quando siete tutti pronti.</li>
       <li>Dopo l'ultimo giro vince chi ha più punti. In caso di pareggio, un giro di spareggio da 30 secondi.</li>
