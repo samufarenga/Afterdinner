@@ -355,6 +355,14 @@ h1,h2,h3,.big{font-family:var(--display);font-weight:800;letter-spacing:-.01em}
 .qr{box-shadow:0 0 0 3px var(--ink),0 0 0 10px var(--yel),0 0 0 13px var(--ink),0 18px 30px rgba(42,30,23,.25)}
 .seg{background:var(--card2);border:2.5px solid var(--ink);border-radius:16px;box-shadow:0 3px 0 var(--ink)}
 .opt{font:800 .98rem var(--body);border-radius:11px}
+.tset{--k:clamp(0px,calc(100dvh - 640px),260px)}
+.tset .teamcol{padding:calc(12px + var(--k)*.05) 10px;gap:calc(6px + var(--k)*.03)}
+.tset .teamcol b{font-size:calc(1.5rem + var(--k)*.02)}
+.tset .teamcol .pl{font-size:calc(.98rem + var(--k)*.012)}
+.tset .opt{min-height:calc(40px + var(--k)*.08);font-size:calc(.98rem + var(--k)*.01)}
+.tset .lbl{font-size:calc(.95rem + var(--k)*.01)}
+.tset .sp{margin:-7px 0}
+.tset .setcol{gap:calc(8px + var(--k)*.04)!important}
 .opt.on{background:var(--yel);color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
 .lbl{color:var(--ink);font-weight:800}
 .mode{border:2.5px solid var(--ink);border-radius:22px;background:var(--card2);box-shadow:0 5px 0 var(--ink)}
@@ -1030,13 +1038,15 @@ const VIEWS = {
     <div class="grow"></div></div>`,
   teams: () => { const h = amHost(), ok = teamsOk();
     const seg = (k, list) => `<div class="seg">${list.map(([v, l]) => `<button class="opt ${String(G[k]) === String(v) ? "on" : ""}" ${h ? `data-a="set" data-v="${k}:${v}"` : "disabled"}>${l}</button>`).join("")}</div>`;
-    return `<div class="screen">
+    return `<div class="screen tset">
     ${topbar()}
     ${h ? "" : `<p class="hostset" role="status"><i class="hsd" aria-hidden="true"></i><span>L'host sta scegliendo le impostazioni<span class="hsx"> della partita</span></span></p>`}
     <div class="in" style="text-align:center"><span class="eyebrow">${G.rematch ? "Rivincita · " : ""}${DUO() ? "Due telefoni · uno per squadra" : `${G.players.length} giocatori · ${devs().length} telefoni`}</span><h1 class="big" style="margin-top:4px">Le squadre</h1></div>
+    <div class="grow sp"></div>
     <div class="in" style="--d:1">${teamsHTML(h && !DUO())}</div>
     ${h && !DUO() ? `<p class="hint in" style="--d:2">Tocca un nome per cambiare squadra.</p>` : ""}
-    <div class="in" style="--d:3;display:flex;flex-direction:column;gap:8px">
+    <div class="grow sp"></div>
+    <div class="in setcol" style="--d:3;display:flex;flex-direction:column;gap:8px">
       <div class="setrow"><span class="lbl">Turno</span>${seg("dur", DURS.map(d => [d, d + " s"]))}</div>
       <div class="setrow"><span class="lbl">Giri</span>${seg("rounds", ROUNDS.map(r => [r, String(r)]))}</div>
       <div class="setrow"><span class="lbl">Parole</span>${seg("lvl", LVLS)}</div></div>
