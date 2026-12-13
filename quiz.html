@@ -171,6 +171,22 @@ h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;line-height:1.05;te
 .teams.many .teamcol > b,.teams.many .teamcol > .tnb{width:100%;margin-bottom:2px}
 .teams.many .teamcol .pl{width:auto;max-width:100%;padding:1px 5px}
 .dghost{position:fixed;z-index:60;pointer-events:none;transform:translate(-50%,-60%) scale(1.06);display:flex;align-items:center;gap:6px;background:var(--night-2,#222);color:#fff;font:600 .95rem var(--display);border-radius:14px;padding:6px 12px;box-shadow:0 0 0 2px var(--c,#fff),0 14px 30px rgba(0,0,0,.5);white-space:nowrap}
+.tscr{gap:12px}.tbig{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center}
+.teams.big{min-height:0;gap:10px}.teams.big.n3,.teams.big.n4{grid-auto-flow:row;grid-template-columns:1fr 1fr;grid-auto-columns:auto}
+.teams.big .teamcol{justify-content:flex-start;gap:6px;padding:10px 8px;min-height:0;overflow:hidden}
+.teams.big .teamcol > .tnb b,.teams.big .teamcol > b{font-size:1.25rem}
+.teams.big .teamcol .pl{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:44px;padding:4px 6px;border-radius:12px;background:var(--night-3);font-size:1rem;flex:none}
+.teams.big .teamcol .pl .nm{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.teams.big .teamcol .pl.cap{min-height:54px;background:color-mix(in srgb,#ffd21f 16%,var(--night-3));box-shadow:inset 0 0 0 2px #ffd21f}
+.teams.big .teamcol .pl.cap small{display:flex;align-items:center;gap:4px;font:700 .66rem var(--body);letter-spacing:.08em;text-transform:uppercase;color:#ffd21f;line-height:1;margin-bottom:3px}
+.teams.big .teamcol .pl.cap small svg{width:12px;height:12px}
+.teams.big .teamcol .pl.pk{background:color-mix(in srgb,var(--c) 30%,var(--night-3));box-shadow:inset 0 0 0 2px var(--c)}
+.teams.big.n2.s3 .teamcol .pl{min-height:64px;font-size:1.15rem}.teams.big.n2.s3 .teamcol .pl.cap{min-height:78px}
+.teams.big.n2.s4 .teamcol .pl{min-height:54px;font-size:1.08rem}.teams.big.n2.s4 .teamcol .pl.cap{min-height:66px}
+.teams.big.n3 .teamcol .pl,.teams.big.n4 .teamcol .pl{min-height:34px;font-size:.92rem}.teams.big.n3 .teamcol .pl.cap,.teams.big.n4 .teamcol .pl.cap{min-height:44px}
+.teams.big.n3 .teamcol,.teams.big.n4 .teamcol{gap:5px;padding:8px 6px}
+@media (max-height:700px){.teams.big .teamcol .pl{min-height:38px}.teams.big .teamcol .pl.cap{min-height:48px}.tscr{gap:8px}.tscr .big{font-size:1.9rem;margin-top:0!important}.tscr .eyebrow{display:none}.tscr .link{padding:2px 4px}
+.teams.big.n3 .teamcol .pl,.teams.big.n4 .teamcol .pl{min-height:30px}.teams.big.n3 .teamcol .pl.cap,.teams.big.n4 .teamcol .pl.cap{min-height:40px}.teams.big.n3,.teams.big.n4{gap:8px}}
 .teamcol.dover{background:color-mix(in srgb,var(--c) 26%,var(--night-2));box-shadow:inset 0 0 0 2px var(--c)}
 
 /* punteggi in gioco */
@@ -732,11 +748,13 @@ const voters = () => G.players.filter(p => online(p) && teamOf(p.id) >= 0 && (G.
 function hostAct(pid, a, v){
   if(!G) return;
   const isHost = pid === NET.me, Q = G.Q;
-  if(G.phase === "lobby" || G.phase === "set"){
-    if(a === "tname"){ if(G.phase !== "set" || G.mode !== "split" || (G.tnLock && !isHost) || !v || !(v.i >= 0 && v.i < G.nt)) return; G.tn = G.tn || []; const n = cleanTeam(v.n); G.tn[v.i] = n && n !== TEAMN[v.i] ? n : ""; commit(); return; }
+  if(G.phase === "lobby" || G.phase === "set" || G.phase === "teams"){
+    if(a === "tname"){ if(G.phase !== "teams" || G.mode !== "split" || (G.tnLock && !isHost) || !v || !(v.i >= 0 && v.i < G.nt)) return; G.tn = G.tn || []; const n = cleanTeam(v.n); G.tn[v.i] = n && n !== TEAMN[v.i] ? n : ""; commit(); return; }
     if(!isHost) return;
     switch(a){
-      case "to-set": if(enough()){ if(G.mode === "split"){ if(!ntOk(G.nt)) setNt(2); cleanSplit(); } G.phase = "set"; commit(); } return;
+      case "to-set": if(enough()){ if(G.mode === "split"){ if(!ntOk(G.nt)) setNt(2); cleanSplit(); G.phase = "teams"; } else G.phase = "set"; commit(); } return;
+      case "to-set2": if(G.phase === "teams" && setOk()){ G.phase = "set"; commit(); } return; // dalle squadre alle domande
+      case "to-teams": if(G.mode === "split"){ cleanSplit(); G.phase = "teams"; commit(); } return;
       case "to-lobby": G.phase = "lobby"; commit(); return;
       case "move": { if(G.mode !== "split" || !v) return; if(moveSplit(v.id, +v.to, v.w)) commit(); return; }
       case "tnlock": G.tnLock = !G.tnLock; commit(); return;
@@ -755,7 +773,7 @@ function hostAct(pid, a, v){
   if(a === "ready"){ if(G.phase !== "intro") return; G.ready[pid] = true; if(G.players.filter(online).every(p => G.ready[p.id])) startGame(); else commit(); return; }
   if(a === "go-anyway"){ if(G.phase === "intro" && isHost) startGame(); return; }
   if(a === "end"){ if(isHost && G.phase === "play") finish(); return; }
-  if(a === "again"){ if(isHost && G.phase === "end"){ G.played = true; G.phase = "set"; G.teams = null; if(G.mode === "split") cleanSplit(); commit(); } return; }
+  if(a === "again"){ if(isHost && G.phase === "end"){ G.played = true; G.phase = G.mode === "split" ? "teams" : "set"; G.teams = null; if(G.mode === "split") cleanSplit(); commit(); } return; }
   if(G.phase !== "play" || !Q) return;
   const ti = teamOf(pid);
   switch(a){
@@ -1021,7 +1039,7 @@ function screenName(){
   return G.phase === "lobby" ? "wait" : G.phase;
 }
 function topbar(){
-  const play = G && G.phase === "play" && G.Q, host = amHost() && G && (G.phase === "play" || (G.phase === "set" && G.mode === "split"));
+  const play = G && G.phase === "play" && G.Q, host = amHost() && G && (G.phase === "play" || (G.phase === "teams" && G.mode === "split"));
   /* sempre il logo AfterDinner al centro (puntini sopra la scritta); a sinistra il gioco e la domanda */
   return `<header class="top ${host ? "t3" : ""}"><div class="brand"><b>Quizzami</b>${play ? `<small>${G.Q.i + 1} di ${G.nq}</small>` : ""}</div>
     <div class="adlogo tlogo" role="img" aria-label="AfterDinner"><span class="ldots" aria-hidden="true"><i></i><i></i><i></i></span><span class="lname">AfterDinner</span></div>
@@ -1037,8 +1055,10 @@ function scoreBar(){
 }
 /* annuncio e «pronto» circa 8 s, risposta in media metà del tempo (si chiude prima se rispondono tutti, e si dimezza quando qualcuno ha risposto), soluzione e «pronto» circa 12 s; più 1 minuto per le regole. Da tarare con una partita vera */
 const estMin = () => Math.round(G.nq * (20 + askS() * .5) / 60 + 1);
-function teamsHTML(edit){
+function teamsHTML(edit, big){
   const ren = amHost() || !G.tnLock;
+  if(big) return `<div class="teams big n${G.nt} s${Math.min(5, Math.max(3, ...G.split.map(t => t.length)))}">${G.split.map((ids, i) => `<div class="teamcol" ${edit ? `data-tcol="${i}"` : ""} style="--c:${COLS[i]}">${ren ? `<button class="tnb" data-a="tname" data-i="${i}"><b>${esc(sName(i))}</b>${I.pen}</button>` : `<b>${esc(sName(i))}</b>`}
+    ${ids.map((id, k) => { const p = P(id); if(!p) return ""; return `<span class="pl ${k === 0 ? "cap" : ""} ${edit ? "mv" : ""} ${online(p) ? "" : "off"} ${edit && UI.pick === id ? "pk" : ""}" ${edit ? `data-pid="${esc(id)}"` : ""}>${k === 0 ? `<small>${I.crown}Capitano</small>` : ""}<span class="nm">${FOTO.dot(id)}${esc(p.name)}</span></span>`; }).join("") || `<span class="hint">…</span>`}</div>`).join("")}</div>`;
   return `<div class="teams ${G.nt === 2 && G.split.some(t => t.length > 3) ? "many" : ""}">${G.split.map((ids, i) => `<div class="teamcol" ${edit ? `data-tcol="${i}"` : ""} style="--c:${COLS[i]}">${ren ? `<button class="tnb" data-a="tname" data-i="${i}"><b>${esc(sName(i))}</b>${I.pen}</button>` : `<b>${esc(sName(i))}</b>`}
     ${ids.map((id, k) => { const p = P(id); if(!p) return ""; const cr = k === 0 ? `<i class="capi" title="Capitano">${I.crown}</i>` : ""; return edit ? `<span class="pl mv ${online(p) ? "" : "off"} ${UI.pick === id ? "pk" : ""}" data-pid="${esc(id)}">${cr}${FOTO.dot(id)}${esc(p.name)}</span>` : `<span class="pl ${online(p) ? "" : "off"}">${cr}${FOTO.dot(id)}${esc(p.name)}</span>`; }).join("") || `<span class="hint">…</span>`}</div>`).join("")}</div>`;
 }
@@ -1099,23 +1119,31 @@ const VIEWS = {
   /* agli ospiti: perché i tasti non si premono (12/12, richiesta Samu) */
   set: () => { const h = amHost(), ok = setOk(), mix = !G.cats.length;
     const seg = (a, list, cur) => `<div class="seg">${list.map(([v, l]) => `<button class="opt ${String(cur) === String(v) ? "on" : ""}" ${h ? `data-a="${a}" data-v="${v}"` : "disabled"}>${l}</button>`).join("")}</div>`;
-    return `<div class="screen ${G.mode === "split" ? "split" : ""}">
+    return `<div class="screen">
     ${topbar()}
     ${h ? "" : HOSTSET}
-    <div class="in" style="text-align:center"><span class="eyebrow">${modeLbl()}</span><h1 class="big" style="margin-top:4px">${G.mode === "split" ? "Squadre e domande" : "Le domande"}</h1></div>
-    ${G.mode === "split" ? `<div class="in" style="--d:1;display:flex;flex-direction:column;gap:8px">
-      ${h && ntOk(3) ? `<div class="setrow"><span class="lbl">Squadre</span>${seg("nt", [2, 3, 4].filter(ntOk).map(n => [n, String(n)]), G.nt)}</div>` : ""}
-      ${teamsHTML(h)}${h && helpOnce("move") ? `<p class="hint teamhint">Trascina i nomi: il primo di ogni squadra è il capitano.</p>` : ""}</div>` : ""}
+    <div class="in" style="text-align:center"><span class="eyebrow">${modeLbl()}</span><h1 class="big" style="margin-top:4px">Le domande</h1></div>
     <div class="setbox tight">
     <div class="in sblock argb" style="--d:2"><span class="lbl">Argomenti</span>
       <div class="chips"><button class="chip mix ${mix ? "on" : ""}" ${h ? `data-a="cat" data-v="mix"` : "disabled"}><i></i>Mix</button>${QZ_AMBITI.map(a => `<button class="chip ${G.cats.includes(a.id) ? "on" : ""}" style="--c:${a.c}" ${h ? `data-a="cat" data-v="${a.id}"` : "disabled"}><i></i>${a.n}</button>`).join("")}</div></div>
     <div class="in sblock" style="--d:3"><span class="lbl">Livello</span>${seg("lvl", LVLS, G.lvl)}</div>
     <div class="in sblock duo" style="--d:4"><div><span class="lbl">Domande</span>${seg("nq", NQS.map(n => [n, String(n)]), G.nq)}</div><div><span class="lbl">Tempo</span>${seg("dur", DURS.map(d => [d, d + " s"]), askS())}</div></div>
     <div class="in sblock duo" style="--d:4"><div><span class="lbl">Jolly a partita</span>${seg("jn", [[1, "1"], [2, "2"]], jN())}</div><div><span class="lbl" style="white-space:nowrap">Chi risponde dimezza</span>${seg("half", [[1, "Sì"], [0, "No"]], G.half ? 1 : 0)}</div></div>
-    <p class="hint in" style="--d:5">Circa ${estMin()} minuti${G.mode === "split" && !ok ? " · servono 2 per squadra" : ""}${h && G.mode === "split" ? ` · <button class="link" data-a="to-lobby">Torna al QR</button>` : ""}</p>
+    <p class="hint in" style="--d:5">Circa ${estMin()} minuti</p>
     </div>
-    ${h ? `<div class="row"><button class="btn ghost" data-a="${G.mode === "split" ? "shuffle" : "to-lobby"}">${G.mode === "split" ? "Mescola" : "Indietro"}</button><button class="btn" data-a="start" ${ok ? "" : "disabled"}>Si comincia ${I.arrow}</button></div>`
+    ${h ? `<div class="row"><button class="btn ghost" data-a="${G.mode === "split" ? "to-teams" : "to-lobby"}">${G.mode === "split" ? "Squadre" : "Indietro"}</button><button class="btn" data-a="start" ${ok ? "" : "disabled"}>Si comincia ${I.arrow}</button></div>`
       : ""}
+  </div>`; },
+  teams: () => { const h = amHost(), ok = setOk();
+    const seg = (a, list, cur) => `<div class="seg">${list.map(([v, l]) => `<button class="opt ${String(cur) === String(v) ? "on" : ""}" data-a="${a}" data-v="${v}">${l}</button>`).join("")}</div>`;
+    return `<div class="screen tscr">
+    ${topbar()}
+    ${h ? "" : HOSTTEAMS}
+    <div class="in" style="text-align:center"><span class="eyebrow">${modeLbl()}</span><h1 class="big" style="margin-top:4px">Le squadre</h1></div>
+    ${h && ntOk(3) ? `<div class="in setrow" style="--d:1"><span class="lbl">Squadre</span>${seg("nt", [2, 3, 4].filter(ntOk).map(n => [n, String(n)]), G.nt)}</div>` : ""}
+    <div class="in tbig" style="--d:2">${teamsHTML(h, true)}</div>
+    <p class="hint in" style="--d:3">${h ? (ok ? "Trascina i nomi: il primo di ogni squadra è il capitano" : "Servono almeno 2 persone per squadra") : (amHost() || !G.tnLock ? "Tocca il nome della squadra per cambiarlo" : "Il capitano consegna la risposta della squadra")}</p>
+    ${h ? `<div class="row"><button class="btn ghost" data-a="shuffle">Mescola</button><button class="btn" data-a="to-set2" ${ok ? "" : "disabled"}>Avanti ${I.arrow}</button></div><button class="link" data-a="to-lobby" style="align-self:center">Torna al QR</button>` : ""}
   </div>`; },
   intro: () => introView(),
   play: () => `<div class="screen">${topbar()}${scoreBar()}${playBody()}</div>`,
@@ -1123,6 +1151,7 @@ const VIEWS = {
 };
 
 /* ---------- la domanda ---------- */
+const HOSTTEAMS = `<p class="hostset" role="status"><i class="hsd" aria-hidden="true"></i><span>L'host sta formando le squadre</span></p>`;
 const HOSTSET = `<p class="hostset" role="status"><i class="hsd" aria-hidden="true"></i><span>L'host sta scegliendo le impostazioni<span class="hsx"> della partita</span></span></p>`;
 const leftMs = () => { const Q = G.Q; return Math.max(0, amHost() ? Q.endAt - Date.now() : UI.endLocal - Date.now()); };
 function timerHTML(){
@@ -1458,7 +1487,7 @@ function render(){
   for(const id in keep){ const el = document.getElementById(id); if(el){ if(!fresh) el.value = keep[id].v; if(keep[id].f) el.focus(); } }
   if(scr === "lobby") drawQR();
   if(scr === "intro" && !UI.sceneOn){ UI.sceneOn = true; if(G.again){ UI.introDone = true; const n = $("#scnav"); if(n) n.innerHTML = navHTML(); } else ADOcchio.show({game:"Quizzami", sound:i => sfx("attn", i), onDone:sceneTick}); }
-  if(scr === "set" && amHost() && G.mode === "split") helpSeen("move");
+  if(scr === "teams" && amHost()) helpSeen("move");
   if(scr === "play" && Q){ if(Q.ph === "cat" && Q.i > 0) helpSeen("jolly"); if(Q.ph === "ask" && Q.votes[NET.me]) helpSeen("vote"); if(Q.ph === "ask" && Q.tips && Q.tips[NET.me]) helpSeen("tip"); }
   if(scr === "end" && $(".finale.fseq")) finSeq();
   if(G && G.teams && scr === "play") G.teams.forEach((t, i) => { if(lastPts[i] !== undefined && t.pts !== lastPts[i]){ const el = app.querySelector(`[data-team="${i}"]`); if(el) el.classList.add("bump"); } lastPts[i] = t.pts; });
@@ -1518,7 +1547,7 @@ function showSheet(kind){
   else if(kind === "tname") h = `<h2>Nome della squadra</h2>
     <input class="field" id="tnin" maxlength="14" value="${esc(sName(UI.tnI))}" placeholder="${TEAMN[UI.tnI]}" autocomplete="off" enterkeyhint="done">
     <div class="row eq"><button class="btn ghost" data-close>Annulla</button><button class="btn" data-a="tname-ok">Fatto</button></div>`;
-  else if(kind === "menu" && G && G.phase === "set") h = `<h2>Menu dell'host</h2>
+  else if(kind === "menu" && G && G.phase === "teams") h = `<h2>Menu dell'host</h2>
     <p style="margin:0">${G.tnLock ? "Ora solo tu puoi cambiare i nomi delle squadre." : "Ora tutti possono cambiare i nomi delle squadre."}</p>
     <button class="btn ghost" data-a="tnlock" data-close>${G.tnLock ? `${I.pen} Sblocca i nomi delle squadre` : `${I.lock} Blocca i nomi delle squadre`}</button><button class="btn" data-close>Chiudi</button>`;
   else if(kind === "menu") h = `<h2>Menu dell'host</h2>
@@ -1549,7 +1578,7 @@ function dropPlayer(id, tgt){ UI.pick = null; if(!tgt || !G || !G.split){ render
   sfx("tick"); send("move", {id, to, w}); }
 document.addEventListener("pointerdown", e => {
   const c = e.target.closest("[data-pid]");
-  if(!c || !G || G.phase !== "set" || G.mode !== "split" || !amHost()) return;
+  if(!c || !G || G.phase !== "teams" || G.mode !== "split" || !amHost()) return;
   DRG = {el:c, id:c.dataset.pid, x:e.clientX, y:e.clientY}; e.preventDefault();
 });
 document.addEventListener("pointermove", e => { if(!DRG) return;
@@ -1569,7 +1598,7 @@ const dragEnd = e => { if(!DRG) return; const d = DRG; DRG = null;
 };
 document.addEventListener("pointerup", dragEnd); document.addEventListener("pointercancel", dragEnd);
 document.addEventListener("click", e => {
-  if(!UI.pick || !G || G.phase !== "set" || e.target.closest("[data-pid]") || e.target.closest("[data-a]")) return;
+  if(!UI.pick || !G || G.phase !== "teams" || e.target.closest("[data-pid]") || e.target.closest("[data-a]")) return;
   const col = e.target.closest("[data-tcol]"); if(col && +col.dataset.tcol !== splitOf(UI.pick)) dropPlayer(UI.pick, col);
 });
 document.addEventListener("click", async e => {
