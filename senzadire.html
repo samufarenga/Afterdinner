@@ -1121,8 +1121,8 @@ function playBody(){
   if(stop){
     mid = `<div class="stop"><div class="vbadge">${VIG}</div>
       <div><span class="eyebrow">Tempo fermo · ${Math.ceil(T.left / 1000)} s</span><h2 style="font-size:2.6rem;margin-top:2px;line-height:1">Gioco in pausa</h2><p class="hint" style="margin-top:4px">Il vigile ha fischiato · ${esc(T.stopBy)}</p></div>
-      ${amHost() ? `<div class="grow"></div><div class="hcmd"><button class="btn ok" data-a="h-resume">Regolare, si riprende</button>
-        <div class="g2"><button class="btn ghost" data-a="h-ok">Indovinata +1</button><button class="btn ghost" data-a="h-foul">Fallo −1</button><button class="btn ghost" data-a="h-skip">Cambia carta</button><button class="btn ghost" data-a="h-restart">Rifai il turno</button><button class="btn ghost" data-a="h-undo" style="grid-column:1/-1" ${T.log.length ? "" : "disabled"}>Annulla l'ultima carta</button></div>
+      ${amHost() ? `<div class="grow"></div><div class="hcmd"><button class="btn" data-a="h-resume" style="background:#B5502A;color:#fff">Regolare, si riprende</button>
+        <div class="g2"><button class="btn ok" data-a="h-ok">Indovinata +1</button><button class="btn red" data-a="h-foul">Fallo −1</button><button class="btn ghost" data-a="h-skip">Cambia carta</button><button class="btn ghost" data-a="h-restart">Rifai il turno</button><button class="btn ghost" data-a="h-undo" style="grid-column:1/-1" ${T.log.length ? "" : "disabled"}>Annulla l'ultima carta</button></div>
         <button class="link" data-a="h-end" style="align-self:center">Chiudi il turno</button></div>`
       : `<div class="grow"></div>${trio("titubante", 150)}<p style="margin:0">Decide ${nm(G.host)}</p><div class="grow"></div>`}</div>`;
   } else if(r === "mate"){
