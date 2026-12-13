@@ -416,6 +416,7 @@ button.sylpad:active{transform:scale(.97);background:rgba(255,255,255,.18)}
   .boom .word,.boom .who{opacity:1;animation:none}
   .cd span{animation:none;opacity:0}.cd span:nth-child(1){opacity:1}
 }
+.hostset{align-self:center;display:inline-flex;align-items:center;gap:8px;max-width:100%;margin:0 auto;padding:5px 12px;border-radius:999px;background:var(--glass);border:1.5px solid var(--line);color:var(--paper);font:700 .8rem var(--body);line-height:1.2;text-align:center}.hostset .hsd{flex:none;width:8px;height:8px;border-radius:50%;background:var(--or);animation:hsd 1.4s ease-in-out infinite}@keyframes hsd{50%{opacity:.25;transform:scale(.7)}}@media (max-width:370px){.hostset .hsx{display:none}}
 </style>
 </head>
 <body data-mode="calm" data-heat="0">
@@ -600,7 +601,7 @@ function recapStarter(){
 }
 const recapMissing = () => G.players.filter(p => online(p) && !(G.ready && G.ready[p.id]));
 const COUNT_MS = 3000;
-function startIntro(){ G.phase = "intro"; G.ready = {}; G.players.forEach(p => { if(typeof isBot === "function" && isBot(p.id)) G.ready[p.id] = true; }); commit(); }
+function startIntro(again){ G.phase = "intro"; G.again = !!again; G.ready = {}; G.players.forEach(p => { if(typeof isBot === "function" && isBot(p.id)) G.ready[p.id] = true; }); commit(); }
 function checkReady(){ if(G && G.phase === "intro" && G.players.filter(online).every(p => G.ready[p.id])) startGame(); }
 function startGame(){
   G.players.forEach(p => p.bombs = 0);
@@ -939,7 +940,7 @@ function screenName(){
   return G.phase === "lobby" ? "wait" : G.phase;
 }
 function fuses(){
-  if(!G || G.phase === "lobby") return "<span></span>";
+  if(!G || G.phase === "lobby" || G.phase === "resetup") return "<span></span>";
   return `<div class="fuses" aria-label="Bomba ${Math.min(G.i + 1, G.total)} di ${G.total}">${Array.from({length:G.total}, (_, k) => `<i class="${k < G.i || (k === G.i && G.phase !== "play") ? "done" : k === G.i ? "now" : ""}"></i>`).join("")}</div>`;
 }
 const MLOGO = `<div class="mlogo" role="img" aria-label="AfterDinner"><span class="ldots" aria-hidden="true"><i></i><i></i><i></i></span><span>After<span class="ld">D</span>inner</span></div>`;
@@ -1040,6 +1041,27 @@ const VIEWS = {
     <p class="hint in" style="--d:2">${G.order === "rand" ? "La bomba passerà a caso: tieni gli occhi aperti." : n > 2 ? `Ricevi la bomba da <b>${esc(L.name)}</b> e la passi a <b>${esc(R.name)}</b>. Se i posti non tornano, dillo all'host.` : "Aspettiamo gli altri."}</p>
     <div class="grow"></div>
     <p class="hint">Aspettiamo che ${nm(G.host)} accenda la miccia<span class="dots"></span></p>
+  </div>`; },
+  /* rivincita: l'host rivede passaggio, difficoltà e numero di bombe (scelte di prima già accese); gli altri aspettano */
+  resetup: () => { if(!amHost()) return `<div class="screen">${topbar()}
+    <p class="hostset" role="status"><i class="hsd" aria-hidden="true"></i><span>L'host sta scegliendo le impostazioni<span class="hsx"> della partita</span></span></p>
+    <div class="grow"></div>
+    <div class="in" style="text-align:center"><span class="eyebrow">Rivincita</span><h1 class="big" style="margin-top:6px">Si riaccende tra poco</h1></div>
+    <div class="in" style="--d:1">${tableHTML()}</div>
+    <div class="grow"></div>
+    <p class="hint">Aspettiamo ${nm(G.host)}<span class="dots"></span></p></div>`;
+    return `<div class="screen">${topbar()}
+    <div class="in" style="text-align:center"><span class="eyebrow">Rivincita · ${G.players.length} al tavolo</span><h1 class="big" style="margin-top:6px">Cambiamo qualcosa?</h1></div>
+    <div class="grow"></div>
+    <div class="in" style="--d:1"><p class="lbl">A chi passa la bomba</p><div class="seg">
+      <button class="opt ${G.order !== "rand" ? "on" : ""}" data-set="order" data-v="seat">${I.seat}<b>Al vicino</b><small>Si gira a sinistra intorno al tavolo</small></button>
+      <button class="opt ${G.order === "rand" ? "on" : ""}" data-set="order" data-v="rand">${I.dice}<b>A caso</b><small>Nessuno sa chi sarà il prossimo</small></button></div></div>
+    <div class="in" style="--d:2"><p class="lbl">Difficoltà</p><div class="seg three">
+      ${[[0,"Facile","Due lettere comuni"],[1,"Medio","Tre lettere"],[2,"Difficile","Sillabe toste"]].map(([v, l, d]) => `<button class="opt ${(G.diff ?? 1) === v ? "on" : ""}" data-set="diff" data-v="${v}"><b>${l}</b><small>${d}</small></button>`).join("")}</div></div>
+    <div class="in" style="--d:3"><p class="lbl">Quante bombe</p><div class="seg three">
+      ${[[5,"Veloce","circa 10 min"],[8,"Normale","circa 15 min"],[12,"Lunga","circa 25 min"]].map(([t, l, d]) => `<button class="opt ${G.total === t ? "on" : ""}" data-set="total" data-v="${t}"><b>${t}</b><small>${l}</small><small style="opacity:.7">${d}</small></button>`).join("")}</div></div>
+    <div class="grow"></div>
+    <div class="row in" style="--d:4"><button class="btn ghost" data-a="resetup-back">Indietro</button><button class="btn" data-a="resetup-go">Avanti</button></div>
   </div>`; },
   play: () => playView(),
   pause: () => pauseView(),
@@ -1247,6 +1269,7 @@ function render(){
   for(const id in keep){ const el = document.getElementById(id); if(el && !fresh){ el.value = keep[id].v; if(keep[id].f) el.focus(); } }
   setMode(); heat();
   if(scr === "lobby") drawQR();
+  if(scr === "intro" && !UI.sceneOn && G.again){ UI.sceneOn = true; UI.introDone = true; UI.scene = SCENES.length - 1; render(); return; } // rivincita: niente trailer, si preme solo «pronto»
   if(scr === "intro" && !UI.sceneOn){ UI.sceneOn = true; ADOcchio.show({game:"Miccia", sound:i => SND.play(i ? "attn" + i : "attn"), onDone:sceneTick}); }
   if(scr === "pause") wheelInit(); else UI.wheel = null;
   if(scr === "recap" || scr === "end"){ if(fresh) autoScroll(); else { const s = $("#scroller"); if(s){ s.classList.add("free"); s.scrollTop = scTop; } } }
@@ -1526,7 +1549,7 @@ document.addEventListener("click", async e => {
   if(wi){ const w = $("#wheel"), i = G.players.findIndex(p => p.id === wi.dataset.w); if(w && i >= 0) w.scrollTo({left:i * WH, behavior:REDUCED ? "auto" : "smooth"}); return; }
   if(e.target.closest("[data-seat]")) return; // i posti si spostano trascinando
   const st = e.target.closest("[data-set]");
-  if(st && amHost() && G && G.phase === "lobby"){ const k = st.dataset.set; G[k] = k === "total" || k === "diff" ? +st.dataset.v : st.dataset.v; commit(); return; }
+  if(st && amHost() && G && (G.phase === "lobby" || G.phase === "resetup")){ const k = st.dataset.set; G[k] = k === "total" || k === "diff" ? +st.dataset.v : st.dataset.v; commit(); return; }
   const b = e.target.closest("[data-a]"); if(!b) return;
   const a = b.dataset.a;
   switch(a){
@@ -1565,8 +1588,10 @@ document.addEventListener("click", async e => {
     case "again": {
       G.players = G.players.filter(p => p.on !== false || p.id === NET.me); recolor();
       if(G.players.length < MIN_P){ toast(`Servono almeno ${MIN_P} giocatori`); break; }
-      startGame(); break;
+      G.phase = "resetup"; commit(); break;
     }
+    case "resetup-back": G.phase = "end"; commit(); break;
+    case "resetup-go": if(G.players.filter(online).length < MIN_P){ toast(`Servono almeno ${MIN_P} giocatori`); break; } SND.play && SND.play("go"); startIntro(true); break;
     default: send(a, b.dataset.v); // next, end
   }
 });
