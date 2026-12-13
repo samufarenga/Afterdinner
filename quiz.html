@@ -128,7 +128,7 @@ h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;line-height:1.05;te
 .modes{flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px;min-height:0}
 .modes .mode{flex:1;max-height:128px;gap:16px;padding:14px 18px}
 .modes .mode .mi{width:60px;height:60px}.modes .mode .mi .ic{width:30px;height:30px}
-.modes .mode b{font-size:1.55rem}.modes .mode small{font-size:.95rem}
+.modes .mode b{font-size:clamp(1.15rem,5.4vw,1.55rem);white-space:nowrap}.modes .mode small{font-size:.95rem}
 .rank:not(.two) .rk{padding:14px 16px}.rank:not(.two) .rk span{font-size:1.25rem}.rank:not(.two) .rk b{font-size:1.7rem}
 .rank:not(.two){gap:10px}
 .nxbox{display:flex;flex-direction:column;gap:8px}
@@ -443,9 +443,9 @@ const app = $("#app");
 
 /* ---------- regole ---------- */
 const MODES = {
-  team:{t:"A squadre", s:"Un telefono per squadra", min:2, max:4},
-  split:{t:"A squadre", s:"Un telefono a testa, da 4 a 12", min:4, max:12},
-  solo:{t:"Ognuno per sé", s:"Un telefono a testa, da 2 a 12", min:2, max:12}
+  team:{t:"Telefono di squadra", s:"Un solo telefono per squadra: decidete insieme. 2‑4 squadre", min:2, max:4},
+  split:{t:"Squadre al voto", s:"Ognuno col suo telefono vota: vince la più votata. 4‑12 giocatori", min:4, max:12},
+  solo:{t:"Ognuno per sé", s:"Ognuno col suo telefono, niente squadre. 2‑12 giocatori", min:2, max:12}
 };
 const TEAMN = ["Arancio", "Rosa", "Menta", "Blu"];
 const COLS = ["#ffa41b","#ff3d72","#14d494","#3d8bff","#8f63ff","#ffd21f","#22c4ff","#ff7a2e","#9be21c","#ff6fcf","#2ee6c8","#c9a0ff"];
@@ -992,7 +992,7 @@ function topbar(){
     <div class="adlogo tlogo" role="img" aria-label="AfterDinner"><span class="ldots" aria-hidden="true"><i></i><i></i><i></i></span><span class="lname">AfterDinner</span></div>
     <div class="tools"><button class="ib" data-a="snd" aria-label="${sndOn() ? "Spegni musica ed effetti" : "Accendi musica ed effetti"}">${sndOn() ? SPK_ON : SPK_OFF}</button><button class="ib" data-a="rules" aria-label="Regole">i</button>${host ? `<button class="ib" data-a="menu" aria-label="Menu dell'host">${I.more}</button>` : ""}</div></header>`;
 }
-const modeLbl = () => G.mode === "team" ? "A squadre · un telefono per squadra" : G.mode === "split" ? "A squadre · un telefono a testa" : "Ognuno per sé";
+const modeLbl = () => G.mode === "team" ? "Telefono di squadra" : G.mode === "split" ? "Squadre al voto" : "Ognuno per sé";
 function playerChips(){
   return `<div class="waits">${G.players.map(p => `<span class="wt ${online(p) ? "" : "off"}">${FOTO.dot(p.id) || (G.mode === "team" ? I.phone : "")}${esc(p.name)}</span>`).join("")}</div>`;
 }
@@ -1022,7 +1022,7 @@ const VIEWS = {
   setup: () => `<div class="screen">
     <div class="in" style="text-align:center;margin-top:6px">${LOGO}<span class="eyebrow" style="display:block;margin-top:14px">Quizzami</span><h1 class="big" style="margin-top:4px">Come giochiamo?</h1></div>
     <div class="in modes" style="--d:1">
-      ${[["team", I.phones], ["split", I.people], ["solo", I.me]].map(([k, ic]) => `<button class="mode ${UI.mode === k ? "on" : ""}" data-a="mode" data-v="${k}"><span class="mi">${ic}</span><span><b>${MODES[k].t}</b><small>${MODES[k].s}</small></span></button>`).join("")}
+      ${[["team", I.phone], ["split", I.people], ["solo", I.me]].map(([k, ic]) => `<button class="mode ${UI.mode === k ? "on" : ""}" data-a="mode" data-v="${k}"><span class="mi">${ic}</span><span><b>${MODES[k].t}</b><small>${MODES[k].s}</small></span></button>`).join("")}
     </div>
     <div class="row"><button class="btn ghost" data-a="exit">Esci</button><button class="btn" data-a="open">Apri la stanza ${I.arrow}</button></div>
   </div>`,
@@ -1457,7 +1457,7 @@ function showSheet(kind){
   if(kind === "rules") h = `<h2>Quizzami: le regole</h2>
     <ul>
       <li>Domande di cultura generale, quattro risposte e una sola giusta. L'host sceglie argomenti (o Mix), livello e quante domande.</li>
-      <li><b>A squadre, un telefono per squadra</b>: decidete insieme e toccate la risposta. <b>A squadre, un telefono a testa</b>: ognuno vota, vale la risposta più votata della squadra (a pari voti, quella data per prima). <b>Ognuno per sé</b>: ognuno risponde per sé.</li>
+      <li><b>Telefono di squadra</b>: un telefono per squadra, decidete insieme e toccate la risposta. <b>Squadre al voto</b>: ognuno vota dal suo telefono, vale la risposta più votata della squadra (a pari voti, quella data per prima). <b>Ognuno per sé</b>: ognuno risponde per sé.</li>
       <li>Tempo per rispondere: 30, 60 o 90 secondi, lo sceglie l'host. Scegli la risposta e tocca <b>Consegna</b>: dopo non si cambia più. Se il tempo scade prima, vale quella che avevi scelto.</li>
       <li><b>Chi risponde dimezza</b> (si può spegnere): appena una squadra (o un giocatore) ha risposto, il tempo che resta agli altri si dimezza. Se è spento, chi ha risposto aspetta gli altri. Quando hanno risposto tutti si chiude subito.</li>
       <li>Risposta giusta: <b>1 punto</b> se facile, <b>2</b> se media, <b>3</b> se difficile. Sbagliata o nessuna risposta: 0.</li>
