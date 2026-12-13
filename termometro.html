@@ -416,6 +416,7 @@ h2 .wdots i{width:10px;height:10px}
 <script src="lib/foto.js?v=7"></script>
 <script src="lib/ingresso.js?v=3"></script>
 <script src="lib/indietro.js?v=1212"></script>
+<script src="lib/pin.js?v=1312"></script>
 <script src="lib/aggiorna.js"></script>
 <script>
 "use strict";
@@ -1674,7 +1675,7 @@ function adSplash(){
 /* ---------- avvio ---------- */
 (function boot(){
   if(ROOM){ NET.role = "guest"; NET.code = ROOM; UI.scr = null; render(); adSplash(); return; }
-  if(LOCK_ON){ let ok = false; try{ ok = localStorage.getItem("ad.host") === PIN_HASH; }catch(e){} if(!ok){ location.replace("./"); return; } }
+  if(LOCK_ON){ let ok = false; try{ ok = (window.adPinOk || ((h, p) => h === p))(localStorage.getItem("ad.host"), PIN_HASH); }catch(e){} if(!ok){ location.replace("./"); return; } }
   NET.role = "host";
   let sv = ls.get(SAVE_KEY, null);
   // partita salvata con temi che non esistono più (mazzo rifatto il 12/12): non si riprende

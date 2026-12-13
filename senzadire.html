@@ -435,6 +435,7 @@ h1,h2,h3,.big{font-family:var(--display);font-weight:800;letter-spacing:-.01em}
 <script src="lib/foto.js?v=7"></script>
 <script src="lib/ingresso.js?v=3"></script>
 <script src="lib/indietro.js?v=1212"></script>
+<script src="lib/pin.js?v=1312"></script>
 <script src="lib/aggiorna.js"></script>
 <script>
 "use strict";
@@ -1374,7 +1375,7 @@ function adSplash(){
 /* ---------- avvio ---------- */
 (function boot(){
   if(ROOM){ NET.role = "guest"; NET.code = ROOM; UI.scr = null; render(); adSplash(); return; }
-  if(LOCK_ON){ let ok = false; try{ ok = localStorage.getItem("ad.host") === PIN_HASH; }catch(e){} if(!ok){ location.replace("./"); return; } }
+  if(LOCK_ON){ let ok = false; try{ ok = (window.adPinOk || ((h, p) => h === p))(localStorage.getItem("ad.host"), PIN_HASH); }catch(e){} if(!ok){ location.replace("./"); return; } }
   NET.role = "host";
   const s = ls.get(SAVE_KEY, null);
   if(s && s.G && Date.now() - s.at < SAVE_TTL){ UI.scr = "resume"; render(); }

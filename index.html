@@ -969,6 +969,7 @@ html.gwaitmode .iconbtn{background:rgba(20,23,63,.35);border-color:rgba(255,255,
 
 <script src="lib/occhio.js"></script>
 <script src="lib/ingresso.js?v=3"></script>
+<script src="lib/pin.js?v=1312"></script>
 <script src="lib/aggiorna.js"></script>
 <script>
 (() => {
@@ -2028,7 +2029,7 @@ function copyLink(u){
   return navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(u).catch(old) : old();
 }
 /* versione dell'app: lib/aggiorna.js la confronta con quella online e mostra «Nuova versione · tocca», anche in partita */
-const APP_VERSION = "13.12 · 21:23";
+const APP_VERSION = "13.12 · 21:26";
 function hardReload(){ AGGIORNA.reload({resume:false}); } // «trascina giù» nella home
 /* nella home, senza partita né finestre aperte, si aggiorna da sola; altrimenti la pillola in alto */
 const busyGame = () => !!NET.role || !!(S.game && !S.game.over && ["pass","play","who","result","board"].includes(S.screen));
@@ -3897,7 +3898,7 @@ screens.mp = mpView;
 /* ---------- lucchetto da host: senza invito l'app pubblicata chiede il PIN ---------- */
 const PIN_HASH = "318aee3fed8c9d040d35a7fc1fa776fb31303833aa2de885354ddf3d44d8fb69"; // SHA-256 del PIN dell'host; vuoto = nessun lucchetto
 const LOCK_ON = !!PIN_HASH && /github\.io$/.test(location.hostname);
-function isUnlocked(){ try{ return localStorage.getItem("ad.host") === PIN_HASH; }catch(e){ return false; } }
+function isUnlocked(){ try{ return (window.adPinOk || ((h, p) => h === p))(localStorage.getItem("ad.host"), PIN_HASH); }catch(e){ return false; } }
 async function sha256(t){
   if(window.crypto && crypto.subtle){ const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2,"0")).join(""); }
   // ripiego per i browser senza crypto.subtle
@@ -3926,7 +3927,7 @@ view.addEventListener("submit", async e => {
   if(e.target.id !== "pin-form") return;
   e.preventDefault();
   const h = await sha256($("#pin").value.trim());
-  if(h === PIN_HASH){ try{ localStorage.setItem("ad.host", h); }catch(_){} buzz(30); go("home"); }
+  if((window.adPinOk || ((x, p) => x === p))(h, PIN_HASH)){ try{ localStorage.setItem("ad.host", h); }catch(_){} buzz(30); go("home"); }
   else { $("#pin-msg").textContent = "PIN sbagliato."; $("#pin").value = ""; }
 });
 

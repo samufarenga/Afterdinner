@@ -126,6 +126,7 @@ h1,h2{font-family:var(--display);font-weight:600;margin:0;line-height:1.1;text-w
 <div id="layer"></div>
 
 <script src="lib/indietro.js?v=1212"></script>
+<script src="lib/pin.js?v=1312"></script>
 <script src="lib/aggiorna.js"></script>
 <script>
 "use strict";
@@ -133,7 +134,7 @@ const $ = s => document.querySelector(s);
 const QS = new URLSearchParams(location.search);
 const PIN_HASH = "318aee3fed8c9d040d35a7fc1fa776fb31303833aa2de885354ddf3d44d8fb69"; // come in index.html
 const LOCK_ON = !!PIN_HASH && /github\.io$/.test(location.hostname);
-if(LOCK_ON){ let ok = false; try{ ok = localStorage.getItem("ad.host") === PIN_HASH; }catch(e){} if(!ok) location.replace("./"); }
+if(LOCK_ON){ let ok = false; try{ ok = (window.adPinOk || ((h, p) => h === p))(localStorage.getItem("ad.host"), PIN_HASH); }catch(e){} if(!ok) location.replace("./"); }
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const ls = {
   get(k, d){ try{ const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); }catch(e){ return d; } },
