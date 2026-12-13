@@ -405,20 +405,32 @@ h1,h2,h3,.big{font-family:var(--display);font-weight:800;letter-spacing:-.01em}
 .timer .tb{height:16px;border-radius:9px;border:2.5px solid var(--ink);background:var(--card2)}
 .timer .tb i{background:var(--tc);border-radius:6px}
 .timer .tn{font:800 1.9rem var(--display);width:48px}
-.card{border:3px solid var(--ink);border-radius:26px;box-shadow:0 7px 0 var(--ink);overflow:visible;background:var(--card2)}
+.card{border:3px solid var(--ink);border-radius:26px;box-shadow:0 7px 0 var(--ink);overflow:visible;background:#EFCFA4}
 .card .slot{position:relative;margin:14px 14px 4px;border:3px solid var(--ink);border-radius:22px;background:var(--c,var(--ink));padding:18px 12px 16px;box-shadow:0 4px 0 var(--ink)}
 .card .slot::after{content:"";position:absolute;left:28px;bottom:-17px;width:22px;height:22px;background:var(--c,var(--ink));border-right:3px solid var(--ink);border-bottom:3px solid var(--ink);transform:skewX(-25deg) rotate(45deg) scale(.8)}
-.card .word{font:800 clamp(1.9rem,calc(88vw / (var(--len,8) * .62)),3.2rem) var(--display)!important;color:#fff;text-shadow:0 3px 0 rgba(42,30,23,.35);letter-spacing:.01em}
+.card .word{font:800 clamp(1.3rem,calc((min(100vw,520px) - 120px) / (var(--len,8) * .66)),3.2rem) var(--display)!important;color:#fff;text-shadow:0 3px 0 rgba(42,30,23,.35);letter-spacing:.01em}
 .card .ban{gap:clamp(5px,1.1dvh,9px)}
 .card .ban .sdtag{display:inline-flex;align-items:center;gap:6px;background:var(--red);color:#fff!important;font:800 .82rem var(--body)!important;letter-spacing:.12em;padding:5px 12px;border-radius:99px;border:2.5px solid var(--ink);margin-bottom:4px}
 .card .ban .sdtag svg{width:18px;height:18px}
-.card .ban span{font:800 clamp(1.15rem,5.6vw,1.4rem) var(--body);color:var(--ink);background:var(--card);border:2.5px solid var(--ink);border-radius:14px;padding:2px 16px;box-shadow:0 3px 0 var(--ink)}
+.card .ban span{font:800 clamp(1.15rem,5.6vw,1.4rem) var(--body);color:var(--ink);background:#FFF5E6;border:2.5px solid var(--ink);border-radius:14px;padding:2px 16px;box-shadow:0 3px 0 var(--ink)}
 /* parole vietate dritte */
 #app[data-deal="1"] .card{animation:dealp .5s cubic-bezier(.3,1.7,.5,1) both}
 @keyframes dealp{0%{transform:translateY(-20px) scale(.9);opacity:0}100%{transform:none;opacity:1}}
-.blind{border:3px dashed var(--ink);background:var(--card2);border-radius:26px}
+.blind{border:3px dashed var(--ink);background:#F3DDBF;border-radius:26px}
 .blind h2{font:800 2.4rem var(--display)}
 .blind b{font:800 4.4rem var(--display);color:var(--ok)}
+body.paused{background-color:#E9B98A;transition:background-color .4s}
+.stop .ptitle{font:800 clamp(3rem,15vw,4.2rem) var(--display);line-height:.95;margin-top:4px}
+@media (max-height:720px){.card .slot{margin:10px 12px 2px;padding:10px 10px 8px}.card .ban{gap:4px;padding:8px}.card .ban span{font-size:1.05rem;padding:0 14px}.card .ban .sdtag{padding:3px 10px;margin-bottom:0}.card .word{font-size:clamp(1.3rem,calc((min(100vw,520px) - 120px) / (var(--len,8) * .66)),2.6rem)!important}.blind{gap:6px;padding:10px}.blind b{font-size:3.4rem}.blind h2{font-size:2rem}.stop .ptitle{font-size:clamp(2.4rem,12vw,3rem)}.stop .ptitle br{display:none}.stop{gap:6px}.stop .vbadge{width:50px;height:50px}.hcmd .btn{min-height:46px}.hcmd .g2 .btn{min-height:42px}.phase{font-size:.88rem;margin-bottom:-8px}}
+.phase{margin:0 0 -4px;text-align:center;font:700 .95rem var(--body);color:var(--ink);line-height:1.2}.phase b{font-weight:800}
+.blind .bwho{display:flex;align-items:center;gap:10px;text-align:left}
+.blind .bwho>span:last-child{display:flex;flex-direction:column;font:700 .82rem var(--body);color:var(--muted);line-height:1.15}
+.blind .bwho>span:last-child b{font:800 1.5rem var(--display);color:var(--ink);line-height:1.1}
+.blind .bini{width:52px;height:52px;border-radius:50%;background:var(--c);color:#fff;border:2.5px solid var(--ink);display:grid;place-items:center;font:800 1.5rem var(--display)}
+.blind .bnum{display:flex;flex-direction:column;align-items:center;line-height:1}
+.blind .bnum small{font:800 .78rem var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-top:4px}
+.blind .bpass{font:800 .95rem var(--body);background:var(--card);border:2.5px solid var(--ink);border-radius:99px;padding:5px 14px;box-shadow:0 3px 0 var(--ink)}
+.blind .bpass b{font-family:var(--display);font-size:1.15rem}
 .vig{border:3px solid var(--ink);box-shadow:0 5px 0 var(--ink)}
 .viglbl{font-weight:800}
 .ring{border:3px solid var(--ink);background:var(--c,var(--ink));box-shadow:0 7px 0 var(--ink);animation:ringw 2.4s ease-in-out infinite}
@@ -1101,6 +1113,21 @@ function timerHTML(){
   const T = G.turn, s = Math.ceil(leftMs() / 1000), pct = leftMs() / (turnDur() * 1000) * 100, pts = T.log.reduce((a, l) => a + RES[l.r].p, 0);
   return `<div class="timer" style="--tc:${TEAMS[T.team].t}"><div class="tb"><i id="tbar" class="${s <= 10 ? "hot" : ""}" style="width:${pct}%"></i></div><span class="tn" id="tleft">${s}</span></div>`;
 }
+/* lunghezza «di stampa» della parola: le parole lunghe e quelle di più parole (finché stanno su una riga) rimpiccioliscono */
+const wordLen = w => { const p = String(w).split(/\s+/); return Math.max(8, ...p.map(x => x.length), Math.min(String(w).length, 13)); };
+/* la parola non esce mai dalla nuvoletta: se serve rimpicciolisce finché ci sta, con margine */
+function fitWord(){
+  const w = $("#card .word"); if(!w) return;
+  w.style.removeProperty("font-size");
+  const cs = getComputedStyle(w), txt = w.textContent.trim(), room = w.parentElement.clientWidth - parseFloat(getComputedStyle(w.parentElement).paddingLeft) * 2 - 20;
+  const parts = txt.length <= 13 ? [txt] : txt.split(/\s+/); // frasi corte su una riga, lunghe a capo tra le parole
+  const ctx = (fitWord.c ||= document.createElement("canvas").getContext("2d"));
+  let fs = parseFloat(cs.fontSize);
+  const widest = () => { ctx.font = `${cs.fontWeight} ${fs}px ${cs.fontFamily}`; return Math.max(...parts.map(x => ctx.measureText(x).width + x.length * (parseFloat(cs.letterSpacing) || 0))); };
+  if(widest() <= room) return;
+  fs = Math.max(14, fs * room / widest()); w.style.setProperty("font-size", fs + "px", "important");
+}
+addEventListener("resize", () => fitWord());
 function playBody(){
   const T = G.turn, r = role(), sp = P(T.speaker), spName = sp ? esc(sp.name) : "?", team = TEAMS[T.team], other = TEAMS[1 - T.team];
   const mates = G.teams[T.team].ids.filter(id => id !== T.speaker).map(nm);
@@ -1121,16 +1148,16 @@ function playBody(){
   let mid;
   if(stop){
     mid = `<div class="stop"><div class="vbadge">${VIG}</div>
-      <div><span class="eyebrow">Tempo fermo · ${Math.ceil(T.left / 1000)} s</span><h2 style="font-size:2.6rem;margin-top:2px;line-height:1">Gioco in pausa</h2><p class="hint" style="margin-top:4px">Il vigile ha fischiato · ${esc(T.stopBy)}</p></div>
+      <div><span class="eyebrow">Tempo fermo · ${Math.ceil(T.left / 1000)} s</span><h2 class="ptitle">Gioco <br>in pausa</h2><p class="hint" style="margin-top:4px">Il vigile ha fischiato · ${esc(T.stopBy)}</p></div>
       ${amHost() ? `<div class="grow"></div><div class="hcmd"><button class="btn" data-a="h-resume" style="background:#B5502A;color:#fff">Regolare, si riprende</button>
         <div class="g2"><button class="btn ok" data-a="h-ok">Indovinata +1</button><button class="btn red" data-a="h-foul">Fallo −1</button><button class="btn ghost" data-a="h-skip">Cambia carta</button><button class="btn ghost" data-a="h-restart">Rifai il turno</button><button class="btn ghost" data-a="h-undo" style="grid-column:1/-1" ${T.log.length ? "" : "disabled"}>Annulla l'ultima carta</button></div>
         <button class="link" data-a="h-end" style="align-self:center">Chiudi il turno</button></div>`
       : `<div class="grow"></div>${trio("titubante", 150)}<p style="margin:0">Decide ${nm(G.host)}</p><div class="grow"></div>`}</div>`;
   } else if(r === "mate"){
     const ok = T.log.filter(l => l.r === "ok").length;
-    mid = `<div class="blind"><h2>Indovina!</h2><b>${ok}</b></div>`;
+    mid = `<div class="blind" style="--c:${team.c}"><div class="bwho">${sp && FOTO.get(sp.id) ? FOTO.dot(sp.id, 52) : `<span class="bini">${esc((sp && sp.name || "?").charAt(0).toUpperCase())}</span>`}<span>Ti fa indovinare<b>${spName}</b></span></div><h2>Indovina!</h2><div class="bnum"><b>${ok}</b><small>${ok === 1 ? "indovinata" : "indovinate"}</small></div><div class="bpass">Passo rimasti · <b>${T.passes}</b></div></div>`;
   } else {
-    mid = `<div class="card" id="card" style="--c:${team.c}"><div class="slot"><span class="word" style="--len:${Math.max(8, ...String(T.card.w).split(/\s+/).map(x => x.length))}">${esc(T.card.w)}</span></div>
+    mid = `<div class="card" id="card" style="--c:${team.c}"><div class="slot"><span class="word" style="--len:${wordLen(T.card.w)}">${esc(T.card.w)}</span></div>
       <div class="ban"><small class="sdtag">${ZIP}Senza dire</small>${T.card.b.map(b => `<span>${esc(b)}</span>`).join("")}</div></div>`;
   }
   let hint = "";
@@ -1140,7 +1167,9 @@ function playBody(){
       ${r === "speaker" ? `<button class="btn ghost" data-a="pass" ${T.passes > 0 ? "" : "disabled"}>Passo · ${T.passes}</button>` : "<span></span>"}
       <button class="vig" data-a="blow" aria-label="Vigile: ferma il gioco">${VIG}</button>
       ${r === "speaker" ? `<button class="btn ok" data-a="ok">Indovinata</button>` : "<span></span>"}</div><div class="viglbl">Vigile</div>`;
-  return `${timerHTML()}${mid}${ctrl}`;
+  const tn = `<b style="color:${team.t}">${esc(tName(T.team))}</b>`;
+  const ph = stop ? "" : `<p class="phase">${r === "speaker" ? `Tocca a te · fai indovinare ${tn}` : r === "mate" ? `Tocca a ${tn} · descrive <b>${spName}</b>` : `${tn} fa indovinare · descrive <b>${spName}</b>`}</p>`;
+  return `${ph}${timerHTML()}${mid}${ctrl}`;
 }
 function recapBody(){
   const T = G.turn, pts = T.log.reduce((a, l) => a + RES[l.r].p, 0), sp = P(T.speaker), canFix = amHost() || (sp && sp.dev === NET.me);
@@ -1252,10 +1281,12 @@ function render(){
   app.querySelectorAll("input[id]").forEach(el => keep[el.id] = {v:el.value, f:document.activeElement === el});
   app.dataset.fresh = fresh ? "1" : "0";
   app.dataset.deal = dealt && !REDUCED ? "1" : "0";
+  document.body.classList.toggle("paused", scr === "play" && !!T && T.ph === "stop");
   app.innerHTML = VIEWS[scr]();
   for(const id in keep){ const el = document.getElementById(id); if(el){ if(!fresh || id === "addn") el.value = keep[id].v; if(keep[id].f) el.focus(); } }
   if(UI.adding && fresh && $("#addn")) $("#addn").focus();
   if(scr === "lobby") drawQR();
+  fitWord();
   if(scr === "intro" && !UI.sceneOn){ UI.sceneOn = true; if(G.again){ UI.introDone = true; const n = $("#scnav"); if(n) n.innerHTML = navHTML(); } else ADOcchio.show({game:"Senza dire", light:true, sound:i => sfx("attn", i), onDone:sceneTick}); }
   if(scr === "play" && T && T.ph === "go"){ helpSeen("pass"); const r = role(); if(r === "speaker") helpSeen("speaker"); helpSeen("vigile"); }
   if(scr === "end" && fresh){ setTimeout(() => sfx("fanfare"), 300); setTimeout(confetti, 400); }
