@@ -302,6 +302,11 @@ h2 .wdots i{width:10px;height:10px}
   .teamcol{padding:7px}.teams{gap:8px}
 }
 
+.waitbar{display:flex;align-items:center;justify-content:center;gap:12px;min-height:60px;padding:10px 16px;border-radius:18px;background:var(--glass);box-shadow:inset 0 0 0 1.5px var(--line);font:600 1.15rem/1.25 var(--display);color:#fff;text-align:center}
+.waitbar b{color:var(--sun)}
+.waitbar .wdots{margin-left:0;flex:none;height:18px;align-items:center}
+.waitbar .wdots i{width:10px;height:10px}
+@keyframes wdot{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-5px)}}
 /* classifica finale: schede che si girano */
 .rank{display:flex;flex-direction:column;gap:12px}
 .rk{height:clamp(138px,calc((100dvh - 330px) / 2),220px);perspective:1100px}
@@ -1214,7 +1219,7 @@ function playBody(){
         <div class="grow"></div>
         <button class="btn in" style="--d:5" data-a="place" data-needs-touch ${UI.touched ? "" : "disabled"}>Ho deciso, chiudi il termometro ${I.lock}</button>`;
       }
-      return `${cardHTML(c)}${gaugeHTML({h, cover:1, poles:poles(c)})}${who}<div class="grow"></div><div class="in" style="--d:4;display:flex;align-items:center;justify-content:center;gap:10px">${mas("attesa", 56, "", true)}<p class="hint" style="margin:0">${pl} sta piazzando gli spicchi<span class="wdots" aria-hidden="true"><i></i><i></i><i></i></span></p></div>`;
+      return `${cardHTML(c)}${gaugeHTML({h, cover:1, poles:poles(c)})}${who}<div class="grow"></div>${waitBar(`${pl} sta piazzando gli spicchi`)}`;
     case "hand2": return `<div class="grow"></div><div class="in">${gaugeHTML({h, cover:1, cls:"sc-mini", hub:hubText("?", `hsl(${h} 90% 80%)`)})}</div>
       <div class="in" style="--d:2;text-align:center"><span class="eyebrow" style="color:${team.c}">Termometro chiuso</span><h1 class="big" style="margin-top:6px">Passa il telefono a ${gu}</h1></div>
       <div class="grow"></div><button class="btn pulse in" style="--d:4" data-a="show">Sono ${gu}, tocca a me ${I.hand}</button>`;
@@ -1227,8 +1232,8 @@ function playBody(){
         <div class="grow"></div>
         <button class="btn in" style="--d:5" data-a="guess">Confermo qui ${I.check}</button>`;
       }
-      if(T.placer === NET.me) return `${cardHTML(c)}${gaugeHTML({h, t:T.t, g:aimNow(T), domId:"gv", poles:poles(c)})}${who}<div class="grow"></div><p class="hint in" style="--d:4">Hai deciso. Ora ${gu} cerca il tuo punto<span class="wdots" aria-hidden="true"><i></i><i></i><i></i></span></p>`;
-      return `${cardHTML(c)}${gaugeHTML({h, cover:1, g:aimNow(T), domId:"gv", poles:poles(c), hub:hubText("?", `hsl(${h} 90% 80%)`)})}${who}<div class="grow"></div><div class="in" style="--d:4;display:flex;align-items:center;justify-content:center;gap:10px">${mas("attesa", 56, "", true)}<p class="hint" style="margin:0">${gu} sta cercando il punto<span class="wdots" aria-hidden="true"><i></i><i></i><i></i></span></p></div>`;
+      if(T.placer === NET.me) return `${cardHTML(c)}${gaugeHTML({h, t:T.t, g:aimNow(T), domId:"gv", poles:poles(c)})}${who}<div class="grow"></div>${waitBar(`Hai deciso. Ora ${gu} cerca il tuo punto`)}`;
+      return `${cardHTML(c)}${gaugeHTML({h, cover:1, g:aimNow(T), domId:"gv", poles:poles(c), hub:hubText("?", `hsl(${h} 90% 80%)`)})}${who}<div class="grow"></div>${waitBar(`${gu} sta cercando il punto`)}`;
     case "lock":
       return `${cardHTML(c)}${gaugeHTML({h, cover:1, g:T.g, poles:poles(c), hub:hubText("?", `hsl(${h} 90% 80%)`)})}
         <p class="hint in" style="--d:3">${gu} ha scelto. Pronti?</p><div class="grow"></div>
@@ -1253,6 +1258,8 @@ function nxBox(){
     ${amHost() && missing.length && Object.keys(R).length ? `<button class="link" data-a="next">Parti lo stesso</button>` : ""}</div>`;
 }
 /* classifica finale in 2 contro 2: le schede si girano una alla volta (prima la seconda, poi la prima), i punti salgono, poi la corona */
+/* attesa durante il turno degli altri: scritta grande in un riquadro, coi tre puntini allineati (13/12, Samu) */
+const waitBar = txt => `<div class="waitbar in" style="--d:4"><span>${txt}</span>${'<span class="wdots" aria-hidden="true"><i></i><i></i><i></i></span>'}</div>`;
 function endAnim(){
   if(!G || G.phase !== "end") return; const key = G.gid || "x"; if(UI.endKey === key) return; UI.endKey = key; UI.endStep = 0;
   const flip = k => { const el = document.querySelectorAll(".rank .rk")[k]; if(!el) return; el.classList.add("up"); sfx("card");
