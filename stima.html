@@ -254,6 +254,7 @@ h1,h2,h3{font-family:var(--display);font-weight:600;margin:0;line-height:1.1;tex
 .ic{width:1.15em;height:1.15em;vertical-align:-.22em;display:inline-block;flex:none;overflow:visible}
 @media (max-height:700px){.screen{gap:9px}.qcard{padding:9px 14px 10px}.disp{min-height:54px}.big{font-size:1.8rem}.ruler{height:52px}}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.01ms!important}}
+.hostset{align-self:center;display:inline-flex;align-items:center;gap:8px;max-width:100%;margin:0 auto;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.2);color:#fff;font:700 .8rem var(--body);line-height:1.2;text-align:center}.hostset .hsd{flex:none;width:8px;height:8px;border-radius:50%;background:#22c4ff;animation:hsd 1.4s ease-in-out infinite}@keyframes hsd{50%{opacity:.25;transform:scale(.7)}}@media (max-width:370px){.hostset .hsx{display:none}}
 </style>
 </head>
 <body>
@@ -501,8 +502,8 @@ function hostAct(dev, a, v){
     switch(a){
       case "set": { const [k, x] = String(v).split(":"); if(k === "qn" && QNS.includes(+x)) G.qn = +x; if(k === "dur" && DURS.includes(+x)) G.dur = +x; ls.set("ad.st.cfg", {qn:G.qn, dur:G.dur}); commit(); return; }
       case "to-setup": if(G.players.length >= MIN_PLAYERS){ G.phase = "setup"; commit(); } return;
-      case "to-lobby": G.phase = "lobby"; commit(); return;
-      case "start": if(G.players.length >= MIN_PLAYERS) startIntro(false); return;
+      case "to-lobby": if(G.rematch){ G.rematch = false; G.phase = "end"; commit(); return; } G.phase = "lobby"; commit(); return;
+      case "start": if(G.players.length >= MIN_PLAYERS){ const re = !!G.rematch; G.rematch = false; startIntro(re); } return;
     }
     return;
   }
@@ -776,7 +777,7 @@ const VIEWS = {
     const seg = (k, list, sub) => `<div class="seg">${list.map(v => `<button class="opt ${G[k] === v ? "on" : ""}" data-a="set" data-v="${k}:${v}"><b>${v}</b><small>${sub}</small></button>`).join("")}</div>`;
     return `<div class="screen">
     ${topbar()}
-    <div class="in" style="text-align:center"><span class="eyebrow">${G.players.length} giocatori</span><h1 class="big" style="margin-top:6px">Com'è la partita?</h1></div>
+    <div class="in" style="text-align:center"><span class="eyebrow">${G.rematch ? "Rivincita · " : ""}${G.players.length} giocatori</span><h1 class="big" style="margin-top:6px">${G.rematch ? "Cambiamo qualcosa?" : "Com'è la partita?"}</h1></div>
     <div class="grow"></div>
     <div class="setblock in" style="--d:1"><p class="lbl">Domande</p>${seg("qn", QNS, "domande")}</div>
     <div class="setblock in" style="--d:2"><p class="lbl">Tempo per rispondere</p>${seg("dur", DURS, "secondi")}</div>
@@ -795,7 +796,12 @@ const VIEWS = {
   netmsg: () => { const M = {noroom:["Stanza non trovata","Il QR è vecchio o l'host ha chiuso l'app. Chiedi quello nuovo."], full:["Stanza piena","La partita è già cominciata o al completo."], closed:["Partita chiusa","L'host ha chiuso la stanza. Grazie di aver giocato!"], lost:["Connessione persa","Non riesco più a raggiungere l'host."]}[NET.status];
     return `<div class="screen center"><div class="grow"></div><h2 class="in big" style="--d:1">${M[0]}</h2><p class="lead in" style="--d:2">${M[1]}</p><div class="grow"></div>
     ${NET.status === "closed" || NET.status === "full" ? "" : `<button class="btn in" style="--d:3" data-a="retry">Riprova</button>`}</div>`; },
-  wait: () => `<div class="screen">
+  wait: () => G.rematch ? `<div class="screen">
+    ${topbar()}<p class="hostset" role="status"><i class="hsd" aria-hidden="true"></i><span>L'host sta scegliendo le impostazioni<span class="hsx"> della partita</span></span></p><div class="grow"></div>
+    <div class="in" style="--d:1;text-align:center"><span class="eyebrow">Rivincita</span><h1 class="big" style="margin-top:6px">Si riparte tra poco</h1></div>
+    <p class="hint in" style="--d:2">${nm(G.host)} può cambiare domande e tempo${WD}</p>
+    <div class="in" style="--d:3">${chips()}</div>
+    <div class="grow"></div></div>` : `<div class="screen">
     ${topbar()}<div class="grow"></div>
     <div class="in" style="--d:1;text-align:center"><span class="eyebrow">Stima</span><h1 class="big" style="margin-top:6px">Sei dentro, ${nm(NET.me)}</h1></div>
     <div class="in" style="--d:2">${FOTO.big()}</div>
@@ -1098,7 +1104,7 @@ document.addEventListener("click", async e => {
     case "retry": NET.status = "connecting"; NET.lostAt = 0; render(); if(USE_LOCAL) guestOpen(); else guestConnect(); break;
     case "again": {
       if(G.players.some(p => !online(p) && !isBot(p.id))){ toast("Manca qualcuno: aspettate che rientri"); break; }
-      sfx("go"); startIntro(true); break;
+      sfx("go"); G.rematch = true; G.phase = "setup"; commit(); break; // rivincita: l'host rivede domande e tempo (scelte di prima già accese)
     }
     default: send(a, v); // set, to-setup, to-lobby, start, go-anyway, next, now, skip, end
   }
