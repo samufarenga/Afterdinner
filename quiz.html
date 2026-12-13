@@ -687,7 +687,15 @@ function startGame(){
 }
 function newQ(){
   const d = G.plan[G.qi];
-  G.Q = {i:G.qi, key:G.gid + "-" + G.qi, c:d.c, l:d.l, q:d.q, a:d.a, ok:d.ok, ph:"cat", endAt:0, votes:{}, tips:{}, jol:{}, res:null, all:false, nx:botsReady()};
+  G.Q = {i:G.qi, key:G.gid + "-" + G.qi, c:d.c, l:d.l, q:d.q, a:d.a, ok:d.ok, ph:"cat", endAt:0, votes:{}, tips:{}, jol:{}, res:null, all:false, nx:botsReady(), perm:permsFor(d.ok)};
+}
+/* a squadre ogni squadra vede le risposte in un ordine diverso (stessa squadra = stesso ordine): la giusta sta in una posizione diversa per ogni squadra */
+function permsFor(ok){
+  if(G.mode === "solo") return null;
+  const used = [];
+  return G.teams.map(() => { let p;
+    for(let k = 0; k < 40; k++){ p = shuffle([0, 1, 2, 3]); if(!used.includes(p.indexOf(ok)) || used.length >= 4) break; }
+    used.push(p.indexOf(ok)); return p; });
 }
 /* la risposta di una squadra: quella consegnata (o scelta) dal capitano; se il capitano non ha scelto nulla, la più consigliata (a pari, quella consigliata per prima).
    Negli altri modi: quella data (una sola per squadra) */
@@ -855,6 +863,7 @@ function forGuest(pid){
       const ti = teamOf(pid), mates = ti >= 0 ? G.teams[ti].ids : [pid];
       Object.keys(Q.votes).forEach(id => { if(!mates.includes(id)) delete Q.votes[id]; });
       if(Q.tips) Object.keys(Q.tips).forEach(id => { if(!mates.includes(id)) delete Q.tips[id]; });
+      if(Q.perm) Q.perm = Q.perm.map((x, i) => i === ti ? x : null); // ognuno riceve solo l'ordine della sua squadra
       delete Q.picks;
     }
     Q.rem = Math.max(0, Q.endAt - Date.now());
@@ -1145,7 +1154,8 @@ function playBody(){
   /* consigli: la risposta si accende di più quanti più compagni la consigliano */
   const tipN = o => mates.filter(id => id !== capId && tips[id] && tips[id][0] === o).length, tipMax = Math.max(1, mates.filter(id => id !== capId).length);
   const res = rev && Q.res ? Q.res[ti] : null;
-  const ans = Q.a.map((txt, o) => {
+  const ord = ti >= 0 && Q.perm && Q.perm[ti] ? Q.perm[ti] : [0, 1, 2, 3];
+  const ans = ord.map((o, p) => { const txt = Q.a[o];
     let cls = "";
     if(rev){ cls = o === Q.ok ? "good" : (res && res.o === o ? "wrong" : "dim"); }
     else if(cap && tDone){ const v = Q.votes[mates.find(id => Q.votes[id])]; cls = v[0] === o ? "pick" : "dim"; }
@@ -1154,7 +1164,7 @@ function playBody(){
     if(n) cls += " tp";
     const who = rev ? revTags(o, ti, myV) : cap ? [...(capId !== NET.me && tips[capId] && tips[capId][0] === o ? [`<span class="cp">${I.crown}${nm(capId)}</span>`] : []), ...mates.filter(id => id !== NET.me && id !== capId && tips[id] && tips[id][0] === o).map(id => `<span>${FOTO.dot(id, 14)}${nm(id)}</span>`)].join("") : "";
     const mark = rev ? (o === Q.ok ? `<span class="mark">✓</span>` : res && res.o === o ? `<span class="mark">✗</span>` : "") : "";
-    return `<button class="an ${cls}" style="--oc:${OPTC[o]}${n ? `;--g:${Math.round(n / tipMax * 100)}%` : ""}" ${rev || ti < 0 || myV || tDone ? "disabled" : `data-a="vote" data-v="${o}"`}><span class="L">${LET[o]}</span><span class="t">${esc(txt)}</span>${mark}${who ? `<span class="who">${who}</span>` : ""}</button>`;
+    return `<button class="an ${cls}" style="--oc:${OPTC[p]}${n ? `;--g:${Math.round(n / tipMax * 100)}%` : ""}" ${rev || ti < 0 || myV || tDone ? "disabled" : `data-a="vote" data-v="${o}"`}><span class="L">${LET[p]}</span><span class="t">${esc(txt)}</span>${mark}${who ? `<span class="who">${who}</span>` : ""}</button>`;
   }).join("");
   const qcard = `<div class="qcard" style="--c:${amb.c}"><div class="qt"><i></i>${esc(amb.n)}<span>${LVN[Q.l]} · ${qPts(Q, ti)} PT${Q.jol[ti] ? " · jolly ×2" : ""}${fin ? " · finale" : ""}</span></div><h2>${esc(Q.q)}</h2></div>`;
   if(!rev){
@@ -1167,7 +1177,7 @@ function playBody(){
   }
   /* soluzione */
   const head = res ? (res.ok ? `<div class="res win"><h1>+${res.pts} PT</h1></div>` : res.o < 0 ? `<div class="res lose"><h1>Nessuna risposta</h1></div>` : `<div class="res lose"><h1>Sbagliata</h1></div>`) : "";
-  const list = G.teams.length > 1 && G.teams.length <= 4 ? `<div class="rlist">${G.teams.map((t, i) => { const r = Q.res[i]; return `<span class="rl ${r.ok ? "" : "no"}" style="--c:${tCol(i)}"><b>${i === ti && G.mode === "solo" ? "Tu" : esc(tName(i))}</b>${r.o >= 0 ? LET[r.o] : "–"}<em>${r.ok ? "+" + r.pts : "0"}</em></span>`; }).join("")}</div>` : "";
+  const list = G.teams.length > 1 && G.teams.length <= 4 ? `<div class="rlist">${G.teams.map((t, i) => { const r = Q.res[i]; return `<span class="rl ${r.ok ? "" : "no"}" style="--c:${tCol(i)}"><b>${i === ti && G.mode === "solo" ? "Tu" : esc(tName(i))}</b>${r.o >= 0 ? LET[ord.indexOf(r.o)] : "–"}<em>${r.ok ? "+" + r.pts : "0"}</em></span>`; }).join("")}</div>` : "";
   return `${head}${qcard}<div class="ans">${ans}</div>${list}${nxBox(Q.i + 1 >= G.nq ? "Classifica" : "Prossima domanda")}`;
 }
 /* nella soluzione, su ogni risposta: chi l'ha data (tu o la tua squadra per primi, poi gli avversari) */
@@ -1365,7 +1375,7 @@ function finSeq(){
 const SCENE_MS = 5000;
 const scAns = pick => `<div style="display:flex;flex-direction:column;align-items:center;width:100%"><div class="sc-q">Qual è la capitale dell'Australia?</div><div class="sc-ans">${["Canberra","Sydney","Perth","Melbourne"].map((t, o) => `<span class="${o === pick ? "pick" : ""}" style="--oc:${OPTC[o]}"><b>${LET[o]}</b>${t}</span>`).join("")}</div></div>`;
 const SCENES = [
-  {t:"Domanda e 4 risposte", d:"Una sola è giusta.", dd:() => `Leggi la domanda: delle quattro risposte una sola è giusta. Sceglila e tocca Consegna. ${G.mode === "solo" ? "Hai" : "Avete"} ${askS()} secondi.`, v:() => scAns(-1)},
+  {t:"Domanda e 4 risposte", d:"Una sola è giusta.", dd:() => `Leggi la domanda: delle quattro risposte una sola è giusta. Sceglila e tocca Consegna. ${G.mode === "solo" ? "Hai" : "Avete"} ${askS()} secondi.${G.mode === "solo" ? "" : " Ogni squadra vede le risposte in un ordine diverso."}`, v:() => scAns(-1)},
   {t:"Il capitano", only:"split", d:"Il primo di ogni squadra è il capitano: solo lui consegna la risposta. Resta lo stesso per tutta la partita; se si disconnette tocca al compagno dopo.", v:() => `<div style="display:flex;flex-direction:column;align-items:center;gap:12px"><span style="width:64px;height:64px;color:#ffd21f;display:block">${I.crown.replace('class="ic"', 'style="width:100%;height:100%"')}</span><span class="btn" style="pointer-events:none;width:auto;padding:0 24px">Consegna ${I.arrow}</span></div>`},
   {t:"I consigli", only:"split", d:"Gli altri toccano la risposta che consigliano: la vedono solo i compagni, e più è consigliata più si accende. Se il capitano non sceglie in tempo, vale la più consigliata.", v:() => scAns(-1).replace('<span class="" style="--oc:#ffa41b">', '<span class="tp" style="--oc:#ffa41b;--g:100%">').replace('<span class="" style="--oc:#3d8bff">', '<span class="tp" style="--oc:#3d8bff;--g:40%">')},
   {t:"Chi risponde", not:"split", dd:() => G.mode === "team" ? "Decidete insieme e toccate la risposta sul telefono della squadra." : G.mode === "split" ? "Ognuno tocca la risposta che consiglia: la vedono solo i compagni. Il capitano sceglie e consegna per tutta la squadra." : "Ognuno risponde dal suo telefono.", v:() => scAns(0)},
@@ -1498,6 +1508,7 @@ function showSheet(kind){
     <ul>
       <li>Domande di cultura generale: per ogni domanda quattro risposte, una sola giusta. L'host sceglie argomenti (o Mix), livello e quante domande.</li>
       <li><b>Telefono di squadra</b>: un telefono per squadra, decidete insieme e toccate la risposta. <b>Squadre col capitano</b>: il primo di ogni squadra è il capitano (l'host lo sceglie spostando i nomi) e resta lo stesso per tutta la partita: si cambia alla rivincita. Se si disconnette, tocca al compagno dopo. Gli altri toccano la risposta che consigliano: la vedono in diretta solo i compagni, e più consigli ha più si accende. Consegna solo il capitano. Se il tempo scade vale la risposta scelta dal capitano; se non ha scelto nulla, la più consigliata (a pari, quella consigliata per prima). <b>Ognuno per sé</b>: ognuno risponde per sé.</li>
+      <li>A squadre, <b>ogni squadra vede le risposte in un ordine diverso</b>: la giusta è la stessa ma in un'altra posizione, quindi dire la lettera ad alta voce non aiuta gli avversari.</li>
       <li>Tempo per rispondere: 30, 60 o 90 secondi, lo sceglie l'host. Scegli la risposta e tocca <b>Consegna</b>: dopo non si cambia più. Se il tempo scade prima, vale quella che avevi scelto.</li>
       <li><b>Chi risponde dimezza</b> (si può spegnere): appena una squadra (o un giocatore) ha risposto, il tempo che resta agli altri si dimezza. Se è spento, chi ha risposto aspetta gli altri. Quando hanno risposto tutti si chiude subito.</li>
       <li>Risposta giusta: <b>1 PT</b> se facile, <b>2 PT</b> se media, <b>3 PT</b> se difficile. Sbagliata o nessuna risposta: 0.</li>
