@@ -1885,7 +1885,7 @@ const RULES = {
       <li>Mentre gli altri disegnano, chi indovina vede solo un grande timer.</li>
       <li>Quando il tempo finisce, o quando hanno inviato tutti, chi indovina preme <b>Scopri i disegni</b>. Da qui non c'è più tempo.</li>
       <li>I disegni arrivano <b>uno alla volta</b>, nell'ordine in cui sono stati inviati. Su ognuno c'è il nome di chi l'ha fatto.</li>
-      <li>Chi indovina guarda un disegno e <b>scrive una sola risposta</b>. Se è giusta, prende i punti e il turno finisce. Se è sbagliata, compare una X e arriva il disegno successivo. I disegni già visti non tornano. Valgono i sinonimi stretti (cornetto o brioche) e un piccolo errore di battitura, ma singolare e plurale contano: se la parola è «cornetti», «cornetto» è sbagliato.</li>
+      <li>Chi indovina guarda un disegno e <b>scrive una sola risposta</b>. Se è giusta, prende i punti e il turno finisce. Se è sbagliata, compare una X e arriva il disegno successivo. I disegni già visti non tornano. Valgono i sinonimi stretti (cornetto o brioche) e un solo errore di battitura (una lettera in più, in meno, sbagliata o invertita), ma singolare e plurale contano: se la parola è «cornetti», «cornetto» è sbagliato.</li>
       <li>Si può anche saltare un disegno senza rispondere, oppure passare il turno.</li></ol>
     <h3>Punti</h3><ul>
       <li>Indovinata sul <b>primo disegno</b> arrivato: <b>2 punti</b> a chi indovina e <b>2 punti</b> a chi l'ha disegnato.</li>
@@ -1912,7 +1912,7 @@ const RULES = {
       <li>Prima di ogni turno c'è una pausa: ognuno preme <b>Sono pronto</b>. Quando siete pronti tutti e due, chi <b>disegna</b> vede la parola e ha <b>60 secondi</b>. Niente lettere, numeri, gesti o suoni. Se qualcuno scrive lettere o parole, l'host tocca il <b>triangolo</b> nel risultato del turno: il turno si annulla, i punti si tolgono e si rigioca.</li>
       <li>Chi <b>indovina</b> vede il disegno <b>in diretta</b>, tratto per tratto, mentre nasce.</li>
       <li>Si possono scrivere <b>tutte le risposte che si vuole</b> finché c'è tempo. Ogni risposta sbagliata compare anche sul telefono di chi disegna, così può correggere il tiro.</li>
-      <li>Valgono i sinonimi stretti (cornetto o brioche) e un piccolo errore di battitura, ma singolare e plurale contano.</li>
+      <li>Valgono i sinonimi stretti (cornetto o brioche) e un solo errore di battitura (una lettera in più, in meno, sbagliata o invertita), ma singolare e plurale contano.</li>
       <li>Il turno finisce quando la parola viene indovinata o quando scade il tempo.</li></ol>
     <h3>Punti</h3><ul>
       <li>Si gioca <b>in squadra</b>: i punti sono della coppia, così conviene a tutti e due far indovinare in fretta.</li>
@@ -2031,7 +2031,7 @@ function copyLink(u){
   return navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(u).catch(old) : old();
 }
 /* versione dell'app: lib/aggiorna.js la confronta con quella online e mostra «Nuova versione · tocca», anche in partita */
-const APP_VERSION = "14.12 · 00:06";
+const APP_VERSION = "14.12 · 14:35";
 function hardReload(){ AGGIORNA.reload({resume:false}); } // «trascina giù» nella home
 /* nella home, senza partita né finestre aperte, si aggiorna da sola; altrimenti la pillola in alto */
 const busyGame = () => !!NET.role || !!(S.game && !S.game.over && ["pass","play","who","result","board"].includes(S.screen));
@@ -2418,8 +2418,8 @@ function guessOne(text, word){
   if(!a) return false; if(a === b) return true;
   // singolare e plurale contano: cornetto non vale per cornetti (e viceversa)
   const V = "aeiou"; if(a.length === b.length && a.slice(0, -1) === b.slice(0, -1) && V.includes(a.slice(-1)) && V.includes(b.slice(-1))) return false;
-  const dist = lev(a, b); // conta anche due lettere invertite come un solo errore
-  return b.length >= 9 ? dist <= 2 : b.length >= 5 ? dist <= 1 : b.length >= 4 ? dist <= 1 && a.length === b.length && [...a].sort().join("") === [...b].sort().join("") : false;
+  const dist = lev(a, b); // al massimo UN errore: lettera mancante, in più, sbagliata o due vicine invertite (mai di più, anche sulle parole lunghe)
+  return b.length >= 5 ? dist <= 1 : b.length >= 4 ? dist <= 1 && a.length === b.length && [...a].sort().join("") === [...b].sort().join("") : false;
 }
 function armTurnTimer(){
   clearTimeout(NET.turnT);
