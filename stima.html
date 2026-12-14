@@ -430,8 +430,8 @@ const colorOf = id => { const p = P(id); return AVC[(p ? p.c : 0) % AVC.length];
 const initial = n => esc((String(n || "?").trim()[0] || "?").toUpperCase());
 const av = id => FOTO.av(`<span class="av" style="--c:${colorOf(id)}">${initial(P(id) ? P(id).name : "?")}</span>`, id);
 function newPlayer(id, name){ const used = G ? G.players.map(p => p.c) : []; let c = 0; while(used.includes(c)) c++; return {id, name, on:true, c}; }
-/* niente domande ripetute: si ricordano quelle delle ultime 3 partite (più quella in corso) */
-const PAST_KEY = "ad.st.past", PAST_GAMES = 3;
+/* niente domande ripetute: si ricordano quelle delle ultime 5 partite (più quella in corso) */
+const PAST_KEY = "ad.st.past", PAST_GAMES = 5;
 function buildDeck(n){
   let past = ls.get(PAST_KEY, []).filter(x => x && Array.isArray(x.q));
   past.push({id:G.gid, q:[]}); past = past.slice(-(PAST_GAMES + 1));

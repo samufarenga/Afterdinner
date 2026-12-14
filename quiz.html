@@ -653,8 +653,8 @@ const myTeam = () => teamOf(NET.me);
 const isFinal = () => false; // niente punti doppi in fondo (11/12, Samu)
 const lvlOf = i => G.lvl === "f" ? 1 : G.lvl === "m" ? 2 : G.lvl === "d" ? 3 : (i < G.nq / 3 ? 1 : i < G.nq * 2 / 3 ? 2 : 3); // misto: si parte facili e si sale
 
-/* niente domande ripetute: si ricordano le ultime 3 partite su questo telefono (host) */
-const PAST_KEY = "ad.qz.past", PAST_GAMES = 3;
+/* niente domande ripetute: si ricordano le ultime 5 partite su questo telefono (host) */
+const PAST_KEY = "ad.qz.past", PAST_GAMES = 5;
 function pickQs(){
   const cats = G.cats.length ? G.cats : QZ_AMBITI.map(a => a.id);
   const pool = QZ.filter(q => cats.includes(q.c));

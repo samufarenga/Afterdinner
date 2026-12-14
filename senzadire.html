@@ -726,17 +726,25 @@ function shuffleTeams(){
 function teamsOk(){ return DUO() ? G.teams.every(t => t.ids.length === 1) : G.players.length >= MIN_PLAYERS && G.teams.every(t => t.ids.length >= 2); }
 const full = () => devs().length >= (DUO() ? 2 : MAX_PLAYERS); /* stanza al completo */
 const ready = () => DUO() ? devs().length >= 2 : devs().length >= MIN_PLAYERS; /* si può andare avanti */
-/* niente carte ripetute: si ricordano le parole delle ultime 3 partite (più quella in corso) */
-const PAST_KEY = "ad.sd.past", PAST_GAMES = 3;
+/* niente carte ripetute: si ricordano le parole delle ultime 5 partite (più quella in corso) */
+const PAST_KEY = "ad.sd.past", PAST_GAMES = 5;
 function drawCard(){
   const order = {f:["f","m","t"], m:["m","f","t"], t:["t","m","f"]}[G.lvl] || ["m","f","t"];
   let past = ls.get(PAST_KEY, []).filter(x => x && Array.isArray(x.w));
   if(!past.some(x => x.id === G.gid)) past.push({id:G.gid, w:[]});
   past = past.slice(-(PAST_GAMES + 1));
   const cur = past.find(x => x.id === G.gid), used = new Set(past.flatMap(x => x.w));
+  const age = new Map(); past.forEach((x, gi) => x.w.forEach(w => age.set(w, gi))); // più alto = uscita più di recente
+  const rnd = a => a[Math.floor(Math.random() * a.length)];
   let pick = null;
-  for(const lv of order){ const from = SD_CARTE.filter(c => c.lv === lv && !used.has(c.w)); if(from.length){ pick = from[Math.floor(Math.random() * from.length)]; break; } }
-  if(!pick){ const from = SD_CARTE.filter(c => c.lv === order[0] && !cur.w.includes(c.w)); const pool = from.length ? from : SD_CARTE; pick = pool[Math.floor(Math.random() * pool.length)]; }
+  for(const lv of order){
+    const lvC = SD_CARTE.filter(c => c.lv === lv && !cur.w.includes(c.w));
+    const fresh = lvC.filter(c => !used.has(c.w));
+    if(fresh.length){ pick = rnd(fresh); break; }
+    /* finite le nuove del livello: resta nel livello e riprende quelle uscite da più tempo */
+    if(lvC.length){ const old = Math.min(...lvC.map(c => age.get(c.w))); pick = rnd(lvC.filter(c => age.get(c.w) === old)); break; }
+  }
+  if(!pick) pick = rnd(SD_CARTE);
   cur.w.push(pick.w); ls.set(PAST_KEY, past);
   return {w:pick.w, b:pick.b.slice()};
 }

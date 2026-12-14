@@ -366,9 +366,25 @@ const pool = {
   T: () => [...Q.TP, ...(G.mode === "pf" ? Q.TF : [])].filter(q => G.pen || !/penalità/i.test(q)),
   P: () => [...Q.PP, ...(G.mode === "pf" ? Q.PF : [])]
 };
-function draw(k){ G.decks = G.decks || {}; if(!G.decks[k] || !G.decks[k].length) G.decks[k] = shuffle(pool[k]()); return G.decks[k].pop(); }
+/* niente carte ripetute: si ricordano le carte delle ultime 5 partite (più quella in corso), su questo telefono (host) */
+const PAST_KEY = "ad.porc.past", PAST_GAMES = 5;
+function pastLoad(){ let past = ls.get(PAST_KEY, []).filter(x => x && Array.isArray(x.q)); if(!G.gid) G.gid = rid(); if(!past.some(x => x.id === G.gid)) past.push({id:G.gid, q:[]}); return past.slice(-(PAST_GAMES + 1)); }
+function freshDeck(k){
+  const all = pool[k](), past = pastLoad(), cur = past[past.length - 1].q, used = new Set(past.flatMap(x => x.q));
+  let from = all.filter(q => !used.has(q));
+  if(!from.length) from = all.filter(q => !cur.includes(q)); // finite le nuove, ripesca quelle delle partite prima
+  return shuffle(from.length ? from : all);
+}
+function draw(k){
+  G.decks = G.decks || {};
+  if(!G.decks[k] || !G.decks[k].length) G.decks[k] = freshDeck(k);
+  const q = G.decks[k].pop();
+  const past = pastLoad(); past[past.length - 1].q.push(q); ls.set(PAST_KEY, past);
+  return q;
+}
 const newPlayer = (id, n, i) => ({id, n, c:COLORS[i % COLORS.length], pts:0, used:0, on:true});
 function startPlay(){
+  G.gid = rid(); G.decks = {}; // ogni partita (anche la rivincita) è una partita nuova per la memoria delle carte
   Object.assign(G, {cur:0, round:1, turns:0, scr:"turn", rd:{}, k:null, q:"", peg:"", delta:0});
   G.pl.forEach(p => { p.pts = 0; p.used = 0; });
   if(!UI.seen){ UI.seen = true; ls.set("ad.porc.seen", true); }

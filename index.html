@@ -1261,15 +1261,28 @@ function boardHTML(compact){
 
 /* ---------- Logica di gioco ---------- */
 function shuffle(a){ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+/* niente parole ripetute: si ricordano le parole delle ultime 5 partite (più quella in corso) */
+const LAMPO_PAST = "ad.lampo.past", LAMPO_GAMES = 5;
+function lampoPast(){ try{ const u = JSON.parse(localStorage.getItem(LAMPO_PAST) || "[]"); return Array.isArray(u) ? u.filter(Array.isArray) : []; }catch(e){ return []; } }
+function lampoPastSave(u){ try{ localStorage.setItem(LAMPO_PAST, JSON.stringify(u.slice(-(LAMPO_GAMES + 1)))); }catch(e){} }
+function lampoDeck(){
+  const u = lampoPast(), recent = new Set(u.flat()), cur = new Set(u.length ? u[u.length-1] : []);
+  const all = Object.entries(WORDS).flatMap(([cat,ws])=>ws.map(w=>({cat,word:w})));
+  let pool = all.filter(c => !recent.has(c.word));
+  if(!pool.length) pool = all.filter(c => !cur.has(c.word)); // finite le nuove, ripesca dalle più vecchie
+  return shuffle(pool.length ? pool : all);
+}
 function newGame(){
-  const deck = shuffle(Object.entries(WORDS).flatMap(([cat,ws])=>ws.map(w=>({cat,word:w}))));
+  const u = lampoPast(); u.push([]); lampoPastSave(u);
+  const deck = lampoDeck();
   S.game = {round:1, rounds:S.rounds, seconds:S.seconds, turn:0, order:shuffle(S.players.map(p=>p.id)),
     scores:Object.fromEntries(S.players.map(p=>[p.id,0])), deck, card:null, hidden:false, endsAt:null, last:null, over:false};
 }
 function drawCard(){
   const g = S.game;
-  if(!g.deck.length) g.deck = shuffle(Object.entries(WORDS).flatMap(([cat,ws])=>ws.map(w=>({cat,word:w}))));
+  if(!g.deck.length) g.deck = lampoDeck();
   const c = g.deck.pop();
+  { const u = lampoPast(); if(!u.length) u.push([]); u[u.length-1].push(c.word); lampoPastSave(u); }
   // "Tre parole" esce più di rado, è la carta difficile
   const r = Math.random(); const mode = r<.32?"mima":r<.62?"descrivi":r<.88?"disegna":"tre";
   g.card = {...c, mode}; g.hidden = false;
@@ -2031,7 +2044,7 @@ function copyLink(u){
   return navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(u).catch(old) : old();
 }
 /* versione dell'app: lib/aggiorna.js la confronta con quella online e mostra «Nuova versione · tocca», anche in partita */
-const APP_VERSION = "14.12 · 14:35";
+const APP_VERSION = "14.12 · 14:36";
 function hardReload(){ AGGIORNA.reload({resume:false}); } // «trascina giù» nella home
 /* nella home, senza partita né finestre aperte, si aggiorna da sola; altrimenti la pillola in alto */
 const busyGame = () => !!NET.role || !!(S.game && !S.game.over && ["pass","play","who","result","board"].includes(S.screen));
@@ -2580,7 +2593,7 @@ function lastSeed(){
 }
 const LEVELS = [["beginner","Beginner"],["medium","Medium"],["extreme","Extreme"]];
 /* parole già uscite nelle ultime 5 partite: non tornano finché ce ne sono di nuove */
-const USED_KEY = "ad.usedWords", USED_GAMES = 5;
+const USED_KEY = "ad.usedWords", USED_GAMES = 6; // la partita in corso + le 5 precedenti (14/12, Samu: 5 partite in tutti i giochi)
 function usedLoad(){ try{ const u = JSON.parse(localStorage.getItem(USED_KEY) || "[]"); return Array.isArray(u) ? u : []; }catch(e){ return []; } }
 function usedSave(u){ try{ localStorage.setItem(USED_KEY, JSON.stringify(u.slice(-USED_GAMES))); }catch(e){} }
 function usedNewGame(){ const u = usedLoad(); u.push([]); usedSave(u); NET.deck = null; }

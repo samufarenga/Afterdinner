@@ -575,11 +575,22 @@ function pickSyl(){
   const lvl = [0,1,2].includes(G.diff) ? G.diff : 1;   // difficoltà scelta dall'host
   G.recent = G.recent || [];
   const pos = G.pos || "m";                       // la regola resta la stessa finché la bomba scoppia
-  let list = SYL[lvl][pos].filter(s => !G.recent.includes(pos + s));
+  const past = sylPast(), used = new Set(past.flatMap(x => x.s));
+  let list = SYL[lvl][pos].filter(s => !G.recent.includes(pos + s) && !used.has(lvl + pos + s));
+  if(!list.length) list = SYL[lvl][pos].filter(s => !G.recent.includes(pos + s)); // finite le nuove, ripesca quelle delle partite prima
   if(!list.length) list = SYL[lvl][pos];
   const s = list[Math.floor(Math.random() * list.length)];
   G.recent.push(pos + s); G.recent = G.recent.slice(-40);
+  past[past.length - 1].s.push(lvl + pos + s); ls.set(SYL_PAST, past);
   return s;
+}
+/* niente sillabe ripetute tra partite: si ricordano quelle delle ultime 5 partite (più quella in corso), sul telefono dell'host */
+const SYL_PAST = "ad.bomba.past", SYL_GAMES = 5;
+function sylPast(){
+  if(!G.gid) G.gid = Math.random().toString(36).slice(2, 10);
+  let past = ls.get(SYL_PAST, []).filter(x => x && Array.isArray(x.s));
+  if(!past.some(x => x.id === G.gid)) past.push({id:G.gid, s:[]});
+  return past.slice(-(SYL_GAMES + 1));
 }
 function armFuse(ms){
   clearTimeout(fuseT);
@@ -611,7 +622,7 @@ function startIntro(again){ G.phase = "intro"; G.again = !!again; G.ready = {}; 
 function checkReady(){ if(G && G.phase === "intro" && G.players.filter(online).every(p => G.ready[p.id])) startGame(); }
 function startGame(){
   G.players.forEach(p => p.bombs = 0);
-  Object.assign(G, {phase:"play", i:0, boom:null, fxq:[], resumed:false, recent:[]});
+  Object.assign(G, {phase:"play", i:0, boom:null, fxq:[], resumed:false, recent:[], gid:Math.random().toString(36).slice(2, 10)});
   const ps = G.players.filter(online);
   lightBomb(ps[Math.floor(Math.random() * ps.length)].id);
 }

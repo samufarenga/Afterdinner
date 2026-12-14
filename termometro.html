@@ -752,9 +752,9 @@ function movePlayer(id, to, withId){
   else { const w = B[B.length - 1]; A[A.indexOf(id)] = w; B[B.length - 1] = id; }
   return true;
 }
-/* niente frasi ripetute: si ricordano le frasi delle ultime 3 partite (più quella in corso), per testo.
+/* niente frasi ripetute: si ricordano le frasi delle ultime 5 partite (più quella in corso), per testo.
    Solo se i temi scelti non bastano si riprende la frase uscita da più tempo */
-const PAST_KEY = "ad.term.past", PAST_GAMES = 3;
+const PAST_KEY = "ad.term.past", PAST_GAMES = 5;
 function drawCard(){
   let temi = G.hot ? Object.keys(TERM_TEMI).filter(k => TERM_TEMI[k].hot) : (G.temi || []).filter(k => TERM_TEMI[k]);
   if(!temi.length) temi = CLASSIC;
