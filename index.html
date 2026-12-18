@@ -706,8 +706,8 @@ img.mine.small{width:auto;max-width:40%;max-height:24vh;opacity:.9;box-shadow:0 
 .spin{display:block;box-sizing:border-box;width:18px;height:18px;flex:0 0 auto!important;border-radius:50%;border:3px solid var(--night-3);border-top-color:var(--mango);animation:spin 1s linear infinite;flex:none}
 @keyframes spin{to{transform:rotate(360deg)}}
 .invite-line{margin:6px 0 0;font-size:clamp(1.8rem,8vw,2.4rem);line-height:1.1}
-.invite{gap:14px}
-.invite .qrbox{width:min(58vw,220px,max(130px,calc(100dvh - 650px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))));margin:0 auto;border-radius:24px;padding:12px;box-shadow:0 0 0 6px rgba(255,164,27,.35),0 24px 50px -18px rgba(255,164,27,.7)}
+.invite{gap:clamp(8px,calc((100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 720px) / 8),14px)}
+.invite .qrbox{box-sizing:border-box;width:min(58vw,220px);margin:0 auto;border-radius:24px;padding:12px;box-shadow:0 0 0 6px rgba(255,164,27,.35),0 24px 50px -18px rgba(255,164,27,.7)}
 .invite .code{font-size:1.3rem;text-align:center;margin-top:-2px}
 .invite .row>.btn{flex:1 1 0;min-width:0}
 .invite .lbl{font:600 .95rem var(--display);margin:0 0 8px}
@@ -2051,7 +2051,7 @@ function copyLink(u){
   return navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(u).catch(old) : old();
 }
 /* versione dell'app: lib/aggiorna.js la confronta con quella online e mostra «Nuova versione · tocca», anche in partita */
-const APP_VERSION = "18.12 · 19:57";
+const APP_VERSION = "18.12 · 20:02";
 function hardReload(){ AGGIORNA.reload({resume:false}); } // «trascina giù» nella home
 /* nella home, senza partita né finestre aperte, si aggiorna da sola; altrimenti la pillola in alto */
 const busyGame = () => !!NET.role || !!(S.game && !S.game.over && ["pass","play","who","result","board"].includes(S.screen));
