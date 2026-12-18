@@ -24,7 +24,14 @@
 }
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:radial-gradient(120% 80% at 50% 0%,var(--bg1),var(--bg0) 70%) fixed;color:var(--paper);font-family:var(--body);font-size:16px;line-height:1.35}
+html{background-color:var(--bg0);overscroll-behavior:none}
 body{overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+/* trascina giù per aggiornare i dati: rotellina come nella home, niente banda bianca */
+#ptr{position:fixed;left:50%;top:env(safe-area-inset-top,0px);z-index:95;width:44px;height:44px;margin-left:-22px;border-radius:50%;background:var(--bg1);border:2px solid var(--line);display:grid;place-items:center;box-shadow:0 8px 24px rgba(0,0,0,.4);transform:translateY(-60px);opacity:0;pointer-events:none}
+#ptr svg{width:22px;height:22px;color:var(--sun)}
+#ptr.armed{border-color:var(--sun)}
+#ptr.go svg{animation:ptrspin .8s linear infinite}
+@keyframes ptrspin{to{transform:rotate(360deg)}}
 input{-webkit-user-select:text;user-select:text}
 button{font:inherit;color:inherit;cursor:pointer}
 h1,h2{font-family:var(--display);font-weight:600;margin:0;line-height:1.1}
@@ -245,6 +252,39 @@ async function load(){
   }
 }
 load();
+/* trascina giù per aggiornare i dati (la pagina non scorre, quindi il gesto è sempre libero) */
+(() => {
+  let y0 = null, dy = 0, busy = false;
+  const el = document.createElement("div"); el.id = "ptr"; el.setAttribute("aria-hidden", "true");
+  el.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg>`;
+  document.body.appendChild(el);
+  const set = (d, anim) => { el.style.transition = anim ? "transform .25s, opacity .25s" : "none"; el.style.transform = `translateY(${d}px)`; if(!el.classList.contains("go")) el.querySelector("svg").style.transform = `rotate(${d * 4}deg)`; };
+  const hide = () => { el.classList.remove("go", "armed"); set(-60, true); el.style.opacity = 0; };
+  document.addEventListener("touchstart", e => {
+    if(busy || e.touches.length !== 1 || e.target.closest("input,form") || !HITS) { y0 = null; return; }
+    y0 = e.touches[0].clientY; dy = 0;
+  }, {passive:true});
+  document.addEventListener("touchmove", e => {
+    if(y0 == null) return;
+    dy = Math.max(0, e.touches[0].clientY - y0);
+    set(Math.min(dy * .6, 140) - 60, false);
+    el.style.opacity = Math.min(1, dy / 80);
+    el.classList.toggle("armed", dy > 120);
+  }, {passive:true});
+  document.addEventListener("touchend", async () => {
+    if(y0 == null) return; y0 = null;
+    if(dy <= 120) return hide();
+    busy = true; el.querySelector("svg").style.transform = ""; el.classList.add("go"); set(40, true);
+    const t0 = Date.now();
+    try{
+      const key = getKey();
+      HITS = DEMO ? demoHits() : await fetchAll(key);
+      LOADED_AT = DEMO ? "ora" : new Date().toLocaleTimeString("it-IT", {hour:"2-digit", minute:"2-digit"});
+      draw();
+    }catch(err){ load(); }
+    setTimeout(() => { hide(); busy = false; }, Math.max(0, 600 - (Date.now() - t0)));
+  });
+})();
 </script>
 </body>
 </html>
