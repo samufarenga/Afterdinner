@@ -759,23 +759,30 @@ function movePlayer(id, to, withId){
   else { const w = B[B.length - 1]; A[A.indexOf(id)] = w; B[B.length - 1] = id; }
   return true;
 }
-/* niente frasi ripetute: si ricordano le frasi delle ultime 5 partite (più quella in corso), per testo.
-   Solo se i temi scelti non bastano si riprende la frase uscita da più tempo */
-const PAST_KEY = "ad.term.past", PAST_GAMES = 5;
+/* niente frasi ripetute: una frase torna solo quando sono uscite tutte le altre dei temi scelti.
+   Finito il mazzo di quei temi si rimescola (tranne le frasi già uscite nella partita in corso) */
+const PAST_KEY = "ad.term.past", SEEN_KEY = "ad.term.seen";
 function drawCard(){
   let temi = G.hot ? Object.keys(TERM_TEMI).filter(k => TERM_TEMI[k].hot) : (G.temi || []).filter(k => TERM_TEMI[k]);
   if(!temi.length) temi = CLASSIC;
   const pool = TERM_FRASI.filter(f => temi.includes(f.c));
-  let past = ls.get(PAST_KEY, []).filter(x => x && Array.isArray(x.q));
-  if(!past.some(x => x.id === G.gid)) past.push({id:G.gid, q:[]});
-  past = past.slice(-(PAST_GAMES + 1));
-  const cur = past.find(x => x.id === G.gid);
-  const age = new Map(); past.forEach((x, gi) => x.q.forEach(q => age.set(q, gi))); // più alto = uscita più di recente
-  let from = pool.filter(f => !age.has(f.q));
-  if(!from.length){ const free = pool.filter(f => !cur.q.includes(f.q)); const oldest = Math.min(...free.map(f => age.get(f.q))); from = free.filter(f => age.get(f.q) === oldest); }
-  if(!from.length){ cur.q = []; from = pool; }
+  let S = ls.get(SEEN_KEY, null);
+  if(!S || !Array.isArray(S.q)){ // prima volta: si parte dalle frasi già ricordate con la vecchia regola
+    const old = ls.get(PAST_KEY, []);
+    S = {q:[...new Set((Array.isArray(old) ? old : []).flatMap(x => x && Array.isArray(x.q) ? x.q : []))], g:"", cur:[]};
+  }
+  if(S.g !== G.gid){ S.g = G.gid; S.cur = []; }
+  const seen = new Set(S.q);
+  let from = pool.filter(f => !seen.has(f.q));
+  if(!from.length){
+    const inPool = new Set(pool.map(f => f.q));
+    S.q = S.q.filter(q => !inPool.has(q) || S.cur.includes(q));
+    from = pool.filter(f => !S.cur.includes(f.q));
+    if(!from.length){ S.cur = []; from = pool; }
+  }
   const f = from[Math.floor(Math.random() * from.length)];
-  cur.q.push(f.q); ls.set(PAST_KEY, past);
+  if(!S.q.includes(f.q)) S.q.push(f.q);
+  S.cur.push(f.q); ls.set(SEEN_KEY, S);
   return {c:f.c, q:f.q, l:f.l, r:f.r};
 }
 function newTurn(){
