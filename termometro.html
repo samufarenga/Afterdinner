@@ -648,14 +648,21 @@ const hubText = (txt, color) => `<text x="${CX}" y="${CY + 2}" text-anchor="midd
 
 /* trascinamento fluido: il dito dà la destinazione, a ogni fotogramma la ruota ci va incontro come una molla
    (niente transizioni CSS che ripartono a ogni movimento, misure dello schermo prese una volta sola) */
-let dragEl = null, lastTick = -1, dragRect = null;
+let dragEl = null, lastTick = -1, dragRect = null, dragLastP = null;
 const SPR = {el:null, kind:"t", cur:.5, tgt:.5, vel:0, raf:0};
 function pFromEvent(e){
   const r = dragRect;
   const x = (e.clientX - r.left) / r.width * 320 - CX, y = (e.clientY - r.top) / r.height * 300 - CY;
   let a = Math.atan2(x, -y) * 180 / Math.PI;
-  if(a > 135) a = 135; if(a < -135) a = -135;
-  return Math.round((a + 135) / 270 * 10000) / 10000;
+  /* fine corsa: nella zona morta in basso la ruota resta all'estremo da cui arriva il dito, mai salto all'opposto */
+  if(a > 135 || a < -135){
+    const prev = dragLastP;
+    a = prev == null ? (a > 0 ? 135 : -135) : (prev >= .5 ? 135 : -135);
+  }
+  let p = Math.round((a + 135) / 270 * 10000) / 10000;
+  if(dragLastP != null && Math.abs(p - dragLastP) > .5) p = dragLastP;   // girando dal basso non si passa all'altro capo
+  dragLastP = p;
+  return p;
 }
 function sprApply(){
   const el = SPR.el; if(!el || !el.isConnected){ SPR.raf = 0; return false; }
@@ -686,7 +693,7 @@ function dragTo(el, e){
 }
 document.addEventListener("pointerdown", e => {
   const el = e.target.closest("[data-drag]"); if(!el || UI.closing) return;
-  dragEl = el; dragRect = el.querySelector("svg").getBoundingClientRect();
+  dragEl = el; dragRect = el.querySelector("svg").getBoundingClientRect(); dragLastP = null;
   try{ el.setPointerCapture(e.pointerId); }catch(_){} dragTo(el, e); e.preventDefault();
 });
 document.addEventListener("pointermove", e => { if(!dragEl) return; const ev = e.getCoalescedEvents ? e.getCoalescedEvents() : []; dragTo(dragEl, ev.length ? ev[ev.length - 1] : e); }, {passive:true});
