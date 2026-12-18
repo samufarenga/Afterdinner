@@ -417,7 +417,7 @@ h2 .wdots i{width:10px;height:10px}
 <script src="lib/indietro.js?v=1212"></script>
 <script src="lib/pin.js?v=1312b"></script>
 <script src="lib/aggiorna.js?v=1312w"></script>
-<script src="lib/stats.js?v=1812e"></script>
+<script src="lib/stats.js?v=1912a"></script>
 <script src="lib/squadre.js?v=1312b"></script>
 <script>
 "use strict";
@@ -926,6 +926,7 @@ function publish(){
   G.players.forEach(p => { if(p.id !== NET.me && !isBot(p.id)) NET.sendTo(p.id, {t:"state", G:forGuest(p.id)}); });
 }
 function hostReceive(pid, msg){
+  if(msg && msg.t === "stat"){ if(window.STATS && STATS.inoltra) STATS.inoltra(msg.q); return; } // statistiche di un ospite che non raggiunge GoatCounter
   if(!G || !pid || !msg) return;
   NET.seen[pid] = Date.now();
   const p = P(pid);

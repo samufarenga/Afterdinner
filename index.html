@@ -974,7 +974,7 @@ html.gwaitmode .iconbtn{background:rgba(20,23,63,.35);border-color:rgba(255,255,
 <script src="lib/ingresso.js?v=3"></script>
 <script src="lib/pin.js?v=1312b"></script>
 <script src="lib/aggiorna.js?v=1312w"></script>
-<script src="lib/stats.js?v=1812e"></script>
+<script src="lib/stats.js?v=1912a"></script>
 <script>
 (() => {
 const COLORS = ["#ffa41b","#ff3d72","#14d494","#3d8bff","#8f63ff","#ffd21f","#ff7a2e","#22c4ff","#9be21c","#ff6fcf"];
@@ -2051,7 +2051,7 @@ function copyLink(u){
   return navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(u).catch(old) : old();
 }
 /* versione dell'app: lib/aggiorna.js la confronta con quella online e mostra «Nuova versione · tocca», anche in partita */
-const APP_VERSION = "19.12 · 00:05";
+const APP_VERSION = "19.12 · 00:25";
 function hardReload(){ AGGIORNA.reload({resume:false}); } // «trascina giù» nella home
 /* nella home, senza partita né finestre aperte, si aggiorna da sola; altrimenti la pillola in alto */
 const busyGame = () => !!NET.role || !!(S.game && !S.game.over && ["pass","play","who","result","board"].includes(S.screen));
@@ -2627,6 +2627,7 @@ function nextGuesser(){
   return false;
 }
 function hostReceive(pid, msg){
+  if(msg && msg.t === "stat"){ if(window.STATS && STATS.inoltra) STATS.inoltra(msg.q); return; } // statistiche di un ospite che non raggiunge GoatCounter
   if(!M || !msg || !pid) return;
   const p = mpPlayer(pid);
   (NET.seen = NET.seen || {})[pid] = Date.now();

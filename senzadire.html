@@ -537,7 +537,7 @@ body.paused{background-color:#E9B98A;transition:background-color .4s}
 <script src="lib/indietro.js?v=1212"></script>
 <script src="lib/pin.js?v=1312b"></script>
 <script src="lib/aggiorna.js?v=1312w"></script>
-<script src="lib/stats.js?v=1812e"></script>
+<script src="lib/stats.js?v=1912a"></script>
 <script src="lib/squadre.js?v=1312b"></script>
 <script>
 "use strict";
@@ -920,6 +920,7 @@ function publish(){
 }
 function setDevOn(d, v){ let ch = false; devPlayers(d).forEach(p => { if(p.on !== v){ p.on = v; ch = true; } }); return ch; }
 function hostReceive(pid, msg){
+  if(msg && msg.t === "stat"){ if(window.STATS && STATS.inoltra) STATS.inoltra(msg.q); return; } // statistiche di un ospite che non raggiunge GoatCounter
   if(!G || !pid || !msg) return;
   NET.seen[pid] = Date.now();
   const p = P(pid);
