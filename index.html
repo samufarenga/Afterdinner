@@ -327,7 +327,7 @@ html:has(.modal),html:has(.modal) body{overflow:hidden}
 #info-btn,#snd-btn,#host-btn{width:44px;height:44px;border-radius:50%;padding:0;display:grid;place-items:center}
 #info-btn{width:auto;border-radius:999px;padding:0 12px 0 6px;display:inline-flex;gap:6px;align-items:center;font:600 .9rem var(--body);height:44px}
 #info-btn .rq{width:26px;height:26px;border-radius:50%;background:var(--mango);color:var(--ink);display:grid;place-items:center;font:700 .95rem var(--display)}
-@media (max-width:400px){header.top .logo{font-size:1.25rem}header.top .hright,header.top .hleft{gap:5px}#snd-btn,#host-btn,#back-btn{width:38px!important;height:38px!important}#info-btn{height:38px;padding:0 9px 0 4px;gap:5px;font-size:.82rem}#info-btn .rq{width:24px;height:24px;font-size:.85rem}}
+@media (max-width:400px){header.top .logo{font-size:1.25rem}header.top .hright,header.top .hleft{gap:5px}#snd-btn,#host-btn,#back-btn,#stats-btn,#menu-btn{width:38px!important;height:38px!important}#info-btn{height:38px;padding:0 9px 0 4px;gap:5px;font-size:.82rem}#info-btn .rq{width:24px;height:24px;font-size:.85rem}}
 @media (max-width:350px){header.top .logo{font-size:1.05rem;gap:3px}header.top .logo .dots{gap:5px}header.top .logo .dots i{width:9px;height:9px}}
 /* logo: sempre i puntini SOPRA la scritta, mai di lato; la scritta non va mai a capo */
 .logo,#showcase .sc-logo{flex-direction:column!important;align-items:center!important}
@@ -343,7 +343,7 @@ html.mpmode #back-btn{display:none!important}
 /* mentre si disegna: in alto solo il logo, piccolo e centrato, al posto della banda vuota */
 html.drawmode header.top{display:flex!important;justify-content:center;min-height:0;padding-block:0 6px}
 html.drawmode header.top .hleft,html.drawmode header.top .hright{display:none}
-@media (max-width:350px){header.top .hright,header.top .hleft{gap:4px}#snd-btn,#host-btn,#back-btn{width:36px!important;height:36px!important}#info-btn{height:36px}}
+@media (max-width:350px){header.top .hright,header.top .hleft{gap:4px}#snd-btn,#host-btn,#back-btn,#stats-btn,#menu-btn{width:36px!important;height:36px!important}#info-btn{height:36px}}
 #snd-btn svg{width:22px;height:22px}
 #snd-btn[aria-pressed="false"]{color:var(--muted)}
 #snd-btn[hidden]{display:none}
@@ -374,7 +374,8 @@ header.top .hright:has(#board-btn:not([hidden])):has(#info-btn:not([hidden])) #i
 .sw:checked::after{transform:translateX(22px)}
 .set-row input[type=range]{flex:1;accent-color:var(--mango);min-width:0}
 
-#back-btn{width:44px;height:44px;border-radius:50%;padding:0;display:grid;place-items:center}
+#back-btn,#stats-btn{width:44px;height:44px;border-radius:50%;padding:0;display:grid;place-items:center}
+#stats-btn{text-decoration:none;color:inherit;box-sizing:border-box}#stats-btn[hidden]{display:none}#stats-btn svg{width:22px;height:22px}
 #back-btn svg{width:22px;height:22px}
 
 .lock{position:absolute;right:-4px;top:-4px;width:22px;height:22px;border-radius:50%;background:var(--night-3);border:2px solid var(--night)}
@@ -806,7 +807,7 @@ img.mine{width:min(100%,280px);border-radius:18px;display:block;margin:0 auto}
 .ing-sc .ing-in::placeholder{color:var(--muted)}
 .ing-sc .selfiebtn.has{border:0;background-size:cover;background-position:center;box-shadow:0 0 0 2px var(--paper)}
 .ing-sc .ing-ey{color:var(--ing-c)}
-body.guest #back-btn,body.guest #menu-btn,body.guest #board-btn{display:none!important}
+body.guest #back-btn,body.guest #menu-btn,body.guest #stats-btn,body.guest #board-btn{display:none!important}
 body.guest header.top{position:relative;z-index:5}
 body.guest header.top .logo{cursor:pointer}
 body.guest:has(.welcome) #info-btn{display:none!important}
@@ -960,6 +961,7 @@ html.gwaitmode .iconbtn{background:rgba(20,23,63,.35);border-color:rgba(255,255,
     <button class="iconbtn" id="menu-btn" aria-label="Impostazioni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>
     </div>
     <div class="hleft">
+    <a class="iconbtn" id="stats-btn" hidden href="statistiche.html" aria-label="Statistiche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v16h16"/><path d="M7 15l4-4 3 3 5-6"/></svg></a>
     <button class="iconbtn" id="back-btn" hidden aria-label="Torna alla home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
     <button class="iconbtn" id="snd-btn" hidden aria-label="Effetti audio"></button>
     <button class="iconbtn" id="host-btn" hidden aria-label="Comandi dell'host"><svg class="gly" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2.2" fill="currentColor"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/><circle cx="19" cy="12" r="2.2" fill="currentColor"/></svg></button>
@@ -1601,6 +1603,7 @@ function render(){
   if($("#ppick")) ppickInit();
   $("#back-btn").hidden = S.screen==="home";
   $("#menu-btn").hidden = S.screen!=="home";
+  $("#stats-btn").hidden = !(S.screen==="home" && NET.role !== "guest" && (() => { try{ return localStorage.getItem("ad.host") === PIN_HASH; }catch(e){ return false; } })()); // solo l'host col suo PIN, mai tester né ospiti
   $("#board-btn").hidden = !(S.game && !S.game.over && ["pass","result"].includes(S.screen));
   $("#info-btn").hidden = !currentRulesGame();
   if(S.screen==="play"){
@@ -2048,7 +2051,7 @@ function copyLink(u){
   return navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(u).catch(old) : old();
 }
 /* versione dell'app: lib/aggiorna.js la confronta con quella online e mostra «Nuova versione · tocca», anche in partita */
-const APP_VERSION = "18.12 · 13:40";
+const APP_VERSION = "18.12 · 19:05";
 function hardReload(){ AGGIORNA.reload({resume:false}); } // «trascina giù» nella home
 /* nella home, senza partita né finestre aperte, si aggiorna da sola; altrimenti la pillola in alto */
 const busyGame = () => !!NET.role || !!(S.game && !S.game.over && ["pass","play","who","result","board"].includes(S.screen));
