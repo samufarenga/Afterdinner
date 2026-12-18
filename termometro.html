@@ -418,6 +418,7 @@ h2 .wdots i{width:10px;height:10px}
 <script src="lib/indietro.js?v=1212"></script>
 <script src="lib/pin.js?v=1312b"></script>
 <script src="lib/aggiorna.js?v=1312w"></script>
+<script src="lib/stats.js?v=1812"></script>
 <script src="lib/squadre.js?v=1312b"></script>
 <script>
 "use strict";
@@ -792,6 +793,7 @@ function newTurn(){
   G.turn.nx = {}; G.players.forEach(p => { if(isBot(p.id)) G.turn.nx[p.id] = true; });
 }
 function startGame(){
+  if(window.STATS) STATS.partita(); // statistiche: una partita iniziata
   G.teams.forEach(t => { t.pts = 0; t.log = []; });
   G.i = 0; G.gid = Date.now().toString(36) + Math.random().toString(36).slice(2, 5); G.phase = "play"; G.rec = ls.get("ad.term.rec", {})[G.rounds] || 0; G.newRec = false;
   newTurn(); commit();

@@ -173,6 +173,7 @@ h2 .wdots i{width:10px;height:10px}
 <script src="lib/indietro.js?v=1212"></script>
 <script src="lib/pin.js?v=1312b"></script>
 <script src="lib/aggiorna.js?v=1312w"></script>
+<script src="lib/stats.js?v=1812"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -384,6 +385,7 @@ function draw(k){
 }
 const newPlayer = (id, n, i) => ({id, n, c:COLORS[i % COLORS.length], pts:0, used:0, on:true});
 function startPlay(){
+  if(window.STATS) STATS.partita(); // statistiche: una partita iniziata
   G.gid = rid(); G.decks = {}; // ogni partita (anche la rivincita) è una partita nuova per la memoria delle carte
   Object.assign(G, {cur:0, round:1, turns:0, scr:"turn", rd:{}, k:null, q:"", peg:"", delta:0});
   G.pl.forEach(p => { p.pts = 0; p.used = 0; });

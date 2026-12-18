@@ -537,6 +537,7 @@ body.paused{background-color:#E9B98A;transition:background-color .4s}
 <script src="lib/indietro.js?v=1212"></script>
 <script src="lib/pin.js?v=1312b"></script>
 <script src="lib/aggiorna.js?v=1312w"></script>
+<script src="lib/stats.js?v=1812"></script>
 <script src="lib/squadre.js?v=1312b"></script>
 <script>
 "use strict";
@@ -758,6 +759,7 @@ function newTurn(){
   G.turn = {key:G.i + "-" + Math.random().toString(36).slice(2, 6), team, speaker:pickSpeaker(team), ph:"pass", card:null, n:0, log:[], passes:PASSES, endAt:0, left:turnDur() * 1000, stopBy:"", nx:{}};
 }
 function startGame(){
+  if(window.STATS) STATS.partita(); // statistiche: una partita iniziata
   G.teams.forEach(t => { t.pts = 0; t.ok = 0; t.foul = 0; t.best = 0; });
   G.i = 0; G.si = [0, 0]; G.tb = 0; G.stats = {}; G.gid = Date.now().toString(36) + Math.random().toString(36).slice(2, 5); G.phase = "play";
   newTurn(); commit();

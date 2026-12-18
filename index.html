@@ -972,6 +972,7 @@ html.gwaitmode .iconbtn{background:rgba(20,23,63,.35);border-color:rgba(255,255,
 <script src="lib/ingresso.js?v=3"></script>
 <script src="lib/pin.js?v=1312b"></script>
 <script src="lib/aggiorna.js?v=1312w"></script>
+<script src="lib/stats.js?v=1812"></script>
 <script>
 (() => {
 const COLORS = ["#ffa41b","#ff3d72","#14d494","#3d8bff","#8f63ff","#ffd21f","#ff7a2e","#22c4ff","#9be21c","#ff6fcf"];
@@ -1273,6 +1274,7 @@ function lampoDeck(){
   return shuffle(pool.length ? pool : all);
 }
 function newGame(){
+  if(window.STATS) STATS.partita("lampo"); // statistiche: una partita iniziata
   const u = lampoPast(); u.push([]); lampoPastSave(u);
   const deck = lampoDeck();
   S.game = {round:1, rounds:S.rounds, seconds:S.seconds, turn:0, order:shuffle(S.players.map(p=>p.id)),
@@ -1813,6 +1815,7 @@ function currentRulesGame(){
   if(["players","pass","play","who","result","board","final"].includes(S.screen)) return "lampo";
   return null;
 }
+if(window.STATS) STATS.gioco(currentRulesGame); // statistiche: minuti di gioco nella home (Lampo, Scarabocchi)
 const RULES = {
   bomba: () => `<h2>Miccia: le regole</h2>
     <p class="hint" style="margin:0">Ognuno gioca col suo telefono: passa la bomba, non il telefono. Da 3 a 12 giocatori.</p>
@@ -2044,7 +2047,7 @@ function copyLink(u){
   return navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(u).catch(old) : old();
 }
 /* versione dell'app: lib/aggiorna.js la confronta con quella online e mostra «Nuova versione · tocca», anche in partita */
-const APP_VERSION = "18.12 · 12:45";
+const APP_VERSION = "18.12 · 13:10";
 function hardReload(){ AGGIORNA.reload({resume:false}); } // «trascina giù» nella home
 /* nella home, senza partita né finestre aperte, si aggiorna da sola; altrimenti la pillola in alto */
 const busyGame = () => !!NET.role || !!(S.game && !S.game.over && ["pass","play","who","result","board"].includes(S.screen));
@@ -2596,7 +2599,7 @@ const LEVELS = [["beginner","Beginner"],["medium","Medium"],["extreme","Extreme"
 const USED_KEY = "ad.usedWords", USED_GAMES = 6; // la partita in corso + le 5 precedenti (14/12, Samu: 5 partite in tutti i giochi)
 function usedLoad(){ try{ const u = JSON.parse(localStorage.getItem(USED_KEY) || "[]"); return Array.isArray(u) ? u : []; }catch(e){ return []; } }
 function usedSave(u){ try{ localStorage.setItem(USED_KEY, JSON.stringify(u.slice(-USED_GAMES))); }catch(e){} }
-function usedNewGame(){ const u = usedLoad(); u.push([]); usedSave(u); NET.deck = null; }
+function usedNewGame(){ if(window.STATS) STATS.partita(isDuo() ? "coppia" : "scarabocchi"); const u = usedLoad(); u.push([]); usedSave(u); NET.deck = null; }
 function drawWord(){
   const lvl = M.level || "medium";
   if(NET.deckLevel !== lvl){ NET.deck = null; NET.deckLevel = lvl; }

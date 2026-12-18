@@ -435,6 +435,7 @@ button.sylpad:active{transform:scale(.97);background:rgba(255,255,255,.18)}
 <script src="lib/indietro.js?v=1212"></script>
 <script src="lib/pin.js?v=1312b"></script>
 <script src="lib/aggiorna.js?v=1312w"></script>
+<script src="lib/stats.js?v=1812"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -621,6 +622,7 @@ const COUNT_MS = 3000;
 function startIntro(again){ G.phase = "intro"; G.again = !!again; G.ready = {}; G.players.forEach(p => { if(typeof isBot === "function" && isBot(p.id)) G.ready[p.id] = true; }); commit(); }
 function checkReady(){ if(G && G.phase === "intro" && G.players.filter(online).every(p => G.ready[p.id])) startGame(); }
 function startGame(){
+  if(window.STATS) STATS.partita(); // statistiche: una partita iniziata
   G.players.forEach(p => p.bombs = 0);
   Object.assign(G, {phase:"play", i:0, boom:null, fxq:[], resumed:false, recent:[], gid:Math.random().toString(36).slice(2, 10)});
   const ps = G.players.filter(online);

@@ -268,6 +268,7 @@ h1,h2,h3{font-family:var(--display);font-weight:600;margin:0;line-height:1.1;tex
 <script src="lib/indietro.js?v=1212"></script>
 <script src="lib/pin.js?v=1312b"></script>
 <script src="lib/aggiorna.js?v=1312w"></script>
+<script src="lib/stats.js?v=1812"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -455,6 +456,7 @@ function newQuestion(){
   G.Q = {key:G.i + "-" + Math.random().toString(36).slice(2, 6), ph:"ask", q:d.q, u:d.u, c:d.c, f:d.f, a:d.a, endAt:Date.now() + G.dur * 1000, ans:{}, res:null, nx:{}};
 }
 function startGame(){
+  if(window.STATS) STATS.partita(); // statistiche: una partita iniziata
   G.pts = {}; G.x2 = {}; G.stats = {}; ids().forEach(id => { G.pts[id] = 0; G.stats[id] = {top:0, best:0, worst:null}; });
   G.gid = Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
   G.i = 0; G.deck = buildDeck(G.qn); G.phase = "play";

@@ -128,6 +128,7 @@ h1,h2{font-family:var(--display);font-weight:600;margin:0;line-height:1.1;text-w
 <script src="lib/indietro.js?v=1212"></script>
 <script src="lib/pin.js?v=1312b"></script>
 <script src="lib/aggiorna.js?v=1312w"></script>
+<script src="lib/stats.js?v=1812"></script>
 <script>
 "use strict";
 const $ = s => document.querySelector(s);
@@ -494,6 +495,7 @@ function intro(){
     <button class="link" data-a="rules">Come si gioca</button></div>`);
 }
 function start(){
+  if(window.STATS) STATS.partita(); // statistiche: una partita iniziata
   firstAudio(); newGame(); lastStab = -1; mode = "play"; paused = false; hideLayer(); SND.play("start"); SND.tempo(92);
   $("#count").style.visibility = "visible"; $("#hud").hidden = false; $("#b-pause").hidden = false; $("#tip").hidden = false; hud();
 }
