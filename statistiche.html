@@ -58,7 +58,7 @@ h1,h2{font-family:var(--display);font-weight:600;margin:0;line-height:1.1}
 .kpi span{font-size:.8rem;color:var(--muted)}
 .sub{margin:0;text-align:center;font-size:.86rem;color:var(--muted)}
 .sub b{color:var(--paper)}
-.games{flex:0 1 auto;min-height:0;display:flex;flex-direction:column;border-radius:18px;background:var(--glass);box-shadow:inset 0 0 0 1.5px var(--line);padding:10px 12px}
+.games{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;border-radius:18px;background:var(--glass);box-shadow:inset 0 0 0 1.5px var(--line);padding:10px 12px}
 .ghead{display:grid;grid-template-columns:1fr 34px 48px 54px;gap:4px;font:700 .66rem var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding-bottom:6px;border-bottom:1px solid var(--line)}
 .ghead span:not(:first-child),.grow span:not(:first-child){text-align:right}
 .glist{flex:1;min-height:0;display:grid;grid-auto-rows:minmax(30px,46px);align-content:start;overflow:hidden}
@@ -206,7 +206,7 @@ function draw(){
   const per = a.devs ? Math.round(a.minApp / a.devs) : 0;
   const seg = (k, l) => `<button data-p="${k}" aria-pressed="${PERIOD === k}">${l}</button>`;
   view.className = "";
-  view.style.cssText = "flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:clamp(8px,1.6dvh,14px)";
+  view.style.cssText = "flex:1;min-height:0;display:flex;flex-direction:column;justify-content:flex-start;gap:clamp(8px,1.6dvh,14px)"; // 18/12: niente vuoto sopra i tasti, la tabella occupa il resto
   view.innerHTML = `
     <div class="seg" role="group" aria-label="Periodo">${seg("1","Oggi")}${seg("7","7 giorni")}${seg("30","30 giorni")}${seg("all","Tutto")}</div>
     <div class="kpis">
