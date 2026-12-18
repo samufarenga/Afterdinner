@@ -1314,7 +1314,7 @@ function endView(){
 const SCENE_MS = 5000;
 const SC_CARD = {c:"soldi", q:"Pagare alla romana al primo appuntamento", l:"Giusto", r:"Tirchio"};
 const SCENES = [
-  {t:"Una frase, due estremi", d:"Ogni frase ha la sua scala, da un estremo all'altro.",
+  {t:"Una frase, due estremi", d:"Ogni frase ha la sua scala. Se serve, datele prima un contesto tra voi.",
    v:() => `<div style="display:flex;flex-direction:column;align-items:center;width:100%">${cardHTML(SC_CARD).replace('class="card in"', 'class="card sc-card sc-up"')}<div class="sc-poles"><span class="pole l sc-up" style="--at:.8s">${esc(SC_CARD.l)}</span><span class="pole r sc-up" style="--at:1.2s">${esc(SC_CARD.r)}</span></div></div>`},
   {t:"Chi piazza decide", d:"Mette gli spicchi dove la pensa: 6 al centro, poi 5, 4, 3, 2, 1.",
    v:() => gaugeHTML({h:145, t:.74, pop:true})},
@@ -1451,6 +1451,7 @@ function showSheet(kind){
       <li><b>Chi indovina</b> sposta la lancetta dove pensa che il compagno abbia messo il centro, e conferma.</li>
       <li>Si apre il termometro: lo spicchio dove cade la lancetta sono i punti della coppia. Fuori dagli spicchi, zero.</li>
       <li>A ogni turno i ruoli si scambiano. In quattro le squadre giocano a turno, un round a testa.</li>
+      <li>Prima di piazzare potete <b>contestualizzare</b> la frase tra voi (di chi parliamo, in che situazione), purché nessuno dica dove la metterebbe.</li>
       <li>Vietato aiutarsi: niente parole, facce o gesti mentre si piazza e si indovina.</li>
       <li>Chi piazza può cambiare la frase col tasto ${I.refresh} sulla carta.</li>
       <li>Tra un turno e l'altro si va avanti solo quando premete voi.</li>
