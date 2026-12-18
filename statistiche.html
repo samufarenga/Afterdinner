@@ -111,7 +111,7 @@ const GAMES = {scarabocchi:["Scarabocchi di gruppo","#22c4ff"], coppia:["Scarabo
   stima:["Stima","#22c4ff"], senzadire:["Senza dire","#B8916A"], edil:["Edil","#2ee6c8"]};
 const $ = s => document.querySelector(s);
 const view = $("#view");
-let HITS = null, PERIOD = "7", LOADED_AT = null;
+let HITS = null, PERIOD = "7", LOADED_AT = null, LAST = Date.now(), AUTO = false;
 
 const isHost = () => DEMO || (() => { try{ return localStorage.getItem("ad.host") === PIN_HASH; }catch(e){ return false; } })();
 const getKey = () => { try{ return localStorage.getItem("ad.statsKey") || ""; }catch(e){ return ""; } };
@@ -242,6 +242,7 @@ async function load(){
   try{
     HITS = await fetchAll(key);
     LOADED_AT = new Date().toLocaleTimeString("it-IT", {hour:"2-digit", minute:"2-digit"});
+    LAST = Date.now();
     draw();
   }catch(err){
     if(err.message === "chiave"){ setKey(""); askKey("Chiave non valida: creane una nuova e incollala."); }
@@ -252,6 +253,22 @@ async function load(){
   }
 }
 load();
+/* aggiornamento automatico silenzioso: ogni 60 s solo con la pagina visibile; al ritorno aggiorna se sono passati 60 s */
+
+async function silent(){
+  if(AUTO || DEMO || !HITS || document.hidden || Date.now() - LAST < 55000) return;
+  const key = getKey(); if(!key) return;
+  AUTO = true;
+  try{
+    const h = await fetchAll(key);
+    HITS = h; LAST = Date.now();
+    LOADED_AT = new Date().toLocaleTimeString("it-IT", {hour:"2-digit", minute:"2-digit"});
+    if(HITS && view.querySelector(".kpis")) draw();
+  }catch(err){ if(err.message === "chiave") load(); }
+  AUTO = false;
+}
+setInterval(silent, 60000);
+document.addEventListener("visibilitychange", silent);
 /* trascina giù per aggiornare i dati (la pagina non scorre, quindi il gesto è sempre libero) */
 (() => {
   let y0 = null, dy = 0, busy = false;
@@ -280,6 +297,7 @@ load();
       const key = getKey();
       HITS = DEMO ? demoHits() : await fetchAll(key);
       LOADED_AT = DEMO ? "ora" : new Date().toLocaleTimeString("it-IT", {hour:"2-digit", minute:"2-digit"});
+      LAST = Date.now();
       draw();
     }catch(err){ load(); }
     setTimeout(() => { hide(); busy = false; }, Math.max(0, 600 - (Date.now() - t0)));
