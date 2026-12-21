@@ -1646,7 +1646,7 @@ function render(){
     if(same && view.firstElementChild) view.firstElementChild.classList.add("still");
   }
   document.documentElement.classList.toggle("wheelmode", !!$("#wheel"));
-  document.documentElement.classList.toggle("homebg", S.screen === "home");
+  document.documentElement.classList.toggle("homebg", S.screen === "home" || !!$(".ing-sc")); // anche dove gli ospiti di Scarabocchi scrivono il nome
   document.documentElement.classList.toggle("drawmode", !!$(".drawscreen, .duoguess"));
   document.documentElement.classList.toggle("gwaitmode", !!$(".gwait"));
   document.documentElement.classList.toggle("mpmode", S.screen === "mp" && !!M && M.phase !== "lobby");

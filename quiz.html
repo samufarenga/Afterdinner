@@ -442,6 +442,7 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:50;width:100%
 <script src="lib/occhio.js"></script>
 <script src="lib/foto.js?v=7"></script>
 <script src="lib/ingresso.js?v=3"></script>
+<script src="lib/apertura.js?v=2212a"></script>
 <script src="lib/indietro.js?v=1212"></script>
 <script src="lib/pin.js?v=1312b"></script>
 <script src="lib/aggiorna.js?v=1312w"></script>
@@ -1672,32 +1673,7 @@ document.addEventListener("keydown", e => {
 });
 
 /* ---------- animazione di AfterDinner per chi entra dal QR ---------- */
-function adSplash(){
-  try{ if(sessionStorage.getItem("ad.splash." + location.pathname)) return; sessionStorage.setItem("ad.splash." + location.pathname, "1"); }catch(_){}
-  const st = document.createElement("style");
-  st.textContent = `#adsplash{position:fixed;inset:0;z-index:200;background:#14173f;display:grid;place-items:center;cursor:pointer;animation:adOut .45s ease-in 2.5s forwards}
-#adsplash .wrap{display:flex;flex-direction:column;align-items:center;gap:20px}
-#adsplash .addots{display:flex;gap:14px}
-#adsplash .addots i{width:24px;height:24px;border-radius:50%;display:block;transform:translateY(-60px) scale(0);animation:adDrop .6s cubic-bezier(.3,1.6,.5,1) forwards,adHop .5s ease-in-out 1.55s 2}
-#adsplash .addots i:nth-child(1){background:#ffa41b;animation-delay:.1s,1.55s}
-#adsplash .addots i:nth-child(2){background:#ff3d72;animation-delay:.25s,1.65s}
-#adsplash .addots i:nth-child(3){background:#14d494;animation-delay:.4s,1.75s}
-#adsplash .name{font:700 clamp(2.8rem,14vw,3.8rem) Fredoka,system-ui,sans-serif;color:#fff6e6;display:flex}
-#adsplash .name span{display:inline-block;opacity:0;transform:translateY(14px);animation:adLetter .35s ease-out forwards}
-#adsplash .sign{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 34px);display:flex;flex-direction:column;align-items:center;gap:4px;opacity:0;animation:adSignIn .6s ease-out 1.2s forwards}
-#adsplash .sign small{font:500 .6rem Figtree,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:#b3b8ea}
-#adsplash .sign b{font:600 1.05rem Fredoka,sans-serif;letter-spacing:.06em;color:#fff6e6}
-@keyframes adSignIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-@keyframes adDrop{to{transform:none}}@keyframes adHop{50%{transform:translateY(-14px)}}@keyframes adLetter{to{opacity:1;transform:none}}@keyframes adOut{to{opacity:0;visibility:hidden}}
-@media (prefers-reduced-motion:reduce){#adsplash{animation:adOut .3s ease-in 1s forwards!important}#adsplash *{opacity:1!important;transform:none!important}}`;
-  document.head.appendChild(st);
-  const sp = document.createElement("div"); sp.id = "adsplash"; sp.setAttribute("role", "img"); sp.setAttribute("aria-label", "AfterDinner");
-  sp.innerHTML = `<div class="wrap"><div class="addots"><i></i><i></i><i></i></div><div class="name">${[..."AfterDinner"].map((ch, i) => `<span style="animation-delay:${.7 + i * .06}s">${ch}</span>`).join("")}</div></div><div class="sign"><b>Farenga Games</b><small>production</small></div>`;
-  const kill = () => sp.remove();
-  sp.addEventListener("animationend", e => { if(e.target === sp) kill(); });
-  sp.addEventListener("click", kill); setTimeout(kill, 3200);
-  document.body.appendChild(sp);
-}
+/* adSplash() sta in lib/apertura.js */
 
 /* ---------- avvio ---------- */
 (function boot(){
