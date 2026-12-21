@@ -290,20 +290,18 @@ html.wheelmode #view>.screen{flex:1;min-height:0;gap:12px}
 .gtile .badge.beta{background:var(--paper);color:var(--ink)}
 .badges{display:flex;gap:6px;justify-content:center}
 .gtile .badge.adult{background:var(--paper);color:#b0102a}
-/* «Riflettore» (scelto da Samu il 21/12): luce dall'alto sullo sfondo della home, tessere bombate con alone del loro colore; palline sfocate ai bordi, simmetriche e lontane dai testi */
-html.homebg body::before{--sat:env(safe-area-inset-top,0px);background-image:
-  radial-gradient(circle at 22% calc(var(--sat) + 30px),rgba(20,212,148,0.32) 0 8px,transparent 11px),radial-gradient(circle at calc(100% - 22%) calc(var(--sat) + 30px),rgba(20,212,148,0.32) 0 8px,transparent 11px),
-  radial-gradient(circle at 30px calc(var(--sat) + 128px),rgba(255,61,114,0.36) 0 14px,transparent 17px),radial-gradient(circle at calc(100% - 30px) calc(var(--sat) + 128px),rgba(255,61,114,0.36) 0 14px,transparent 17px),
-  radial-gradient(circle at 0px calc(var(--sat) + 178px),rgba(255,164,27,0.38) 0 24px,transparent 30px),radial-gradient(circle at calc(100% - 0px) calc(var(--sat) + 178px),rgba(255,164,27,0.38) 0 24px,transparent 30px),
-  radial-gradient(circle at 40px calc(var(--sat) + 206px),rgba(20,212,148,0.32) 0 7px,transparent 10px),radial-gradient(circle at calc(100% - 40px) calc(var(--sat) + 206px),rgba(20,212,148,0.32) 0 7px,transparent 10px),
-  radial-gradient(circle at 0px 52%,rgba(20,212,148,0.32) 0 30px,transparent 37px),radial-gradient(circle at calc(100% - 0px) 52%,rgba(20,212,148,0.32) 0 30px,transparent 37px),
-  radial-gradient(circle at 0px 70%,rgba(255,61,114,0.36) 0 18px,transparent 22px),radial-gradient(circle at calc(100% - 0px) 70%,rgba(255,61,114,0.36) 0 18px,transparent 22px),
-  radial-gradient(circle at 0px 86%,rgba(255,164,27,0.36) 0 22px,transparent 27px),radial-gradient(circle at calc(100% - 0px) 86%,rgba(255,164,27,0.36) 0 22px,transparent 27px),
-  conic-gradient(from 104deg at 50% -60px,transparent 0,rgba(143,99,255,.34) 22deg,transparent 44deg,transparent 108deg,rgba(143,99,255,.34) 130deg,transparent 152deg),
-  radial-gradient(90% 30% at 50% 108%,rgba(255,61,114,.38),transparent),
+/* «Riflettore» (scelto da Samu il 21/12): luce dall'alto sullo sfondo della home, tessere bombate con alone del loro colore; più scuro dal 22/12 */
+html.homebg body::before{background-image:
+  conic-gradient(from 104deg at 50% -60px,transparent 0,rgba(143,99,255,.25) 22deg,transparent 44deg,transparent 108deg,rgba(143,99,255,.25) 130deg,transparent 152deg),
+  radial-gradient(90% 30% at 50% 108%,rgba(255,61,114,.26),transparent),
   linear-gradient(90deg,rgba(5,6,24,.55),transparent 22%,transparent 78%,rgba(5,6,24,.55)),
-  radial-gradient(130% 62% at 50% -6%,#5a5fe0 0,#343a9c 28%,#1b1f58 58%,#0c0e2c 100%)}
-html.homebg body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:conic-gradient(from 148deg at 50% -60px,transparent 0,rgba(255,240,205,.30) 32deg,transparent 64deg);-webkit-mask:linear-gradient(#000,transparent 75%);mask:linear-gradient(#000,transparent 75%)}
+  radial-gradient(130% 62% at 50% -6%,#444abf 0,#282d80 28%,#151846 58%,#090a22 100%)}
+html.homebg body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:conic-gradient(from 148deg at 50% -60px,transparent 0,rgba(255,240,205,.22) 32deg,transparent 64deg);-webkit-mask:linear-gradient(#000,transparent 75%);mask:linear-gradient(#000,transparent 75%)}
+/* palline: solo sopra i giochi (scorrono via con la pagina), sparse, si muovono piano */
+.balls{display:none;position:absolute;left:0;right:0;top:env(safe-area-inset-top,0px);height:250px;z-index:-1;overflow:hidden;pointer-events:none}
+html.homebg .balls{display:block}
+.balls i{position:absolute;left:var(--x);top:var(--y);width:var(--d);height:var(--d);margin:calc(var(--d)/-2) 0 0 calc(var(--d)/-2);border-radius:50%;background:radial-gradient(closest-side,var(--b) 78%,transparent);opacity:var(--o);animation:ball var(--t) ease-in-out var(--w) infinite alternate;will-change:transform}
+@keyframes ball{from{transform:translate(0,0) scale(1)}50%{transform:translate(var(--mx),calc(var(--my)*-.4)) scale(1.06)}to{transform:translate(calc(var(--mx)*-.5),var(--my)) scale(.95)}}
 html.homebg .chips button[aria-pressed="false"]{background:rgba(12,14,44,.5);border-color:rgba(179,184,234,.45)}
 .ggrid{gap:26px}
 .gtile{padding-bottom:34px;background:radial-gradient(95% 75% at 50% 42%,color-mix(in srgb,var(--c) 50%,#fff) 0,color-mix(in srgb,var(--c) 88%,#fff) 48%,var(--c) 100%);
@@ -973,6 +971,7 @@ html.gwaitmode .iconbtn{background:rgba(20,23,63,.35);border-color:rgba(255,255,
   <div class="sign"><b>Farenga Games</b><small>production</small></div>
 </div>
 <canvas id="confetti"></canvas>
+<div class="balls" aria-hidden="true"><i style="--x:4%;--y:172px;--d:62px;--b:var(--mango);--o:0.42;--t:9s;--w:-0.0s;--mx:8px;--my:-12px"></i><i style="--x:93%;--y:126px;--d:36px;--b:var(--pink);--o:0.42;--t:7s;--w:-1.7s;--mx:-9px;--my:10px"></i><i style="--x:22%;--y:34px;--d:20px;--b:var(--mint);--o:0.4;--t:8s;--w:-3.4s;--mx:8px;--my:8px"></i><i style="--x:99%;--y:212px;--d:46px;--b:var(--mint);--o:0.3;--t:11s;--w:-5.1s;--mx:-10px;--my:-9px"></i><i style="--x:73%;--y:30px;--d:15px;--b:var(--mango);--o:0.4;--t:6.5s;--w:-6.8s;--mx:7px;--my:7px"></i><i style="--x:3.5%;--y:66px;--d:26px;--b:var(--pink);--o:0.34;--t:10s;--w:-8.5s;--mx:7px;--my:9px"></i><i style="--x:17%;--y:212px;--d:14px;--b:var(--mint);--o:0.36;--t:7.5s;--w:-10.2s;--mx:-7px;--my:-7px"></i><i style="--x:87%;--y:212px;--d:12px;--b:var(--pink);--o:0.36;--t:8.5s;--w:-11.9s;--mx:8px;--my:-6px"></i></div>
 <div class="app">
   <header class="top">
     <button class="logo" id="home-btn" aria-label="Torna alla home"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="lname">After<span class="ld">D</span>inner</span></button>
@@ -2073,7 +2072,7 @@ function copyLink(u){
   return navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(u).catch(old) : old();
 }
 /* versione dell'app: lib/aggiorna.js la confronta con quella online e mostra «Nuova versione · tocca», anche in partita */
-const APP_VERSION = "22.12 · 00:02";
+const APP_VERSION = "22.12 · 00:07";
 function hardReload(){ AGGIORNA.reload({resume:false}); } // «trascina giù» nella home
 /* nella home, senza partita né finestre aperte, si aggiorna da sola; altrimenti la pillola in alto */
 const busyGame = () => !!NET.role || !!(S.game && !S.game.over && ["pass","play","who","result","board"].includes(S.screen));
