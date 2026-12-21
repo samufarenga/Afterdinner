@@ -907,8 +907,9 @@ function topbar(){
     <div class="tools"><button class="ib" data-a="snd" aria-label="${sndOn() ? "Spegni musica ed effetti" : "Accendi musica ed effetti"}">${sndOn() ? SPK_ON : SPK_OFF}</button>${host ? `<button class="ib" data-a="menu" aria-label="Menu dell'host">${I.more}</button>` : ""}</div></header>`;
 }
 const chips = (cls = id => "") => `<div class="waits">${G.players.map(p => `<span class="wt ${online(p) ? "" : "off"} ${cls(p.id)}">${av(p.id)}${p.id === NET.me ? "Tu" : esc(p.name)}</span>`).join("")}</div>`;
-/* stima della durata: annuncio e ok circa 10 s, risposta, freccette circa 1 s l'una, curiosità e ok circa 15 s; più 1 minuto per le regole. Da tarare con una partita vera */
-const estMin = () => { const n = G.players.length; return Math.round(G.qn * (25 + n + (G.one ? n * (G.dur * .5 + 6) : G.dur * (G.fast ? .65 : .85))) / 60 + 1); };
+/* stima della durata con persone vere (Samu, 21/12: si chiacchiera, qualcuno si scorda di premere ok). Per ogni domanda, in secondi:
+   annuncio e ok 20, risposta, freccette circa 1 a testa, commenti e ok 30 più 3 a testa; in più 3 minuti per entrare e leggere le regole. Da tarare con una partita vera */
+const estMin = () => { const n = G.players.length; return Math.round(G.qn * (50 + n * 4 + (G.one ? n * (G.dur * .5 + 10) : G.dur * (G.fast ? .8 : .95))) / 60 + 3); };
 const qcard = (Q, small) => { const cat = STIMA_CAT[Q.c] || {n:"", h:200};
   return `<div class="qcard ${small ? "small" : ""}" style="--h:${cat.h}"><span class="tag">${cat.n}${small ? " · bersaglio " + RULES[Q.r].n : ""}</span><p class="q">${esc(Q.q)}</p></div>`; };
 const VIEWS = {
