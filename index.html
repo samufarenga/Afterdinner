@@ -191,39 +191,39 @@ h2{font-size:1.6rem}
 .confirm{background:var(--night-2);border:2px solid var(--pink);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px}
 .spacer{flex:1}
 /* splash di apertura */
-#splash{position:fixed;inset:0;z-index:100;overflow:hidden;display:grid;place-items:center;cursor:pointer;animation:splashOut .67s ease-in 6.6s forwards}
+#splash{position:fixed;inset:0;z-index:100;overflow:hidden;display:grid;place-items:center;cursor:pointer;animation:splashOut .67s ease-in 7.9s forwards}
 /* sfondo «Riflettore», uguale in apertura e in home: --luce è il chiarore, --faro il fascio dall'alto, sfumato e senza bordi netti (22/12) */
 :root{--luce:conic-gradient(from 0deg at 50% -150px,transparent 0,rgba(143,99,255,0.000) 100.0deg,rgba(143,99,255,0.013) 104.7deg,rgba(143,99,255,0.050) 109.3deg,rgba(143,99,255,0.100) 114.0deg,rgba(143,99,255,0.150) 118.7deg,rgba(143,99,255,0.187) 123.3deg,rgba(143,99,255,0.200) 128.0deg,rgba(143,99,255,0.187) 132.7deg,rgba(143,99,255,0.150) 137.3deg,rgba(143,99,255,0.100) 142.0deg,rgba(143,99,255,0.050) 146.7deg,rgba(143,99,255,0.013) 151.3deg,rgba(143,99,255,0.000) 156.0deg,rgba(143,99,255,0.000) 204.0deg,rgba(143,99,255,0.013) 208.7deg,rgba(143,99,255,0.050) 213.3deg,rgba(143,99,255,0.100) 218.0deg,rgba(143,99,255,0.150) 222.7deg,rgba(143,99,255,0.187) 227.3deg,rgba(143,99,255,0.200) 232.0deg,rgba(143,99,255,0.187) 236.7deg,rgba(143,99,255,0.150) 241.3deg,rgba(143,99,255,0.100) 246.0deg,rgba(143,99,255,0.050) 250.7deg,rgba(143,99,255,0.013) 255.3deg,rgba(143,99,255,0.000) 260.0deg),
   radial-gradient(90% 30% at 50% 108%,rgba(255,61,114,.26),transparent),
   linear-gradient(90deg,rgba(5,6,24,.55),transparent 22%,transparent 78%,rgba(5,6,24,.55)),
   radial-gradient(130% 62% at 50% -6%,#353a9b 0,#1e2266 28%,#101237 58%,#06071a 100%);
   --faro:conic-gradient(from 0deg at 50% -190px,transparent 0,rgba(255,240,205,0.000) 149.0deg,rgba(255,240,205,0.013) 154.2deg,rgba(255,240,205,0.050) 159.3deg,rgba(255,240,205,0.100) 164.5deg,rgba(255,240,205,0.150) 169.7deg,rgba(255,240,205,0.187) 174.8deg,rgba(255,240,205,0.200) 180.0deg,rgba(255,240,205,0.187) 185.2deg,rgba(255,240,205,0.150) 190.3deg,rgba(255,240,205,0.100) 195.5deg,rgba(255,240,205,0.050) 200.7deg,rgba(255,240,205,0.013) 205.8deg,rgba(255,240,205,0.000) 211.0deg);--faro-giu:linear-gradient(#000,rgba(0,0,0,.72) 28%,rgba(0,0,0,.25) 55%,transparent 80%)}
-/* all'apertura si parte dal buio e la luce nasce piano */
+/* all'apertura si parte dal buio: prima si completa lo sfondo (entro 1,4 s), poi si disegna il logo */
 /* lo sfondo sta in .sfondo: alla fine sfuma lui, mentre il logo sale al suo posto */
 #splash .sfondo{position:absolute;inset:0;z-index:-1;overflow:hidden;background:#06071a}
 html.splashing header.top .logo{visibility:hidden}
 #splash .balls.giu{position:absolute;inset:0;height:auto}
 #splash .sfondo::before,#splash .sfondo::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none}
-#splash .sfondo::before{background:var(--luce);animation:luceSu 2.52s cubic-bezier(.4,0,.3,1) .22s backwards}
-#splash .sfondo::after{left:-100%;right:-100%;background:var(--faro);-webkit-mask:var(--faro-giu);mask:var(--faro-giu);transform-origin:50% 0;animation:faroSu 2.66s cubic-bezier(.3,0,.2,1) .67s backwards}
-#splash .balls{animation:luceSu 2.07s ease-out .74s backwards}
+#splash .sfondo::before{background:var(--luce);animation:luceSu 1.2s cubic-bezier(.4,0,.3,1) 0s backwards}
+#splash .sfondo::after{left:-100%;right:-100%;background:var(--faro);-webkit-mask:var(--faro-giu);mask:var(--faro-giu);transform-origin:50% 0;animation:faroSu 1.2s cubic-bezier(.3,0,.2,1) .2s backwards}
+#splash .balls{animation:luceSu 1s ease-out .4s backwards}
 @keyframes luceSu{from{opacity:0}}
 @keyframes faroSu{from{opacity:0;transform:scale(.55,.6)}}
 @media (prefers-reduced-motion:reduce){#splash .sfondo::before,#splash .sfondo::after{animation:none}}
 #splash .balls{display:block}
 #splash .wrap{display:flex;flex-direction:column;align-items:center;gap:22px}
 #splash .dots{display:flex;gap:14px}
-#splash .dots i{width:26px;height:26px;border-radius:50%;display:block;transform:translateY(-60px) scale(0);animation:drop .89s cubic-bezier(.3,1.6,.5,1) forwards, hop .74s ease-in-out 2.29s 2}
-#splash .dots i:nth-child(1){background:var(--mango);animation-delay:.15s,2.29s}
-#splash .dots i:nth-child(2){background:var(--pink);animation-delay:.37s,2.44s}
-#splash .dots i:nth-child(3){background:var(--mint);animation-delay:.59s,2.59s}
+#splash .dots i{width:26px;height:26px;border-radius:50%;display:block;transform:translateY(-60px) scale(0);animation:drop .89s cubic-bezier(.3,1.6,.5,1) forwards, hop .74s ease-in-out 3.54s 2}
+#splash .dots i:nth-child(1){background:var(--mango);animation-delay:1.4s,3.54s}
+#splash .dots i:nth-child(2){background:var(--pink);animation-delay:1.62s,3.69s}
+#splash .dots i:nth-child(3){background:var(--mint);animation-delay:1.84s,3.84s}
 #splash .name{font:700 clamp(2.4rem,12vw,3.4rem)/1 var(--display);margin:.105em 0;color:var(--paper);display:flex;letter-spacing:.01em}
 #splash .name span{display:inline-block;opacity:0;transform:translateY(14px);animation:letter .52s ease-out forwards}
 #splash .name span.d{color:var(--mango)}
-#splash .sign{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 34px);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;opacity:0;animation:signIn .89s ease-out 1.78s forwards}
+#splash .sign{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 34px);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;opacity:0;animation:signIn .89s ease-out 3.03s forwards}
 #splash .sign small{font:500 .6rem var(--display);letter-spacing:.22em;text-transform:uppercase;color:rgba(255,246,230,.5);padding-left:.22em}
 #splash .sign b{font:600 .95rem var(--display);letter-spacing:.08em;color:var(--paper);position:relative;padding-bottom:6px}
-#splash .sign b::after{content:"";position:absolute;left:50%;bottom:0;height:2px;width:0;transform:translateX(-50%);border-radius:2px;background:linear-gradient(90deg,var(--mango),var(--pink),var(--mint));animation:signLine 1.04s ease-out 2.29s forwards}
+#splash .sign b::after{content:"";position:absolute;left:50%;bottom:0;height:2px;width:0;transform:translateX(-50%);border-radius:2px;background:linear-gradient(90deg,var(--mango),var(--pink),var(--mint));animation:signLine 1.04s ease-out 3.54s forwards}
 @keyframes signIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @keyframes signLine{to{width:100%}}
 @keyframes drop{to{transform:none}}
@@ -1047,13 +1047,13 @@ function splashRun(sp){
   const nm = sp.querySelector(".name");
   try{ const st = JSON.parse(localStorage.getItem("dopocena.v1"))?.settings; if(st && st.splash===false){ sp.remove(); return; } }catch(e){}
   const bl = document.querySelector("body > .balls"); if(bl) { const c = bl.cloneNode(true); c.removeAttribute("style"); sp.querySelector(".sfondo").prepend(c); } // le stesse palline della home
-  ballSync(sp); setTimeout(() => ballSync(document), 3400); // in fase tra loro, così nella dissolvenza non si sdoppiano
-  nm.innerHTML = [..."AfterDinner"].map((ch,i)=>`<span class="${i===5?"d":""}" style="animation-delay:${(1.04+i*.09).toFixed(2)}s">${ch}</span>`).join("");
+  ballSync(sp); setTimeout(() => ballSync(document), 4650); // in fase tra loro, così nella dissolvenza non si sdoppiano
+  nm.innerHTML = [..."AfterDinner"].map((ch,i)=>`<span class="${i===5?"d":""}" style="animation-delay:${(2.29+i*.09).toFixed(2)}s">${ch}</span>`).join("");
   const root = document.documentElement, kill = () => { sp.remove(); root.classList.remove("splashing"); };
   root.classList.add("splashing");
   sp.addEventListener("click", kill);
-  setTimeout(() => sp.isConnected && splashExit(sp, document.querySelector("header.top .logo"), kill), matchMedia("(prefers-reduced-motion:reduce)").matches ? 1000 : 3700);
-  setTimeout(() => sp.isConnected && kill(), 6600); // sicurezza
+  setTimeout(() => sp.isConnected && splashExit(sp, document.querySelector("header.top .logo"), kill), matchMedia("(prefers-reduced-motion:reduce)").matches ? 1000 : 4950);
+  setTimeout(() => sp.isConnected && kill(), 7900); // sicurezza
 }
 if(document.getElementById("splash")) splashRun(document.getElementById("splash"));
 /* anche quando riapri l'app dalla home del telefono (era rimasta in sospeso), ma mai a partita in corso né per gli ospiti */
