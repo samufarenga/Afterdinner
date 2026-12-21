@@ -192,12 +192,12 @@ h2{font-size:1.6rem}
 .spacer{flex:1}
 /* splash di apertura */
 #splash{position:fixed;inset:0;z-index:100;overflow:hidden;display:grid;place-items:center;cursor:pointer;animation:splashOut .67s ease-in 7.2s forwards}
-/* sfondo «Riflettore», uguale in apertura e in home: --luce è il chiarore, --faro il fascio dall'alto, sfumato e senza bordi netti (22/12) */
-:root{--luce:conic-gradient(from 0deg at 50% -150px,transparent 0,rgba(143,99,255,0.000) 100.0deg,rgba(143,99,255,0.013) 104.7deg,rgba(143,99,255,0.050) 109.3deg,rgba(143,99,255,0.100) 114.0deg,rgba(143,99,255,0.150) 118.7deg,rgba(143,99,255,0.187) 123.3deg,rgba(143,99,255,0.200) 128.0deg,rgba(143,99,255,0.187) 132.7deg,rgba(143,99,255,0.150) 137.3deg,rgba(143,99,255,0.100) 142.0deg,rgba(143,99,255,0.050) 146.7deg,rgba(143,99,255,0.013) 151.3deg,rgba(143,99,255,0.000) 156.0deg,rgba(143,99,255,0.000) 204.0deg,rgba(143,99,255,0.013) 208.7deg,rgba(143,99,255,0.050) 213.3deg,rgba(143,99,255,0.100) 218.0deg,rgba(143,99,255,0.150) 222.7deg,rgba(143,99,255,0.187) 227.3deg,rgba(143,99,255,0.200) 232.0deg,rgba(143,99,255,0.187) 236.7deg,rgba(143,99,255,0.150) 241.3deg,rgba(143,99,255,0.100) 246.0deg,rgba(143,99,255,0.050) 250.7deg,rgba(143,99,255,0.013) 255.3deg,rgba(143,99,255,0.000) 260.0deg),
-  radial-gradient(90% 30% at 50% 108%,rgba(255,61,114,.26),transparent),
-  linear-gradient(90deg,rgba(5,6,24,.55),transparent 22%,transparent 78%,rgba(5,6,24,.55)),
-  radial-gradient(130% 62% at 50% -6%,#353a9b 0,#1e2266 28%,#101237 58%,#06071a 100%);
-  --faro:conic-gradient(from 0deg at 50% -190px,transparent 0,rgba(255,240,205,0.000) 149.0deg,rgba(255,240,205,0.013) 154.2deg,rgba(255,240,205,0.050) 159.3deg,rgba(255,240,205,0.100) 164.5deg,rgba(255,240,205,0.150) 169.7deg,rgba(255,240,205,0.187) 174.8deg,rgba(255,240,205,0.200) 180.0deg,rgba(255,240,205,0.187) 185.2deg,rgba(255,240,205,0.150) 190.3deg,rgba(255,240,205,0.100) 195.5deg,rgba(255,240,205,0.050) 200.7deg,rgba(255,240,205,0.013) 205.8deg,rgba(255,240,205,0.000) 211.0deg);--faro-giu:linear-gradient(#000,rgba(0,0,0,.72) 28%,rgba(0,0,0,.25) 55%,transparent 80%)}
+/* sfondo «Riflettore», uguale in apertura e in home: --luce è il chiarore, --faro la luce dall'alto; sono curve gaussiane, si dissolvono senza bordi (22/12) */
+:root{--luce:radial-gradient(75% 52% at 8% -8%,rgba(143,99,255,0.1500) 0%,rgba(143,99,255,0.1453) 8%,rgba(143,99,255,0.1322) 17%,rgba(143,99,255,0.1128) 25%,rgba(143,99,255,0.0903) 33%,rgba(143,99,255,0.0678) 42%,rgba(143,99,255,0.0476) 50%,rgba(143,99,255,0.0311) 58%,rgba(143,99,255,0.0188) 67%,rgba(143,99,255,0.0104) 75%,rgba(143,99,255,0.0050) 83%,rgba(143,99,255,0.0018) 92%,rgba(143,99,255,0.0000) 100%),
+  radial-gradient(75% 52% at 92% -8%,rgba(143,99,255,0.1500) 0%,rgba(143,99,255,0.1453) 8%,rgba(143,99,255,0.1322) 17%,rgba(143,99,255,0.1128) 25%,rgba(143,99,255,0.0903) 33%,rgba(143,99,255,0.0678) 42%,rgba(143,99,255,0.0476) 50%,rgba(143,99,255,0.0311) 58%,rgba(143,99,255,0.0188) 67%,rgba(143,99,255,0.0104) 75%,rgba(143,99,255,0.0050) 83%,rgba(143,99,255,0.0018) 92%,rgba(143,99,255,0.0000) 100%),
+  radial-gradient(100% 36% at 50% 108%,rgba(255,61,114,0.2400) 0%,rgba(255,61,114,0.2325) 8%,rgba(255,61,114,0.2115) 17%,rgba(255,61,114,0.1805) 25%,rgba(255,61,114,0.1445) 33%,rgba(255,61,114,0.1084) 42%,rgba(255,61,114,0.0761) 50%,rgba(255,61,114,0.0498) 58%,rgba(255,61,114,0.0301) 67%,rgba(255,61,114,0.0166) 75%,rgba(255,61,114,0.0080) 83%,rgba(255,61,114,0.0028) 92%,rgba(255,61,114,0.0000) 100%),
+  radial-gradient(150% 95% at 50% -10%,#2a2e7e 0%,#292d7b 8%,#262a73 17%,#222567 25%,#1d2059 33%,#181a4b 42%,#13153e 50%,#0f1032 58%,#0c0d29 67%,#090a23 75%,#08091e 83%,#07081c 92%,#06071a 100%);
+  --faro:radial-gradient(48% 78% at 50% -12%,rgba(255,240,205,0.1700) 0%,rgba(255,240,205,0.1647) 8%,rgba(255,240,205,0.1498) 17%,rgba(255,240,205,0.1279) 25%,rgba(255,240,205,0.1024) 33%,rgba(255,240,205,0.0768) 42%,rgba(255,240,205,0.0539) 50%,rgba(255,240,205,0.0353) 58%,rgba(255,240,205,0.0214) 67%,rgba(255,240,205,0.0118) 75%,rgba(255,240,205,0.0056) 83%,rgba(255,240,205,0.0020) 92%,rgba(255,240,205,0.0000) 100%),radial-gradient(100% 92% at 50% -14%,rgba(255,240,205,0.1300) 0%,rgba(255,240,205,0.1260) 8%,rgba(255,240,205,0.1146) 17%,rgba(255,240,205,0.0978) 25%,rgba(255,240,205,0.0783) 33%,rgba(255,240,205,0.0587) 42%,rgba(255,240,205,0.0412) 50%,rgba(255,240,205,0.0270) 58%,rgba(255,240,205,0.0163) 67%,rgba(255,240,205,0.0090) 75%,rgba(255,240,205,0.0043) 83%,rgba(255,240,205,0.0015) 92%,rgba(255,240,205,0.0000) 100%)}
 /* all'apertura si parte dal buio: prima si completa lo sfondo (entro 1,4 s), poi si disegna il logo */
 /* lo sfondo sta in .sfondo: alla fine sfuma lui, mentre il logo sale al suo posto */
 #splash .sfondo{position:absolute;inset:0;z-index:-1;overflow:hidden;background:#06071a}
@@ -205,10 +205,10 @@ html.splashing header.top .logo{visibility:hidden}
 #splash .balls.giu{position:absolute;inset:0;height:auto}
 #splash .sfondo::before,#splash .sfondo::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none}
 #splash .sfondo::before{background:var(--luce);animation:luceSu 1.2s cubic-bezier(.4,0,.3,1) 0s backwards}
-#splash .sfondo::after{left:-100%;right:-100%;background:var(--faro);-webkit-mask:var(--faro-giu);mask:var(--faro-giu);transform-origin:50% 0;animation:faroSu 1.2s cubic-bezier(.3,0,.2,1) .2s backwards}
+#splash .sfondo::after{background:var(--faro);transform-origin:50% 0;animation:faroSu 1.2s cubic-bezier(.3,0,.2,1) .2s backwards}
 #splash .balls{animation:luceSu 1s ease-out .4s backwards}
 @keyframes luceSu{from{opacity:0}}
-@keyframes faroSu{from{opacity:0;transform:scale(.55,.6)}}
+@keyframes faroSu{from{opacity:0}}
 @media (prefers-reduced-motion:reduce){#splash .sfondo::before,#splash .sfondo::after{animation:none}}
 #splash .balls{display:block}
 #splash .wrap{display:flex;flex-direction:column;align-items:center;gap:22px}
@@ -311,7 +311,7 @@ html.wheelmode #view>.screen{flex:1;min-height:0;gap:12px}
 .gtile .badge.adult{background:var(--paper);color:#b0102a}
 /* «Riflettore» (scelto da Samu il 21/12): luce dall'alto sullo sfondo della home, tessere bombate con alone del loro colore; più scuro dal 22/12 */
 html.homebg body::before{background-image:var(--luce)}
-html.homebg body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--faro);-webkit-mask:var(--faro-giu);mask:var(--faro-giu)}
+html.homebg body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--faro)}
 /* palline: ferme nella parte alta, sparse, fluttuano piano; scorrendo verso i giochi sfumano (--via) */
 .balls{display:none;opacity:var(--via,1);position:fixed;left:0;right:0;top:env(safe-area-inset-top,0px);height:262px;z-index:-1;overflow:hidden;pointer-events:none}
 html.homebg .balls{display:block}
