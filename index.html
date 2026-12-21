@@ -191,7 +191,14 @@ h2{font-size:1.6rem}
 .confirm{background:var(--night-2);border:2px solid var(--pink);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px}
 .spacer{flex:1}
 /* splash di apertura */
-#splash{position:fixed;inset:0;z-index:100;background:var(--night);display:grid;place-items:center;cursor:pointer;animation:splashOut .45s ease-in 2.5s forwards}
+#splash{position:fixed;inset:0;z-index:100;background:var(--night);overflow:hidden;display:grid;place-items:center;cursor:pointer;animation:splashOut .45s ease-in 2.5s forwards}
+/* stesso sfondo «Riflettore» e stesse palline della home, così il passaggio è continuo (22/12) */
+#splash{background:
+  conic-gradient(from 104deg at 50% -60px,transparent 0,rgba(143,99,255,.25) 22deg,transparent 44deg,transparent 108deg,rgba(143,99,255,.25) 130deg,transparent 152deg),
+  radial-gradient(90% 30% at 50% 108%,rgba(255,61,114,.26),transparent),
+  radial-gradient(130% 62% at 50% -6%,#444abf 0,#282d80 28%,#151846 58%,#090a22 100%)}
+#splash::before{content:"";position:absolute;inset:0;z-index:-1;background:conic-gradient(from 148deg at 50% -60px,transparent 0,rgba(255,240,205,.22) 32deg,transparent 64deg);-webkit-mask:linear-gradient(#000,transparent 75%);mask:linear-gradient(#000,transparent 75%)}
+#splash .balls{display:block}
 #splash .wrap{display:flex;flex-direction:column;align-items:center;gap:22px}
 #splash .dots{display:flex;gap:14px}
 #splash .dots i{width:26px;height:26px;border-radius:50%;display:block;transform:translateY(-60px) scale(0);animation:drop .6s cubic-bezier(.3,1.6,.5,1) forwards, hop .5s ease-in-out 1.55s 2}
@@ -211,7 +218,7 @@ h2{font-size:1.6rem}
 @keyframes hop{50%{transform:translateY(-14px)}}
 @keyframes letter{to{opacity:1;transform:none}}
 @keyframes splashOut{to{opacity:0;visibility:hidden}}
-@media (prefers-reduced-motion:reduce){#splash{animation:splashOut .3s ease-in 1s forwards!important}#splash *{opacity:1!important;transform:none!important}}
+@media (prefers-reduced-motion:reduce){#splash{animation:splashOut .3s ease-in 1s forwards!important}#splash .wrap *,#splash .sign{opacity:1!important;transform:none!important}}
 /* home: elenco giochi */
 .tester-tag{align-self:center;width:fit-content;margin:0 auto;font:700 .72rem var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--ink);background:var(--mint);border-radius:999px;padding:5px 12px}
 .chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
@@ -298,10 +305,12 @@ html.homebg body::before{background-image:
   radial-gradient(130% 62% at 50% -6%,#444abf 0,#282d80 28%,#151846 58%,#090a22 100%)}
 html.homebg body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:conic-gradient(from 148deg at 50% -60px,transparent 0,rgba(255,240,205,.22) 32deg,transparent 64deg);-webkit-mask:linear-gradient(#000,transparent 75%);mask:linear-gradient(#000,transparent 75%)}
 /* palline: solo sopra i giochi (scorrono via con la pagina), sparse, si muovono piano */
-.balls{display:none;position:absolute;left:0;right:0;top:env(safe-area-inset-top,0px);height:250px;z-index:-1;overflow:hidden;pointer-events:none}
+.balls{display:none;position:absolute;left:0;right:0;top:env(safe-area-inset-top,0px);height:262px;z-index:-1;overflow:hidden;pointer-events:none}
 html.homebg .balls{display:block}
-.balls i{position:absolute;left:var(--x);top:var(--y);width:var(--d);height:var(--d);margin:calc(var(--d)/-2) 0 0 calc(var(--d)/-2);border-radius:50%;background:radial-gradient(closest-side,var(--b) 78%,transparent);opacity:var(--o);animation:ball var(--t) ease-in-out var(--w) infinite alternate;will-change:transform}
-@keyframes ball{from{transform:translate(0,0) scale(1)}50%{transform:translate(var(--mx),calc(var(--my)*-.4)) scale(1.06)}to{transform:translate(calc(var(--mx)*-.5),var(--my)) scale(.95)}}
+.balls i{position:absolute;left:var(--x);top:var(--y);width:var(--d);height:var(--d);margin:calc(var(--d)/-2) 0 0 calc(var(--d)/-2);border-radius:50%;background:radial-gradient(closest-side,var(--b) 78%,transparent);opacity:var(--o);animation:ballx calc(var(--t)*.62) cubic-bezier(.45,.05,.55,.95) var(--w) infinite alternate,bally calc(var(--t)*.45) cubic-bezier(.45,.05,.55,.95) var(--w) infinite alternate;will-change:transform,translate}
+/* orizzontale e verticale con tempi diversi: una curva morbida che non si ripete mai uguale */
+@keyframes ballx{from{transform:translateX(calc(var(--mx)*-1))}to{transform:translateX(var(--mx))}}
+@keyframes bally{from{translate:0 calc(var(--my)*-1)}to{translate:0 var(--my)}}
 html.homebg .chips button[aria-pressed="false"]{background:rgba(12,14,44,.5);border-color:rgba(179,184,234,.45)}
 .ggrid{gap:26px}
 .gtile{padding-bottom:34px;background:radial-gradient(95% 75% at 50% 42%,color-mix(in srgb,var(--c) 50%,#fff) 0,color-mix(in srgb,var(--c) 88%,#fff) 48%,var(--c) 100%);
@@ -971,7 +980,7 @@ html.gwaitmode .iconbtn{background:rgba(20,23,63,.35);border-color:rgba(255,255,
   <div class="sign"><b>Farenga Games</b><small>production</small></div>
 </div>
 <canvas id="confetti"></canvas>
-<div class="balls" aria-hidden="true"><i style="--x:4%;--y:172px;--d:62px;--b:var(--mango);--o:0.42;--t:9s;--w:-0.0s;--mx:8px;--my:-12px"></i><i style="--x:93%;--y:126px;--d:36px;--b:var(--pink);--o:0.42;--t:7s;--w:-1.7s;--mx:-9px;--my:10px"></i><i style="--x:22%;--y:34px;--d:20px;--b:var(--mint);--o:0.4;--t:8s;--w:-3.4s;--mx:8px;--my:8px"></i><i style="--x:99%;--y:212px;--d:46px;--b:var(--mint);--o:0.3;--t:11s;--w:-5.1s;--mx:-10px;--my:-9px"></i><i style="--x:73%;--y:30px;--d:15px;--b:var(--mango);--o:0.4;--t:6.5s;--w:-6.8s;--mx:7px;--my:7px"></i><i style="--x:3.5%;--y:66px;--d:26px;--b:var(--pink);--o:0.34;--t:10s;--w:-8.5s;--mx:7px;--my:9px"></i><i style="--x:17%;--y:212px;--d:14px;--b:var(--mint);--o:0.36;--t:7.5s;--w:-10.2s;--mx:-7px;--my:-7px"></i><i style="--x:87%;--y:212px;--d:12px;--b:var(--pink);--o:0.36;--t:8.5s;--w:-11.9s;--mx:8px;--my:-6px"></i></div>
+<div class="balls" aria-hidden="true"><i style="--x:4%;--y:172px;--d:62px;--b:var(--mango);--o:0.42;--t:9s;--w:-0.0s;--mx:13px;--my:-19px"></i><i style="--x:93%;--y:126px;--d:36px;--b:var(--pink);--o:0.42;--t:7s;--w:-1.7s;--mx:-12px;--my:17px"></i><i style="--x:22%;--y:34px;--d:20px;--b:var(--mint);--o:0.4;--t:8s;--w:-3.4s;--mx:10px;--my:13px"></i><i style="--x:99%;--y:212px;--d:46px;--b:var(--mint);--o:0.3;--t:11s;--w:-5.1s;--mx:-13px;--my:-18px"></i><i style="--x:73%;--y:30px;--d:15px;--b:var(--mango);--o:0.4;--t:6.5s;--w:-6.8s;--mx:9px;--my:-11px"></i><i style="--x:3.5%;--y:66px;--d:26px;--b:var(--pink);--o:0.34;--t:10s;--w:-8.5s;--mx:10px;--my:15px"></i><i style="--x:17%;--y:212px;--d:14px;--b:var(--mint);--o:0.36;--t:7.5s;--w:-10.2s;--mx:-9px;--my:-11px"></i><i style="--x:87%;--y:212px;--d:12px;--b:var(--pink);--o:0.36;--t:8.5s;--w:-11.9s;--mx:9px;--my:10px"></i></div>
 <div class="app">
   <header class="top">
     <button class="logo" id="home-btn" aria-label="Torna alla home"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="lname">After<span class="ld">D</span>inner</span></button>
@@ -1014,10 +1023,13 @@ const WORDS = {
   "Sport e svaghi":["Bowling","Sci","Pallavolo","Karaoke","Scacchi","Paracadutismo","Tennis","Equitazione","Biliardo","Nuoto sincronizzato","Arrampicata","Tiro con l'arco"],
   "Oggetti strani":["Monociclo","Boomerang","Cannocchiale","Clessidra","Fisarmonica","Mongolfiera","Bussola","Metronomo","Palla di vetro","Scafandro"]
 };
+function ballSync(root){ root.querySelectorAll(".balls i").forEach(b => b.getAnimations?.().forEach(a => { a.startTime = 0; })); }
 /* splash: lettere una alla volta, poi sparisce (tocca per saltare) */
 function splashRun(sp){
   const nm = sp.querySelector(".name");
   try{ const st = JSON.parse(localStorage.getItem("dopocena.v1"))?.settings; if(st && st.splash===false){ sp.remove(); return; } }catch(e){}
+  const bl = document.querySelector("body > .balls"); if(bl) sp.prepend(bl.cloneNode(true)); // le stesse palline della home
+  ballSync(sp); setTimeout(() => ballSync(document), 2300); // in fase tra loro, così nella dissolvenza non si sdoppiano
   nm.innerHTML = [..."AfterDinner"].map((ch,i)=>`<span class="${i===5?"d":""}" style="animation-delay:${.7+i*.06}s">${ch}</span>`).join("");
   const kill = () => sp.remove();
   sp.addEventListener("animationend", e => { if(e.target===sp) kill(); });
@@ -2072,7 +2084,7 @@ function copyLink(u){
   return navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(u).catch(old) : old();
 }
 /* versione dell'app: lib/aggiorna.js la confronta con quella online e mostra «Nuova versione · tocca», anche in partita */
-const APP_VERSION = "22.12 · 00:07";
+const APP_VERSION = "22.12 · 00:10";
 function hardReload(){ AGGIORNA.reload({resume:false}); } // «trascina giù» nella home
 /* nella home, senza partita né finestre aperte, si aggiorna da sola; altrimenti la pillola in alto */
 const busyGame = () => !!NET.role || !!(S.game && !S.game.over && ["pass","play","who","result","board"].includes(S.screen));
