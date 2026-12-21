@@ -191,13 +191,25 @@ h2{font-size:1.6rem}
 .confirm{background:var(--night-2);border:2px solid var(--pink);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px}
 .spacer{flex:1}
 /* splash di apertura */
-#splash{position:fixed;inset:0;z-index:100;background:var(--night);overflow:hidden;display:grid;place-items:center;cursor:pointer;animation:splashOut .45s ease-in 2.5s forwards}
-/* stesso sfondo «Riflettore» e stesse palline della home, così il passaggio è continuo (22/12) */
-#splash{background:
-  conic-gradient(from 104deg at 50% -60px,transparent 0,rgba(143,99,255,.25) 22deg,transparent 44deg,transparent 108deg,rgba(143,99,255,.25) 130deg,transparent 152deg),
+#splash{position:fixed;inset:0;z-index:100;overflow:hidden;display:grid;place-items:center;cursor:pointer;animation:splashOut .45s ease-in 4.5s forwards}
+/* sfondo «Riflettore», uguale in apertura e in home: --luce è il chiarore, --faro il fascio dall'alto, sfumato e senza bordi netti (22/12) */
+:root{--luce:conic-gradient(from 0deg at 50% -150px,transparent 0,rgba(143,99,255,0.000) 100.0deg,rgba(143,99,255,0.013) 104.7deg,rgba(143,99,255,0.050) 109.3deg,rgba(143,99,255,0.100) 114.0deg,rgba(143,99,255,0.150) 118.7deg,rgba(143,99,255,0.187) 123.3deg,rgba(143,99,255,0.200) 128.0deg,rgba(143,99,255,0.187) 132.7deg,rgba(143,99,255,0.150) 137.3deg,rgba(143,99,255,0.100) 142.0deg,rgba(143,99,255,0.050) 146.7deg,rgba(143,99,255,0.013) 151.3deg,rgba(143,99,255,0.000) 156.0deg,rgba(143,99,255,0.000) 204.0deg,rgba(143,99,255,0.013) 208.7deg,rgba(143,99,255,0.050) 213.3deg,rgba(143,99,255,0.100) 218.0deg,rgba(143,99,255,0.150) 222.7deg,rgba(143,99,255,0.187) 227.3deg,rgba(143,99,255,0.200) 232.0deg,rgba(143,99,255,0.187) 236.7deg,rgba(143,99,255,0.150) 241.3deg,rgba(143,99,255,0.100) 246.0deg,rgba(143,99,255,0.050) 250.7deg,rgba(143,99,255,0.013) 255.3deg,rgba(143,99,255,0.000) 260.0deg),
   radial-gradient(90% 30% at 50% 108%,rgba(255,61,114,.26),transparent),
-  radial-gradient(130% 62% at 50% -6%,#444abf 0,#282d80 28%,#151846 58%,#090a22 100%)}
-#splash::before{content:"";position:absolute;inset:0;z-index:-1;background:conic-gradient(from 148deg at 50% -60px,transparent 0,rgba(255,240,205,.22) 32deg,transparent 64deg);-webkit-mask:linear-gradient(#000,transparent 75%);mask:linear-gradient(#000,transparent 75%)}
+  linear-gradient(90deg,rgba(5,6,24,.55),transparent 22%,transparent 78%,rgba(5,6,24,.55)),
+  radial-gradient(130% 62% at 50% -6%,#353a9b 0,#1e2266 28%,#101237 58%,#06071a 100%);
+  --faro:conic-gradient(from 0deg at 50% -190px,transparent 0,rgba(255,240,205,0.000) 149.0deg,rgba(255,240,205,0.013) 154.2deg,rgba(255,240,205,0.050) 159.3deg,rgba(255,240,205,0.100) 164.5deg,rgba(255,240,205,0.150) 169.7deg,rgba(255,240,205,0.187) 174.8deg,rgba(255,240,205,0.200) 180.0deg,rgba(255,240,205,0.187) 185.2deg,rgba(255,240,205,0.150) 190.3deg,rgba(255,240,205,0.100) 195.5deg,rgba(255,240,205,0.050) 200.7deg,rgba(255,240,205,0.013) 205.8deg,rgba(255,240,205,0.000) 211.0deg);--faro-giu:linear-gradient(#000,rgba(0,0,0,.72) 28%,rgba(0,0,0,.25) 55%,transparent 80%)}
+/* all'apertura si parte dal buio e la luce nasce piano */
+/* lo sfondo sta in .sfondo: alla fine sfuma lui, mentre il logo sale al suo posto */
+#splash .sfondo{position:absolute;inset:0;z-index:-1;overflow:hidden;background:#06071a}
+html.splashing header.top .logo{visibility:hidden}
+#splash .balls.giu{position:absolute;inset:0;height:auto}
+#splash .sfondo::before,#splash .sfondo::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none}
+#splash .sfondo::before{background:var(--luce);animation:luceSu 1.7s cubic-bezier(.4,0,.3,1) .15s backwards}
+#splash .sfondo::after{left:-100%;right:-100%;background:var(--faro);-webkit-mask:var(--faro-giu);mask:var(--faro-giu);transform-origin:50% 0;animation:faroSu 1.8s cubic-bezier(.3,0,.2,1) .45s backwards}
+#splash .balls{animation:luceSu 1.4s ease-out .5s backwards}
+@keyframes luceSu{from{opacity:0}}
+@keyframes faroSu{from{opacity:0;transform:scale(.55,.6)}}
+@media (prefers-reduced-motion:reduce){#splash .sfondo::before,#splash .sfondo::after{animation:none}}
 #splash .balls{display:block}
 #splash .wrap{display:flex;flex-direction:column;align-items:center;gap:22px}
 #splash .dots{display:flex;gap:14px}
@@ -205,7 +217,7 @@ h2{font-size:1.6rem}
 #splash .dots i:nth-child(1){background:var(--mango);animation-delay:.1s,1.55s}
 #splash .dots i:nth-child(2){background:var(--pink);animation-delay:.25s,1.65s}
 #splash .dots i:nth-child(3){background:var(--mint);animation-delay:.4s,1.75s}
-#splash .name{font:700 clamp(2.4rem,12vw,3.4rem) var(--display);color:var(--paper);display:flex;letter-spacing:.01em}
+#splash .name{font:700 clamp(2.4rem,12vw,3.4rem)/1 var(--display);margin:.105em 0;color:var(--paper);display:flex;letter-spacing:.01em}
 #splash .name span{display:inline-block;opacity:0;transform:translateY(14px);animation:letter .35s ease-out forwards}
 #splash .name span.d{color:var(--mango)}
 #splash .sign{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 34px);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;opacity:0;animation:signIn .6s ease-out 1.2s forwards}
@@ -298,16 +310,12 @@ html.wheelmode #view>.screen{flex:1;min-height:0;gap:12px}
 .badges{display:flex;gap:6px;justify-content:center}
 .gtile .badge.adult{background:var(--paper);color:#b0102a}
 /* «Riflettore» (scelto da Samu il 21/12): luce dall'alto sullo sfondo della home, tessere bombate con alone del loro colore; più scuro dal 22/12 */
-html.homebg body::before{background-image:
-  conic-gradient(from 104deg at 50% -60px,transparent 0,rgba(143,99,255,.25) 22deg,transparent 44deg,transparent 108deg,rgba(143,99,255,.25) 130deg,transparent 152deg),
-  radial-gradient(90% 30% at 50% 108%,rgba(255,61,114,.26),transparent),
-  linear-gradient(90deg,rgba(5,6,24,.55),transparent 22%,transparent 78%,rgba(5,6,24,.55)),
-  radial-gradient(130% 62% at 50% -6%,#444abf 0,#282d80 28%,#151846 58%,#090a22 100%)}
-html.homebg body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:conic-gradient(from 148deg at 50% -60px,transparent 0,rgba(255,240,205,.22) 32deg,transparent 64deg);-webkit-mask:linear-gradient(#000,transparent 75%);mask:linear-gradient(#000,transparent 75%)}
-/* palline: solo sopra i giochi (scorrono via con la pagina), sparse, si muovono piano */
-.balls{display:none;position:absolute;left:0;right:0;top:env(safe-area-inset-top,0px);height:262px;z-index:-1;overflow:hidden;pointer-events:none}
+html.homebg body::before{background-image:var(--luce)}
+html.homebg body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--faro);-webkit-mask:var(--faro-giu);mask:var(--faro-giu)}
+/* palline: ferme nella parte alta, sparse, fluttuano piano; scorrendo verso i giochi sfumano (--via) */
+.balls{display:none;opacity:var(--via,1);position:fixed;left:0;right:0;top:env(safe-area-inset-top,0px);height:262px;z-index:-1;overflow:hidden;pointer-events:none}
 html.homebg .balls{display:block}
-.balls i{position:absolute;left:var(--x);top:var(--y);width:var(--d);height:var(--d);margin:calc(var(--d)/-2) 0 0 calc(var(--d)/-2);border-radius:50%;background:radial-gradient(closest-side,var(--b) 78%,transparent);opacity:var(--o);animation:ballx calc(var(--t)*.62) cubic-bezier(.45,.05,.55,.95) var(--w) infinite alternate,bally calc(var(--t)*.45) cubic-bezier(.45,.05,.55,.95) var(--w) infinite alternate;will-change:transform,translate}
+.balls i{position:absolute;left:var(--x);top:var(--y);width:var(--d);height:var(--d);margin:calc(var(--d)/-2) 0 0 calc(var(--d)/-2);border-radius:50%;background:radial-gradient(closest-side,var(--b) 78%,transparent);opacity:var(--o);animation:ballx calc(var(--t)*1.15) cubic-bezier(.45,.05,.55,.95) var(--w) infinite alternate,bally calc(var(--t)*.85) cubic-bezier(.45,.05,.55,.95) var(--w) infinite alternate;will-change:transform,translate}
 /* orizzontale e verticale con tempi diversi: una curva morbida che non si ripete mai uguale */
 @keyframes ballx{from{transform:translateX(calc(var(--mx)*-1))}to{transform:translateX(var(--mx))}}
 @keyframes bally{from{translate:0 calc(var(--my)*-1)}to{translate:0 var(--my)}}
@@ -972,13 +980,7 @@ html.gwaitmode .iconbtn{background:rgba(20,23,63,.35);border-color:rgba(255,255,
 </head>
 <body>
 
-<div id="splash" aria-label="AfterDinner" role="img">
-  <div class="wrap">
-    <div class="dots"><i></i><i></i><i></i></div>
-    <div class="name" id="splash-name"></div>
-  </div>
-  <div class="sign"><b>Farenga Games</b><small>production</small></div>
-</div>
+<div id="splash" aria-label="AfterDinner" role="img"><div class="sfondo"><div class="balls giu" aria-hidden="true"><i style="--x:12%;--y:63%;--d:30px;--b:var(--mint);--o:0.26;--t:9s;--w:-2.6s;--mx:11px;--my:-15px"></i><i style="--x:90%;--y:71%;--d:50px;--b:var(--mango);--o:0.27;--t:11s;--w:-6.1s;--mx:-10px;--my:14px"></i><i style="--x:70%;--y:60%;--d:13px;--b:var(--pink);--o:0.32;--t:7.5s;--w:-4.2s;--mx:8px;--my:12px"></i><i style="--x:27%;--y:80%;--d:16px;--b:var(--mango);--o:0.27;--t:8.5s;--w:-7.7s;--mx:-9px;--my:-12px"></i><i style="--x:4%;--y:90%;--d:42px;--b:var(--pink);--o:0.24;--t:10s;--w:-1.3s;--mx:9px;--my:-14px"></i><i style="--x:78%;--y:87%;--d:11px;--b:var(--mint);--o:0.32;--t:7s;--w:-9.4s;--mx:-8px;--my:10px"></i></div><div class="sign"><b>Farenga Games</b><small>production</small></div></div><div class="wrap"><div class="dots"><i></i><i></i><i></i></div><div class="name"></div></div></div>
 <canvas id="confetti"></canvas>
 <div class="balls" aria-hidden="true"><i style="--x:4%;--y:172px;--d:62px;--b:var(--mango);--o:0.42;--t:9s;--w:-0.0s;--mx:13px;--my:-19px"></i><i style="--x:93%;--y:126px;--d:36px;--b:var(--pink);--o:0.42;--t:7s;--w:-1.7s;--mx:-12px;--my:17px"></i><i style="--x:22%;--y:34px;--d:20px;--b:var(--mint);--o:0.4;--t:8s;--w:-3.4s;--mx:10px;--my:13px"></i><i style="--x:99%;--y:212px;--d:46px;--b:var(--mint);--o:0.3;--t:11s;--w:-5.1s;--mx:-13px;--my:-18px"></i><i style="--x:73%;--y:30px;--d:15px;--b:var(--mango);--o:0.4;--t:6.5s;--w:-6.8s;--mx:9px;--my:-11px"></i><i style="--x:3.5%;--y:66px;--d:26px;--b:var(--pink);--o:0.34;--t:10s;--w:-8.5s;--mx:10px;--my:15px"></i><i style="--x:17%;--y:212px;--d:14px;--b:var(--mint);--o:0.36;--t:7.5s;--w:-10.2s;--mx:-9px;--my:-11px"></i><i style="--x:87%;--y:212px;--d:12px;--b:var(--pink);--o:0.36;--t:8.5s;--w:-11.9s;--mx:9px;--my:10px"></i></div>
 <div class="app">
@@ -1023,18 +1025,35 @@ const WORDS = {
   "Sport e svaghi":["Bowling","Sci","Pallavolo","Karaoke","Scacchi","Paracadutismo","Tennis","Equitazione","Biliardo","Nuoto sincronizzato","Arrampicata","Tiro con l'arco"],
   "Oggetti strani":["Monociclo","Boomerang","Cannocchiale","Clessidra","Fisarmonica","Mongolfiera","Bussola","Metronomo","Palla di vetro","Scafandro"]
 };
+/* scorrendo la home le palline sfumano e, una volta sparite, si fermano */
+addEventListener("scroll", () => { const b = document.querySelector("body > .balls"), v = Math.max(0, 1 - Math.max(0, scrollY) / 170); if(!b) return; b.style.setProperty("--via", v.toFixed(2)); b.style.visibility = v ? "" : "hidden"; }, {passive:true});
+/* uscita: puntini e scritta salgono e si rimpiccioliscono fino al logo in alto, poi lo sfondo sfuma e compare la pagina */
+function splashExit(sp, logo, done){
+  const nm = sp.querySelector(".name"), ds = sp.querySelector(".dots"), bg = sp.querySelector(".sfondo"), box = e => e.getBoundingClientRect();
+  const to = logo && logo.querySelector(".lname") ? box(logo.querySelector(".lname")) : null;
+  const fly = to && to.width && to.bottom > 0 && !matchMedia("(prefers-reduced-motion:reduce)").matches;
+  if(!fly){ sp.animate({opacity:[1,0]}, {duration:350, fill:"forwards"}).finished.then(done, () => {}); return; }
+  const mv = (el, a, b) => el.animate({transform:`translate(${b.x + b.width/2 - a.x - a.width/2}px,${b.y + b.height/2 - a.y - a.height/2}px) scale(${b.width / a.width})`}, {duration:680, easing:"cubic-bezier(.6,0,.15,1)", fill:"forwards"});
+  mv(nm, box(nm), to);
+  const d = box(ds), out = [...logo.querySelectorAll(".dots i")].map(box), els = [...ds.children], w = els[0].offsetWidth, step = (d.width - w) / 2; // posto a riposo, anche se stanno ancora saltellando
+  els.forEach((e, i) => mv(e, {x:d.x + i*step, y:d.y, width:w, height:w}, out[i]));
+  sp.querySelectorAll(".sign,.balls.giu").forEach(e => e.animate({opacity:0}, {duration:360, easing:"ease-out", fill:"forwards"})); // via prima che compaiano le tessere
+  bg.animate({opacity:[1,0]}, {delay:400, duration:420, easing:"ease-in-out", fill:"forwards"}).finished.then(done, () => {});
+}
 function ballSync(root){ root.querySelectorAll(".balls i").forEach(b => b.getAnimations?.().forEach(a => { a.startTime = 0; })); }
+const splashHTML = document.getElementById("splash")?.innerHTML; // serve per rifarla quando si riapre l'app
 /* splash: lettere una alla volta, poi sparisce (tocca per saltare) */
 function splashRun(sp){
   const nm = sp.querySelector(".name");
   try{ const st = JSON.parse(localStorage.getItem("dopocena.v1"))?.settings; if(st && st.splash===false){ sp.remove(); return; } }catch(e){}
-  const bl = document.querySelector("body > .balls"); if(bl) sp.prepend(bl.cloneNode(true)); // le stesse palline della home
+  const bl = document.querySelector("body > .balls"); if(bl) { const c = bl.cloneNode(true); c.removeAttribute("style"); sp.querySelector(".sfondo").prepend(c); } // le stesse palline della home
   ballSync(sp); setTimeout(() => ballSync(document), 2300); // in fase tra loro, così nella dissolvenza non si sdoppiano
   nm.innerHTML = [..."AfterDinner"].map((ch,i)=>`<span class="${i===5?"d":""}" style="animation-delay:${.7+i*.06}s">${ch}</span>`).join("");
-  const kill = () => sp.remove();
-  sp.addEventListener("animationend", e => { if(e.target===sp) kill(); });
+  const root = document.documentElement, kill = () => { sp.remove(); root.classList.remove("splashing"); };
+  root.classList.add("splashing");
   sp.addEventListener("click", kill);
-  setTimeout(kill, 3200);
+  setTimeout(() => sp.isConnected && splashExit(sp, document.querySelector("header.top .logo"), kill), matchMedia("(prefers-reduced-motion:reduce)").matches ? 1000 : 2500);
+  setTimeout(() => sp.isConnected && kill(), 4500); // sicurezza
 }
 if(document.getElementById("splash")) splashRun(document.getElementById("splash"));
 /* anche quando riapri l'app dalla home del telefono (era rimasta in sospeso), ma mai a partita in corso né per gli ospiti */
@@ -1042,7 +1061,7 @@ function splashReplay(){
   if(document.getElementById("splash") || document.body.classList.contains("guest") || QS.get("room")) return;
   if(NET.role || (S.game && !S.game.over && ["pass","play","who","result","board"].includes(S.screen)) || document.querySelector(".modal")) return;
   const sp = document.createElement("div"); sp.id = "splash"; sp.setAttribute("aria-label","AfterDinner"); sp.setAttribute("role","img");
-  sp.innerHTML = `<div class="wrap"><div class="dots"><i></i><i></i><i></i></div><div class="name"></div></div><div class="sign"><b>Farenga Games</b><small>production</small></div>`;
+  sp.innerHTML = splashHTML;
   document.body.appendChild(sp); splashRun(sp);
 }
 let splashHidden = 0;
