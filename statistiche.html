@@ -52,17 +52,51 @@ h1,h2{font-family:var(--display);font-weight:600;margin:0;line-height:1.1}
 .seg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:4px;border-radius:16px;background:var(--glass);box-shadow:inset 0 0 0 1.5px var(--line)}
 .seg button{border:0;background:none;border-radius:12px;min-height:38px;font:600 .9rem var(--display);color:var(--muted);white-space:nowrap;padding:0 2px}
 .seg button[aria-pressed=true]{background:var(--sun);color:#2a1200}
+.seg.tabs{grid-template-columns:repeat(3,1fr)}
+.seg.per{background:none;box-shadow:none;padding:0}
+.seg.per button{min-height:34px;font-size:.84rem}
+.seg.per button[aria-pressed=true]{background:rgba(255,255,255,.16);color:var(--paper)}
 .kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.kpi{border-radius:18px;padding:clamp(8px,1.4dvh,12px) 12px;background:var(--glass);box-shadow:inset 0 0 0 1.5px var(--line);text-align:center}
-.kpi b{display:block;font:700 clamp(1.5rem,4.6dvh,2.1rem) var(--display);line-height:1.05;color:var(--c,var(--paper))}
+.kpi{border:0;border-radius:18px;padding:clamp(6px,1.2dvh,12px) 10px;background:var(--glass);box-shadow:inset 0 0 0 1.5px var(--line);text-align:center}
+.kpi[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--c);background:rgba(255,255,255,.13)}
+.kpi b{display:block;font:700 clamp(1.35rem,4.2dvh,2.1rem) var(--display);line-height:1.05;color:var(--c,var(--paper))}
 .kpi span{font-size:.8rem;color:var(--muted)}
+/* grafico a barre: una sola serie, si tocca una barra per leggere il valore */
+.box{border-radius:18px;background:var(--glass);box-shadow:inset 0 0 0 1.5px var(--line);padding:10px 12px}
+.chart{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:6px}
+.chead{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:26px;font-size:.84rem;color:var(--muted)}
+.chead b{font:600 .95rem var(--display);color:var(--paper)}
+.chead .val{text-align:right;font-variant-numeric:tabular-nums}
+.mini{display:flex;gap:2px}
+.mini button{border:0;background:none;border-radius:9px;min-height:32px;padding:0 9px;font:600 .82rem var(--display);color:var(--muted)}
+.mini button[aria-pressed=true]{background:rgba(255,255,255,.16);color:var(--paper)}
+.plot{flex:1;min-height:0;display:flex;align-items:stretch;border-bottom:1px solid var(--line)}
+.plot button{flex:1 1 0;min-width:0;border:0;background:none;padding:0 1px;display:flex;align-items:flex-end;justify-content:center}
+.plot i{display:block;width:100%;max-width:24px;border-radius:4px 4px 0 0;background:var(--c);min-height:0}
+.plot.sel i{opacity:.45}.plot.sel button[aria-pressed=true] i{opacity:1}
+.xax{display:flex;font-size:.7rem;color:var(--muted);height:1.2em}
+.xax span{flex:1 1 0;min-width:0;display:flex;justify-content:center;white-space:nowrap}
+.xax span:first-child.l{justify-content:flex-start}
+.split{display:flex;flex-direction:column;gap:7px}
+.split .t{display:flex;justify-content:space-between;gap:8px;font-size:.84rem;color:var(--muted)}
+.split .t b{font:600 .95rem var(--display);color:var(--paper)}
+.split .sb{display:flex;gap:2px;height:10px;border-radius:5px;overflow:hidden}
+.split .sb i{display:block;background:var(--c);min-width:3px}
+.split .lg{display:flex;justify-content:space-between;gap:8px;font-size:.84rem;color:var(--muted);white-space:nowrap}
+.split .lg span{display:flex;align-items:center;gap:5px}
+.split .lg i{width:9px;height:9px;border-radius:50%;background:var(--c);flex:none}
+.split .lg b{color:var(--paper)}
 .sub{margin:0;text-align:center;font-size:.86rem;color:var(--muted)}
 .sub b{color:var(--paper)}
 .games{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;border-radius:18px;background:var(--glass);box-shadow:inset 0 0 0 1.5px var(--line);padding:10px 12px}
-.ghead{display:grid;grid-template-columns:1fr 34px 48px 54px;gap:4px;font:700 .66rem var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding-bottom:6px;border-bottom:1px solid var(--line)}
-.ghead span:not(:first-child),.grow span:not(:first-child){text-align:right}
-.glist{flex:1;min-height:0;display:grid;grid-auto-rows:minmax(30px,46px);align-content:start;overflow:hidden}
-.grow{display:grid;grid-template-columns:1fr 34px 48px 54px;gap:4px;align-items:center;font-size:.9rem;position:relative;min-height:0;overflow:hidden}
+.ghead,.grow{display:grid;grid-template-columns:minmax(0,1fr) 50px 58px 42px;gap:4px;align-items:center}
+.ghead{font:700 .66rem var(--body);letter-spacing:.04em;text-transform:uppercase;color:var(--muted);padding-bottom:4px;border-bottom:1px solid var(--line)}
+.ghead button{border:0;background:none;padding:0;min-height:32px;font:inherit;letter-spacing:inherit;text-transform:inherit;text-align:right}
+.ghead button[aria-pressed=true]{color:var(--sun)}
+.glist{flex:1;min-height:0;display:grid;align-content:start;overflow:hidden}
+.grow{font-size:.9rem;min-height:0;overflow:hidden}
+.grow span:not(:first-child):not(.bar){text-align:right}
+.grow .on{font-weight:700;color:var(--paper)}
 .grow .gn{display:flex;flex-direction:column;gap:4px;min-width:0}
 .grow .gn b{font:600 .92rem var(--display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .grow .bar{height:6px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden}
@@ -85,8 +119,10 @@ h1,h2{font-family:var(--display);font-weight:600;margin:0;line-height:1.1}
 .wait i{width:12px;height:12px;border-radius:50%;background:var(--sun);animation:hop 1s ease-in-out infinite}
 .wait i:nth-child(2){animation-delay:.15s}.wait i:nth-child(3){animation-delay:.3s}
 @keyframes hop{0%,100%{transform:translateY(0);opacity:.6}40%{transform:translateY(-10px);opacity:1}}
-@media (max-width:340px){.seg button{font-size:.8rem}.grow .gn b{font-size:.84rem}.grow{font-size:.84rem}}
-@media (max-height:620px){.grow .gn b{font-size:.86rem}.glist{grid-auto-rows:minmax(0,40px)}}
+@media (max-width:340px){.seg button{font-size:.8rem}.seg.per button{font-size:.78rem}.grow .gn b,.grow{font-size:.84rem}.split .t{font-size:.78rem}.split .lg{font-size:.66rem;gap:3px}.split .lg span{gap:3px}}
+@media (max-width:370px){.ghead,.grow{grid-template-columns:minmax(0,1fr) 44px 50px 32px;gap:3px}.ghead{font-size:.6rem;letter-spacing:0}.grow .gn b{font-size:.76rem}}
+@media (max-width:340px){.grow .gn b{font-size:.7rem}}
+@media (max-height:680px){.eyebrow{display:none}.app{gap:7px}.box,.games{padding:8px 12px}.split{gap:5px}.grow .gn{gap:2px}.grow .gn b{font-size:.84rem;line-height:1.1}.grow .bar{height:4px}.seg.tabs button{min-height:34px}.seg.per button{min-height:30px}}
 </style>
 </head>
 <body>
@@ -106,11 +142,12 @@ const PIN_HASH = "318aee3fed8c9d040d35a7fc1fa776fb31303833aa2de885354ddf3d44d8fb
 const API = "https://afterdinner.goatcounter.com/api/v0/stats/hits";
 const START = "2026-12-01T00:00:00Z";
 const DEMO = new URLSearchParams(location.search).has("demo") && !/github\.io$/.test(location.hostname); // solo prove in locale
-const GAMES = {scarabocchi:["Scarabocchi di gruppo","#22c4ff"], coppia:["Scarabocchi di coppia","#ff3d72"], lampo:["Lampo","#ffa41b"],
+const GAMES = {scarabocchi:["Scarabocchi gruppo","#22c4ff"], coppia:["Scarabocchi coppia","#ff3d72"], lampo:["Lampo","#ffa41b"],
   miccia:["Miccia","#ff7a2e"], termometro:["Termometro","#ffd21f"], porcellino:["Porcellino","#e8233f"], quizzami:["Quizzami","#ffa41b"],
   stima:["Stima","#22c4ff"], senzadire:["Senza dire","#B8916A"], edil:["Edil","#2ee6c8"]};
 const $ = s => document.querySelector(s);
 const view = $("#view");
+let TAB = "pan", METRIC = "min", SORT = "partite", WHEN = "ore", SEL = -1, OS = {}; // schede (21/12)
 let HITS = null, PERIOD = "7", LOADED_AT = null, LAST = Date.now(), AUTO = false;
 
 const isHost = () => DEMO || (() => { try{ return localStorage.getItem("ad.host") === PIN_HASH; }catch(e){ return false; } })();
@@ -157,17 +194,15 @@ async function fetchAll(key){
 }
 
 function demoHits(){
-  const d = new Date(), day = k => { const x = new Date(d); x.setDate(x.getDate() - k); return ymd(x); };
-  const h = (p, arr) => ({path:p, stats:arr.map(([k, n]) => ({day:day(k), daily:n}))});
-  const out = [];
-  for(let i = 0; i < 14; i++) out.push(h("telefono/d" + i, [[i % 3, 1]]));
-  for(let i = 0; i < 8; i++) out.push(h("ingresso-qr/d" + i, [[i % 3, 1]]));
-  for(let k = 1; k <= 90; k++) out.push(h("minuti-app/" + k, [[0, k < 40 ? 6 : 2], [2, k < 60 ? 5 : 1]]));
-  [["scarabocchi", 70, 6, 9], ["termometro", 40, 4, 6], ["miccia", 25, 7, 5], ["quizzami", 15, 2, 4]].forEach(([g, m, p, t]) => {
-    for(let k = 1; k <= m; k++) out.push(h("minuti-gioco/" + g + "/" + k, [[0, k < m / 2 ? 4 : 1]]));
-    for(let k = 1; k <= p; k++) out.push(h("partita/" + g + "/" + k, [[0, 1]]));
-    for(let k = 0; k < t; k++) out.push(h("telefono-gioco/" + g + "/d" + k, [[k % 2, 1]]));
-  });
+  const out = [], G = {scarabocchi:9, termometro:6, miccia:7, quizzami:4, lampo:3, porcellino:2, senzadire:2, coppia:1};
+  const day = k => { const x = new Date(); x.setDate(x.getDate() - k); return ymd(x); };
+  const add = (path, k, hour, n) => { let h = out.find(x => x.path === path); if(!h) out.push(h = {path, path_id:out.length + 1, stats:[]});
+    let s = h.stats.find(x => x.day === day(k)); if(!s) h.stats.push(s = {day:day(k), hourly:Array(24).fill(0), daily:0}); s.hourly[hour] += n; s.daily += n; };
+  for(let k = 0; k < 45; k++){
+    const n = (k * 7) % 5 + (k % 7 === 2 ? 6 : 0); if(!n) continue;
+    for(let i = 0; i < n; i++){ const id = "d" + ((i * 3 + k) % 24), hr = [21, 22, 23, 20, 0][i % 5]; add("telefono/" + id, k, hr, 1); if(i % 2) add("ingresso-qr/" + id, k, hr, 1); add("minuti-app/" + (i + 1), k, hr, 18 + i);
+      const g = Object.keys(G)[(i + k) % 8]; add("telefono-gioco/" + g + "/" + id, k, hr, 1); add("minuti-gioco/" + g + "/" + (i + 1), k, hr, 8 + G[g]); if(i % 2 === 0) add("partita/" + g + "/1", k, hr, 1); }
+  }
   return out;
 }
 
@@ -177,60 +212,168 @@ function fromDay(){
   const d = new Date(); d.setDate(d.getDate() - (Number(PERIOD) - 1)); return ymd(d);
 }
 
-/* somma i percorsi di GoatCounter: ogni percorso conta una volta per telefono ogni 8 ore, quindi:
-   telefono/<id> → dispositivi diversi; minuti-app/<n>, minuti-gioco/<g>/<n> e partita/<g>/<n> → somma dei conteggi */
+/* somma i percorsi di GoatCounter: telefono/<id> → dispositivi diversi; minuti-app/<n>, minuti-gioco/<g>/<n> e
+   partita/<g>/<n> → somma dei conteggi. Ore e giorni sono nel fuso orario impostato nell'account GoatCounter. */
+const parts = h => String(h.path || "").replace(/^\//, "").split("/");
+const KIND = {min:"minuti-app", disp:"telefono", partite:"partita", qr:"ingresso-qr"};
 function aggregate(){
-  const from = fromDay(), devs = new Set(), qr = new Set(), games = {};
-  let minApp = 0, partite = 0;
+  const from = fromDay(), devs = new Set(), qr = new Set(), games = {}, ids = [];
+  let minApp = 0, partite = 0, back = 0;
   const G = g => games[g] || (games[g] = {min:0, partite:0, devs:new Set()});
   for(const h of HITS){
     const n = (h.stats || []).reduce((s, x) => s + (x.day >= from ? (x.daily || 0) : 0), 0);
     if(!n) continue;
-    const p = String(h.path || "").replace(/^\//, "").split("/");
-    if(p[0] === "telefono" && p[1]) devs.add(p[1]);
+    const p = parts(h);
+    if(p[0] === "telefono" && p[1]){
+      devs.add(p[1]); ids.push(h.path_id);
+      if(h.stats.filter(x => x.daily > 0).length > 1) back++; // di ritorno: visto in almeno due giorni diversi
+    }
     else if(p[0] === "ingresso-qr" && p[1]) qr.add(p[1]);
     else if(p[0] === "minuti-app") minApp += n;
     else if(p[0] === "minuti-gioco" && p[1]) G(p[1]).min += n;
     else if(p[0] === "partita" && p[1]){ G(p[1]).partite += n; partite += n; }
     else if(p[0] === "telefono-gioco" && p[1] && p[2]) G(p[1]).devs.add(p[2]);
   }
-  return {devs:devs.size, qr:qr.size, minApp, partite, games};
+  return {devs:devs.size, back, ids, qr:qr.size, minApp, partite, games};
 }
 
-const dur = m => m < 60 ? m + " min" : Math.floor(m / 60) + " h " + (m % 60 ? String(m % 60).padStart(2, "0") : "");
+const dur = m => m < 60 ? m + " min" : Math.floor(m / 60) + " h" + (m % 60 ? " " + String(m % 60).padStart(2, "0") : "");
+const num = (n, one, many) => n + " " + (n === 1 ? one : many);
+const fmt = (m, n) => m === "min" ? dur(n) : m === "partite" ? num(n, "partita", "partite") : num(n, "dispositivo", "dispositivi");
+const WD = ["lun", "mar", "mer", "gio", "ven", "sab", "dom"];
+const dayOf = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+const wd = d => (d.getDay() + 6) % 7;
+const dm = d => d.getDate() + "/" + (d.getMonth() + 1);
+
+/* valori per intervallo; at(giorno, ora) → indice. I dispositivi si contano una volta sola per intervallo */
+function values(metric, n, at){
+  const from = fromDay(), uniq = metric === "disp" || metric === "qr", v = Array.from({length:n}, () => uniq ? new Set() : 0);
+  for(const h of HITS){
+    const p = parts(h); if(p[0] !== KIND[metric] || !p[1]) continue;
+    for(const x of h.stats || []){
+      if(x.day < from || !x.daily) continue;
+      (x.hourly || []).forEach((c, hr) => { if(!c) return; const i = at(x.day, hr); if(!(i >= 0 && i < n)) return; if(uniq) v[i].add(p[1]); else v[i] += c; });
+    }
+  }
+  return uniq ? v.map(s => s.size) : v;
+}
+const HOURS = Array.from({length:24}, (_, i) => ({tick:i % 6 ? "" : String(i), name:"ore " + i + "-" + (i + 1)}));
+
+const NIGHT = [...HOURS.slice(12), ...HOURS.slice(0, 12)]; // da mezzogiorno a mezzogiorno: la serata resta intera al centro
+
+/* intervalli del grafico: ore (oggi), giorni, settimane o mesi se il periodo è lungo */
+function timeline(metric){
+  if(PERIOD === "1") return {unit:"ora per ora", bars:HOURS, v:values(metric, 24, (d, h) => h)};
+  let first = fromDay();
+  if(PERIOD === "all"){
+    first = ymd(new Date());
+    for(const h of HITS) if(Object.values(KIND).includes(parts(h)[0])) for(const x of h.stats || []) if(x.daily && x.day < first) first = x.day;
+  }
+  const a = dayOf(first), today = dayOf(ymd(new Date())), days = Math.round((today - a) / 864e5) + 1, bars = [];
+  const diff = d => Math.round((dayOf(d) - a) / 864e5);
+  if(days > 182){
+    const n = (today.getFullYear() - a.getFullYear()) * 12 + today.getMonth() - a.getMonth() + 1, step = Math.ceil(n / 6);
+    for(let i = 0; i < n; i++){ const d = new Date(a.getFullYear(), a.getMonth() + i, 1); bars.push({tick:i % step ? "" : d.toLocaleDateString("it-IT", {month:"short"}), name:d.toLocaleDateString("it-IT", {month:"long", year:"numeric"})}); }
+    return {unit:"al mese", bars, v:values(metric, n, d => { const x = dayOf(d); return (x.getFullYear() - a.getFullYear()) * 12 + x.getMonth() - a.getMonth(); })};
+  }
+  const w = days > 31 ? 7 : 1, n = Math.ceil(days / w), step = Math.max(1, Math.ceil(n / 7));
+  for(let i = 0; i < n; i++){
+    const d = new Date(a.getFullYear(), a.getMonth(), a.getDate() + i * w);
+    bars.push({tick:i % step ? "" : n <= 7 && w === 1 ? WD[wd(d)] : dm(d), name:w === 7 ? "settimana dal " + dm(d) : WD[wd(d)] + " " + dm(d)});
+  }
+  return {unit:w === 7 ? "a settimana" : "al giorno", bars, v:values(metric, n, d => Math.floor(diff(d) / w))};
+}
+
+function chart(title, metric, color, t, extra){
+  const max = Math.max(...t.v), top = t.v.indexOf(max), i = SEL >= 0 && SEL < t.v.length ? SEL : -1;
+  const say = i >= 0 ? `${t.bars[i].name}: <b>${fmt(metric, t.v[i])}</b>` : max ? `Massimo, ${t.bars[top].name}: <b>${fmt(metric, max)}</b>` : "";
+  return `<div class="box chart" style="--c:${color}">
+    <div class="chead"><b>${title}</b>${extra || ""}</div>
+    ${max ? `<div class="plot${i >= 0 ? " sel" : ""}">${t.v.map((n, k) => `<button data-bar="${k}" aria-pressed="${k === i}" aria-label="${t.bars[k].name}: ${fmt(metric, n)}"><i style="height:${n ? Math.max(3, n / max * 100) : 0}%"></i></button>`).join("")}</div>
+    <div class="xax" aria-hidden="true">${t.bars.map((b, k) => `<span${k || t.v.length <= 7 ? "" : ' class="l"'}>${b.tick}</span>`).join("")}</div>
+    <div class="chead" style="min-height:0;justify-content:center"><span class="val" aria-live="polite">${say}</span></div>` : `<p class="empty">Ancora nessun dato in questo periodo.</p>`}</div>`;
+}
+
+function split(title, note, segs){
+  const tot = segs.reduce((s, x) => s + x.n, 0);
+  return `<div class="box split"><div class="t"><b>${title}</b><span>${note}</span></div>
+    ${tot ? `<div class="sb" aria-hidden="true">${segs.filter(x => x.n).map(x => `<i style="--c:${x.c};flex:${x.n} 1 0"></i>`).join("")}</div>
+    <div class="lg">${segs.map(x => `<span><i style="--c:${x.c}"></i>${x.l} <b>${x.show(x.n, tot)}</b></span>`).join("")}</div>` : `<div class="lg" style="justify-content:center">Nessun dato</div>`}</div>`;
+}
+
+const METRICS = {min:["Permanenza", "var(--sun)"], disp:["Dispositivi", "var(--cyan)"], partite:["Partite", "var(--pink)"], qr:["Entrati dal QR", "var(--mint)"]};
+function panoramica(a){
+  const val = {min:dur(a.minApp), disp:a.devs, partite:a.partite, qr:a.qr}, t = timeline(METRIC);
+  return `<div class="kpis">${Object.entries(METRICS).map(([k, [l, c]]) => `<button class="kpi" data-m="${k}" aria-pressed="${METRIC === k}" style="--c:${c}"><b>${val[k]}</b><span>${l}</span></button>`).join("")}</div>
+    ${chart(METRICS[METRIC][0] + " " + t.unit, METRIC, METRICS[METRIC][1], t)}
+    <p class="sub">In media <b>${dur(a.devs ? Math.round(a.minApp / a.devs) : 0)}</b> a dispositivo</p>`;
+}
+function giochi(a){
+  const list = Object.entries(a.games).map(([g, v]) => ({g, min:v.min, partite:v.partite, disp:v.devs.size})).sort((x, y) => y[SORT] - x[SORT] || y.partite - x.partite || y.min - x.min);
+  const max = Math.max(1, ...list.map(x => x[SORT])), on = k => SORT === k ? ' class="on"' : "";
+  return `<div class="games">
+      <div class="ghead"><span>Gioco</span>${[["partite", "Partite"], ["min", "Tempo"], ["disp", "Disp."]].map(([k, l]) => `<button data-s="${k}" aria-pressed="${SORT === k}" aria-label="Ordina per ${METRICS[k][0].toLowerCase()}">${l}</button>`).join("")}</div>
+      <div class="glist" style="grid-template-rows:repeat(${Math.max(1, list.length)},minmax(0,54px))${list.length ? "" : ";align-content:center"}">${list.length ? list.map(x => { const [name, c] = GAMES[x.g] || [x.g, "#c9b8ff"]; return `
+        <div class="grow" style="--c:${c}"><span class="gn"><b>${esc(name)}</b><span class="bar"><i style="width:${Math.round(x[SORT] / max * 100)}%"></i></span></span>
+          <span${on("partite")}>${x.partite}</span><span${on("min")}>${dur(x.min)}</span><span${on("disp")}>${x.disp}</span></div>`; }).join("")
+        : `<p class="empty">Ancora nessun dato in questo periodo.</p>`}</div>
+    </div>
+    <p class="sub">Tocca una colonna per ordinare</p>`;
+}
+function pubblico(a){
+  const when = PERIOD === "1" ? "ore" : WHEN, n = x => x, pc = (x, t) => Math.round(x / t * 100) + "%";
+  const t = when === "ore" ? {bars:NIGHT, v:values("min", 24, (d, h) => (h + 12) % 24)} : {bars:WD.map(l => ({tick:l, name:l})), v:values("min", 7, d => wd(dayOf(d)))};
+  const mini = PERIOD === "1" ? "" : `<span class="mini" role="group" aria-label="Raggruppa per">${[["ore", "Ore"], ["giorni", "Giorni"]].map(([k, l]) => `<button data-w="${k}" aria-pressed="${when === k}">${l}</button>`).join("")}</span>`;
+  const os = OS[PERIOD];
+  return split("Dispositivi", "di ritorno = almeno 2 giorni", [{l:"Nuovi", n:a.devs - a.back, c:"var(--sun)", show:n}, {l:"Di ritorno", n:a.back, c:"var(--cyan)", show:n}])
+    + chart("Quando si usa l'app", "min", "var(--sun)", t, mini)
+    + (os && os.v ? split("Telefoni", "sulle aperture", [{l:"iPhone/iPad", n:os.v.ios, c:"var(--pink)", show:pc}, {l:"Android", n:os.v.android, c:"var(--mint)", show:pc}, {l:"Altro", n:os.v.other, c:"#a99bc9", show:pc}])
+      : `<div class="box split"><div class="t"><b>Telefoni</b><span>sulle aperture</span></div><div class="lg" style="justify-content:center">${os && os.err ? "Dato non disponibile ora" : "Carico…"}</div></div>`);
+}
+/* iPhone/Android: GoatCounter dà i sistemi solo come somma delle aperture, quindi è una stima e non un conto di telefoni.
+   Una richiesta ogni 100 dispositivi, solo con la scheda Pubblico aperta. */
+async function loadOS(ids){
+  const p = PERIOD, was = OS[p], hits = HITS;
+  if(was && (was.busy || was.hits === hits)) return;
+  const slot = OS[p] = {v:was && was.v, busy:true};
+  const v = {ios:0, android:0, other:0};
+  try{
+    if(DEMO) Object.assign(v, {ios:61, android:32, other:4});
+    else for(let i = 0; i < ids.length; i += 100){
+      const start = p === "all" ? START : fromDay() + "T00:00:00Z";
+      const r = await fetch(API.replace(/hits$/, "systems") + "?limit=100&start=" + start + "&include_paths=" + ids.slice(i, i + 100).join(","), {headers:{Authorization:"Bearer " + getKey()}});
+      if(!r.ok) throw new Error("rete");
+      for(const s of (await r.json()).stats || []) v[/^(ios|ipados|iphone|ipad)/i.test(s.name) ? "ios" : /^android/i.test(s.name) ? "android" : "other"] += s.count || 0;
+    }
+    slot.v = v;
+  }catch(e){ slot.err = true; }
+  slot.busy = false; slot.hits = hits;
+  if(TAB === "pub" && PERIOD === p && view.querySelector(".tabs")) draw();
+}
 
 function draw(){
   const a = aggregate();
-  const list = Object.entries(a.games).map(([g, v]) => ({g, ...v, nd:v.devs.size})).sort((x, y) => y.min - x.min || y.partite - x.partite);
-  const max = Math.max(1, ...list.map(x => x.min));
-  const per = a.devs ? Math.round(a.minApp / a.devs) : 0;
   const seg = (k, l) => `<button data-p="${k}" aria-pressed="${PERIOD === k}">${l}</button>`;
   view.className = "";
-  view.style.cssText = "flex:1;min-height:0;display:flex;flex-direction:column;justify-content:flex-start;gap:clamp(8px,1.6dvh,14px)"; // 18/12: niente vuoto sopra i tasti, la tabella occupa il resto
+  view.style.cssText = "flex:1;min-height:0;display:flex;flex-direction:column;justify-content:flex-start;gap:clamp(6px,1.4dvh,14px)"; // il riquadro principale occupa tutto il resto
   view.innerHTML = `
-    <div class="seg" role="group" aria-label="Periodo">${seg("1","Oggi")}${seg("7","7 giorni")}${seg("30","30 giorni")}${seg("all","Tutto")}</div>
-    <div class="kpis">
-      <div class="kpi" style="--c:var(--sun)"><b>${dur(a.minApp)}</b><span>Permanenza totale</span></div>
-      <div class="kpi" style="--c:var(--cyan)"><b>${a.devs}</b><span>Dispositivi</span></div>
-      <div class="kpi" style="--c:var(--pink)"><b>${a.partite}</b><span>Partite</span></div>
-      <div class="kpi" style="--c:var(--mint)"><b>${a.qr}</b><span>Entrati dal QR</span></div>
-    </div>
-    <p class="sub">In media <b>${dur(per)}</b> a dispositivo</p>
-    <div class="games">
-      <div class="ghead"><span>Gioco</span><span>Disp.</span><span>Partite</span><span>Tempo</span></div>
-      <div class="glist">${list.length ? list.map(x => { const [name, c] = GAMES[x.g] || [x.g, "#c9b8ff"]; return `
-        <div class="grow" style="--c:${c}"><span class="gn"><b>${esc(name)}</b><span class="bar"><i style="width:${Math.round(x.min / max * 100)}%"></i></span></span>
-          <span>${x.nd}</span><span>${x.partite}</span><span>${dur(x.min)}</span></div>`; }).join("")
-        : `<p class="empty">Ancora nessun dato in questo periodo.</p>`}</div>
-    </div>
+    <div class="seg tabs" role="group" aria-label="Sezione">${[["pan", "Panoramica"], ["gio", "Giochi"], ["pub", "Pubblico"]].map(([k, l]) => `<button data-t="${k}" aria-pressed="${TAB === k}">${l}</button>`).join("")}</div>
+    <div class="seg per" role="group" aria-label="Periodo">${seg("1","Oggi")}${seg("7","7 giorni")}${seg("30","30 giorni")}${seg("all","Tutto")}</div>
+    ${TAB === "gio" ? giochi(a) : TAB === "pub" ? pubblico(a) : panoramica(a)}
     <div class="foot"><span>${DEMO ? "Dati di prova" : "Aggiornato alle " + LOADED_AT}</span><span><button id="reload">Aggiorna</button> · <button id="unlink">Scollega</button></span></div>`;
+  if(TAB === "pub") loadOS(a.ids);
 }
 
 view.addEventListener("click", e => {
   const b = e.target.closest("button"); if(!b) return;
-  if(b.dataset.p){ PERIOD = b.dataset.p; draw(); }
+  const d = b.dataset;
+  if(d.bar){ SEL = SEL === Number(d.bar) ? -1 : Number(d.bar); draw(); }
+  else if(d.p || d.t || d.m || d.s || d.w){
+    if(d.p) PERIOD = d.p; if(d.t) TAB = d.t; if(d.m) METRIC = d.m; if(d.s) SORT = d.s; if(d.w) WHEN = d.w;
+    SEL = -1; draw();
+  }
   else if(b.id === "reload") load();
-  else if(b.id === "unlink"){ setKey(""); HITS = null; askKey(); }
+  else if(b.id === "unlink"){ setKey(""); HITS = null; OS = {}; askKey(); }
 });
 
 async function load(){
@@ -263,7 +406,7 @@ async function silent(){
     const h = await fetchAll(key);
     HITS = h; LAST = Date.now();
     LOADED_AT = new Date().toLocaleTimeString("it-IT", {hour:"2-digit", minute:"2-digit"});
-    if(HITS && view.querySelector(".kpis")) draw();
+    if(HITS && view.querySelector(".tabs")) draw();
   }catch(err){ if(err.message === "chiave") load(); }
   AUTO = false;
 }
