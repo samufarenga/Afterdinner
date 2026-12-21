@@ -1100,7 +1100,7 @@ const CATALOG = [
   {id:"termometro", name:"Termometro", icon:"gauge", color:"#ffd21f", ready:true, players:"2-4", mins:"10-25", phones:"both", desc:"Una frase, una scala, una raggiera: piazza la lancetta dove l'ha messa il tuo compagno."},
   {id:"verofalso", name:"Vero o falso su di me", icon:"truth", color:"#9be21c", players:"4-10", mins:"15-20", phones:"all", desc:"Tre fatti su di te, uno è falso. Chi ci casca?"},
   {id:"chidinoi", name:"Chi di noi?", icon:"people", color:"#ff6fcf", players:"4-12", mins:"15", phones:"both", desc:"Voto segreto su chi del gruppo farebbe cosa."},
-  {id:"stima", name:"Stima", icon:"target", color:"#22c4ff", players:"3-10", mins:"10-20", phones:"all", desc:"Una domanda, un numero a testa: più ti avvicini, più punti. Una volta a partita puoi raddoppiare."},
+  {id:"stima", name:"Stima", icon:"target", color:"#22c4ff", ready:true, players:"2-6", mins:"10-20", phones:"both", desc:"Una domanda, un numero a testa. Più ti avvicini, più la tua freccetta va verso il centro."},
   {id:"porcellino", name:"Porcellino", icon:"pig", color:"#e8233f", adult:true, ready:true, players:"2-12", mins:"15-30", phones:"both", desc:""},
   {id:"quiz", name:"Quizzami", icon:"trophy", color:"#ffa41b", ready:true, players:"2-12", mins:"10-20", phones:"all", desc:"Cultura generale a squadre o ognuno per sé: scegli argomenti e livello. Quattro risposte, una giusta."}
 ];
@@ -1886,16 +1886,15 @@ const RULES = {
       <li>Dopo l'ultima bomba <b>chi ha più bombe perde</b>, chi ne ha meno vince.</li>
     </ol>`,
   stima: () => `<h2>Stima: le regole</h2>
-    <p class="hint" style="margin:0">Ognuno col suo telefono, da 3 a 10.</p>
+    <p class="hint" style="margin:0">Da 2 a 6, un telefono a testa o uno che gira. Ognuno per sé, o a squadre in 4 o in 6.</p>
     <h3>La domanda</h3><ol>
-      <li>Esce una domanda che ha un <b>numero</b> per risposta. Tutti scrivono la loro stima entro il tempo.</li>
-      <li>Nessuno vede i numeri degli altri finché non si svela la risposta.</li>
+      <li>Prima di ogni domanda si vede il <b>bersaglio</b>: stretto per le domande facili, largo per quelle impossibili. C'è scritto quanto si può sbagliare.</li>
+      <li>La risposta è sempre un <b>numero</b>. Ognuno scrive il suo e consegna: se il tempo scade prima, 0 punti.</li>
     </ol>
     <h3>Punti</h3><ol>
-      <li><b>Spaccato</b> (numero esatto) 4 · <b>Centro</b> (entro il 5%) 3 · <b>Vicino</b> (entro il 25%) 2 · <b>Ci sta</b> (entro il 50%) 1.</li>
-      <li><b>+1</b> a chi ci va più vicino, anche a pari merito.</li>
-      <li><b>Raddoppio</b>: una volta a partita, ×2 sui punti di quella domanda.</li>
-      <li>Si conta in proporzione: dire il doppio o la metà è sbagliare allo stesso modo.</li>
+      <li>Volano le freccette: più il numero è vicino, più vanno verso il centro.</li>
+      <li>Centro <b>5 punti</b>, poi 4, 3, 2, 1. Fuori dal bersaglio 0.</li>
+      <li>A squadre si sommano i punti di tutti i compagni.</li>
     </ol>
     <h3>Fine</h3><ul><li>Dopo l'ultima domanda vince chi ha più punti.</li></ul>`,
   quiz: () => `<h2>Quizzami: le regole</h2>
@@ -2103,7 +2102,7 @@ function copyLink(u){
   return navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(u).catch(old) : old();
 }
 /* versione dell'app: lib/aggiorna.js la confronta con quella online e mostra «Nuova versione · tocca», anche in partita */
-const APP_VERSION = "22.12 · 00:10";
+const APP_VERSION = "22.12 · 00:24";
 function hardReload(){ AGGIORNA.reload({resume:false}); } // «trascina giù» nella home
 /* nella home, senza partita né finestre aperte, si aggiorna da sola; altrimenti la pillola in alto */
 const busyGame = () => !!NET.role || !!(S.game && !S.game.over && ["pass","play","who","result","board"].includes(S.screen));
