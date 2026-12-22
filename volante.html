@@ -57,7 +57,9 @@ p{margin:0;color:#cfc6ff;line-height:1.4}
 .sala{grid-template-columns:.8fr 1.2fr;gap:12px}
 .mia{display:flex;flex-direction:column;align-items:center;justify-content:space-between;min-height:0;gap:6px;text-align:center}
 .mia h2{font-size:1.35rem}
-.mia > canvas{flex:1;min-height:0;max-width:100%;object-fit:contain}
+#mia{flex:1 1 0;min-height:0;width:100%;position:relative;overflow:hidden;border-radius:22px;background:radial-gradient(75% 60% at 50% 62%,#2b3080,#0d0f2e 92%)} /* il salone: scuro, così l'auto stacca dal suo stesso colore */
+.esc ~ .logo{height:46px;align-content:center} /* il salone comincia sotto il tasto indietro */
+#mia canvas{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain}
 .scelte{background:#0d0f2e;color:#fff;border-radius:22px;padding:10px 12px;display:flex;flex-direction:column;justify-content:space-between;gap:7px;min-height:0;min-width:0}
 .scelte p{font-size:.86rem;text-align:center;line-height:1.25}
 .cols{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}
@@ -118,6 +120,7 @@ html.corta,html.corta body{overflow:visible} /* iPhone: con overflow:hidden il f
 <script src="lib/ingresso.js?v=9"></script>
 <script src="lib/foto.js?v=8"></script>
 <script src="lib/corse-auto.js?v=2"></script>
+<script src="lib/corse-3d.js?v=1"></script>
 <script src="lib/corse-piste.js?v=8"></script>
 <script src="lib/tv-avviso.js?v=1"></script>
 <script src="lib/stats.js?v=2212v"></script>
@@ -142,7 +145,7 @@ if(tondo) tasti = true; // tasti: lo sterzo si tocca sullo schermo (frecce, o vo
    Conta solo quanto pende di lato rispetto a terra (gravità), quindi va bene sia dritto sia un po' sdraiato.
    presa = di quanto è ruotato il telefono in mano: 90 (parte alta a sinistra) o 270 (parte alta a destra); la si capisce
    da soli mentre si aspetta e si blocca durante la gara. ---------- */
-const VERS = 26; // stesso numero di VERS in tv.html: se la TV è più nuova, il telefono si ricarica
+const VERS = 27; // stesso numero di VERS in tv.html: se la TV è più nuova, il telefono si ricarica
 const T = {on:false, v:0, need:typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function"};
 /* sensibilità scelta da ognuno, da 1 a 10: a 10 bastano 28 gradi per sterzare tutto, a 1 ne servono 64 */
 let sens = Math.max(1, Math.min(10, +ls("ad.co.sens") || 10));
@@ -180,8 +183,11 @@ function invia(forza){
 setInterval(() => invia(true), 80);
 const ping = () => manda({t:"pg", k:performance.now(), ms:Math.round(rtt)});
 setInterval(() => { if(stato === "dentro" && !document.hidden) ping(); }, 1000);
-function ruota(){ // in sala la propria macchina gira col telefono: si vede subito se lo sterzo risponde
-  const c = $("#mia"); if(!c || !G) return; const x = c.getContext("2d"); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, 480, 480); x.translate(240, 240); x.rotate(sterzo() * 60 * Math.PI / 180 - Math.PI / 2); x.drawImage(AUTO.fa(G.m, G.ci, 6), -192, -132);
+function ruota(){ // in sala la propria auto sta in 3D su una pedana che gira piano (lib/corse-3d.js) e le ruote davanti sterzano col telefono; in «Guida» è vista da dietro e gira tutta: si vede subito se lo sterzo risponde
+  const d = $("#mia"); if(!d || !G) return;
+  if(PEDANA.va()){ PEDANA.sterza(sterzo()); if(d.firstChild || PEDANA.metti(d, G.m, AUTO.col[G.ci], foglio === "sterzo")) return; }
+  /* telefono senza 3D: l'auto vista dall'alto */
+  const c = d.firstChild || d.appendChild(document.createElement("canvas")), x = c.getContext("2d"); if(c.width !== 480) c.width = c.height = 480; x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, 480, 480); x.translate(240, 240); x.rotate(sterzo() * 60 * Math.PI / 180 - Math.PI / 2); x.drawImage(AUTO.fa(G.m, G.ci, 6), -192, -132);
 }
 
 /* ---------- rete ---------- */
@@ -316,7 +322,7 @@ function vista(){
   molla();
   if(corsa){ a.innerHTML = avviso(G.w ? "Gara in corso" : G.se === "gara" ? `Arrivato ${G.pos}°` : "Giri finiti", G.w ? "Entri alla prossima, guarda la TV." : `${G.se === "gara" ? "Tempo" : "Il tuo giro migliore:"} ${G.fin}. Aspettiamo gli altri.`, G.h ? `<button class="btn g" data-a="host">Comandi host</button>` : "", true); return; }
   const ultima = G.f === "fine", conEsci = b => ultima ? `<div class="fila e"><button class="btn g" data-a="esci">Esci</button>${b}</div>` : b;
-  a.innerHTML = `<div class="oriz sala"><div class="mia"><button class="esc" data-a="esci" aria-label="Esci">${FR("M15 5l-7 7 7 7", 2.8)}</button>${LOGO}<canvas id="mia" width="480" height="480"></canvas>${FOTO.btn()}<h2>${ultima && !G.w && G.pos ? ({prove:`${G.pos}° nelle prove`, quali:`Parti ${G.pos}°`}[G.se] || `Sei arrivato ${G.pos}°`) : esc(G.n)}</h2></div>
+  a.innerHTML = `<div class="oriz sala"><div class="mia"><button class="esc" data-a="esci" aria-label="Esci">${FR("M15 5l-7 7 7 7", 2.8)}</button>${LOGO}<div id="mia"></div>${FOTO.btn()}<h2>${ultima && !G.w && G.pos ? ({prove:`${G.pos}° nelle prove`, quali:`Parti ${G.pos}°`}[G.se] || `Sei arrivato ${G.pos}°`) : esc(G.n)}</h2></div>
     <div class="scelte"><div class="cols">${AUTO.col.map((c, i) => `<button data-c="${i}" class="${i === G.ci ? "on" : ""}" style="background:${c}" aria-label="Auto ${AUTO.nomi[i]}" ${G.occ.includes(i) ? "disabled" : ""}></button>`).join("")}</div>
     <button class="btn g scegli" data-a="auto"><canvas data-mini="${G.m}"></canvas><span>${AUTO.modelli[G.m]}</span>Cambia auto${FR("M9 5l7 7-7 7", 2.8)}</button>
     ${G.h ? `<button class="btn g" data-a="sterzo">Guida: ${tondo ? "volante" : tasti ? "frecce" : `giro il telefono, sensibilità ${sens}`}</button>` : `<div class="fila"><button class="btn g" data-a="sterzo">Guida</button><button class="btn g" data-a="pista">Piste</button></div>`}
@@ -327,14 +333,14 @@ function vista(){
 }
 /* le auto: cambia solo l'aspetto. Quella scelta gira a sinistra */
 function autoV(){
-  return `<div class="oriz sala"><div class="mia">${LOGO}<canvas id="mia" width="480" height="480"></canvas><h2>${AUTO.modelli[G.m]}</h2></div><div class="scelte">
+  return `<div class="oriz sala"><div class="mia">${LOGO}<div id="mia"></div><h2>${AUTO.modelli[G.m]}</h2></div><div class="scelte">
     <div class="mods">${AUTO.modelli.map((n, i) => `<button data-m="${i}" class="${i === G.m ? "on" : ""}" aria-label="${n}"><canvas data-mini="${i}"></canvas></button>`).join("")}</div>
     <button class="btn" data-a="chiudi">Fatto</button></div></div>`;
 }
 function miniature(){ document.querySelectorAll("[data-mini]").forEach(c => { const s = AUTO.fa(+c.dataset.mini, G.ci, 3); c.width = s.width; c.height = s.height; c.getContext("2d").drawImage(s, 0, 0); }); }
 /* come si sterza: ognuno per sé, anche in pausa. L'auto a sinistra gira mentre si prova */
 function sterzoV(){
-  return `<div class="oriz sala ster"><div class="mia">${LOGO}<canvas id="mia" width="480" height="480"></canvas><h2>Prova qui</h2></div><div class="scelte"><div class="seg tre"><button class="${tasti ? "" : "on"}" data-a="incl">Giro il telefono</button><button class="${tondo ? "on" : ""}" data-a="tondo">Volante</button><button class="${tasti && !tondo ? "on" : ""}" data-a="tasti">Frecce</button></div>
+  return `<div class="oriz sala ster"><div class="mia">${LOGO}<div id="mia"></div><h2>Prova qui</h2></div><div class="scelte"><div class="seg tre"><button class="${tasti ? "" : "on"}" data-a="incl">Giro il telefono</button><button class="${tondo ? "on" : ""}" data-a="tondo">Volante</button><button class="${tasti && !tondo ? "on" : ""}" data-a="tasti">Frecce</button></div>
     ${tasti ? tondo ? `<div class="tondo" id="tondo">${RUOTAV}</div><p>Giralo col dito: se lo lasci torna dritto</p>` : `<div class="lat f"><button class="pad" data-k="l" aria-label="Sinistra">${FR("M15 5l-7 7 7 7")}</button><button class="pad" data-k="r" aria-label="Destra">${FR("M9 5l7 7-7 7")}</button></div>` : `<p>Sensibilità <b>${sens}</b> su 10</p><div class="dieci">${Array.from({length:10}, (_, i) => `<button data-a="sens" data-v="${i + 1}" class="${i < sens ? "on" : ""}" aria-label="Sensibilità ${i + 1}"></button>`).join("")}</div><p>${sens === 10 ? "Massima: basta poco e l'auto gira tutta." : "Più è bassa, più devi girare il telefono."}</p><button class="btn g" data-a="zero">Raddrizza sterzo</button>`}
     <button class="btn" data-a="chiudi">Fatto</button></div></div>`;
 }
