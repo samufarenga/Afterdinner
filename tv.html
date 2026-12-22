@@ -55,27 +55,33 @@ html,body{height:100%;overflow:hidden;background:#06071a;color:#fff;font-family:
 .dots i{display:inline-block;width:1em;height:1em;border-radius:50%;margin:0 .25em;background:#ffa41b}
 .dots i:nth-child(2){background:#ff3d72}.dots i:nth-child(3){background:#14d494}
 /* la torre della classifica, come in TV: sempre la stessa colonna a sinistra, grande uguale su ogni pista (Samu, 22/12). Le righe sono in em: più auto, più piccole */
-#hud{position:absolute;left:.7rem;top:50%;width:22.4rem;padding:.9rem .5rem .5rem;text-align:center;background:rgba(10,11,42,.9);border-radius:1.4rem;transform:translateY(-50%)}
-#hud .logo{font-size:1.3rem}
-#hud .gn{font-size:1.2rem;line-height:1.5rem;margin-top:.35rem;font-weight:700;color:#ffa41b}#hud .gn .gp i{background:#ff3d72}
-#hud .se{font-size:1.35rem;line-height:1.8rem;margin-bottom:.5rem;white-space:nowrap}#sessione{display:inline;font-weight:700}
+#hud{position:absolute;left:.6rem;top:50%;width:17.6rem;padding:.8rem .4rem .4rem;text-align:center;background:rgba(10,11,42,.9);border-radius:1.3rem;transform:translateY(-50%)}
+#hud .logo{font-size:1.2rem}
+#hud .gn{font-size:1.1rem;line-height:1.4rem;margin-top:.3rem;font-weight:700;color:#ffa41b}#hud .gn .gp i{background:#ff3d72}
+#hud .se{font-size:1.2rem;line-height:1.7rem;margin-bottom:.4rem;white-space:nowrap}#sessione{display:inline;font-weight:700}
 #hud .giro{display:inline;margin-left:.6rem;color:#cfc6ff}#hud .giro.ult{color:#ffd21f}
 #rows{position:relative}
 .row{position:absolute;left:0;top:0;width:100%;height:.95em;border-radius:.2em;background:#23265f;text-align:left;white-space:nowrap;overflow:hidden;transition:transform .45s cubic-bezier(.3,.8,.3,1)}
-.row b{position:absolute;left:0;top:0;width:3.1rem;height:100%;text-align:center;font-weight:700}.row b{font-size:.5em;line-height:1.9em}
-.row i{position:absolute;left:3.1rem;top:0;width:.5rem;height:100%}
-.row i.fo{top:50%;width:2.9rem;height:2.9rem;margin-top:-1.45rem;border-radius:50%;background-size:cover!important;border:.25rem solid;box-sizing:border-box}
-.row div{position:absolute;left:4.2rem;right:.6rem;top:.01em;height:.91em}.row i.fo+div{left:6.5rem}
-.row u{display:block;text-decoration:none;font-weight:700;overflow:hidden;text-overflow:ellipsis;font-size:.52em;line-height:1em}.row u.lu{font-size:.43em;line-height:1.2em}
-.row span,.row em{position:absolute;bottom:0;font-style:normal;font-size:.39em;line-height:1.08em;color:#cfc6ff}.row span{left:0}.row em{right:0;color:#fff6e6;font-weight:600}
-.row i.fo+div span.re{left:0!important}.row span.re,#veloce{background:#8f3dff;color:#fff;font-weight:700}.row span.re{border-radius:.25em;padding:0 .4em;left:-.4em}
+.row b{position:absolute;left:0;top:0;height:100%;text-align:center;font-weight:700;width:2.4rem;font-size:.42em;line-height:2.26em}
+.row i{position:absolute;left:2.4rem;top:0;width:.45rem;height:100%}
+.row i.fo{top:50%;width:2.4rem;height:2.4rem;margin-top:-1.2rem;border-radius:50%;background-size:cover!important;border:.22rem solid;box-sizing:border-box}
+/* il tempo è la cosa più grande della riga, il nome sta sopra più piccolo (Samu, 22/12) */
+.row div{position:absolute;left:3.4rem;right:.5rem;top:.02em;height:.91em}.row i.fo+div{left:5.3rem}
+.row u{display:block;text-decoration:none;font-weight:600;overflow:hidden;text-overflow:ellipsis;font-size:.37em;line-height:1.1em}.row u.lu{font-size:.32em;line-height:1.27em}
+.row span,.row em{position:absolute;bottom:0;font-style:normal}.row span{left:0;font-size:.51em;line-height:.96em;font-weight:700;color:#fff}.row em{right:0;font-size:.36em;line-height:1.3em;color:#cfc6ff;font-weight:600}
+.row i.fo+div span.re{left:0!important}.row span.re,#veloce{background:#8f3dff;color:#fff;font-weight:700}.row span.re{border-radius:.2em;padding:0 .25em;left:-.25em}
 /* chi ha il giro più veloce della gara: sempre in fondo alla torre, viola come nella riga */
-#veloce{font-size:1.45rem;text-align:left;line-height:2.7rem;border-radius:.7rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 .7rem}#veloce em{float:right;font-style:normal;margin-left:.6rem}#veloce.no{background:#23265f;color:#cfc6ff;font-weight:400;text-align:center}
-/* ultimo giro: una fascetta trasparente sul bordo in alto, così la pista resta tutta visibile (Samu, 22/12) */
-#ultimo{position:absolute;left:49rem;top:.4rem;width:26rem;height:3rem;overflow:hidden;text-align:center;pointer-events:none;border-radius:1.5rem}
-#ultimo div{position:absolute;left:0;top:0;width:100%;height:100%;background:rgba(255,164,27,.42);color:#fff;font-size:1.9rem;line-height:3rem;font-weight:700;letter-spacing:.2rem;animation:fascia 3.4s cubic-bezier(.2,.8,.3,1) forwards}
-#ultimo b{display:inline-block}
-@keyframes fascia{0%{transform:translateY(-110%)}12%,88%{transform:none}100%{transform:translateY(-110%)}}
+#veloce{font-size:1.15rem;text-align:left;line-height:2.7rem;border-radius:.7rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 .7rem}#veloce em{float:right;font-style:normal;font-size:1.8rem;margin-left:.5rem}#veloce.no{background:#23265f;color:#cfc6ff;font-weight:400;text-align:center}
+/* ultimo giro (Samu, 22/12: ben visibile, ma mai sopra la pista). Due strisce a scacchi corrono sui bordi in alto e in basso, poi resta la targa in cima alla colonna fino all'arrivo */
+#targa{display:none;position:relative;height:4.4rem;margin:.35rem 0 .4rem;border-radius:.7rem;overflow:hidden;background:#ffa41b;color:#14103a;font-size:2.12rem;line-height:4.4rem;font-weight:700;white-space:nowrap}
+#hud.ug #targa{display:block;animation:targa .5s cubic-bezier(.2,1.4,.4,1)}#hud.ug .gn,#hud.ug .se{display:none}
+#targa:before,#targa:after,#ultimo i{content:"";position:absolute;left:0;width:100%;height:.8rem;background-color:#fff;background-image:linear-gradient(45deg,#14103a 25%,transparent 25%,transparent 75%,#14103a 75%),linear-gradient(45deg,#14103a 25%,transparent 25%,transparent 75%,#14103a 75%);background-size:.8rem .8rem;background-position:0 0,.4rem .4rem}
+#targa:before{top:0}#targa:after{bottom:0}
+#targa i{position:absolute;left:0;top:0;width:5rem;height:100%;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.85),rgba(255,255,255,0));transform:translateX(-6rem);animation:lustro 2.4s ease-in-out infinite}
+#ultimo{position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden;pointer-events:none}
+#ultimo i{height:.9rem;top:0;border-bottom:.2rem solid #ffa41b;animation:corre 3s cubic-bezier(.4,0,.3,1) both}#ultimo i+i{top:auto;bottom:0;border-bottom:0;border-top:.2rem solid #ffa41b;animation-name:correI}
+@keyframes targa{from{transform:scaleY(0)}to{transform:none}}@keyframes lustro{0%,35%{transform:translateX(-6rem)}80%,100%{transform:translateX(18rem)}}
+@keyframes corre{0%{transform:translateX(-100%)}25%,75%{transform:none}100%{transform:translateX(100%)}}@keyframes correI{0%{transform:translateX(100%)}25%,75%{transform:none}100%{transform:translateX(-100%)}}
 /* pannelli pieni: sala d'attesa, risultati, errori */
 .pan{position:absolute;left:0;top:0;width:100%;height:100%;text-align:center}
 body:not(.corsa) #stage canvas#fondo,body:not(.corsa) #stage canvas#auto{display:none}
@@ -90,7 +96,7 @@ body:not(.corsa) #stage canvas#fondo,body:not(.corsa) #stage canvas#auto{display
 .posto{float:left;width:26.4rem;margin-right:.6rem;height:4.2rem;margin-bottom:.55rem;border-radius:1.2rem;background:rgba(120,130,255,.16);position:relative;text-align:left;line-height:4.2rem;font-size:1.65rem;padding-left:9.1rem;white-space:nowrap;overflow:hidden}
 #stage .posto canvas{left:.6rem;top:.3rem;width:4.8rem;height:3.6rem}.posto .av{position:absolute;left:5.7rem;top:.7rem}
 .posto em{position:absolute;right:.9rem;top:0;font-style:normal;font-size:1.15rem;color:#cfc6ff}
-.posto em.ok{color:#14d494}
+.posto em.ok{color:#14d494}.fin .posto em{font-size:2.5rem;font-weight:700;color:#fff}
 .pan .giu{margin-top:2.3rem;font-size:1.8rem;color:#fff}
 .gp{--gs:.16em;letter-spacing:.16em;white-space:nowrap;padding-left:.16em} /* il punto è un tondo vero, con lo stesso spazio ai due lati a metà altezza (misurato: gp.cjs) */
 .gp i{display:inline-block;width:.19em;height:.19em;border-radius:50%;background:#ffa41b;font-size:1em;color:transparent!important;overflow:hidden;line-height:0;letter-spacing:0;text-indent:9em;vertical-align:.245em;margin:0 .08em 0 calc(.18em - var(--gs))}
@@ -99,8 +105,8 @@ body:not(.corsa) #stage canvas#fondo,body:not(.corsa) #stage canvas#auto{display
 .pan .cod{color:#a99fe0;font-size:1.55rem;margin-top:.5rem}
 .pan #esito h1{font-size:3.8rem;margin:.7rem 0 .4rem}#esito + .giu{position:absolute;left:0;width:100%;top:52.4rem;margin:0}#esito ~ .cod{position:absolute;left:0;width:100%;top:50rem;margin:0}
 .fin{width:67.8rem;height:30rem;margin:2rem auto 0}
-.fin .posto{padding-left:12.6rem;width:33rem;height:4.4rem;line-height:4.4rem}
-#stage .fin .posto canvas{left:4rem;top:.4rem}.fin .posto .av{left:9.2rem;top:.8rem}
+.fin .posto{padding-left:12.6rem;width:33rem;height:4.4rem;line-height:4.4rem;font-size:1.5rem}
+#stage .fin .posto canvas{left:4.4rem;top:.7rem;width:4rem;height:3rem}.fin .posto .av{left:9.2rem;top:.8rem}
 .fin .posto b{position:absolute;left:1.6rem;font-size:2.5rem;font-weight:700}
 /* sala: i posti si adattano a quanti sono (da 1 a 12), grandi quando sono pochi; tutto in em. Chi c'è già scivola al suo posto nuovo */
 #posti{position:absolute;left:30rem;top:0;width:54rem;height:28.6rem}
@@ -117,15 +123,15 @@ body:not(.corsa) #stage canvas#fondo,body:not(.corsa) #stage canvas#auto{display
 .vet .ru:after{content:"";position:absolute;left:0;top:13.6rem;width:100%;height:6rem;border-radius:1.8rem;border:.25rem solid #ffa41b;box-sizing:border-box}
 #ruota{list-style:none;transition:transform .16s ease-out}#ruota li{height:5rem;line-height:5rem;font-size:2.7rem;white-space:nowrap;transition:opacity .16s,transform .16s}
 #ruota .su{color:#ffa41b;transform:scale(1.12)}#ruota .l1{opacity:.65}#ruota .l2{opacity:.38;transform:scale(.92)}#ruota .l3{opacity:.2;transform:scale(.86)}#ruota .l4{opacity:.08;transform:scale(.8)}
-.vet .ma{position:absolute;left:46rem;top:10.5rem;width:45rem;height:33.2rem;border-radius:2rem;overflow:hidden;background:#171a52}
+.vet .ma{position:absolute;left:46rem;top:11.5rem;width:45rem;height:31.25rem;border-radius:2rem;overflow:hidden;background:#171a52}
 #stage #mappa{position:static;display:block;width:100%;height:100%;transition:opacity .2s,transform .2s}#mappa.cambia{opacity:.15;transform:scale(.97)}
 .vet h2{position:absolute;left:0;width:100%;top:45.6rem;font-size:2.4rem;line-height:3rem}.vet p{position:absolute;left:0;width:100%;top:49.2rem}
-#luci{position:absolute;left:23rem;width:77rem;top:20rem;text-align:center}
+#luci{position:absolute;left:19rem;width:81rem;top:20rem;text-align:center}
 #ferma{position:absolute;left:0;top:0;width:100%;height:100%;background:rgba(6,7,26,.72);text-align:center}
 #ferma div{position:absolute;left:30rem;width:40rem;top:15rem;height:26rem;border-radius:3rem;background:#0d0f2e}
 #ferma svg{width:9rem;height:9rem;display:block;margin:2.6rem auto 1rem}#ferma h1{font-size:5rem;line-height:1.1}#ferma p{font-size:2rem;color:#cfc6ff;margin-top:.6rem}#ferma b{font-size:16rem;line-height:26rem}
 /* 3, 2, 1: solo il numero sopra la pista, senza riquadro né velo (Samu, 22/12) */
-#ferma.conta{background:none}#ferma.conta div{left:23rem;width:77rem;background:none}#ferma.conta b{font-size:20rem;color:#fff;text-shadow:.5rem .5rem 0 #ff3d72,0 0 2.4rem rgba(6,7,26,.95)}
+#ferma.conta{background:none}#ferma.conta div{left:19rem;width:81rem;background:none}#ferma.conta b{font-size:20rem;color:#fff;text-shadow:.5rem .5rem 0 #ff3d72,0 0 2.4rem rgba(6,7,26,.95)}
 #indietro{position:absolute;left:2.2rem;top:2.2rem;width:4.4rem;height:4.4rem;border-radius:50%;border:0;background:rgba(10,6,34,.7);color:#fff;outline:0}#indietro:focus{box-shadow:0 0 0 .25rem #ffa41b}#indietro svg{width:2.3rem;height:2.3rem;display:block;margin:0 auto}
 .corsa #indietro,.corsa #snd{display:none} /* in gara lo schermo è solo della gara: volume e uscita stanno sul telefono */
 #snd{position:absolute;right:2.2rem;top:2.2rem;width:4.4rem;height:4.4rem;border-radius:50%;border:0;background:rgba(10,6,34,.7);color:#fff;outline:0}
@@ -146,7 +152,7 @@ body:not(.corsa) #stage canvas#fondo,body:not(.corsa) #stage canvas#auto{display
 <div id="cielo" aria-hidden="true"><i style="left:-2.5vw;top:calc(70% - 8.5vw);width:17vw;height:17vw;opacity:0.26;animation-duration:19.5s;animation-delay:-0.0s"><b style="background:radial-gradient(closest-side,rgba(255,164,27,.95) 0,rgba(255,164,27,.86) 38%,rgba(255,164,27,.56) 64%,rgba(255,164,27,.2) 85%,rgba(255,164,27,0) 100%);animation-duration:14.4s;animation-delay:-0.0s"></b></i><i style="left:84vw;top:calc(24% - 6vw);width:12vw;height:12vw;opacity:0.24;animation-duration:16.1s;animation-delay:-1.7s"><b style="background:radial-gradient(closest-side,rgba(255,61,114,.95) 0,rgba(255,61,114,.86) 38%,rgba(255,61,114,.56) 64%,rgba(255,61,114,.2) 85%,rgba(255,61,114,0) 100%);animation-duration:11.9s;animation-delay:-1.7s"></b></i><i style="left:69vw;top:calc(84% - 11vw);width:22vw;height:22vw;opacity:0.20;animation-duration:23.0s;animation-delay:-3.4s"><b style="background:radial-gradient(closest-side,rgba(20,212,148,.95) 0,rgba(20,212,148,.86) 38%,rgba(20,212,148,.56) 64%,rgba(20,212,148,.2) 85%,rgba(20,212,148,0) 100%);animation-duration:17.0s;animation-delay:-3.4s"></b></i><i style="left:20.5vw;top:calc(16% - 3.5vw);width:7vw;height:7vw;opacity:0.22;animation-duration:12.6s;animation-delay:-5.1s"><b style="background:radial-gradient(closest-side,rgba(20,212,148,.95) 0,rgba(20,212,148,.86) 38%,rgba(20,212,148,.56) 64%,rgba(20,212,148,.2) 85%,rgba(20,212,148,0) 100%);animation-duration:9.3s;animation-delay:-5.1s"></b></i><i style="left:63.75vw;top:calc(9% - 2.25vw);width:4.5vw;height:4.5vw;opacity:0.20;animation-duration:10.3s;animation-delay:-6.8s"><b style="background:radial-gradient(closest-side,rgba(255,164,27,.95) 0,rgba(255,164,27,.86) 38%,rgba(255,164,27,.56) 64%,rgba(255,164,27,.2) 85%,rgba(255,164,27,0) 100%);animation-duration:7.6s;animation-delay:-6.8s"></b></i><i style="left:11vw;top:calc(30% - 2vw);width:4vw;height:4vw;opacity:0.20;animation-duration:11.5s;animation-delay:-8.5s"><b style="background:radial-gradient(closest-side,rgba(255,61,114,.95) 0,rgba(255,61,114,.86) 38%,rgba(255,61,114,.56) 64%,rgba(255,61,114,.2) 85%,rgba(255,61,114,0) 100%);animation-duration:8.5s;animation-delay:-8.5s"></b></i><i style="left:93vw;top:calc(58% - 3vw);width:6vw;height:6vw;opacity:0.19;animation-duration:13.8s;animation-delay:-10.2s"><b style="background:radial-gradient(closest-side,rgba(255,164,27,.95) 0,rgba(255,164,27,.86) 38%,rgba(255,164,27,.56) 64%,rgba(255,164,27,.2) 85%,rgba(255,164,27,0) 100%);animation-duration:10.2s;animation-delay:-10.2s"></b></i><i style="left:29vw;top:calc(88% - 4vw);width:8vw;height:8vw;opacity:0.19;animation-duration:14.9s;animation-delay:-11.9s"><b style="background:radial-gradient(closest-side,rgba(255,61,114,.95) 0,rgba(255,61,114,.86) 38%,rgba(255,61,114,.56) 64%,rgba(255,61,114,.2) 85%,rgba(255,61,114,0) 100%);animation-duration:11.0s;animation-delay:-11.9s"></b></i><i style="left:53vw;top:calc(93% - 2vw);width:4vw;height:4vw;opacity:0.17;animation-duration:10.3s;animation-delay:-13.6s"><b style="background:radial-gradient(closest-side,rgba(20,212,148,.95) 0,rgba(20,212,148,.86) 38%,rgba(20,212,148,.56) 64%,rgba(20,212,148,.2) 85%,rgba(20,212,148,0) 100%);animation-duration:7.6s;animation-delay:-13.6s"></b></i><i style="left:41.5vw;top:calc(7% - 1.5vw);width:3vw;height:3vw;opacity:0.15;animation-duration:9.2s;animation-delay:-15.3s"><b style="background:radial-gradient(closest-side,rgba(255,61,114,.95) 0,rgba(255,61,114,.86) 38%,rgba(255,61,114,.56) 64%,rgba(255,61,114,.2) 85%,rgba(255,61,114,0) 100%);animation-duration:6.8s;animation-delay:-15.3s"></b></i><i style="left:71.5vw;top:calc(34% - 1.5vw);width:3vw;height:3vw;opacity:0.15;animation-duration:10.3s;animation-delay:-17.0s"><b style="background:radial-gradient(closest-side,rgba(20,212,148,.95) 0,rgba(20,212,148,.86) 38%,rgba(20,212,148,.56) 64%,rgba(20,212,148,.2) 85%,rgba(20,212,148,0) 100%);animation-duration:7.6s;animation-delay:-17.0s"></b></i></div>
 <div id="stage">
   <canvas id="fondo"></canvas><canvas id="auto"></canvas>
-  <div id="hud" hidden><div class="logo"><span class="dots"><i></i><i></i><i></i></span>AfterDinner</div><div class="gn"><span class="gp">GP DI<i>·</i>VANO</span></div><div class="se"><div id="sessione"></div><div class="giro" id="giro"></div></div><div id="rows"></div><div id="veloce" hidden></div></div>
+  <div id="hud" hidden><div class="logo"><span class="dots"><i></i><i></i><i></i></span>AfterDinner</div><div class="gn"><span class="gp">GP DI<i>·</i>VANO</span></div><div class="se"><div id="sessione"></div><div class="giro" id="giro"></div></div><div id="targa">ULTIMO GIRO<i></i></div><div id="rows"></div><div id="veloce" hidden></div></div>
   <div id="ultimo" hidden></div>
   <div id="luci" hidden></div>
   <div id="ferma" hidden></div>
@@ -160,10 +166,10 @@ body:not(.corsa) #stage canvas#fondo,body:not(.corsa) #stage canvas#auto{display
 </div>
 <script src="lib/pin.js?v=2212t"></script>
 <script src="lib/corse-auto.js?v=2"></script>
-<script src="lib/corse-piste.js?v=5"></script>
+<script src="lib/corse-piste.js?v=6"></script>
 <script src="lib/corse-scena.js?v=4"></script>
 <script src="lib/corse-voci.js?v=3"></script>
-<script src="lib/corse-cerimonie.js?v=6"></script>
+<script src="lib/corse-cerimonie.js?v=7"></script>
 <script src="lib/corse-cronaca.js?v=2"></script>
 <script src="lib/tv-annuncio.js?v=1"></script>
 <script>
@@ -173,7 +179,7 @@ var esc = function(s){ return String(s).replace(/[&<>"']/g, function(c){ return 
 var LOGO = '<div class="logo"><span class="dots"><i></i><i></i><i></i></span>AfterDinner</div>';
 var LOCAL = /[?&]local\b/.test(location.search);
 var PREFIX = "afterdinner-corse-v1-", NOME = '<span class="gp">GRAN PREMIO DI<i>·</i>VANO</span>', MAX = 12, GIRI = 5;
-var COL = AUTO.col, LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = CORSE.MURO, SC = .74, VERS = 35, VOL = 22, // SC = grandezza delle auto
+var COL = AUTO.col, LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = CORSE.MURO, SC = .74, VERS = 36, VOL = 23, // SC = grandezza delle auto
     BOTN = ["Tappo", "Briciola", "Moka", "Grissino", "Oliva", "Zenzero", "Limone", "Nocciola", "Cannella", "Cedro", "Mirtillo"].map(function(n){ return "Bot " + n; });
 
 /* ---------- riquadro 16:9 e disegno ---------- */
@@ -480,7 +486,6 @@ var sporchi = [];
 function disegna(){
   sporchi.forEach(function(s){ ax.clearRect(s[0], s[1], s[2], s[3]); }); sporchi = [];
   ax.textAlign = "center"; ax.textBaseline = "middle";
-  var nomi = inGara().length < 7;
   function una(p){
     var x = p.x, y = p.y;
     sporchi.push([x - 80, y - 46, 160, 92]);
@@ -488,7 +493,7 @@ function disegna(){
     ax.save(); ax.translate(x, y); ax.rotate(p.a); ax.drawImage(AUTO.fa(p.m, p.c, 3), -32 * SC, -22 * SC, 64 * SC, 44 * SC); ax.restore();
     ax.fillStyle = "#120d2b"; ax.font = "700 13px Fredoka,sans-serif"; ax.fillText(p.bot ? "B" : (p.name.charAt(0) || "?").toUpperCase(), x - Math.cos(p.a) * 3, y - Math.sin(p.a) * 3 + 1);
     if(p.scint > 0) for(var j = 0; j < 7; j++){ var f = (.3 - p.scint) * 130 + 4, w = (j - 3) * .42, dx = p.sx * Math.cos(w) - p.sy * Math.sin(w), dy = p.sx * Math.sin(w) + p.sy * Math.cos(w); ax.fillStyle = j % 2 ? "#fff6c2" : "#ffa41b"; ax.fillRect(x + p.sx * 14 - dx * f * .7 - 2, y + p.sy * 14 - dy * f * .7 - 2, 4, 4); }
-    var t = p.contro > .8 ? "contromano" : (fase === "luci" || tempo < 5) && nomi ? p.name : "";
+    var t = p.contro > .8 ? "contromano" : "";
     if(t){ ax.font = "600 17px Fredoka,sans-serif"; ax.lineWidth = 5; ax.strokeStyle = "#120d2b"; var ty = p.sotto ? y + 29 : y - 27; ax.strokeText(t, x, ty); ax.fillStyle = "#fff"; ax.fillText(t, x, ty); }
     ax.globalAlpha = 1;
   }
@@ -512,7 +517,7 @@ function ciclo(t){
   disegna(); righeT += dt; if(righeT > .25){ righeT = 0; righe(); }
 }
 var RIGHE = {}, ultimoG = false;
-function ultimoGiro(){ var u = $("#ultimo"); u.innerHTML = "<div><b>ULTIMO GIRO</b></div>"; u.hidden = false; suono("ultimo"); CRONACA.ultimo(); setTimeout(function(){ u.hidden = true; u.innerHTML = ""; }, 3400); }
+function ultimoGiro(){ var u = $("#ultimo"); u.innerHTML = "<i></i><i></i>"; u.hidden = false; suono("ultimo"); CRONACA.ultimo(); setTimeout(function(){ u.hidden = true; u.innerHTML = ""; }, 3000); }
 /* chi ha il giro più veloce in gara */
 function primato(){ var m = null; if(sess !== "gara") return m; inGara().forEach(function(p){ if(p.best && (!m || p.best < m.best)) m = p; }); return m; }
 function righe(forza){
@@ -530,12 +535,12 @@ function righe(forza){
     metti("u", function(v){ var q = e.lastChild.firstChild; q.textContent = v; q.className = v.length > 11 && p.foto && pa > 4 ? "lu" : ""; }, p.name + (p.foto && pa > 4 ? " " : ""));
     var t = e.lastChild.childNodes; // sotto al nome: a sinistra il tempo (viola se è il giro più veloce), a destra il giro
     metti("s", function(v){ t[1].textContent = v; }, p.off ? "fuori" : gv && p.fin ? orario(p.fin) : p.best ? crono(p.best) : ""); metti("r", function(v){ t[1].className = v; }, gv && re === p && !p.fin ? "re" : "");
-    metti("g", function(v){ t[2].textContent = v; }, p.fin ? "arrivo" : "giro " + Math.min(giriS(), p.giri + 1) + "/" + giriS()); });
-  var ve = $("#veloce"), vt = re ? re.name + "|" + crono(re.best) : ""; ve.hidden = !gv; if(ve._t !== vt){ ve._t = vt; ve.className = re ? "" : "no"; ve.innerHTML = re ? "<em>" + crono(re.best) + "</em>Giro veloce: " + esc(re.name) : "Giro veloce"; }
+    metti("g", function(v){ t[2].textContent = v; }, p.fin ? "fine" : Math.min(giriS(), p.giri + 1) + "/" + giriS()); });
+  var ve = $("#veloce"), vt = re ? re.name + "|" + crono(re.best) : ""; ve.hidden = !gv; if(ve._t !== vt){ ve._t = vt; ve.className = re ? "" : "no"; ve.innerHTML = re ? "<em>" + crono(re.best) + "</em>Veloce: " + esc(re.name) : "Giro veloce"; }
   for(var z in RIGHE) if(!vive[z]){ box.removeChild(RIGHE[z]); delete RIGHE[z]; }
   var gc = Math.min(GIRI, (capofila ? capofila.giri : 0) + 1), ug = sess === "gara" && GIRI > 1 && gc === GIRI;
-  var g = fine ? "Si chiude tra " + Math.max(0, Math.ceil(fine - tempo)) + " s" : sess !== "gara" ? GP[sess] + " giri cronometrati" : ug ? "Ultimo giro" : "Giro " + gc + " di " + GIRI;
-  if($("#giro").textContent !== g){ $("#giro").textContent = g; $("#giro").className = ug && !fine ? "giro ult" : "giro"; } if($("#sessione").textContent !== SNOME[sess]) $("#sessione").textContent = SNOME[sess];
+  var g = fine ? "Fine tra " + Math.max(0, Math.ceil(fine - tempo)) + " s" : sess !== "gara" ? GP[sess] + " giri" : ug ? "Ultimo giro" : "Giro " + gc + " di " + GIRI;
+  if($("#giro").textContent !== g){ $("#giro").textContent = g; $("#giro").className = ug && !fine ? "giro ult" : "giro"; $("#hud").className = ug && !fine && fase === "gara" && sess === "gara" ? "ug" : ""; } if($("#sessione").textContent !== SNOME[sess]) $("#sessione").textContent = SNOME[sess];
   if(ug && !fine && fase === "gara" && !ultimoG){ ultimoG = true; ultimoGiro(); }
 }
 
@@ -582,7 +587,7 @@ function posti(h){
 var vetT = 0;
 function vetrina(){
   var pan = $("#pan"), i, L = "";
-  if(!$("#ruota")){ for(i = 0; i < PISTE.length; i++) L += "<li>" + PISTE[i].n + "</li>"; pan.innerHTML = LOGO + '<div class="vet"><div class="ru"><ul id="ruota">' + L + '</ul></div><div class="ma"><canvas id="mappa" width="900" height="666"></canvas></div><h2 id="vn"></h2><p id="vd"></p></div>'; vetrina.p = -1; }
+  if(!$("#ruota")){ for(i = 0; i < PISTE.length; i++) L += "<li>" + PISTE[i].n + "</li>"; pan.innerHTML = LOGO + '<div class="vet"><div class="ru"><ul id="ruota">' + L + '</ul></div><div class="ma"><canvas id="mappa" width="900" height="625"></canvas></div><h2 id="vn"></h2><p id="vd"></p></div>'; vetrina.p = -1; }
   if(vetrina.p !== pista){ vetrina.p = pista; $("#ruota").style.transform = "translateY(" + (14 - pista * 5) + "rem)"; var li = document.querySelectorAll("#ruota li"); for(i = 0; i < li.length; i++){ var d = Math.abs(i - pista); li[i].className = d ? "l" + Math.min(4, d) : "su"; }
     var m = $("#mappa"); m.className = "cambia"; clearTimeout(vetT); vetT = setTimeout(function(){ var q = $("#mappa"); if(!q) return; SCENA(q.getContext("2d"), q.width, CORSE.geo(pista), {solo:true}); q.className = ""; }, 170); }
   $("#vn").innerHTML = esc(PISTE[pista].d); var np = (PISTE[pista].ponti || "").length; $("#vd").innerHTML = (np ? (np === 1 ? "Un ponte" : np + " ponti") + " · " : "") + (GIRI === 1 ? "Un giro" : GIRI + " giri") + " · " + FNOME[formato] + " · " + DNOME[diff] + " · circa " + durata() + " minuti con le pause";
