@@ -1002,6 +1002,7 @@ html.gwaitmode .iconbtn{background:rgba(20,23,63,.35);border-color:rgba(255,255,
 </div>
 
 <script src="lib/occhio.js"></script>
+<script src="lib/musica.js?v=2212a"></script>
 <script src="lib/ingresso.js?v=3"></script>
 <script src="lib/pin.js?v=1312b"></script>
 <script src="lib/aggiorna.js?v=1312w"></script>
@@ -1422,7 +1423,7 @@ function noise(at, dur, o = {}){
   const a = audio, t = a.currentTime + at, n = Math.floor(a.sampleRate * dur), buf = a.createBuffer(1, n, a.sampleRate), d = buf.getChannelData(0);
   for(let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
   const src = a.createBufferSource(), fl = a.createBiquadFilter(), g = a.createGain();
-  src.buffer = buf; fl.type = o.type || "bandpass"; fl.frequency.setValueAtTime(o.from || 800, t); if(o.to) fl.frequency.exponentialRampToValueAtTime(o.to, t + dur); fl.Q.value = o.q || 1;
+  g.gain.value = 0; src.buffer = buf; fl.type = o.type || "bandpass"; fl.frequency.setValueAtTime(o.from || 800, t); if(o.to) fl.frequency.exponentialRampToValueAtTime(o.to, t + dur); fl.Q.value = o.q || 1;
   g.gain.setValueAtTime((o.gain || .12) * vol() + .0001, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
   src.connect(fl).connect(g).connect(a.destination); src.start(t); src.stop(t + dur);
 }
@@ -1448,7 +1449,8 @@ const SFX = {
   flip(){ noise(0, .14, {type:"highpass", from:2500, gain:.09}); },
   sad(){ [[392,0],[370,.32],[349,.64]].forEach(([f,t]) => tone(f, t, .3, {type:"sawtooth", gain:.08, lp:1200})); tone(330, .96, .9, {type:"sawtooth", gain:.09, lp:1000, to:300}); }
 };
-function sfx(name, ...a){ if(!ST().sfx || !ST().volume) return; try{ ctx(); SFX[name](...a); audioIdle(name === "drumroll" ? (a[0] || 1) * 1000 + 600 : name === "sad" || name === "fanfare" ? 2600 : 1500); }catch(e){ console.warn("sfx", name, e); } }
+function sfx(name, ...a){ if(!ST().sfx || !ST().volume) return; ADMusica.segna(name, a[0]); try{ ctx(); SFX[name](...a); audioIdle(name === "drumroll" ? (a[0] || 1) * 1000 + 600 : name === "sad" || name === "fanfare" ? 2600 : 1500); }catch(e){ console.warn("sfx", name, e); } }
+ADMusica.suoni(SFX, tone, noise);
 window.__sfxTest = () => Object.keys(SFX).map(k => { try{ ctx(); SFX[k](k === "drumroll" ? .5 : undefined); return k + ":ok"; }catch(e){ return k + ":" + e.message; } });
 function vol(){ return ST().volume/100; }
 /* vibrazione: solo Android (iPhone non la permette alle app web) */
@@ -1482,25 +1484,15 @@ function musicTick(){
 function startMusic(){ if(musicT || !ST().music) return; try{ ctx(); musicT = setInterval(musicTick, 280); }catch(e){} }
 function stopMusic(){ clearInterval(musicT); musicT = null; audioIdle(300); }
 document.addEventListener("pointerdown", () => { setTimeout(gameMusicSync, 30); if(ST().music && !musicT && !gameWants()) startMusic(); });
-/* musica dentro i giochi: un giro allegro e leggero nelle pause (sala d'attesa, trailer, «pronti», risultati, finale),
-   zitta mentre si disegna e si indovina. Si spegne col tasto dell'audio in alto a sinistra */
-let gameT = null, gameStep = 0;
-const GCH = [[174.6,220,261.6],[146.8,174.6,220],[116.5,146.8,174.6],[130.8,164.8,196]]; // Fa, Re-, Sib, Do
-const GPAT = [0,2,1,2,0,2,1,3];
+/* musica dentro i giochi (22/12, Samu: sempre una base): i brani stanno in lib/musica.js. Mentre si disegna e si indovina
+   diventa più rada e bassa. Si spegne col tasto dell'audio in alto a sinistra */
+let gameT = null;
 function gameWants(){
-  return S.screen === "mp" && !!M && ["lobby","intro","ready","result","final"].includes(M.phase) && !!ST().sfx && ST().volume > 0 && ST().gameMusic !== false && audioUnlocked && document.visibilityState === "visible";
+  return S.screen === "mp" && !!M && !!ST().sfx && ST().volume > 0 && ST().gameMusic !== false && audioUnlocked && document.visibilityState === "visible";
 }
-function gameTick(){
-  if(!audio || audio.state !== "running"){ try{ ctx(); }catch(e){} return; }
-  const ch = GCH[Math.floor(gameStep / 8) % GCH.length], k = gameStep % 8, t = audio.currentTime + .05, v = .045 * vol();
-  if(k === 0 || k === 3 || k === 6) musicNote(ch[0] / 2, t, k === 0 ? .55 : .3, v * 1.5);         // basso
-  const n = GPAT[k], f = n === 3 ? ch[0] * 2 : ch[n] * 2;
-  tone(f, .05, .22, {type:"triangle", gain:.045 * (k % 2 ? .7 : 1), lp:2400});                   // arpeggio
-  if(k % 2) noise(.05, .04, {type:"highpass", from:6000, gain:.018});                                // charleston leggero
-  gameStep++;
-}
-function gameMusicStart(){ if(gameT) return; if(musicT) stopMusic(); try{ ctx(); }catch(e){ return; } gameT = setInterval(gameTick, 270); }
-function gameMusicStop(){ if(!gameT) return; clearInterval(gameT); gameT = null; audioIdle(400); }
+const gameTrack = () => ["turn","reveal"].includes(M.phase) ? "disegno" : M.game === "coppia" ? "coppia" : "scarabocchi";
+function gameMusicStart(){ if(musicT) stopMusic(); gameT = true; ADMusica.sync(gameTrack(), {ac:ctx, vol:vol()}); }
+function gameMusicStop(){ if(!gameT) return; gameT = null; ADMusica.sync(null); audioIdle(700); }
 function gameMusicSync(){ if(gameWants()) gameMusicStart(); else gameMusicStop(); }
 document.addEventListener("click", e => { if(e.target.closest("button:not([disabled]):not(#b-send):not(#mp-go):not(.gtile)")) sfx("tap"); }, true);
 
@@ -1522,6 +1514,7 @@ function confetti(n=90){
 /* scintille dorate per il vincitore (al posto dei coriandoli nella classifica): si aprono a ventaglio, brillano e scendono piano */
 let SPARK = null;
 function sparkles(x, y, n = 110){
+  setTimeout(() => sfx("shimmer"), 500);
   if(matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const cv = $("#confetti"), c = cv.getContext("2d"), dpr = devicePixelRatio || 1, W = innerWidth, H = innerHeight;
   cv.width = W * dpr; cv.height = H * dpr;
@@ -1556,7 +1549,7 @@ function finSeq(){
     [...face.children].forEach(k => k.animate([{opacity:1}, {opacity:0}], {duration:ms * .3, easing:"ease-out", fill:"forwards"}));
     el.animate([{left:a.left + "px", top:a.top + "px", width:a.width + "px", height:a.height + "px"}, {left:b.left + "px", top:b.top + "px", width:b.width + "px", height:b.height + "px"}], {duration:ms, easing:"cubic-bezier(.6,0,.25,1)", fill:"forwards"});
     face.animate([{borderRadius:getComputedStyle(face).borderRadius}, {borderRadius:r}], {duration:ms, easing:"cubic-bezier(.6,0,.25,1)", fill:"forwards"});
-    at(ms * .6, () => { show(slot, [{opacity:0}, {opacity:1}], {d:ms * .4, e:"ease-out"}); sfx("pop"); });
+    sfx("shrink"); at(ms * .6, () => { show(slot, [{opacity:0}, {opacity:1}], {d:ms * .4, e:"ease-out"}); sfx("land"); });
     at(ms, () => el.animate([{opacity:1}, {opacity:0}], {duration:180, fill:"forwards"}));
     at(ms + 220, () => el.remove()); };
   const title = sec.querySelector("h1"), finact = sec.querySelector(".finact");
@@ -1569,10 +1562,10 @@ function finSeq(){
   const reveal = (t, cards, sp, onOpen) => {
     const rays = add("fs-rays"); rays.style.top = (parseFloat(cards[0].style.top) + parseFloat(cards[0].style.height) / 2 - 300) + "px";
     at(t, () => { dim.classList.add("on"); sp.animate([{opacity:0, transform:"translateY(8px)"}, {opacity:1, transform:"none"}], {duration:400, fill:"forwards"}); });
-    at(t + 700, () => { cards.forEach(c => c.animate([{opacity:0, transform:"translateY(40px) scale(.85)"}, {opacity:1, transform:"none"}], {duration:500, easing:"cubic-bezier(.3,1.4,.5,1)", fill:"forwards"})); rays.classList.add("on"); sfx("drumroll", 2.6); });
+    at(t + 700, () => { cards.forEach(c => c.animate([{opacity:0, transform:"translateY(40px) scale(.85)"}, {opacity:1, transform:"none"}], {duration:500, easing:"cubic-bezier(.3,1.4,.5,1)", fill:"forwards"})); rays.classList.add("on"); sfx("land"); sfx("drumroll", 2.6); });
     at(t + 1300, () => cards.forEach(c => c.classList.add("tr1")));
     at(t + 2500, () => cards.forEach(c => { c.classList.remove("tr1"); c.classList.add("tr2"); }));
-    at(t + 3300, () => { sp.animate([{opacity:1}, {opacity:0}], {duration:250, fill:"forwards"}); sfx("flip");
+    at(t + 3300, () => { sp.animate([{opacity:1}, {opacity:0}], {duration:250, fill:"forwards"}); sfx("spin");
       cards.forEach(c => { c.classList.remove("tr2"); c.querySelector(".in").animate([{transform:"rotateY(0) scale(1)"}, {transform:"rotateY(300deg) scale(1.1)", offset:.6}, {transform:"rotateY(540deg) scale(1)"}], {duration:1300, easing:"cubic-bezier(.3,.1,.2,1)", fill:"forwards"}); }); });
     at(t + 4300, onOpen);
     at(t + 6300, () => { dim.classList.remove("on"); rays.classList.remove("on"); });
@@ -1589,7 +1582,7 @@ function finSeq(){
       show(title, [{opacity:0, transform:"scale(.7)"}, {opacity:1, transform:"none"}]);
       if(rec){ sfx("fanfare"); const r = cards[0].getBoundingClientRect(); sparkles(r.left + r.width / 2, r.top + r.height / 2, 130); } else sfx("correct"); });
     at(end, () => { const b = big.querySelector("b"); b.style.opacity = 0; show(big, null); fly(cards[0], b); });
-    at(end + 900, () => show(finact, [{opacity:0, transform:"translateY(20px)"}, {opacity:1, transform:"none"}]));
+    at(end + 900, () => { sfx("foot"); show(finact, [{opacity:0, transform:"translateY(20px)"}, {opacity:1, transform:"none"}]); });
     return;
   }
   const lastBox = sec.querySelector(".last"), lis = [...sec.querySelectorAll("li[data-pos]")], byPos = k => lis.filter(l => +l.dataset.pos === k);
@@ -1602,7 +1595,7 @@ function finSeq(){
     at(t, () => { dim.classList.add("on"); sfx("drumroll", .9); });
     at(t + 950, () => { show(st, [{opacity:0, transform:"scale(.75)"}, {opacity:1, transform:"none"}], {d:550}); sfx("sad"); });
     const ws = [...st.querySelectorAll(".quip .w")];
-    ws.forEach((w, i) => at(t + 2500 + i * 120, () => w.classList.add("on")));
+    ws.forEach((w, i) => at(t + 2500 + i * 120, () => { w.classList.add("on"); sfx("word"); }));
     t += 2500 + ws.length * 120 + 1800;
     at(t, () => { dim.classList.remove("on"); fly(st, lastBox, 750); });
     t += 950;
@@ -1613,7 +1606,7 @@ function finSeq(){
   if(mids.length) t += mids.length * 160 + 600;
   const winners = byPos(1);
   // 3 · il terzo cade dall'alto con un riflesso
-  if(byPos(3).length){ at(t, () => byPos(3).forEach(l => { l.style.opacity = 1; l.classList.add("drop3", "shine"); })); at(t + 450, () => sfx("step", 0)); t += 1500; }
+  if(byPos(3).length){ at(t, () => { byPos(3).forEach(l => { l.style.opacity = 1; l.classList.add("drop3", "shine"); }); sfx("fall"); }); at(t + 450, () => sfx("step", 0)); t += 1500; }
   // 4 · il secondo entra girando come una porta
   if(byPos(2).length){ at(t, () => { byPos(2).forEach(l => { l.style.opacity = 1; l.classList.add("swing2", "shine"); }); sfx("whoosh"); }); at(t + 500, () => sfx("step", 1)); t += 1700; }
   // 5 · il primo: buio, rullo, la carta coperta trema e si gira
@@ -1629,7 +1622,7 @@ function finSeq(){
     at(t, () => { winners.forEach(l => { l.style.opacity = 1; l.classList.add("drop3", "shine"); }); show(title, [{opacity:0, transform:"scale(.7)"}, {opacity:1, transform:"none"}]); sfx("fanfare"); sparkles(innerWidth / 2, H / 3, 120); });
     t += 1600;
   }
-  at(t, () => show(finact, [{opacity:0, transform:"translateY(20px)"}, {opacity:1, transform:"none"}]));
+  at(t, () => { sfx("foot"); show(finact, [{opacity:0, transform:"translateY(20px)"}, {opacity:1, transform:"none"}]); });
 }
 
 /* ---------- Render ed eventi ---------- */
@@ -2102,7 +2095,7 @@ function copyLink(u){
   return navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(u).catch(old) : old();
 }
 /* versione dell'app: lib/aggiorna.js la confronta con quella online e mostra «Nuova versione · tocca», anche in partita */
-const APP_VERSION = "22.12 · 01:14";
+const APP_VERSION = "22.12 · 01:15";
 function hardReload(){ AGGIORNA.reload({resume:false}); } // «trascina giù» nella home
 /* nella home, senza partita né finestre aperte, si aggiorna da sola; altrimenti la pillola in alto */
 const busyGame = () => !!NET.role || !!(S.game && !S.game.over && ["pass","play","who","result","board"].includes(S.screen));
@@ -2417,7 +2410,7 @@ function scShow(dir){
   const box = $("#scene"); if(!box) return;
   const s = trailer()[SC.k];
   box.classList.remove("swap", "back"); void box.offsetWidth; box.classList.add(dir < 0 ? "back" : "swap");
-  $("#scvis").innerHTML = s.v(); $("#sct").textContent = s.t; $("#scd").textContent = s.d;
+  sfx("page"); $("#scvis").innerHTML = s.v(); $("#sct").textContent = s.t; $("#scd").textContent = s.d;
   $("#scnav").innerHTML = scNavHTML();
   $("#schint").textContent = scFree() ? "Scorri per rivedere" : "Tocca per andare avanti";
   const rb = $("#readybox"); if(rb) rb.innerHTML = readyBox();
@@ -3464,10 +3457,11 @@ function showOutcome(s){
 function animateLB(){
   const lb = $("#lb"); if(!lb || lb.dataset.done || lb.closest(".still")) return; lb.dataset.done = 1;
   const rows = [...lb.children], h = rows[0] ? rows[0].offsetHeight + 6 : 0, prevOrder = NET.prevOrder || [];
+  if(rows.some((li, i) => { const o = prevOrder.indexOf(li.dataset.id); return o >= 0 && o !== i; })) sfx("whoosh"); // i posti in classifica si scambiano
   rows.forEach((li, i) => {
     const old = prevOrder.indexOf(li.dataset.id), sc = li.querySelector(".lsc"), from = +sc.dataset.from, to = +sc.dataset.to;
     if(old >= 0 && old !== i){ li.style.transition = "none"; li.style.transform = `translateY(${(old - i) * h}px)`; requestAnimationFrame(() => requestAnimationFrame(() => { li.style.transition = "transform .7s cubic-bezier(.3,1.3,.5,1)"; li.style.transform = ""; })); }
-    if(to > from){ sc.textContent = from; let v = from; const t = setInterval(() => { v++; sc.textContent = v; sc.classList.remove("bump"); void sc.offsetWidth; sc.classList.add("bump"); if(v >= to) clearInterval(t); }, 260); li.classList.add("gain"); }
+    if(to > from){ sc.textContent = from; let v = from; const t = setInterval(() => { v++; sc.textContent = v; sfx("count"); sc.classList.remove("bump"); void sc.offsetWidth; sc.classList.add("bump"); if(v >= to) clearInterval(t); }, 260); li.classList.add("gain"); }
   });
 }
 /* in alto su ogni telefono: il tuo nome, i tuoi punti e la tua posizione */
@@ -3881,7 +3875,7 @@ function mpAfterRender(){
       if(el && el.textContent !== String(s)){ el.textContent = s; el.classList.toggle("low", s <= 10); if(s <= 5 && s > 0 && !(M && M.paused != null)) sfx("tick"); }
       holdBtn();
       if(M && M.phase === "turn" && M.paused == null && mpEndsLocal - Date.now() <= 600) autoSend();
-      const dp = $("#duopts"); if(dp){ const v = `Vale <b>${duoPts()}pt</b>`; if(dp.innerHTML !== v){ dp.innerHTML = v; dp.classList.remove("drop"); void dp.offsetWidth; dp.classList.add("drop"); } }
+      const dp = $("#duopts"); if(dp){ const v = `Vale <b>${duoPts()}pt</b>`; if(dp.innerHTML !== v){ dp.innerHTML = v; dp.classList.remove("drop"); void dp.offsetWidth; dp.classList.add("drop"); sfx("count"); } }
     }, 200);
   }
 }
