@@ -175,8 +175,8 @@ body:not(.corsa) #stage canvas#fondo,body:not(.corsa) #stage canvas#auto{display
 <script src="lib/corse-auto.js?v=2"></script>
 <script src="lib/corse-piste.js?v=8"></script>
 <script src="lib/corse-scena.js?v=5"></script>
-<script src="lib/corse-voci.js?v=3"></script>
-<script src="lib/corse-cerimonie.js?v=8"></script>
+<script src="lib/corse-voci.js?v=4"></script>
+<script src="lib/corse-cerimonie.js?v=9"></script>
 <script src="lib/corse-cronaca.js?v=3"></script>
 <script src="lib/tv-annuncio.js?v=1"></script>
 <script>
@@ -186,8 +186,8 @@ var esc = function(s){ return String(s).replace(/[&<>"']/g, function(c){ return 
 var LOGO = '<div class="logo"><span class="dots"><i></i><i></i><i></i></span>AfterDinner</div>';
 var LOCAL = /[?&]local\b/.test(location.search);
 var PREFIX = "afterdinner-corse-v1-", NOME = '<span class="gp">GRAN PREMIO DI<i>·</i>VANO</span>', MAX = 12, GIRI = 5;
-var COL = AUTO.col, LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = CORSE.MURO, SC = .74, VERS = 41, VOL = 25, // SC = grandezza delle auto
-    BOTN = ["Tappo", "Briciola", "Moka", "Grissino", "Oliva", "Zenzero", "Limone", "Nocciola", "Cannella", "Cedro", "Mirtillo"].map(function(n){ return "Bot " + n; });
+var COL = AUTO.col, LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = CORSE.MURO, SC = .74, VERS = 42, VOL = 25, // SC = grandezza delle auto
+    BOTN = ["Tappo", "Briciola", "Moka", "Grissino", "Oliva", "Zenzero", "Limone", "Nocciola", "Cannella", "Cedro", "Mirtillo", "Pistacchio"]; // nomi dei bot, senza «Bot» davanti (Samu, 22/12): un bot si riconosce solo da p.bot. Sono 12 = MAX, così ne resta sempre uno libero
 
 /* ---------- riquadro 16:9 e disegno ---------- */
 var W = 1600, H = 900, fondo = $("#fondo"), au = $("#auto"), fx = fondo.getContext("2d"), ax = au.getContext("2d"), ks = 1, leggero = false;
@@ -237,7 +237,9 @@ function auto(p, c, m){
   if(m >= 0 && m < AUTO.modelli.length && m % 1 === 0) p.m = m;
 }
 function pulisci(n){ return String(n || "").replace(/\s+/g, " ").trim().slice(0, 12) || "Ospite"; }
-function nomeUnico(n, id){ var b = n, k = 2; while(P.some(function(p){ return p.id !== id && p.name.toLowerCase() === n.toLowerCase(); })) n = b.slice(0, 10) + " " + k++; return n; }
+function botLibero(){ return BOTN.filter(function(n){ return !P.some(function(q){ return q.name.toLowerCase() === n.toLowerCase(); }); })[0]; }
+/* se una persona si chiama come un bot, il nome lo cede il bot (in gara no: resta «Oliva 2») */
+function nomeUnico(n, id){ var b = n, k = 2; if(ferma()) P.forEach(function(p){ if(p.bot && p.id !== id && p.name.toLowerCase() === n.toLowerCase()) p.name = botLibero() || p.name; }); while(P.some(function(p){ return p.id !== id && p.name.toLowerCase() === n.toLowerCase(); })) n = b.slice(0, 10) + " " + k++; return n; }
 function nuovo(id, name, bot){ var p = {id:id, name:nomeUnico(name, id), c:colLibero(), m:bot ? modLibero() : 0, bot:!!bot, off:false, seen:Date.now(), ready:false, wait:false, st:0, gas:0, br:0, seq:0, ms:0, x:0, y:0, a:0, vx:0, vy:0, prog:0, fuori:0, fin:0, best:0, lapT:0, giri:0, skill:0}; P.push(p); return p; }
 
 function ricevi(id, m){
@@ -279,7 +281,7 @@ function ricevi(id, m){
     case "rec?": if(p) manda(id, {t:"rec", v:recV, r:REC}); break; // il telefono si è accorto di avere record vecchi
     case "rec": if(p && p === capo() && !p.rk){ p.rk = true; if(recUnisci(m.r)){ recSalva(); if(!ferma() && !recDa) recDa = recDi(pista, vel); recRiga(); } cambia(); } break; // la copia tenuta da chi ospita
     case "bot": if(p && p === capo() && ferma()){
-        if(m.v > 0 && P.length < MAX) nuovo("bot" + Date.now(), BOTN.filter(function(n){ return !P.some(function(q){ return q.name === n; }); })[0] || "Bot", true);
+        if(m.v > 0 && P.length < MAX) nuovo("bot" + Date.now(), botLibero(), true);
         else if(m.v < 0) P = P.filter(function(q){ return !q.bot; });
         cambia(); } break;
     case "car": if(p && (ferma() || p.wait)){ auto(p, m.c, m.m); cambia(); } break;
@@ -532,7 +534,7 @@ function disegna(){
     sporchi.push([x - 80, y - 46, 160, 92]);
     ax.globalAlpha = p.off || (p.lampo > 0 && Math.floor(p.lampo * 8) % 2) ? .4 : 1;
     ax.save(); ax.translate(x, y); ax.rotate(p.a); ax.drawImage(AUTO.fa(p.m, p.c, 3), -32 * SC, -22 * SC, 64 * SC, 44 * SC); ax.restore();
-    ax.fillStyle = "#120d2b"; ax.font = "700 13px Fredoka,sans-serif"; ax.fillText(p.bot ? "B" : (p.name.charAt(0) || "?").toUpperCase(), x - Math.cos(p.a) * 3, y - Math.sin(p.a) * 3 + 1);
+    ax.fillStyle = "#120d2b"; ax.font = "700 13px Fredoka,sans-serif"; ax.fillText((p.name.charAt(0) || "?").toUpperCase(), x - Math.cos(p.a) * 3, y - Math.sin(p.a) * 3 + 1);
     if(p.scint > 0) for(var j = 0; j < 7; j++){ var f = (.3 - p.scint) * 130 + 4, w = (j - 3) * .42, dx = p.sx * Math.cos(w) - p.sy * Math.sin(w), dy = p.sx * Math.sin(w) + p.sy * Math.cos(w); ax.fillStyle = j % 2 ? "#fff6c2" : "#ffa41b"; ax.fillRect(x + p.sx * 14 - dx * f * .7 - 2, y + p.sy * 14 - dy * f * .7 - 2, 4, 4); }
     var t = p.contro > .8 ? "contromano" : "";
     if(t){ ax.font = "600 17px Fredoka,sans-serif"; ax.lineWidth = 5; ax.strokeStyle = "#120d2b"; var ty = p.sotto ? y + 29 : y - 27; ax.strokeText(t, x, ty); ax.fillStyle = "#fff"; ax.fillText(t, x, ty); }
