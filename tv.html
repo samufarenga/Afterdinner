@@ -145,7 +145,7 @@ var esc = function(s){ return String(s).replace(/[&<>"']/g, function(c){ return 
 var LOGO = '<div class="logo"><span class="dots"><i></i><i></i><i></i></span>AfterDinner</div>';
 var LOCAL = /[?&]local\b/.test(location.search);
 var PREFIX = "afterdinner-corse-v1-", NOME = '<span class="gp">GRAN PREMIO DI<i>·</i>VANO</span>', MAX = 12, GIRI = 5;
-var COL = AUTO.col, LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = CORSE.MURO, SC = .74, VERS = 15, VOL = 11, // SC = grandezza delle auto
+var COL = AUTO.col, LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = CORSE.MURO, SC = .74, VERS = 16, VOL = 11, // SC = grandezza delle auto
     BOTN = ["Tappo", "Briciola", "Moka", "Grissino", "Oliva", "Zenzero", "Limone", "Nocciola", "Cannella", "Cedro", "Mirtillo"].map(function(n){ return "Bot " + n; });
 
 /* ---------- riquadro 16:9 e disegno ---------- */
@@ -541,7 +541,8 @@ var ultimo = {};
 function suono(n, x){ if(muto || !AC || AC.state !== "running") return; var t = Date.now(); if(t - (ultimo[n] || 0) < (n === "frena" ? 450 : n === "tic" ? 30 : 120)) return; ultimo[n] = t; if(window.ADMusica && {via:1, traguardo:1, vince:1, ultimo:1}[n]) ADMusica.duck(.9); try{ S[n](x); }catch(e){} }
 function icona(){ var on = !muto && AC && AC.state === "running"; $("#snd").innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/>' + (on ? '<path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/>' : '<path d="m17 9.5 5 5M22 9.5l-5 5"/>') + "</svg>"; }
 /* musica: i brani stanno in lib/musica.js; se il file non arriva si gioca lo stesso, solo con gli effetti */
-function musica(){ if(!window.ADMusica) return; var on = !muto && AC && AC.state === "running"; ADMusica.sync(!on || pausa || quadro ? null : fase === "luci" ? "corse_via" : fase === "gara" ? "corse" : "corse_box", {ac:function(){ return AC; }, vol:fase === "gara" ? .5 : .7}); }
+function musica(){ if(!window.ADMusica) return; var on = !muto && AC && AC.state === "running"; var ult = fase === "gara" && sess === "gara" && inGara().some(function(p){ return p.giri >= GIRI - 1; }) && GIRI > 1; // ultimo giro: la stessa musica, più veloce
+  ADMusica.sync(!on || pausa || quadro ? null : fase === "luci" ? "corse_via" : fase === "gara" ? (sess === "gara" ? "corse" : "corse_quali") : fase === "fine" && sess === "gara" ? "corse_podio" : "corse_box", {ac:function(){ return AC; }, vol:fase === "gara" ? .6 : .7, passo:ult ? .091 : 0}); }
 setInterval(musica, 500);
 function pieno(){ var d = document.documentElement, f = d.requestFullscreen || d.webkitRequestFullscreen; if(f && !document.fullscreenElement && !document.webkitFullscreenElement) try{ var r = f.call(d); if(r && r.catch) r.catch(function(){}); }catch(x){} }
 /* schermata iniziale: il primo OK del telecomando accende audio e schermo intero e apre il QR; dopo, OK accende o spegne l'audio */
@@ -673,7 +674,7 @@ function controllaVersione(){
 }
 setInterval(controllaVersione, 30000); setInterval(banner, 1000); setTimeout(controllaVersione, 3000);
 usaPista(pista); addEventListener("resize", misura); misura(); icona(); sblocca();
-(function(){ var m = document.createElement("script"); m.src = "lib/musica.js?v=2212tv"; document.head.appendChild(m); })();
+(function(){ var m = document.createElement("script"); m.src = "lib/musica.js?v=2212gp"; document.head.appendChild(m); })();
 $("#pan").innerHTML = LOGO + '<h1 style="margin-top:12rem">' + NOME + "</h1><p>Apro la stanza…</p>";
 carica("lib/qrcode.js", function(){ LOCAL ? apri(0) : carica("lib/peerjs.tv.js", function(){ apri(0); }); });
 requestAnimationFrame(ciclo);
