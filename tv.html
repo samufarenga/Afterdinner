@@ -161,8 +161,9 @@ body:not(.corsa) #stage canvas#fondo,body:not(.corsa) #stage canvas#auto{display
 <script src="lib/corse-auto.js?v=1"></script>
 <script src="lib/corse-piste.js?v=3"></script>
 <script src="lib/corse-scena.js?v=3"></script>
-<script src="lib/corse-voci.js?v=1"></script>
-<script src="lib/corse-cerimonie.js?v=5"></script>
+<script src="lib/corse-voci.js?v=2"></script>
+<script src="lib/corse-cerimonie.js?v=6"></script>
+<script src="lib/corse-cronaca.js?v=1"></script>
 <script src="lib/tv-annuncio.js?v=1"></script>
 <script>
 "use strict";
@@ -171,7 +172,7 @@ var esc = function(s){ return String(s).replace(/[&<>"']/g, function(c){ return 
 var LOGO = '<div class="logo"><span class="dots"><i></i><i></i><i></i></span>AfterDinner</div>';
 var LOCAL = /[?&]local\b/.test(location.search);
 var PREFIX = "afterdinner-corse-v1-", NOME = '<span class="gp">GRAN PREMIO DI<i>·</i>VANO</span>', MAX = 12, GIRI = 5;
-var COL = AUTO.col, LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = CORSE.MURO, SC = .74, VERS = 26, VOL = 17, // SC = grandezza delle auto
+var COL = AUTO.col, LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = CORSE.MURO, SC = .74, VERS = 27, VOL = 17, // SC = grandezza delle auto
     BOTN = ["Tappo", "Briciola", "Moka", "Grissino", "Oliva", "Zenzero", "Limone", "Nocciola", "Cannella", "Cedro", "Mirtillo"].map(function(n){ return "Bot " + n; });
 
 /* ---------- riquadro 16:9 e disegno ---------- */
@@ -331,7 +332,7 @@ function parti(){
     var k = -3 - i * 4, r = R[mod(k, N)], l = i % 2 ? 20 : -20;
     p.x = r.x - Math.sin(r.a) * l; p.y = r.y + Math.cos(r.a) * l; p.a = r.a; p.vx = p.vy = 0; p.prog = k; p.fuori = 0; p.fin = 0; p.scint = 0; p.lampo = 0; p.botta = 0; p.muro = 0; p.best = 0; p.lapT = 0; p.giri = 0; p.contro = 0; p.sotto = l > 0; p.skill = p.bot ? DIFF[diff].bot + Math.random() * .15 : .9; p.linea = p.bot ? (Math.random() - .5) * 10 : 0; p.scarto = 0; p.umore = 0; p.lanciato = false;
   });
-  pausa = null; mostraPausa(); ultimoG = false; fase = "luci"; tempo = 0; fine = 0; via = 5 * .75 + .6 + Math.random() * 1.1; passo = -1; conta = {n:0, t:0, min:999}; $("#pan").hidden = true; $("#luci").hidden = false; $("#hud").hidden = false; document.body.className = "corsa"; righe(true); avvisa();
+  pausa = null; mostraPausa(); ultimoG = false; CRONACA.zero(); fase = "luci"; tempo = 0; fine = 0; via = 5 * .75 + .6 + Math.random() * 1.1; passo = -1; conta = {n:0, t:0, min:999}; $("#pan").hidden = true; $("#luci").hidden = false; $("#hud").hidden = false; document.body.className = "corsa"; righe(true); avvisa();
 }
 var passo = -1;
 /* pausa: la chiede chiunque col triangolo, riparte chi l'ha chiesta o chi comanda, con un conto di 3 secondi */
@@ -349,7 +350,7 @@ function luci(){ // cinque luci rosse una alla volta, poi si spengono tutte dopo
 function orario(s){ var m = Math.floor(s / 60), r = (s - m * 60).toFixed(1).replace(".", ","); return m + ":" + (r.length < 4 ? "0" : "") + r; }
 function inGara(){ return P.filter(function(p){ return !p.wait; }); }
 function classifica(){ if(sess !== "gara") return inGara().sort(function(a, b){ return (a.best || 1e6) - (b.best || 1e6) || b.prog - a.prog; }); return inGara().sort(function(a, b){ return a.fin && b.fin ? a.fin - b.fin : a.fin ? -1 : b.fin ? 1 : b.prog - a.prog; }); }
-function finita(){ if(sess === "quali") P.forEach(function(p){ p.q = p.wait ? 0 : p.best; }); if(sess !== "gara") ordine = null; var fo = FORMATI[formato], qi = fo.indexOf(sess); prossima = fo[(qi + 1) % fo.length]; fase = "fine"; pausa = null; mostraPausa(); document.body.className = ""; P.forEach(function(p){ p.ready = false; }); $("#hud").hidden = true; $("#luci").hidden = true; finN++; if(sess !== "gara") suono("vince"); cambia(); }
+function finita(){ azzittisci(); if(sess === "quali") P.forEach(function(p){ p.q = p.wait ? 0 : p.best; }); if(sess !== "gara") ordine = null; var fo = FORMATI[formato], qi = fo.indexOf(sess); prossima = fo[(qi + 1) % fo.length]; fase = "fine"; pausa = null; mostraPausa(); document.body.className = ""; P.forEach(function(p){ p.ready = false; }); $("#hud").hidden = true; $("#luci").hidden = true; finN++; if(sess !== "gara") suono("vince"); cambia(); }
 var finN = 0; // numero del risultato mostrato: la classifica si costruisce una volta, poi cambiano solo i «pronto»
 
 /* difficoltà scelta dall'host. La velocità massima è la stessa per tutti, bot e modelli compresi: cambia solo quanto l'auto aiuta chi guida
@@ -413,7 +414,7 @@ function muovi(p, dt){
       var tx1 = -ny, ty1 = nx, vt = p.vx * tx1 + p.vy * ty1, nuovaB = !(p.muro > 0);
       vt *= nuovaB && vn > 12 ? Math.max(.3, DIFF[diff].resta - vn / 700) : Math.exp(-(vt > 90 || vt < -90 ? 1.5 : 0) * dt);
       var ri = nuovaB ? Math.min(80, 24 + vn * .3) : 14; p.vx = tx1 * vt - nx * ri; p.vy = ty1 * vt - ny * ri;
-      if(nuovaB && vn > 12){ p.botta = .25; suono("muro", Math.min(1, vn / 200)); p.scint = .3; p.sx = nx; p.sy = ny; }
+      if(nuovaB && vn > 12){ p.botta = .25; suono("muro", Math.min(1, vn / 200)); CRONACA.muro(p, vn); p.scint = .3; p.sx = nx; p.sy = ny; }
       p.muro = .35;
     }
     // il muso torna da solo nel verso di marcia, un po' all'interno: tanto più in fretta quanto più si è lenti, così non si resta mai incastrati né contromano
@@ -428,8 +429,8 @@ function muovi(p, dt){
   if(p.lampo > 0) p.lampo -= dt;
   var g = Math.floor(p.prog / N); // giri finiti: all'inizio -1, perché si parte dietro la linea
   if(sess !== "gara" && !p.lanciato && g >= 0){ p.lanciato = true; p.lapT = tempo; } // in prova il tempo parte dalla linea, uguale per tutti
-  if(!p.fin && g > p.giri){ p.giri = g; var lt = tempo - p.lapT; p.lapT = tempo; if(!p.best || lt < p.best){ p.best = lt; if(inGara().every(function(q){ return q === p || !q.best || q.best > lt; }) && (sess !== "gara" || g > 1)){ lampeggia(p, "vel"); suono("veloce"); } } // giro migliore di tutti: riga viola, come in TV
-    if(g >= giriS()){ p.fin = tempo; if(sess === "gara"){ bandiera(p, classifica().indexOf(p) + 1); lampeggia(p, "arrivo"); } if(!fine) fine = tempo + 25; suono("traguardo"); } else if(!p.bot) suono("giro"); avvisa(); }
+  if(!p.fin && g > p.giri){ p.giri = g; var lt = tempo - p.lapT; p.lapT = tempo; if(!p.best || lt < p.best){ p.best = lt; if(inGara().every(function(q){ return q === p || !q.best || q.best > lt; }) && (sess !== "gara" || g > 1)){ lampeggia(p, "vel"); suono("veloce"); CRONACA.veloce(p); } } // giro migliore di tutti: riga viola, come in TV
+    if(g >= giriS()){ p.fin = tempo; if(sess === "gara"){ bandiera(p, classifica().indexOf(p) + 1); lampeggia(p, "arrivo"); CRONACA.arrivo(p); } if(!fine) fine = tempo + 25; suono("traguardo"); } else if(!p.bot) suono("giro"); avvisa(); }
   if(!leggero && strada && Math.abs(-p.vx * sa + p.vy * ca) > 70 && ++traccia % 2){ segno(p, ca, sa); if(!p.bot) suono("frena"); }
 }
 /* 1 = sta passando sotto il ponte, 2 = ci sta passando sopra, 0 = altrove */
@@ -444,7 +445,7 @@ function urti(){
     var dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, s = 28 - d;
     if(s <= 0 || a.lampo > 0 || b.lampo > 0) continue; dx /= d; dy /= d;
     a.x -= dx * s / 2; a.y -= dy * s / 2; b.x += dx * s / 2; b.y += dy * s / 2;
-    var u = (a.vx - b.vx) * dx + (a.vy - b.vy) * dy; if(u > 0){ u *= .85; a.vx -= dx * u; a.vy -= dy * u; b.vx += dx * u; b.vy += dy * u; if(u > 60) (a.vx * dx + a.vy * dy > -(b.vx * dx + b.vy * dy) ? a : b).botta = .3; if(u > 40){ suono("urto", Math.min(1, u / 220)); a.scint = .25; a.sx = dx; a.sy = dy; } }
+    var u = (a.vx - b.vx) * dx + (a.vy - b.vy) * dy; if(u > 0){ u *= .85; a.vx -= dx * u; a.vy -= dy * u; b.vx += dx * u; b.vy += dy * u; if(u > 60) (a.vx * dx + a.vy * dy > -(b.vx * dx + b.vy * dy) ? a : b).botta = .3; if(u > 40){ suono("urto", Math.min(1, u / 220)); CRONACA.urto(a, b, u); a.scint = .25; a.sx = dx; a.sy = dy; } }
   }
 }
 /* nessuno di chi corre è collegato: la gara aspetta in pausa 3 minuti (20 secondi se qualcuno sta guardando), poi si chiude */
@@ -460,6 +461,7 @@ function avanza(dt){
   var ora = Date.now();
   inGara().forEach(function(p){ if(!p.bot && ora - p.seen > 600) p.gas = p.br = p.st = 0; muovi(p, dt); });
   if(!fantasma) urti();
+  CRONACA.guarda(dt);
   var u = inGara().filter(function(p){ return !p.bot && !p.off; });
   if((fine && tempo > fine) || (u.length ? u.every(function(p){ return p.fin; }) && tempo > Math.max.apply(null, u.map(function(p){ return p.fin; })) + 2 : tempo > 5 && !P.some(function(p){ return p.bot; }))) finita();
 }
@@ -501,7 +503,7 @@ function ciclo(t){
   disegna(); righeT += dt; if(righeT > .25){ righeT = 0; righe(); }
 }
 var RIGHE = {}, ultimoG = false;
-function ultimoGiro(){ var u = $("#ultimo"); u.innerHTML = "<div><b>ULTIMO GIRO</b></div>"; u.hidden = false; suono("ultimo"); speaker(["ultimo"], .7); setTimeout(function(){ u.hidden = true; u.innerHTML = ""; }, 3400); }
+function ultimoGiro(){ var u = $("#ultimo"); u.innerHTML = "<div><b>ULTIMO GIRO</b></div>"; u.hidden = false; suono("ultimo"); CRONACA.ultimo(); setTimeout(function(){ u.hidden = true; u.innerHTML = ""; }, 3400); }
 /* chi ha il giro più veloce in gara */
 function primato(){ var m = null; if(sess !== "gara") return m; inGara().forEach(function(p){ if(p.best && (!m || p.best < m.best)) m = p; }); return m; }
 function righe(forza){
@@ -624,7 +626,7 @@ function motori(){
     if(!m){ m = MOT[p.id] = {a:AC.createOscillator(), b:AC.createOscillator(), f:AC.createBiquadFilter(), g:AC.createGain()}; m.a.type = "sawtooth"; m.b.type = "square"; m.b.detune.value = -1190 + p.c * 4; m.f.type = "lowpass"; m.g.gain.value = 0; m.a.connect(m.f); m.b.connect(m.f); m.f.connect(m.g); m.g.connect(USC); m.a.start(); m.b.start(); }
     var v = Math.min(1, Math.hypot(p.vx, p.vy) / VMAX), mar = Math.min(4, Math.floor(v * 5)), giriM = v * 5 - mar, spinta = p.bot ? (fase === "gara" ? .7 : .2) : p.gas;
     var hz = fase === "luci" ? 58 + spinta * 70 : 62 + mar * 13 + giriM * (74 - mar * 6) + spinta * 8; hz *= 1 + p.c * .012 + (p.m === 1 ? .35 : p.m === 2 ? -.15 : 0);
-    m.a.frequency.setTargetAtTime(hz, t, .05); m.b.frequency.setTargetAtTime(hz, t, .05); m.f.frequency.setTargetAtTime(420 + v * 900 + spinta * 500, t, .08); m.g.gain.setTargetAtTime((p.bot ? .026 : .042) / Math.sqrt(Math.max(1, n / 2)) * (.55 + spinta * .45), t, .08);
+    m.a.frequency.setTargetAtTime(hz, t, .05); m.b.frequency.setTargetAtTime(hz, t, .05); m.f.frequency.setTargetAtTime(420 + v * 900 + spinta * 500, t, .08); m.g.gain.setTargetAtTime((p.bot ? .026 : .042) / Math.sqrt(Math.max(1, n / 2)) * (.55 + spinta * .45) * (VOCE.fino > t ? .45 : 1), t, .08);
   });
   for(var k in MOT) if(!vivi[k]){ var z = MOT[k]; delete MOT[k]; try{ z.g.gain.setTargetAtTime(0, t, .08); z.a.stop(t + .5); z.b.stop(t + .5); }catch(e){} }
 }
@@ -659,7 +661,7 @@ function tornaTitolo(){ menu = false; $("#scelta").hidden = true; titolo = true;
    Le TV lo mandano in modi diversi: come cronologia, come tasto, o uscendo dallo schermo intero. */
 function storia(){ try{ for(var i = history.state && history.state.tv || 0; i < 4; i++) history.pushState({tv:i + 1}, ""); }catch(e){} }
 var indT = 0;
-function aSala(){ if(fase === "griglia"){ GRI.id++; zitti(); spegniG(); } sceglie = false; fase = "attesa"; pausa = null; mostraPausa(); document.body.className = ""; $("#hud").hidden = $("#luci").hidden = true; cambia(); }
+function aSala(){ azzittisci(); if(fase === "griglia"){ GRI.id++; zitti(); spegniG(); } sceglie = false; fase = "attesa"; pausa = null; mostraPausa(); document.body.className = ""; $("#hud").hidden = $("#luci").hidden = true; cambia(); }
 function indietro(){
   if(Date.now() - indT < 700) return; indT = Date.now();
   if(titolo) return;
