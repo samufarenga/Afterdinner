@@ -97,7 +97,7 @@ body:not(.corsa) #stage canvas#fondo,body:not(.corsa) #stage canvas#auto{display
 .gp i{display:inline-block;width:.19em;height:.19em;border-radius:50%;background:#ffa41b;font-size:1em;color:transparent!important;overflow:hidden;line-height:0;letter-spacing:0;text-indent:9em;vertical-align:.245em;margin:0 .08em 0 calc(.18em - var(--gs))}
 .sala h1{font-size:4rem;margin:1.3rem 0 .7rem}
 .invito{height:3.2rem;line-height:3.2rem;font-size:2.5rem;font-weight:700;margin-bottom:1.8rem;white-space:nowrap;transition:opacity .35s,transform .35s}.invito.via{opacity:0;transform:translateY(.8rem)}
-.pan .cod{color:#a99fe0;font-size:1.35rem;margin-top:.5rem}
+.pan .cod{color:#a99fe0;font-size:1.55rem;margin-top:.5rem}
 .pan #esito h1{font-size:3.8rem;margin:.7rem 0 .4rem}#esito + .giu{position:absolute;left:0;width:100%;top:52.4rem;margin:0}#esito ~ .cod{position:absolute;left:0;width:100%;top:50rem;margin:0}
 .fin{width:67.8rem;height:30rem;margin:2rem auto 0}
 .fin .posto{padding-left:12.6rem;width:33rem;height:4.4rem;line-height:4.4rem}
@@ -108,7 +108,7 @@ body:not(.corsa) #stage canvas#fondo,body:not(.corsa) #stage canvas#auto{display
 #posti .ps{position:absolute;left:0;top:0;border-radius:.7em;background:rgba(120,130,255,.16);text-align:left;white-space:nowrap;overflow:hidden;transition:transform .4s cubic-bezier(.3,.8,.3,1);font-size:1rem}
 #posti .ps>div{animation:entraP .4s cubic-bezier(.2,1.2,.4,1);height:100%;position:relative}@keyframes entraP{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
 #stage #posti canvas{position:absolute;left:.15em;top:.08em;width:2.64em;height:2.64em}
-#posti .av{position:absolute;left:2.95em;top:.6em}#posti b{position:absolute;left:4.85em;top:.38em;line-height:1.2em;font-weight:700}#posti em{position:absolute;left:8.8em;top:2.85em;font-size:.55em;line-height:1.2em;font-style:normal;color:#cfc6ff}#posti em.ok{color:#14d494}
+#posti .av{position:absolute;left:2.95em;top:.6em}#posti b{position:absolute;left:4.85em;top:.24em;line-height:1.2em;font-weight:700}#posti em{position:absolute;left:6.5em;top:1.98em;font-size:.75em;line-height:1.2em;font-style:normal;color:#cfc6ff}#posti em.ok{color:#14d494}
 #posti .altri{position:absolute;left:0;width:100%;text-align:center;font-size:1.35rem;line-height:2rem;color:#a99fe0;font-weight:500;transition:transform .4s}
 #posti .altri.sola{font-size:2.6rem;line-height:3.6rem;color:#fff}
 /* scelta della pista */
@@ -161,7 +161,7 @@ body:not(.corsa) #stage canvas#fondo,body:not(.corsa) #stage canvas#auto{display
 <script src="lib/corse-piste.js?v=3"></script>
 <script src="lib/corse-scena.js?v=3"></script>
 <script src="lib/corse-voci.js?v=1"></script>
-<script src="lib/corse-cerimonie.js?v=4"></script>
+<script src="lib/corse-cerimonie.js?v=5"></script>
 <script src="lib/tv-annuncio.js?v=1"></script>
 <script>
 "use strict";
@@ -170,7 +170,7 @@ var esc = function(s){ return String(s).replace(/[&<>"']/g, function(c){ return 
 var LOGO = '<div class="logo"><span class="dots"><i></i><i></i><i></i></span>AfterDinner</div>';
 var LOCAL = /[?&]local\b/.test(location.search);
 var PREFIX = "afterdinner-corse-v1-", NOME = '<span class="gp">GRAN PREMIO DI<i>·</i>VANO</span>', MAX = 12, GIRI = 5;
-var COL = AUTO.col, LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = CORSE.MURO, SC = .74, VERS = 23, VOL = 16, // SC = grandezza delle auto
+var COL = AUTO.col, LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = CORSE.MURO, SC = .74, VERS = 24, VOL = 16, // SC = grandezza delle auto
     BOTN = ["Tappo", "Briciola", "Moka", "Grissino", "Oliva", "Zenzero", "Limone", "Nocciola", "Cannella", "Cedro", "Mirtillo"].map(function(n){ return "Bot " + n; });
 
 /* ---------- riquadro 16:9 e disegno ---------- */
@@ -515,7 +515,7 @@ function righe(forza){
     metti("y", function(v){ e.style.transform = "translateY(" + v + "rem)"; }, i * pa);
     metti("n", function(v){ e.firstChild.textContent = v; }, i + 1); metti("c", function(v){ e.childNodes[1].style.background = v; }, COL[p.c]);
     metti("f", function(v){ var q = e.childNodes[1]; q.className = v ? "fo" : ""; q.style.backgroundImage = v ? "url(" + v + ")" : ""; if(v) q.style.borderColor = COL[p.c]; }, p.foto || "");
-    metti("u", function(v){ var q = e.lastChild.firstChild; q.textContent = v; q.className = v.length > 10 ? "lu" : ""; }, p.name);
+    metti("u", function(v){ var q = e.lastChild.firstChild; q.textContent = v; q.className = v.length > 11 && p.foto && pa > 4 ? "lu" : ""; }, p.name + (p.foto && pa > 4 ? " " : ""));
     var t = e.lastChild.childNodes; // sotto al nome: a sinistra il tempo (viola se è il giro più veloce), a destra il giro
     metti("s", function(v){ t[1].textContent = v; }, p.off ? "fuori" : gv && p.fin ? orario(p.fin) : p.best ? crono(p.best) : ""); metti("r", function(v){ t[1].className = v; }, gv && re === p && !p.fin ? "re" : "");
     metti("g", function(v){ t[2].textContent = v; }, p.fin ? "arrivo" : "giro " + Math.min(giriS(), p.giri + 1) + "/" + giriS()); });
