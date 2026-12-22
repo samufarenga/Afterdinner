@@ -1764,11 +1764,7 @@ function goPage(f){ ADMusica.chiudi(.1); try{ sessionStorage.setItem("ad.fromHom
 function openGame(id){
   document.getElementById("preview")?.remove();
   const g = CATALOG.find(x=>x.id===id), tile = document.querySelector(`.gtile[data-game="${id}"]`);
-<<<<<<< HEAD
-  const dest = () => { if(id==="lampo") go("players"); else if(id==="porcellino") goPage("porcellino.html"); else if(id==="bomba") goPage("miccia.html"); else if(id==="edil") goPage("edil.html"); else if(id==="termometro") goPage("termometro.html"); else if(id==="senzadire") goPage("senzadire.html"); else if(id==="stima") goPage("stima.html"); else if(id==="intruso") goPage("intruso.html"); else if(id==="catena") goPage("catena.html"); else if(id==="quiz") goPage("quiz.html"); else if(id==="scarabocchi" || id==="coppia"){ const sv = roomLoad(); sv && (sv.M.game || "scarabocchi") === id ? mpResumeAsk(sv, true) : mpHostStart(id); } };
-=======
-  const dest = () => { if(id==="lampo") go("players"); else if(id==="porcellino") goPage("porcellino.html"); else if(id==="bomba") goPage("miccia.html"); else if(id==="edil") goPage("edil.html"); else if(id==="termometro") goPage("termometro.html"); else if(id==="senzadire") goPage("senzadire.html"); else if(id==="stima") goPage("stima.html"); else if(id==="intruso") goPage("intruso.html"); else if(id==="fronte") goPage("fronte.html"); else if(id==="quiz") goPage("quiz.html"); else if(id==="scarabocchi" || id==="coppia"){ const sv = roomLoad(); sv && (sv.M.game || "scarabocchi") === id ? mpResumeAsk(sv, true) : mpHostStart(id); } };
->>>>>>> origin/main
+  const dest = () => { if(id==="lampo") go("players"); else if(id==="porcellino") goPage("porcellino.html"); else if(id==="bomba") goPage("miccia.html"); else if(id==="edil") goPage("edil.html"); else if(id==="termometro") goPage("termometro.html"); else if(id==="senzadire") goPage("senzadire.html"); else if(id==="stima") goPage("stima.html"); else if(id==="intruso") goPage("intruso.html"); else if(id==="catena") goPage("catena.html"); else if(id==="fronte") goPage("fronte.html"); else if(id==="quiz") goPage("quiz.html"); else if(id==="scarabocchi" || id==="coppia"){ const sv = roomLoad(); sv && (sv.M.game || "scarabocchi") === id ? mpResumeAsk(sv, true) : mpHostStart(id); } };
   if(!tile || matchMedia("(prefers-reduced-motion: reduce)").matches){ dest(); return; }
   const r = tile.getBoundingClientRect();
   const z = document.createElement("div");
@@ -1875,7 +1871,6 @@ const RULES = {
       <li>A chi esplode in mano prende <b>una bomba</b> e riaccende la prossima. Nessuno viene eliminato.</li>
       <li>Dopo l'ultima bomba <b>chi ha più bombe perde</b>, chi ne ha meno vince.</li>
     </ol>`,
-<<<<<<< HEAD
   catena: () => `<h2>Disegno a catena: le regole</h2>
     <p class="hint" style="margin:0">Da 4 a 8, un telefono a testa. Si gioca tutti insieme.</p>
     <h3>La catena</h3><ol>
@@ -1884,7 +1879,6 @@ const RULES = {
       <li>Alla fine si scoprono le catene, un foglio alla volta.</li>
     </ol>
     <h3>Punti</h3><ul><li>Se chi scrive indovina, <b>+1</b> a lui e <b>+1</b> a chi ha disegnato. Conta la parola che aveva ricevuto chi ha disegnato.</li><li>Si vota il disegno più divertente di ogni catena, mai il proprio: <b>+1</b> al più votato, a testa se è pari.</li></ul>`,
-=======
   fronte: () => `<h2>Fronte: le regole</h2>
     <p class="hint" style="margin:0">Da 3 a 10 con un solo telefono. Ognuno per sé, o a squadre da 4 in su.</p>
     <h3>Il turno</h3><ol>
@@ -1894,7 +1888,6 @@ const RULES = {
       <li>Indovinata: telefono <b>giù</b>. Per passare: telefono <b>su</b>. Poi si torna dritti per la parola dopo.</li>
     </ol>
     <h3>Punti</h3><ul><li><b>1</b> per ogni parola giusta. Passare non costa niente.</li><li>A fine turno si può correggere l'elenco.</li></ul>`,
->>>>>>> origin/main
   intruso: () => `<h2>L'Intruso: le regole</h2>
     <p class="hint" style="margin:0">Da 4 a 10, un telefono a testa o uno che gira.</p>
     <h3>La parola</h3><ol>
@@ -2123,7 +2116,7 @@ function copyLink(u){
   return navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(u).catch(old) : old();
 }
 /* versione dell'app: lib/aggiorna.js la confronta con quella online e mostra «Nuova versione · tocca», anche in partita */
-const APP_VERSION = "22.12 · 02:01";
+const APP_VERSION = "22.12 · 02:02";
 function hardReload(){ AGGIORNA.reload({resume:false}); } // «trascina giù» nella home
 /* nella home, senza partita né finestre aperte, si aggiorna da sola; altrimenti la pillola in alto */
 const busyGame = () => !!NET.role || !!(S.game && !S.game.over && ["pass","play","who","result","board"].includes(S.screen));
