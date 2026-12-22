@@ -232,6 +232,7 @@ html.splashing header.top .logo{visibility:hidden}
 @keyframes splashOut{to{opacity:0;visibility:hidden}}
 @media (prefers-reduced-motion:reduce){#splash{animation:splashOut .3s ease-in 1s forwards!important}#splash .wrap *,#splash .sign{opacity:1!important;transform:none!important}}
 /* home: elenco giochi */
+.tester-tag.dev{background:#ffd21f}
 .tester-tag{align-self:center;width:fit-content;margin:0 auto;font:700 .72rem var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--ink);background:var(--mint);border-radius:999px;padding:5px 12px}
 .chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .people{display:flex;flex-direction:column;align-items:center;gap:8px}
@@ -1023,7 +1024,7 @@ html.gwaitmode .iconbtn{background:rgba(20,23,63,.35);border-color:rgba(255,255,
 <script src="lib/ingresso.js?v=6"></script>
 <script src="lib/pin.js?v=1312b"></script>
 <script src="lib/aggiorna.js?v=1312w"></script>
-<script src="lib/stats.js?v=1912a"></script>
+<script src="lib/stats.js?v=2212s"></script>
 <script>
 (() => {
 const COLORS = ["#ffa41b","#ff3d72","#14d494","#3d8bff","#8f63ff","#ffd21f","#ff7a2e","#22c4ff","#9be21c","#ff6fcf"];
@@ -1163,7 +1164,7 @@ const screens = {
     const chip = (k,l) => `<button data-filter="${k}" aria-pressed="${f===k}">${l}</button>`;
     return `
     <section class="screen">
-      ${window.adIsTester && adIsTester() ? `<p class="tester-tag">Tester dell'applicazione</p>` : ""}
+      ${window.adIsTester && adIsTester() ? `<p class="tester-tag">Tester dell'applicazione</p>` : isDev() ? `<p class="tester-tag dev">Modalità sviluppatore</p>` : ""}
       <div class="hero">
         <h1>A cosa <span>giochiamo?</span></h1>
       </div>
@@ -1866,6 +1867,7 @@ function currentRulesGame(){
   if(["players","pass","play","who","result","board","final"].includes(S.screen)) return "lampo";
   return null;
 }
+if(window.STATS && STATS.rete) STATS.rete(() => NET, () => M);
 if(window.STATS) STATS.gioco(currentRulesGame); // statistiche: minuti di gioco nella home (Lampo, Scarabocchi)
 const RULES = {
   bomba: () => `<h2>Miccia: le regole</h2>
@@ -2125,7 +2127,7 @@ function copyLink(u){
   return navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(u).catch(old) : old();
 }
 /* versione dell'app: lib/aggiorna.js la confronta con quella online e mostra «Nuova versione · tocca», anche in partita */
-const APP_VERSION = "22.12 · 03:03";
+const APP_VERSION = "22.12 · 10:21";
 function hardReload(){ AGGIORNA.reload({resume:false}); } // «trascina giù» nella home
 /* nella home, senza partita né finestre aperte, si aggiorna da sola; altrimenti la pillola in alto */
 const busyGame = () => !!NET.role || !!(S.game && !S.game.over && ["pass","play","who","result","board"].includes(S.screen));
@@ -3969,6 +3971,7 @@ screens.mp = mpView;
 /* ---------- lucchetto da host: senza invito l'app pubblicata chiede il PIN ---------- */
 const PIN_HASH = "318aee3fed8c9d040d35a7fc1fa776fb31303833aa2de885354ddf3d44d8fb69"; // SHA-256 del PIN dell'host; vuoto = nessun lucchetto
 const LOCK_ON = !!PIN_HASH && /github\.io$/.test(location.hostname);
+function isDev(){ try{ return localStorage.getItem("ad.host") === PIN_HASH; }catch(e){ return false; } } // Samu: modalità sviluppatore (22/12); «host» resta solo chi conduce una partita
 function isUnlocked(){ try{ return (window.adPinOk || ((h, p) => h === p))(localStorage.getItem("ad.host"), PIN_HASH); }catch(e){ return false; } }
 async function sha256(t){
   if(window.crypto && crypto.subtle){ const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2,"0")).join(""); }
@@ -3991,8 +3994,8 @@ async function sha256(t){
 screens.locked = () => `<section class="welcome">
     <div class="w-intro" aria-hidden="true"><div class="dots"><i></i><i></i><i></i></div></div>
     <h2>Per giocare serve un invito</h2><p class="lead">Chiedi a chi organizza la serata di mostrarti il QR della partita.</p>
-    <details class="rules" style="width:100%"><summary><b>Sono l'host</b></summary>
-      <form class="field" id="pin-form" autocomplete="off"><input id="pin" inputmode="numeric" maxlength="8" placeholder="PIN" aria-label="PIN dell'host"><button class="btn" type="submit">Sblocca</button></form>
+    <details class="rules" style="width:100%"><summary><b>Ho un PIN</b></summary>
+      <form class="field" id="pin-form" autocomplete="off"><input id="pin" inputmode="numeric" maxlength="8" placeholder="PIN" aria-label="PIN"><button class="btn" type="submit">Sblocca</button></form>
       <p class="hint" id="pin-msg"></p></details></section>`;
 view.addEventListener("submit", async e => {
   if(e.target.id !== "pin-form") return;

@@ -130,9 +130,9 @@ h1,h2{font-family:var(--display);font-weight:600;margin:0;line-height:1.1}
   <div class="top">
     <a class="back" href="./" aria-label="Torna alla home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
     <a class="adlogo" href="./" aria-label="AfterDinner"><span class="ldots" aria-hidden="true"><i></i><i></i><i></i></span><span class="lname">After<span class="ld">D</span>inner</span></a>
-    <span></span>
+    <button class="back" id="mine" aria-label="I miei telefoni" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 17.5h2"/></svg></button>
   </div>
-  <div class="head"><span class="eyebrow">Solo per l'host</span><h1>Statistiche</h1></div>
+  <div class="head"><span class="eyebrow">Modalità sviluppatore</span><h1>Statistiche</h1></div>
   <main id="view" class="center"></main>
 </div>
 
@@ -140,14 +140,16 @@ h1,h2{font-family:var(--display);font-weight:600;margin:0;line-height:1.1}
 <script>
 const PIN_HASH = "318aee3fed8c9d040d35a7fc1fa776fb31303833aa2de885354ddf3d44d8fb69"; // solo il PIN dell'host, non quello tester
 const API = "https://afterdinner.goatcounter.com/api/v0/stats/hits";
-const START = "2026-12-01T00:00:00Z";
+/* 22/12 (Samu): si riparte da qui, perché prima c'erano anche le sue prove e non si possono separare.
+   I dati vecchi restano su GoatCounter: per rivederli basta spostare indietro giorno e ora. */
+const DAL = "2026-12-22", DALLE = 11, START = DAL + "T00:00:00Z";
 const DEMO = new URLSearchParams(location.search).has("demo") && !/github\.io$/.test(location.hostname); // solo prove in locale
 const GAMES = {scarabocchi:["Scarabocchi gruppo","#22c4ff"], coppia:["Scarabocchi coppia","#ff3d72"], lampo:["Lampo","#ffa41b"],
   miccia:["Miccia","#ff7a2e"], termometro:["Termometro","#ffd21f"], porcellino:["Porcellino","#e8233f"], quizzami:["Quizzami","#ffa41b"],
   stima:["Stima","#22c4ff"], intruso:["L'Intruso","#8f63ff"], catena:["Disegno a catena","#14d494"], senzadire:["Senza dire","#B8916A"], edil:["Edil","#2ee6c8"], fronte:["Fronte","#3d8bff"]};
 const $ = s => document.querySelector(s);
 const view = $("#view");
-let TAB = "pan", METRIC = "min", SORT = "partite", WHEN = "ore", SEL = -1, OS = {}; // schede (21/12)
+let PHONES = false, TAB = "pan", METRIC = "min", SORT = "partite", WHEN = "ore", SEL = -1, OS = {}; // schede (21/12)
 let HITS = null, PERIOD = "7", LOADED_AT = null, LAST = Date.now(), AUTO = false;
 
 const isHost = () => DEMO || (() => { try{ return localStorage.getItem("ad.host") === PIN_HASH; }catch(e){ return false; } })();
@@ -158,8 +160,33 @@ const wait = () => `<div class="wait" aria-label="Caricamento"><i></i><i></i><i>
 
 function locked(){
   view.innerHTML = `<div class="card" style="text-align:center"><h2 style="font-size:1.3rem;margin-bottom:6px">Pagina riservata</h2>
-    <p class="sub">Le statistiche sono visibili solo all'host, dal suo telefono.</p></div>
+    <p class="sub">Le statistiche si vedono solo in modalità sviluppatore.</p></div>
     <a class="btn" href="./">Torna alla home</a>`;
+}
+
+/* «I miei telefoni» (22/12): chi apre statistiche.html?mio segna quel telefono come di Samu (localStorage «ad.mio») */
+const MIO = new URLSearchParams(location.search).has("mio");
+const mioOn = () => { try{ return localStorage.getItem("ad.mio") === "1"; }catch(e){ return false; } };
+const mioSet = on => { try{ on ? localStorage.setItem("ad.mio", "1") : localStorage.removeItem("ad.mio"); }catch(e){} };
+function mioPage(){
+  const on = mioOn();
+  view.className = "center"; view.style.cssText = "";
+  view.innerHTML = `<div class="card" style="text-align:center"><h2 style="font-size:1.3rem;margin-bottom:6px">${on ? "Telefono escluso" : "Telefono contato"}</h2>
+    <p class="sub">${on ? "Quello che fai da questo telefono non entra nelle statistiche." : "Questo telefono entra nelle statistiche come tutti gli altri."}</p></div>
+    <button class="btn" data-mio="${on ? 0 : 1}">${on ? "Torna a contarlo" : "Escludi questo telefono"}</button>`;
+}
+function phones(){
+  PHONES = true;
+  const link = location.origin + location.pathname + "?mio";
+  view.className = "center"; view.style.cssText = "";
+  view.innerHTML = `<div class="card" style="text-align:center"><h2 style="font-size:1.3rem;margin-bottom:6px">I miei telefoni</h2>
+    <p class="sub">Questo è già escluso. Inquadra il codice con gli altri tuoi telefoni: non conteranno più.</p>
+    <div id="mqr" style="width:min(50vw,30dvh,220px);aspect-ratio:1;margin:12px auto 0;border-radius:16px;background:#fff;padding:8px"></div></div>
+    <p class="sub">Conteggio ripartito il ${dm(dayOf(DAL))} alle ${DALLE}</p>
+    <button class="btn" data-copy="${esc(link)}">Copia link</button>
+    <button class="btn" data-back="1" style="background:var(--glass);color:var(--paper);box-shadow:inset 0 0 0 1.5px var(--line)">Torna alle statistiche</button>`;
+  const put = () => { const q = qrcode(0, "M"); q.addData(link); q.make(); const b = $("#mqr"); if(b){ b.innerHTML = q.createSvgTag({cellSize:6, margin:0, scalable:true}); } };
+  if(window.qrcode) put(); else { const s = document.createElement("script"); s.src = "lib/qrcode.js"; s.onload = put; document.head.appendChild(s); }
 }
 
 function askKey(msg){
@@ -190,6 +217,8 @@ async function fetchAll(key){
     for(const h of (j.hits || [])){ out.push(h); ex.push(h.path_id); }
     if(!j.more || !(j.hits || []).length) break;
   }
+  for(const h of out) h.stats = (h.stats || []).filter(x => x.day >= DAL).map(x => { if(x.day !== DAL) return x;
+    const hourly = (x.hourly || []).map((n, i) => i < DALLE ? 0 : n); return {...x, hourly, daily:hourly.reduce((s, n) => s + n, 0)}; });
   return out;
 }
 
@@ -352,6 +381,7 @@ async function loadOS(ids){
 }
 
 function draw(){
+  PHONES = false; $("#mine").hidden = false;
   const a = aggregate();
   const seg = (k, l) => `<button data-p="${k}" aria-pressed="${PERIOD === k}">${l}</button>`;
   view.className = "";
@@ -367,6 +397,9 @@ function draw(){
 view.addEventListener("click", e => {
   const b = e.target.closest("button"); if(!b) return;
   const d = b.dataset;
+  if(d.mio){ mioSet(d.mio === "1"); return mioPage(); }
+  if(d.back) return draw();
+  if(d.copy){ (navigator.clipboard ? navigator.clipboard.writeText(d.copy) : Promise.reject()).then(() => b.textContent = "Link copiato", () => b.textContent = "Copia non riuscita: usa il codice"); return; }
   if(d.bar){ SEL = SEL === Number(d.bar) ? -1 : Number(d.bar); draw(); }
   else if(d.p || d.t || d.m || d.s || d.w){
     if(d.p) PERIOD = d.p; if(d.t) TAB = d.t; if(d.m) METRIC = d.m; if(d.s) SORT = d.s; if(d.w) WHEN = d.w;
@@ -377,6 +410,7 @@ view.addEventListener("click", e => {
 });
 
 async function load(){
+  if(MIO) return mioPage();
   if(!isHost()) return locked();
   if(DEMO){ HITS = demoHits(); LOADED_AT = "ora"; return draw(); }
   const key = getKey();
@@ -395,6 +429,8 @@ async function load(){
     }
   }
 }
+if(MIO) mioSet(true);
+$("#mine").addEventListener("click", () => { if(HITS) PHONES ? draw() : phones(); });
 load();
 /* aggiornamento automatico silenzioso: ogni 60 s solo con la pagina visibile; al ritorno aggiorna se sono passati 60 s */
 
