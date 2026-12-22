@@ -77,13 +77,15 @@ p{margin:0;color:#cfc6ff;line-height:1.4}
 <div id="app"></div>
 <script src="lib/foto.js"></script>
 <script src="lib/ingresso.js"></script>
+<script src="lib/pin.js?v=2212t"></script>
+<script src="lib/stats.js?v=2212v"></script>
 <script src="lib/disegno-tv.js?v=2"></script>
 <script src="lib/tv-avviso.js?v=1"></script>
 <script>
 "use strict";
 const $ = s => document.querySelector(s), esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const QS = new URLSearchParams(location.search), LOCAL = QS.has("local"), PREFIX = "afterdinner-od-v1-";
-const VERS = 3; // stesso numero di VERS in tv-disegno.html: se la TV è più nuova, il telefono si ricarica
+const VERS = 4; // stesso numero di VERS in tv-disegno.html: se la TV è più nuova, il telefono si ricarica
 let ROOM = (QS.get("room") || "").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 4);
 const ss = (k, v) => { try{ return v === undefined ? sessionStorage.getItem(k) : sessionStorage.setItem(k, v); }catch(_){ return null; } };
 const ls = (k, v) => { try{ return v === undefined ? localStorage.getItem(k) : localStorage.setItem(k, v); }catch(_){ return null; } };
@@ -93,7 +95,7 @@ let nome = ls("ad.od.nome") || ls("ad.co.nome") || "", stato = "entra", G = null
 /* ---------- rete: come volante.html, ma con messaggi in ordine ---------- */
 let peer = null, conn = null, bc = null, ritenta = 0, visto = 0, giro = 0, da = 0, manda = () => {};
 const load = src => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
-const ciao = () => { manda({t:"hello", pid:ME, name:nome, k:ls("ad.host") || ""}); foto(FOTO.mine()); };
+const ciao = () => { manda({t:"hello", mio:window.STATS && STATS.mio() ? 1 : 0, pid:ME, name:nome, k:ls("ad.host") || ""}); foto(FOTO.mine()); };
 function foto(img){ if(!img){ if(foto.c) manda({t:"ph", n:0}); foto.c = 0; return; } const n = Math.ceil(img.length / 9000); foto.c = 1; for(let i = 0; i < n; i++) manda({t:"ph", i, n, s:img.slice(i * 9000, (i + 1) * 9000)}); }
 FOTO.me = ME; FOTO.send = img => { if(stato === "dentro") foto(img); vista(true); };
 async function collega(){
@@ -128,8 +130,16 @@ function ricevi(m){
   if(m.q !== vq){ eco = []; }
   stato = "dentro"; da = 0; clearTimeout(ritenta);
   if(m.f === "disegno" && m.io){ if(!F || F.q !== m.q) nuovoFoglio(m.q); if(prima !== "dentro"){ inviati = {i:0, o:0}; manda({t:"du", n:m.q, k:0}); } }
-  const k = JSON.stringify(Object.assign({}, m, {l:0, no:m.h || m.f === "attesa" ? m.no : 0})); if(prima === "dentro" && k === ricevi.k) return; ricevi.k = k; vista(prima !== "dentro");
+  const k = JSON.stringify(Object.assign({}, m, {l:0, no:m.h || m.f === "attesa" ? m.no : 0})); if(prima === "dentro" && k === ricevi.k) return; ricevi.k = k; conta(); vista(prima !== "dentro");
 }
+
+/* ---------- statistiche: decide la TV se la partita conta (vedi volante.html) ---------- */
+if(window.STATS){
+  STATS.gioco(() => stato === "dentro" ? "colpodocchio" : null);
+  STATS.rete(() => stato === "dentro" ? {role:"guest", conn, bc, toHost:m => manda(m)} : null);
+  STATS.arbitro(() => !!G && (G.cv || G.ga));
+}
+function conta(){ if(!window.STATS || !G.ga || ss("ad.od.ga") === String(G.ga)) return; ss("ad.od.ga", String(G.ga)); STATS.partita("colpodocchio"); }
 
 /* ---------- foglio di chi disegna ---------- */
 let F = null, inviati = {i:0, o:0}, penna = {c:TELA.inks[0], s:0, g:false}; // F: {q: turno, t: tratti}
