@@ -157,7 +157,7 @@ h1,h2,h3{font-family:var(--display);font-weight:600;margin:0;line-height:1.1;tex
 .mid{flex:1;display:flex;flex-direction:column;gap:14px}
 .mid::before{content:"";flex:.45 1 0}
 .mid > .grow{flex:1 1 0}
-@media (max-height:820px){.mid{gap:9px}.screen{gap:10px}.vrow{min-height:64px}.bwrap,.pbadge{width:60px;height:60px}.card{padding:11px 14px 12px}.card .q{font-size:1.12rem}.mid .hint{font-size:.84rem}}
+@media (max-height:860px){.mid{gap:9px}.screen{gap:10px}.vrow{min-height:64px}.bwrap,.pbadge{width:60px;height:60px}.card{padding:11px 14px 12px}.card .q{font-size:1.12rem}.mid .hint{font-size:.84rem}}
 .poles{position:absolute;left:0;right:0;bottom:0;display:grid;grid-template-columns:1fr 1fr;gap:34px;pointer-events:none}
 .pole{display:inline-flex;align-items:center;gap:6px;font:700 1.02rem var(--display);line-height:1.12;padding:8px 12px;border-radius:14px;max-width:100%;text-wrap:balance;color:#fff;
   background:hsl(var(--h) 70% 30% / .75);box-shadow:inset 0 0 0 1.5px hsl(var(--h) 90% 72% / .55);transition:transform .25s,opacity .25s}
@@ -299,9 +299,12 @@ h2 .wdots i{width:10px;height:10px}
 @media (max-height:700px){.qr{padding:8px;border-radius:18px}}
 .botrow{font-size:.82rem;margin-top:2px}.botrow .link{padding:4px;font-size:.82rem}
 /* esito: il misuratore cede lo spazio che serve, notch e barra home compresi, così il tasto resta sempre sopra la barra (22/12) */
-.gwrap.rvm{width:min(100%,350px,max(170px,calc((var(--alto,100dvh) - env(safe-area-inset-top,0px) - var(--fondo,env(safe-area-inset-bottom,0px)) - 530px)*1.066)));min-width:0}
+.gwrap.rvm{width:min(100%,350px,max(150px,calc((var(--alto,100dvh) - env(safe-area-inset-top,0px) - var(--fondo,env(safe-area-inset-bottom,0px)) - 572px)*1.066)));min-width:0}
+.gwrap.rv:not(.rvm){width:min(100%,420px,calc((var(--alto,100dvh) - env(safe-area-inset-top,0px) - var(--fondo,env(safe-area-inset-bottom,0px)) - var(--rvh,492px))*1.066));min-width:200px}@media (max-height:860px){.gwrap.rv{--rvh:425px}}@media (max-height:700px){.gwrap.rv{--rvh:374px}} @media (max-height:760px){.gwrap.rv:not(.rvm){min-width:170px}.screen:has(.rv:not(.rvm)){gap:6px}.screen:has(.rv:not(.rvm)) .mid{gap:6px}.screen:has(.rv:not(.rvm)) .vrow{min-height:50px}.screen:has(.rv:not(.rvm)) :is(.bwrap,.pbadge){width:48px;height:48px}.screen:has(.rv:not(.rvm)) .card{padding:7px 12px 8px}} /* esito con un telefono solo: la raggiera prende l'altezza che resta */
 .mid:has(.rvm){gap:9px}.mid:has(.rvm) :is(.bwrap,.pbadge){width:64px;height:64px}
 .gwrap.rvm .poles{left:50%;right:auto;width:min(calc(100vw - 32px),420px);transform:translateX(-50%)}
+.gwrap.rvm{margin-bottom:20px}.gwrap.rvm .poles{bottom:-20px} /* poli lunghi sotto gli spicchi, non sopra */
+@media (max-height:760px){.gwrap.rvm{margin-bottom:16px}.gwrap.rvm .poles{bottom:-16px}.mid:has(.rvm){gap:6px}.mid:has(.rvm) .vrow{min-height:48px}.mid:has(.rvm) :is(.bwrap,.pbadge){width:46px;height:46px}.mid:has(.rvm) .pbadge b{font-size:1.4rem}.mid:has(.rvm) .card{padding:7px 12px 9px}.mid:has(.rvm) .link{min-height:0;padding:3px 8px}.screen:has(.rvm){gap:7px}.mid:has(.rvm) .btn{min-height:50px}}
 .waits.one{flex-wrap:nowrap}.waits.one .wt.me{flex-shrink:0}.waits.one .wt{min-width:0;font-size:.78rem;padding-right:8px}.wn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wready{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;border-radius:18px;background:var(--glass);font-family:var(--display);color:var(--muted);font-size:.95rem}.wready .ic{width:18px;height:18px}
 .botrow .link:disabled{opacity:.4}
@@ -417,6 +420,9 @@ h2 .wdots i{width:10px;height:10px}
 }
 @media (max-width:350px){.setup .opt b{font-size:.92rem;white-space:nowrap}.setup .opt{padding-inline:6px}}
 /* telefoni bassi: tutte le impostazioni in una schermata */
+@media (max-height:700px){.waitbar{font-size:1rem;min-height:50px;padding:6px 12px}.mid{gap:7px}.mid .card{padding:8px 12px 10px}}
+@media (max-width:370px){.poles{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.pole{font-size:.88rem;padding:7px 8px;gap:4px}.pole .ic{width:13px;height:13px}}
+@media (min-height:601px) and (max-height:660px){.screen.setup{gap:8px}.setup .opt{min-height:46px}}
 @media (max-height:600px){.screen.setup{gap:7px}.setup .opt{min-height:44px;padding-block:4px}.setup .lbl{margin-bottom:2px;font-size:.8rem;line-height:1.2}.setup .big{font-size:1.3rem;margin-top:0!important}.setup .eyebrow{display:none!important}.setup .temibtn{min-height:44px;padding-block:4px}.setup .stick .btn{min-height:46px}}
 </style>
 <script src="lib/pannelli.js?v=1"></script>
@@ -430,7 +436,7 @@ h2 .wdots i{width:10px;height:10px}
 <script src="lib/occhio.js?v=2"></script>
 <script src="lib/musica.js?v=2212b"></script>
 <script src="lib/foto.js?v=7"></script>
-<script src="lib/ingresso.js?v=6"></script>
+<script src="lib/ingresso.js?v=7"></script>
 <script src="lib/apertura.js?v=2212f"></script>
 <script src="lib/indietro.js?v=2212"></script>
 <script src="lib/sveglio.js?v=2212"></script>

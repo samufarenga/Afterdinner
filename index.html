@@ -773,6 +773,20 @@ img.mine.small{width:auto;max-width:40%;max-height:24vh;opacity:.9;box-shadow:0 
 .invite .pchips{margin-top:0}
 .invite .grow{flex:1}
 .invite .stickybtn{background:linear-gradient(180deg,transparent,var(--night) 40%);padding-top:12px;margin-top:-12px}
+/* stanza e impostazioni di Scarabocchi: tutto in uno schermo; le regole restano nel tasto in alto */
+@media (max-height:900px){.invite-line{margin-top:2px;font-size:clamp(1.5rem,6.4vw,1.9rem)}.invite .lbl{margin-bottom:4px}.invite .botrow{margin-top:6px}.invite .botrow .btn{padding:5px 14px}.invite .row>.btn{padding-block:12px}.invite .field input,.mpset .field input{padding-block:10px}
+.mpset{gap:10px}.mpset details.rules{display:none}.mpset .botrow{margin-top:6px}.mpset .botrow .btn{padding:4px 14px}.mpset .opts{padding:12px;gap:9px}.mpset .opt label{margin-bottom:4px;font-size:.95rem}.mpset .seg button{padding-block:7px}.mpset .opt .hint{margin-top:3px!important;font-size:.78rem;line-height:1.25}.mpset .hint.pcount{margin:0}.mpset .stickybtn{margin-top:auto}}
+@media (max-height:780px){.mpset{gap:7px}.mpset .opt .hint,.mpset .pcount{display:none}.mpset .opts{padding:10px 12px;gap:7px}.mpset .opt label{font-size:.88rem;margin-bottom:3px}.mpset .seg button{padding-block:5px;font-size:.95rem}.mpset .stickybtn{padding-block:12px}}
+@media (max-height:900px){.mpgrp .opt{display:grid;grid-template-columns:minmax(0,92px) minmax(0,1fr);align-items:center;column-gap:10px}.mpgrp .opt label{margin:0;font-size:.84rem;line-height:1.15}.mpgrp .seg button{font-size:.9rem;padding-inline:4px}.mpgrp .opt .hint{grid-column:1/-1}.mpgrp .opt .hint.fix{display:none}.mpgrp>div>.eyebrow{display:none}}
+@media (max-height:700px){.mpgrp .hostme input{padding-block:7px}.mpgrp .seg button{padding-block:4px}.mpgrp .seg button.est{gap:0}}
+@media (max-height:780px){.lampset{gap:10px}.lampset details.rules{display:none}.lampset .opts{gap:9px;padding:12px}.lampset .btn.pink{margin-top:auto}}
+@media (max-height:790px){.rdyscreen .big-av{width:92px;height:92px;font-size:2.6rem}.screen.pass.rdyscreen{gap:12px}}
+@media (max-height:780px){.mpgrp .pchips{gap:5px}.mpgrp .pchips li{padding:3px 9px 3px 4px;gap:5px;font-size:.82rem}.mpgrp .pchips .av{width:24px;height:24px;font-size:.75rem}.mpgrp .pchips li>span:last-child{max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mpgrp .pchips:has(li:nth-child(6)) li>span:last-child{max-width:52px}.mpgrp .botrow{margin-top:4px}}
+@media (max-height:780px){.resultview .gstrip .gcard{width:72px;aspect-ratio:96/110}.resultview .lb li{padding-block:4px}.resultview{gap:8px}}
+@media (max-height:720px){.resultview:not(.duores)>.mebar{display:none}}
+@media (max-width:340px){.mpgrp .opt{display:block}.mpgrp .opt label{display:block;margin-bottom:3px}.mpgrp .seg button{font-size:.8rem;min-width:0;padding-inline:2px}}
+@media (max-width:380px){.mpgrp .seg button{font-size:.82rem;padding-inline:2px}}
+@media (max-width:340px){.rhead:has(.voidbtn.armed){padding-top:52px}}
 .sharebtns{display:flex;gap:10px;width:100%;flex-wrap:wrap}
 .sharebtns .btn{flex:1 1 130px}
 .qrcard{background:var(--night-2);border-radius:var(--r);padding:20px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
@@ -1027,7 +1041,7 @@ html.gwaitmode .iconbtn{background:rgba(20,23,63,.35);border-color:rgba(255,255,
 <script src="disegno-parole.js?v=2212"></script>
 <script src="lib/occhio.js?v=2"></script>
 <script src="lib/musica.js?v=2212b"></script>
-<script src="lib/ingresso.js?v=6"></script>
+<script src="lib/ingresso.js?v=7"></script>
 <script src="lib/entra.js?v=2212f"></script>
 <script src="lib/pin.js?v=2212t"></script>
 <script src="lib/aggiorna.js?v=1312w"></script>
@@ -1211,7 +1225,7 @@ const screens = {
       : `<div class="empty">Aggiungi almeno 3 giocatori.<br>Chi è seduto al tavolo?</div>`;
     const seg = (key, vals, fmt) => `<div class="seg">${vals.map(v => `<button data-${key}="${v}" aria-pressed="${S[key]===v}">${fmt(v)}</button>`).join("")}</div>`;
     return `
-    <section class="screen">
+    <section class="screen lampset">
       <div><span class="eyebrow">Lampo</span><h2>Chi gioca?</h2></div>
       <form class="field" id="add-form" autocomplete="off">
         <input id="player-name" maxlength="18" placeholder="Nome del giocatore" aria-label="Nome del giocatore">
@@ -2180,7 +2194,7 @@ function copyLink(u){
   return navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(u).catch(old) : old();
 }
 /* versione dell'app: lib/aggiorna.js la confronta con quella online e mostra «Nuova versione · tocca», anche in partita */
-const APP_VERSION = "22.12 · 15:41";
+const APP_VERSION = "22.12 · 16:01";
 function hardReload(){ AGGIORNA.reload({resume:false}); } // «trascina giù» nella home
 /* nella home, senza partita né finestre aperte, si aggiorna da sola; altrimenti la pillola in alto */
 const busyGame = () => !!NET.role || !!(S.game && !S.game.over && ["pass","play","who","result","board"].includes(S.screen));
@@ -3695,13 +3709,13 @@ function mpView(){
           <p class="hint" style="text-align:center">${online < 2 ? (isDuo() ? "Aspettiamo il tuo avversario." : "Aspettiamo almeno un amico.") : (isDuo() ? "Ci siete tutti!" : `Siete in ${online}: quando ci siete tutti, si parte.`)}</p>
           <div class="row stickybtn"><button class="btn ghost" id="mp-back">Indietro</button><button class="btn pink" id="mp-setup">Avanti ›</button></div>
         </section>`;
-        return `<section class="screen">
+        return `<section class="screen mpset${isDuo() ? "" : " mpgrp"}">
           <div class="drawhead"><div><span class="eyebrow">${gameName(M.game)}</span><h2 style="margin:0">Impostazioni</h2></div><button class="iconbtn" id="mp-showqr">Mostra QR</button></div>
           <div class="field hostme"><button class="selfiebtn" data-selfie="1" aria-label="${PH[me.id] ? "Cambia il selfie" : "Aggiungi un selfie"}">${PH[me.id] ? av(me) : CAM_ICON}</button><input id="host-name" maxlength="18" value="${esc(me.name)}" aria-label="Il tuo nome" placeholder="Il tuo nome"></div>
           <div><span class="eyebrow">Nella stanza (${online})</span>${mpPlayersChips()}${botBtnHTML()}</div>
           ${isDuo() ? duoSetupHTML(online) : `<div class="opts">
             <div class="opt"><label>Difficoltà delle parole</label><div class="seg">${LEVELS.map(([k,l]) => `<button data-mpset="level" data-v="${k}" aria-pressed="${M.level===k}">${l}</button>`).join("")}</div></div>
-            <div class="opt"><label>Tempo per disegnare</label>${seg("seconds",GROUP_SECS,v=>v < 60 ? `${v} s` : `${v/60} min`)}<p class="hint" style="margin-top:6px">Un disegno non inviato entro il tempo non vale.</p></div>
+            <div class="opt"><label>Tempo per disegnare</label>${seg("seconds",GROUP_SECS,v=>v < 60 ? `${v} s` : `${v/60} min`)}<p class="hint fix" style="margin-top:6px">Un disegno non inviato entro il tempo non vale.</p></div>
             <div class="opt"><label>Quando arriva il primo disegno</label><div class="seg"><button data-mpset="sprint" data-v="0" aria-pressed="${!M.sprint}">Nessuna fretta</button><button data-mpset="sprint" data-v="1" aria-pressed="${!!M.sprint}">Sprint: ${sprintSecs(M.seconds)} s</button></div><p class="hint" style="margin-top:6px">${M.sprint ? `Quando arriva il primo disegno, chi sta ancora disegnando ha ${sprintSecs(M.seconds)} secondi per finire.` : "Il tempo resta uguale per tutti fino alla fine."}</p></div>
             <div class="opt"><label>Invio dei disegni</label><div class="seg"><button data-mpset="hold" data-v="0" aria-pressed="${!M.hold}">Quando vuoi</button><button data-mpset="hold" data-v="1" aria-pressed="${!!M.hold}">Dopo 15 s</button></div><p class="hint" style="margin-top:6px">${M.hold ? "Nei primi 15 secondi nessuno può inviare: si disegna con calma." : "Si può inviare il disegno da subito."}</p></div>
             <div class="opt"><label>Giri (quante volte indovina ognuno)</label>${(() => { const n = Math.max(online, 3), est = r => estMin(n * r, GROUP_TURN(M.seconds)), rec = recRounds();

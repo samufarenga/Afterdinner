@@ -429,7 +429,7 @@ button.sylpad:active{transform:scale(.97);background:rgba(255,255,255,.18)}
 }
 .hostset{align-self:center;display:inline-flex;align-items:center;gap:8px;max-width:100%;margin:0 auto;padding:5px 12px;border-radius:999px;background:var(--glass);border:1.5px solid var(--line);color:var(--paper);font:700 .8rem var(--body);line-height:1.2;text-align:center}.hostset .hsd{flex:none;width:8px;height:8px;border-radius:50%;background:var(--or);animation:hsd 1.4s ease-in-out infinite}@keyframes hsd{50%{opacity:.25;transform:scale(.7)}}@media (max-width:370px){.hostset .hsx{display:none}}
 /* trailer sui telefoni bassi: tutto in uno schermo, senza scorrere (22/12) */
-@media (max-height:700px){.screen.intro{gap:8px}.intro .scene{min-height:0;padding:10px 14px 12px;gap:6px}.intro .sc-vis{height:128px;zoom:.78}.intro .scene h2{font-size:1.3rem}.intro .scene .lead{font-size:.95rem;min-height:3.1em}
+@media (max-height:770px){.screen.intro{gap:8px}.intro .scene{min-height:0;padding:10px 14px 12px;gap:6px}.intro .sc-vis{height:128px;zoom:.78}.intro .scene h2{font-size:1.3rem}.intro .scene .lead{font-size:.95rem;min-height:3.1em}
   .intro .hint{margin:6px 0!important}.intro #rivedi{margin:-4px 0 0!important}.intro .wt{padding:2px 9px 2px 3px;font-size:.78rem}.intro .wt .av{width:22px;height:22px;font-size:.72rem}}
 @media (max-height:700px){.rdybox .hint{margin:4px 0 6px!important}.rdybox .wt{padding:2px 9px 2px 3px;font-size:.78rem}.rdybox .wt .av{width:22px;height:22px;font-size:.72rem}}
 /* preparazione della partita: sempre in una schermata, anche con 12 giocatori */
@@ -439,6 +439,7 @@ button.sylpad:active{transform:scale(.97);background:rgba(255,255,255,.18)}
 .lobbyw .wt{opacity:1}.lobbyw .wt u{text-decoration:none;max-width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lobbyw .av{width:24px;height:24px;font-size:.75rem}
 .lots #qrbox{width:min(50vw,22dvh)}.lots .lobbyw{gap:4px}.lots .lobbyw .wt{padding:2px 8px 2px 3px;font-size:.78rem}.lots .lobbyw .av{width:20px;height:20px;font-size:.66rem}.lots .lobbyw u{max-width:62px}
 .screen:has([data-seat]) .table{width:min(100%,300px,44dvh)}
+.sala .table{width:min(100%,300px,calc(var(--alto,100dvh) - env(safe-area-inset-top,0px) - 420px))}
 @media (max-height:700px){.screen:has(#qrbox),.screen:has([data-set]),.screen:has([data-seat]){gap:8px}
   :is(.screen:has(#qrbox),.screen:has([data-set]),.screen:has([data-seat])) :is(.eyebrow){display:none}:is(.screen:has(#qrbox),.screen:has([data-set]),.screen:has([data-seat])) .big{font-size:1.6rem;margin-top:0!important}
   .screen:has([data-set]) .opt{padding:9px 6px}.screen:has([data-set]) .lbl{margin-bottom:5px}.screen:has(#qrbox) .field{min-height:46px}}
@@ -461,7 +462,7 @@ button.sylpad:active{transform:scale(.97);background:rgba(255,255,255,.18)}
 <script src="lib/occhio.js?v=2"></script>
 <script src="lib/musica.js?v=2212b"></script>
 <script src="lib/foto.js?v=7"></script>
-<script src="lib/ingresso.js?v=6"></script>
+<script src="lib/ingresso.js?v=7"></script>
 <script src="lib/apertura.js?v=2212f"></script>
 <script src="lib/indietro.js?v=2212"></script>
 <script src="lib/sveglio.js?v=2212"></script>
@@ -1105,7 +1106,7 @@ const VIEWS = {
     ${NET.status === "closed" || NET.status === "full" ? "" : `<button class="btn in" style="--d:3" data-a="retry">Riprova</button>`}</div>`; },
   wait: () => { const ps = G.players, i = ps.findIndex(p => p.id === NET.me), n = ps.length;
     const L = n > 1 ? ps[(i + n - 1) % n] : null, R = n > 1 ? ps[(i + 1) % n] : null;
-    return `<div class="screen">
+    return `<div class="screen sala">
     ${topbar()}
     <div class="in" style="text-align:center"><span class="eyebrow">Sei dentro</span><h1 class="big" style="margin-top:6px">Ciao ${esc(P(NET.me).name)}</h1></div>
     <div class="in" style="--d:1">${FOTO.big(true)}</div>
