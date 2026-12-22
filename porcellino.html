@@ -25,7 +25,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Figtree:wght@400;500;700&display=swap" media="print" onload="this.media='all'">
 <style>
 /* Porcellino 11/12: un telefono che passa di mano, verità o sfida, penalità facoltative. Stesso mondo grafico di prima: brace rossa, Fredoka + Figtree. */
-:root{--bg0:#12020a;--red:#e8233f;--red2:#ff3b5c;--pink:#ff7aa2;--gold:#ffc94d;--mango:#ffa41b;--lola:#ff3d72;--mint:#14d494;
+:root{--bg0:#12020a;--red:#e8233f;--red2:#ff3b5c;--pink:#ff7aa2;--gold:#ffc94d;--mango:#ffa41b;--mint:#14d494;
   --paper:#fff1f3;--muted:rgba(255,226,232,.7);--line:rgba(255,190,200,.2);--glass:rgba(255,255,255,.07);
   --display:"Fredoka",system-ui,sans-serif;--body:"Figtree",system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -115,7 +115,7 @@ h2 .wdots i{width:10px;height:10px}
 .sc-vis{min-height:120px;display:grid;place-items:center}
 .sc-two{display:flex;gap:12px}
 .sc-pill{padding:16px 20px;border-radius:20px;font:700 1.3rem var(--display);background:linear-gradient(160deg,#ff7aa2,#c2185b)}
-.sc-pill.s{background:linear-gradient(160deg,#ff5a3c,#a3001f)}.sc-pill.p{background:#3a0618;box-shadow:inset 0 0 0 1.5px var(--line)}.sc-pill.t{background:var(--lola)}
+.sc-pill.s{background:linear-gradient(160deg,#ff5a3c,#a3001f)}.sc-pill.p{background:#3a0618;box-shadow:inset 0 0 0 1.5px var(--line)}
 .navrow{display:flex;align-items:center;justify-content:center;gap:10px}
 .navrow .ib[disabled]{opacity:.3}
 .dots5{display:flex;gap:6px}.dots5 i{width:8px;height:8px;border-radius:99px;background:rgba(255,255,255,.2);transition:all .3s}
@@ -205,7 +205,7 @@ const ls = {
   del(k){ try{ localStorage.removeItem(k); }catch(e){} }
 };
 const Q = window.PORC_Q;
-const ROUNDS = 4, EVERY = 3, PASSES = 3, MAXP = 12;
+const ROUNDS = 4, PASSES = 3, MAXP = 12;
 const COLORS = ["#ffa41b","#ff7aa2","#14d494","#9be7ff","#ffc94d","#d9a3ff","#ff7a5c","#7affc8","#ffd28a","#ff9ecf","#b8f06a","#ffadc6"];
 const BACK = `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5M10.5 6.5 5 12l5.5 5.5"/></svg>`;
 const LOGO = `<div class="adlogo" role="img" aria-label="AfterDinner"><span class="ldots" aria-hidden="true"><i></i><i></i><i></i></span><span class="lname">After<span class="ld">D</span>inner</span></div>`;
@@ -311,7 +311,6 @@ const SFX = {
   pass(){ noise(0, .18, {from:300, to:140, q:4, gain:.22}); noise(.2, .14, {from:280, to:130, q:4, gain:.18}); },       // grugnito
   out(){ [[392,0],[370,.3],[349,.6]].forEach(([f,t]) => tone(f, t, .28, {type:"sawtooth", gain:.07, lp:1100})); tone(311, .9, .9, {type:"sawtooth", gain:.08, lp:900, to:280}); },
   match(){ [659,831,988,1319].forEach((f,i) => tone(f, i*.07, .5, {type:"sine", gain:.09})); noise(.3, .5, {type:"highpass", from:5000, gain:.04}); },
-  reveal(){ for(let t = 0; t < .6; t += .05) noise(t, .045, {type:"highpass", from:1400, gain:.03 + .05*(t/.6)}); [523,659,784].forEach(f => tone(f, .62, .45, {gain:.08})); },
   join(){ tone(660, 0, .1, {type:"sine", gain:.12}); tone(990, .09, .18, {type:"sine", gain:.12}); },
   cd(){ tone(880, 0, .12, {type:"sine", gain:.12}); },
   go(){ [523,659,784,1047].forEach((f,i) => tone(f, i*.06, .14, {gain:.11})); },
@@ -333,7 +332,6 @@ function sndToggle(){ const on = !sndOn(); asSave("sfx", on); if(on && !AS().vol
 /* ---------- logica (solo sull'host) ---------- */
 const pool = {
   V: () => Q.V, S: () => Q.S,
-  T: () => [...Q.TP, ...(G.mode === "pf" ? Q.TF : [])].filter(q => G.pen || !/penalità/i.test(q)),
   P: () => [...Q.PP, ...(G.mode === "pf" ? Q.PF : [])]
 };
 /* niente carte ripetute: si ricordano le carte delle ultime 5 partite (più quella in corso), su questo telefono (host) */
@@ -356,7 +354,7 @@ const newPlayer = (id, n, i) => ({id, n, c:COLORS[i % COLORS.length], pts:0, use
 function startPlay(){
   if(window.STATS) STATS.partita(); // statistiche: una partita iniziata
   G.gid = rid(); G.decks = {}; // ogni partita (anche la rivincita) è una partita nuova per la memoria delle carte
-  Object.assign(G, {cur:0, round:1, turns:0, scr:"turn", rd:{}, k:null, q:"", peg:"", delta:0});
+  Object.assign(G, {cur:0, round:1, scr:"turn", rd:{}, k:null, q:"", peg:"", delta:0});
   G.pl.forEach(p => { p.pts = 0; p.used = 0; });
   if(!UI.seen){ UI.seen = true; ls.set("ad.porc.seen", true); }
 }
@@ -367,9 +365,7 @@ function uniqueName(name, selfId){
   return n;
 }
 function advance(){
-  const fromAll = G.scr === "all"; G.rd = {};
-  if(!fromAll) G.turns++;
-  if(!fromAll && G.turns % EVERY === 0){ G.q = draw("T"); G.peg = G.pen && /penalità/i.test(G.q) ? draw("P") : ""; G.scr = "all"; G.fxs = "reveal"; return; }
+  G.rd = {};
   // prossimo giocatore collegato (con un telefono solo sono tutti «collegati»)
   for(let i = 0; i < G.pl.length; i++){
     G.cur++; if(G.cur >= G.pl.length){ G.cur = 0; G.round++; }
@@ -384,14 +380,14 @@ function hostAct(pid, a, v){
   const isHost = pid === NET.me, mine = !multi() || isHost || (G.pl[G.cur] && G.pl[G.cur].id === pid);
   G.fxs = "";
   switch(a){
-    case "ready": // trailer, carta «Tutti», rivincita: si va avanti quando sono pronti tutti quelli collegati
-      if((multi() && !P(pid)) || !["intro","all","rready"].includes(G.scr)) return;
+    case "ready": // trailer, rivincita: si va avanti quando sono pronti tutti quelli collegati
+      if((multi() && !P(pid)) || !["intro","rready"].includes(G.scr)) return;
       G.rd[pid] = true; G.fxs = "ready";
-      if(!multi() || everyoneReady()){ if(G.scr === "intro"){ startPlay(); G.fxs = "go"; } else if(G.scr === "rready"){ startPlay(); G.again = true; G.fxs = "go"; } else advance(); }
+      if(!multi() || everyoneReady()){ if(G.scr === "intro"){ startPlay(); G.fxs = "go"; } else { startPlay(); G.again = true; G.fxs = "go"; } }
       break;
     case "go-anyway":
-      if(!isHost || !["intro","all","rready"].includes(G.scr)) return;
-      if(G.scr === "all") advance(); else { if(G.scr === "rready") G.again = true; startPlay(); G.fxs = "go"; }
+      if(!isHost || !["intro","rready"].includes(G.scr)) return;
+      if(G.scr === "rready") G.again = true; startPlay(); G.fxs = "go";
       break;
     case "pick": if(G.scr !== "turn" || !mine) return; G.k = v === "s" && G.mode === "pf" ? "s" : "v"; G.q = draw(G.k === "v" ? "V" : "S"); G.scr = "card"; G.fxs = "flip"; break;
     case "done": if(G.scr !== "card" || !mine) return; G.delta = G.k === "v" ? 1 : 2; who().pts += G.delta; G.scr = "pts"; G.fxs = "pts"; break;
@@ -435,7 +431,7 @@ setInterval(() => {
     const b = BOT[p.id] && BOT[p.id].key === key ? BOT[p.id] : (BOT[p.id] = {key, at:now + 1500 + Math.random() * 2500});
     if(now < b.at || b.done) return;
     const turn = who() && who().id === p.id;
-    if(["intro","all","rready"].includes(G.scr) && !G.rd[p.id]){ b.done = true; hostAct(p.id, "ready"); }
+    if(["intro","rready"].includes(G.scr) && !G.rd[p.id]){ b.done = true; hostAct(p.id, "ready"); }
     else if(turn && G.scr === "turn"){ b.done = true; hostAct(p.id, "pick", Math.random() < .5 ? "v" : "s"); }
     else if(turn && G.scr === "card"){ b.done = true; hostAct(p.id, Math.random() < .2 ? "refuse" : "done"); }
     else if(turn && (G.scr === "pts" || G.scr === "pen")){ b.done = true; hostAct(p.id, "next"); }
@@ -501,7 +497,7 @@ function hostReceive(pid, msg){
   }
 }
 function recheck(){ // chi esce non blocca chi aspetta i «pronto»
-  if(G && ["intro","all","end"].includes(G.scr) && Object.keys(G.rd || {}).length && everyoneReady()) hostAct(NET.me, "ready");
+  if(G && ["intro","end"].includes(G.scr) && Object.keys(G.rd || {}).length && everyoneReady()) hostAct(NET.me, "ready");
   else commit();
 }
 
@@ -604,8 +600,6 @@ const SCENES = () => [
    v:() => G && G.mode === "p" ? `<div class="sc-pill v">Verità +1</div>` : `<div class="sc-two"><div class="sc-pill v">Verità +1</div><div class="sc-pill s">Sfida +2</div></div>`},
   {t:G && G.pen ? "Non la fai? Penalità" : "3 passo a testa", d:G && G.pen ? "Chi non fa la carta fa una penalità e non prende porcellini." : "Finiti i passo, ogni rifiuto toglie un porcellino.",
    v:() => `<div class="sc-pill p">${G && G.pen ? "Penalità" : "Passo · −1"}</div>`},
-  {t:"Ogni tanto tocca a tutti", d:`Ogni ${EVERY} turni arriva una carta per tutti: si va avanti quando siete pronti.`,
-   v:() => `<div class="sc-pill t">Tutti</div>`},
   {t:"Vince chi ha più porcellini", d:`${ROUNDS} giri. Chi ne ha di meno ha perso.`,
    v:() => `<div class="emblem">${I.crown}</div>`}
 ];
@@ -650,7 +644,7 @@ function topbar(sub){
     <div class="r"><button class="ib" data-a="snd" aria-label="${sndOn() ? "Spegni musica ed effetti" : "Accendi musica ed effetti"}">${sndOn() ? SPK_ON : SPK_OFF}</button></div></header>`;
 }
 const giro = () => `Giro ${G.round} di ${ROUNDS}`;
-const pigs = () => `<div class="pigs">${G.pl.map((p, i) => `<span class="pg ${i === G.cur && G.scr !== "all" ? "on" : ""} ${online(p) ? "" : "off"}">${FOTO.av(`<i style="--c:${p.c}">${esc(initial(p.n))}</i>`, p.id)}${p.id === NET.me && multi() ? "Tu" : esc(p.n)} ${p.pts}</span>`).join("")}</div>`;
+const pigs = () => `<div class="pigs">${G.pl.map((p, i) => `<span class="pg ${i === G.cur ? "on" : ""} ${online(p) ? "" : "off"}">${FOTO.av(`<i style="--c:${p.c}">${esc(initial(p.n))}</i>`, p.id)}${p.id === NET.me && multi() ? "Tu" : esc(p.n)} ${p.pts}</span>`).join("")}</div>`;
 const rulesTxt = m => m === "p" ? `A turno peschi una <b>Verità</b>: rispondi e prendi <b>+1</b> porcellino.` : `A turno scegli <b>Verità</b> (+1 porcellino) o <b>Sfida</b> (+2).`;
 const penTxt = p => p ? `Non la fai? Fai una <b>penalità</b>.` : `Hai <b>${PASSES} passo</b>, poi ogni rifiuto costa <b>−1</b> porcellino.`;
 const iCan = () => !multi() || amHost() || (who() && who().id === NET.me);
@@ -739,10 +733,6 @@ const VIEWS = {
     <h2>${esc(who().n)} ${G.delta > 0 ? "sale" : G.delta < 0 ? "scende" : "resta"} a ${who().pts} ${I.pig}</h2>
     ${G.delta === 0 && !G.pen ? `<p class="lead">Passo usato: ne ${PASSES - who().used === 1 ? "resta 1" : `restano ${PASSES - who().used}`}.</p>` : G.delta < 0 ? `<p class="lead">Passo finiti: ogni rifiuto costa un porcellino.</p>` : ""}
     <div class="grow"></div>${iCan() ? `<button class="btn" data-a="next">${multi() ? "Avanti" : "Passa il telefono"} ${I.arrow}</button>` : waitLine(`Aspettiamo ${esc(who().n)}`)}${skipLink()}</div>`,
-  all: () => `${topbar(giro())}<div class="scr c"><div class="grow"></div>
-    <h2>Tocca a tutti</h2>
-    <div class="card"><span class="k" style="background:var(--lola)">Tutti</span><p>${esc(G.q)}</p>${G.peg ? `<small>Penalità: ${esc(G.peg)}</small>` : ""}</div>
-    <div class="grow"></div>${readyBox(`Fatto, avanti ${I.arrow}`)}</div>`,
   /* rivincita: l'host rivede modalità e penalità (scelte di prima già accese); gli altri aspettano */
   reset: () => amHost() ? `${topbar("Rivincita")}<div class="scr c setup">
     <div><span class="eyebrow">Rivincita · ${G.pl.length} giocatori</span><h1 class="big" style="margin-top:6px">Cambiamo qualcosa?</h1></div>
@@ -845,7 +835,8 @@ document.addEventListener("click", async e => {
     case "new": UI.resume = null; ls.del(SAVE_KEY); return show();
     case "resume": {
       const sv = UI.resume; UI.resume = null; G = sv.G;
-      try{ if(!VIEWS[G.scr]) throw 0; // partita salvata da una versione diversa che non si riesce a riprendere: riparto pulito
+      try{ if(G.scr === "all") advance(); // salvata su una carta «Tutti» (tolte il 22/12): si passa al turno dopo
+        if(!VIEWS[G.scr]) throw 0; // partita salvata da una versione diversa che non si riesce a riprendere: riparto pulito
         if(multi()){ NET.code = sv.code; G.pl.forEach(p => { if(p.id !== NET.me && !isBot(p.id)) p.on = false; }); if(!(await openRoom(true))) return; }
         return commit();
       }catch(err){ ls.del(SAVE_KEY); G = null; UI.scr = null; return show(); }
@@ -855,7 +846,7 @@ document.addEventListener("click", async e => {
     case "rpen": if(!amHost() || G.scr !== "reset") return; G.pen = b.dataset.v === "1"; UI.pen = G.pen; ls.set("ad.porc.pen", G.pen); G.fxs = "flip"; commit(); return;
     case "reset-back": if(!amHost()) return; G.scr = "end"; G.fxs = ""; commit(); return;
     case "reset-go": if(!amHost() || G.scr !== "reset") return;
-      if(G.decks){ delete G.decks.T; delete G.decks.P; } // le carte «Tutti» e le penalità dipendono da modalità e penalità
+      if(G.decks) delete G.decks.P; // le penalità dipendono dalla modalità
       if(multi()){ G.scr = "rready"; G.rd = {}; G.fxs = "flip"; } else { startPlay(); G.again = true; G.fxs = "go"; }
       commit(); return;
     default: send(a, b.dataset.v); // ready, go-anyway, pick, done, refuse, next, skip
