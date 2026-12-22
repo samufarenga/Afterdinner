@@ -172,7 +172,8 @@ body:not(.corsa) #stage canvas#fondo,body:not(.corsa) #stage canvas#auto{display
   <button id="snd" aria-label="Audio"></button>
 </div>
 <script src="lib/pin.js?v=2212t"></script>
-<script src="lib/corse-auto.js?v=3"></script>
+<script src="lib/corse-auto.js?v=4"></script>
+<script src="lib/corse-rombi.js?v=1"></script>
 <script src="lib/corse-piste.js?v=8"></script>
 <script src="lib/corse-scena.js?v=5"></script>
 <script src="lib/corse-voci.js?v=4"></script>
@@ -186,7 +187,7 @@ var esc = function(s){ return String(s).replace(/[&<>"']/g, function(c){ return 
 var LOGO = '<div class="logo"><span class="dots"><i></i><i></i><i></i></span>AfterDinner</div>';
 var LOCAL = /[?&]local\b/.test(location.search);
 var PREFIX = "afterdinner-corse-v1-", NOME = '<span class="gp">GRAN PREMIO DI<i>·</i>VANO</span>', MAX = 12, GIRI = 5;
-var COL = AUTO.col, LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = CORSE.MURO, SC = .74, VERS = 49, VOL = 32, // SC = grandezza delle auto
+var COL = AUTO.col, LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = CORSE.MURO, SC = .74, VERS = 50, VOL = 33, // SC = grandezza delle auto
     BOTN = ["Tappo", "Briciola", "Moka", "Grissino", "Oliva", "Zenzero", "Limone", "Nocciola", "Cannella", "Cedro", "Mirtillo", "Pistacchio"]; // nomi dei bot, senza «Bot» davanti (Samu, 22/12): un bot si riconosce solo da p.bot. Sono 12 = MAX, così ne resta sempre uno libero
 
 /* ---------- riquadro 16:9 e disegno ---------- */
@@ -686,20 +687,22 @@ var S = { posto:function(x){ var k = Math.pow(2, Math.round((x || 0) * 7) / 12);
   urto:function(x){ x = .35 + (x || .5) * .65; nota(190, 0, .13, .3 * x, "square", 60); fruscio(0, .13, .5 * x, 1500, 300); fruscio(.05, .22, .18 * x, 3800, 1800); },
   muro:function(x){ x = .35 + (x || .5) * .65; nota(110, 0, .2, .4 * x, "square", 42); fruscio(0, .2, .6 * x, 700, 160); fruscio(.04, .35, .16 * x, 2900, 1100); }, pausa:function(){ nota(660, 0, .16, .16, "triangle"); nota(440, .17, .32, .16, "triangle"); }, frena:function(){ fruscio(0, .28, .07, 2600, 1700); }, traguardo:function(){ ottoni([392, 494, 587], 0, .16, .05); ottoni([523, 659, 784], .18, .5, .05); piatto(.18, 1.4, .1); },
   vince:function(){ timpano(0, .7, 98); piatto(0, 2, .12); ottoni([294, 370, 440], 0, .24, .06); ottoni([392, 494, 587], .3, 1.1, .06); timpano(.3, .7, 98); } };
-/* rombo dei motori: una voce per auto, sale con la velocità e scala di marcia come un cambio vero */
+/* rombo dei motori: una voce per auto, sale con la velocità e scala di marcia come un cambio vero. Ogni modello ha il suo (lib/corse-rombi.js): si calcolano uno alla volta, già in sala, così al via la TV non rallenta */
 var MOT = {};
 function motori(){
-  var on = !muto && AC && AC.state === "running" && !pausa && (fase === "luci" || fase === "gara"), vivi = {}, t = AC ? AC.currentTime : 0;
+  if(!AC || !window.ROMBI) return;
+  var on = !muto && AC.state === "running" && !pausa && (fase === "luci" || fase === "gara"), vivi = {}, t = AC.currentTime, q = P.filter(function(p){ return !ROMBI.pronto(p.m); })[0];
+  if(q) ROMBI.prepara(AC, q.m);
   var n = inGara().length;
   if(on) inGara().forEach(function(p){
-    var m = MOT[p.id]; vivi[p.id] = 1;
-    if(!m){ m = MOT[p.id] = {a:AC.createOscillator(), b:AC.createOscillator(), f:AC.createBiquadFilter(), g:AC.createGain()}; m.a.type = "sawtooth"; m.b.type = "square"; m.b.detune.value = -1190 + p.c * 4; m.f.type = "lowpass"; m.g.gain.value = 0; m.a.connect(m.f); m.b.connect(m.f); m.f.connect(m.g); m.g.connect(USC); m.a.start(); m.b.start(); }
+    var m = MOT[p.id]; if(m && m.m !== p.m){ ROMBI.spegni(m, t); m = null; } if(!m){ if(!ROMBI.pronto(p.m)) return; m = MOT[p.id] = ROMBI.accendi(AC, USC, p.m); m.m = p.m; } vivi[p.id] = 1;
     var v = Math.min(1, Math.hypot(p.vx, p.vy) / VMAX), mar = Math.min(4, Math.floor(v * 5)), giriM = v * 5 - mar, spinta = p.bot ? (fase === "gara" ? .7 : .2) : p.gas;
-    var hz = fase === "luci" ? 58 + spinta * 70 : 62 + mar * 13 + giriM * (74 - mar * 6) + spinta * 8; hz *= 1 + p.c * .012 + (AUTO.toni[p.m] || 0);
-    m.a.frequency.setTargetAtTime(hz, t, .05); m.b.frequency.setTargetAtTime(hz, t, .05); m.f.frequency.setTargetAtTime(420 + v * 900 + spinta * 500, t, .08); m.g.gain.setTargetAtTime((p.bot ? .026 : .042) / Math.sqrt(Math.max(1, n / 2)) * (.55 + spinta * .45) * (VOCE.fino > t ? .45 : 1), t, .08);
+    var hz = fase === "luci" ? 58 + spinta * 70 : ROMBI.elettrica(p.m) ? 62 + v * 115 + spinta * 8 : 62 + mar * 13 + giriM * (74 - mar * 6) + spinta * 8;
+    ROMBI.gira(m, p.m, hz * (1 + p.c * .008), 700 + v * 1500 + spinta * 900, VOLM * (p.bot ? .62 : 1) / Math.sqrt(Math.max(1, n / 2)) * (.55 + spinta * .45) * (VOCE.fino > t ? .45 : 1), t);
   });
-  for(var k in MOT) if(!vivi[k]){ var z = MOT[k]; delete MOT[k]; try{ z.g.gain.setTargetAtTime(0, t, .08); z.a.stop(t + .5); z.b.stop(t + .5); }catch(e){} }
+  for(var k in MOT) if(!vivi[k]){ ROMBI.spegni(MOT[k], t); delete MOT[k]; }
 }
+var VOLM = .1; // volume di un motore: misurato, come quello di prima
 setInterval(motori, 70);
 var ultimo = {};
 function suono(n, x){ if(muto || !AC || AC.state !== "running") return; var t = Date.now(); if(t - (ultimo[n] || 0) < (n === "frena" ? 450 : n === "tic" ? 30 : 120)) return; ultimo[n] = t; if(window.ADMusica && {via:1, record:1, traguardo:1, vince:1, ultimo:1, pole:1, podio:1, rullo:1, griglia:1}[n]) ADMusica.duck({podio:3.2, pole:2.2, rullo:1.6, griglia:2}[n] || .9); try{ S[n](x); }catch(e){} }
