@@ -39,8 +39,8 @@ input{-webkit-user-select:text;user-select:text}
 button{font:inherit;color:inherit;cursor:pointer}
 h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;line-height:1.05;text-wrap:balance}
 [hidden]{display:none!important}
-#app{position:relative;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;max-width:520px;margin:0 auto;
-  padding:calc(env(safe-area-inset-top,0px) + 10px) var(--g) calc(env(safe-area-inset-bottom,0px) + 16px)}
+#app{position:relative;min-height:100vh;min-height:var(--alto,100dvh);display:flex;flex-direction:column;max-width:520px;margin:0 auto;
+  padding:calc(env(safe-area-inset-top,0px) + 10px) var(--g) calc(var(--fondo,env(safe-area-inset-bottom,0px)) + 16px)}
 .screen{flex:1;display:flex;flex-direction:column;gap:12px;min-height:0}
 .center{justify-content:center;text-align:center}
 .grow{flex:1}
@@ -374,7 +374,7 @@ h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;line-height:1.05;te
 @keyframes fstr{from{transform:rotate(-1.4deg)}to{transform:rotate(1.4deg)}}
 @keyframes fstr2{from{transform:rotate(-2.8deg) scale(1.02)}to{transform:rotate(2.8deg) scale(1.04)}}
 .finale h1{font-size:clamp(1.7rem,8.5vw,2.3rem);overflow-wrap:anywhere}
-.finact{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:520px;box-sizing:border-box;padding:22px 16px max(14px,env(safe-area-inset-bottom,0px));background:linear-gradient(to top,var(--night) 72%,transparent);z-index:5}
+.finact{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:520px;box-sizing:border-box;padding:22px 16px max(14px,var(--fondo,env(safe-area-inset-bottom,0px)));background:linear-gradient(to top,var(--night) 72%,transparent);z-index:5}
 .finale{padding-bottom:96px}
 @media (max-width:370px){.finale{padding-bottom:160px}}
 .finact::after{content:"";position:absolute;left:0;right:0;top:calc(100% - 1px);height:140px;background:var(--night);pointer-events:none}
@@ -408,11 +408,9 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:50;width:100%
 
 /* fogli */
 .sheetbg{position:fixed;inset:0;z-index:40;background:rgba(8,10,30,.6);display:flex;align-items:flex-end;justify-content:center;animation:fade .25s both}
-/* iPhone, app installata: lo strato fisso può fermarsi prima del bordo fisico. 100vh lo porta in fondo, ::after riempie quel che resta col colore del pannello */
-.sheetbg::after{content:"";position:absolute;left:50%;top:calc(100% - 1px);width:100%;max-width:520px;height:140px;transform:translateX(-50%);background:var(--night-2);pointer-events:none}
-@media (display-mode:standalone){.sheetbg{bottom:auto;height:100vh}}
+:root{--pan:var(--night-2)} /* fondo dei pannelli su iPhone: lib/pannelli.js */
 @keyframes fade{from{opacity:0}}
-.sheet{width:100%;max-width:520px;max-height:86vh;overflow:auto;border-radius:26px 26px 0 0;padding:22px var(--g) calc(env(safe-area-inset-bottom,0px) + 20px);background:var(--night-2);animation:up .35s cubic-bezier(.2,.9,.2,1) both;display:flex;flex-direction:column;gap:10px}
+.sheet{width:100%;max-width:520px;max-height:min(86vh,calc(var(--alto) - env(safe-area-inset-top,0px) - 24px));overflow:auto;border-radius:26px 26px 0 0;padding:22px var(--g) calc(var(--fondo,env(safe-area-inset-bottom,0px)) + 20px);background:var(--night-2);animation:up .35s cubic-bezier(.2,.9,.2,1) both;display:flex;flex-direction:column;gap:10px}
 @keyframes up{from{transform:translateY(100%)}}
 .sheet h2{font-size:1.7rem}
 .sheet p,.sheet li{font-size:.95rem}
@@ -449,17 +447,18 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:50;width:100%
 @media (max-height:700px){.screen:has(.ans){gap:6px}.ans:not(.rev){gap:7px}.ans:not(.rev) .an{min-height:46px}.sendbox .hint{margin:0;font-size:.85rem;line-height:1.2}.screen:has(.ans.rev){gap:6px}.screen:has(.ans.rev) .res h1{font-size:1.7rem}.ans.rev .an{min-height:36px}.ans.rev .an .L{width:26px;height:26px}.screen:has(.ans.rev) .nxbox{gap:5px}.screen:has(.ans.rev) .rlist{gap:4px}.screen:has(.ans.rev) .rl{padding:2px 7px;font-size:.7rem;gap:4px}.ans:not(.rev) .an{min-height:44px}.screen:has(.ans.rev) .qcard{padding:7px 14px 9px}}
 @media (max-height:600px){.screen:has(.ans){gap:5px}.ans:not(.rev){gap:5px}.ans:not(.rev) .an{min-height:38px;padding-top:2px;padding-bottom:2px;font-size:1.02rem}.ans:not(.rev) .an .L{width:28px;height:28px}.screen:has(.ans) .qcard{padding:7px 12px 8px}.screen:has(.ans) .qcard h2{font-size:1.05rem}.screen:has(.ans) .btn{min-height:46px}.screen:has(.ans.rev) :is(.rlist,.waits){display:none}.ans.rev{gap:7px}.ans.rev .an{min-height:32px}}
 </style>
+<script src="lib/pannelli.js?v=1"></script>
 </head>
 <body>
 <main id="app"></main>
 <div id="fx" aria-hidden="true"></div>
 <canvas id="confetti" aria-hidden="true"></canvas>
 <script src="quiz-domande.js"></script>
-<script src="lib/occhio.js"></script>
+<script src="lib/occhio.js?v=2"></script>
 <script src="lib/musica.js?v=2212b"></script>
 <script src="lib/foto.js?v=7"></script>
 <script src="lib/ingresso.js?v=6"></script>
-<script src="lib/apertura.js?v=2212b"></script>
+<script src="lib/apertura.js?v=2212f"></script>
 <script src="lib/indietro.js?v=2212"></script>
 <script src="lib/sveglio.js?v=2212"></script>
 <script src="lib/pin.js?v=2212t"></script>

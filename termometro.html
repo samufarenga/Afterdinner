@@ -52,8 +52,8 @@ h1,h2,h3{font-family:var(--display);font-weight:600;margin:0;line-height:1.1;tex
 #bg .spark{position:absolute;width:5px;height:5px;border-radius:50%;background:#fff;opacity:0;animation:twinkle 4s ease-in-out infinite}
 @keyframes twinkle{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:.8;transform:scale(1)}}
 
-#app{position:relative;z-index:1;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;max-width:520px;margin:0 auto;
-  padding:calc(env(safe-area-inset-top,0px) + 10px) var(--g) calc(env(safe-area-inset-bottom,0px) + 16px)}
+#app{position:relative;z-index:1;min-height:100vh;min-height:var(--alto,100dvh);display:flex;flex-direction:column;max-width:520px;margin:0 auto;
+  padding:calc(env(safe-area-inset-top,0px) + 10px) var(--g) calc(var(--fondo,env(safe-area-inset-bottom,0px)) + 16px)}
 .screen{flex:1;display:flex;flex-direction:column;gap:14px}
 .center{justify-content:center;text-align:center}
 .grow{flex:1}
@@ -150,10 +150,10 @@ h1,h2,h3{font-family:var(--display);font-weight:600;margin:0;line-height:1.1;tex
 @keyframes deal{0%{transform:translateY(-30px) rotate(-4deg) scale(.85);opacity:0}100%{transform:none;opacity:1}}
 
 /* ---------- il termometro (raggiera a 3/4) ---------- */
-.gwrap{position:relative;width:min(100%,420px,calc((100dvh - 394px)*1.16));min-width:230px;margin:0 auto;touch-action:none}
+.gwrap{position:relative;width:min(100%,420px,calc((var(--alto,100dvh) - 394px)*1.16));min-width:230px;margin:0 auto;touch-action:none}
 .gwrap svg{display:block;width:100%;height:auto;overflow:visible}
 .gwrap.drag{cursor:grab}
-.gwrap.rv{width:min(100%,420px,calc((100dvh - 480px)*1.16))}
+.gwrap.rv{width:min(100%,420px,calc((var(--alto,100dvh) - 480px)*1.16))}
 .mid{flex:1;display:flex;flex-direction:column;gap:14px}
 .mid::before{content:"";flex:.45 1 0}
 .mid > .grow{flex:1 1 0}
@@ -217,7 +217,7 @@ h2 .wdots i{width:10px;height:10px}
 .dghost{position:fixed;z-index:60;pointer-events:none;transform:translate(-50%,-60%) scale(1.06);display:flex;align-items:center;gap:6px;background:var(--bg1);color:#fff;font:600 .95rem var(--display);border-radius:14px;padding:6px 12px;box-shadow:0 0 0 2px var(--c,#fff),0 14px 30px rgba(0,0,0,.5);white-space:nowrap}
 .teamcol.dover{box-shadow:inset 0 0 0 3px var(--c);background:color-mix(in srgb,var(--c) 26%,transparent)}
 /* sui telefoni alti le squadre nella stanza crescono e prendono il vuoto in basso (22/12) */
-.teamcol{--k:clamp(0px,calc(100dvh - 720px),200px)}.teamcol > span[data-pid]{min-height:calc(24px + var(--k)*.17);font-size:calc(.9rem + var(--k)*.025)!important}
+.teamcol{--k:clamp(0px,calc(var(--alto,100dvh) - 720px),200px)}.teamcol > span[data-pid]{min-height:calc(24px + var(--k)*.17);font-size:calc(.9rem + var(--k)*.025)!important}
 .nrow.dover{outline:2px dashed var(--c,#fff);outline-offset:3px;border-radius:14px}
 .grip{touch-action:none;cursor:grab;display:grid;place-items:center;width:26px;height:44px;color:var(--muted);flex:none;margin-right:-4px}
 .grip .ic{width:20px;height:20px}
@@ -299,7 +299,7 @@ h2 .wdots i{width:10px;height:10px}
 @media (max-height:700px){.qr{padding:8px;border-radius:18px}}
 .botrow{font-size:.82rem;margin-top:2px}.botrow .link{padding:4px;font-size:.82rem}
 /* esito: il misuratore cede lo spazio che serve, notch e barra home compresi, così il tasto resta sempre sopra la barra (22/12) */
-.gwrap.rvm{width:min(100%,350px,max(170px,calc((100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 530px)*1.066)));min-width:0}
+.gwrap.rvm{width:min(100%,350px,max(170px,calc((var(--alto,100dvh) - env(safe-area-inset-top,0px) - var(--fondo,env(safe-area-inset-bottom,0px)) - 530px)*1.066)));min-width:0}
 .mid:has(.rvm){gap:9px}.mid:has(.rvm) :is(.bwrap,.pbadge){width:64px;height:64px}
 .gwrap.rvm .poles{left:50%;right:auto;width:min(calc(100vw - 32px),420px);transform:translateX(-50%)}
 .waits.one{flex-wrap:nowrap}.waits.one .wt.me{flex-shrink:0}.waits.one .wt{min-width:0;font-size:.78rem;padding-right:8px}.wn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -319,7 +319,7 @@ h2 .wdots i{width:10px;height:10px}
 @keyframes wdot{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-5px)}}
 /* classifica finale: schede che si girano */
 .rank{display:flex;flex-direction:column;gap:12px}
-.rk{height:clamp(138px,calc((100dvh - 330px) / 2),220px);perspective:1100px}
+.rk{height:clamp(138px,calc((var(--alto,100dvh) - 330px) / 2),220px);perspective:1100px}
 .rk-in{position:relative;height:100%;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.3,1.35,.5,1)}
 .rk.up .rk-in{transform:rotateY(180deg)}
 .rk-back,.rk-front{position:absolute;inset:0;border-radius:22px;-webkit-backface-visibility:hidden;backface-visibility:hidden}
@@ -355,11 +355,9 @@ h2 .wdots i{width:10px;height:10px}
 
 /* ---------- fogli (regole, menu) ---------- */
 .sheetbg{position:fixed;inset:0;z-index:40;background:rgba(8,2,25,.6);display:flex;align-items:flex-end;justify-content:center;animation:fade .25s both}
-/* iPhone, app installata: lo strato fisso può fermarsi prima del bordo fisico. 100vh lo porta in fondo, ::after riempie quel che resta col colore del pannello */
-.sheetbg::after{content:"";position:absolute;left:50%;top:calc(100% - 1px);width:100%;max-width:520px;height:140px;transform:translateX(-50%);background:#1c0b52;pointer-events:none}
-@media (display-mode:standalone){.sheetbg{bottom:auto;height:100vh}}
+:root{--pan:#1c0b52} /* fondo dei pannelli su iPhone: lib/pannelli.js */
 @keyframes fade{from{opacity:0}}
-.sheet{width:100%;max-width:520px;max-height:86vh;overflow:auto;border-radius:28px 28px 0 0;padding:22px var(--g) calc(env(safe-area-inset-bottom,0px) + 22px);background:linear-gradient(180deg,#341285,#1c0b52);box-shadow:inset 0 1px 0 rgba(255,255,255,.14);animation:up .4s cubic-bezier(.2,.9,.2,1) both;display:flex;flex-direction:column;gap:12px}
+.sheet{width:100%;max-width:520px;max-height:min(86vh,calc(var(--alto) - env(safe-area-inset-top,0px) - 24px));overflow:auto;border-radius:28px 28px 0 0;padding:22px var(--g) calc(var(--fondo,env(safe-area-inset-bottom,0px)) + 22px);background:linear-gradient(180deg,#341285,#1c0b52);box-shadow:inset 0 1px 0 rgba(255,255,255,.14);animation:up .4s cubic-bezier(.2,.9,.2,1) both;display:flex;flex-direction:column;gap:12px}
 @keyframes up{from{transform:translateY(100%)}}
 .sheet p,.sheet li{color:var(--muted)}
 .sheet ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
@@ -383,9 +381,9 @@ h2 .wdots i{width:10px;height:10px}
 .gwrap.sc-mini{width:min(62vw,230px);min-width:0}
 .setup{gap:12px}.setup .opt{padding:9px 8px;flex-direction:row;flex-wrap:wrap;justify-content:center;align-content:center;column-gap:6px}.setup .opt small{flex-basis:100%}.setup .opt .ic{width:20px;height:20px}
 .setup .big{font-size:clamp(1.6rem,7vw,2rem)}
-.stick{position:sticky;bottom:0;z-index:5;margin:0 calc(var(--g)*-1);padding:14px var(--g) calc(env(safe-area-inset-bottom,0px) + 2px);background:linear-gradient(180deg,transparent,var(--bg0) 40%)}
+.stick{position:sticky;bottom:0;z-index:5;margin:0 calc(var(--g)*-1);padding:14px var(--g) calc(var(--fondo,env(safe-area-inset-bottom,0px)) + 2px);background:linear-gradient(180deg,transparent,var(--bg0) 40%)}
 .hostset{align-self:center;display:inline-flex;align-items:center;gap:8px;max-width:100%;margin:0 auto;padding:5px 12px;border-radius:999px;background:var(--glass);border:1.5px solid var(--line);color:var(--paper);font:700 .8rem var(--body);line-height:1.2;text-align:center}.hostset .hsd{flex:none;width:8px;height:8px;border-radius:50%;background:var(--sun);animation:hsd 1.4s ease-in-out infinite}@keyframes hsd{50%{opacity:.25;transform:scale(.7)}}@media (max-width:370px){.hostset .hsx{display:none}}
-.stick{box-shadow:0 calc(env(safe-area-inset-bottom,0px) + 40px) 0 0 var(--bg0)} /* sotto i tasti continua lo stesso fondo: niente banda colorata in fondo allo schermo */.setup .opt small{font-size:.72rem}.setup .lbl{margin-bottom:6px}.setup .tema{padding:7px 12px;font-size:.82rem}
+.stick{box-shadow:0 calc(var(--fondo,env(safe-area-inset-bottom,0px)) + 40px) 0 0 var(--bg0)} /* sotto i tasti continua lo stesso fondo: niente banda colorata in fondo allo schermo */.setup .opt small{font-size:.72rem}.setup .lbl{margin-bottom:6px}.setup .tema{padding:7px 12px;font-size:.82rem}
 .sc-vis .poles{display:none}
 .sc-card{width:100%;max-width:290px}
 .sc-card .q{font-size:1.15rem}
@@ -418,6 +416,7 @@ h2 .wdots i{width:10px;height:10px}
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.01ms!important}
 }
 </style>
+<script src="lib/pannelli.js?v=1"></script>
 </head>
 <body>
 <div id="bg" aria-hidden="true"><div class="blob"></div><div class="blob"></div><div class="blob"></div></div>
@@ -425,11 +424,11 @@ h2 .wdots i{width:10px;height:10px}
 <main id="app"></main>
 <div id="fx" aria-hidden="true"></div>
 <script src="termometro-frasi.js"></script>
-<script src="lib/occhio.js"></script>
+<script src="lib/occhio.js?v=2"></script>
 <script src="lib/musica.js?v=2212b"></script>
 <script src="lib/foto.js?v=7"></script>
 <script src="lib/ingresso.js?v=6"></script>
-<script src="lib/apertura.js?v=2212b"></script>
+<script src="lib/apertura.js?v=2212f"></script>
 <script src="lib/indietro.js?v=2212"></script>
 <script src="lib/sveglio.js?v=2212"></script>
 <script src="lib/pin.js?v=2212t"></script>

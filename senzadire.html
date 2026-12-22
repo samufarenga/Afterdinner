@@ -38,8 +38,8 @@ input{-webkit-user-select:text;user-select:text}
 button{font:inherit;color:inherit;cursor:pointer}
 h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;line-height:1.05;text-wrap:balance}
 [hidden]{display:none!important}
-#app{position:relative;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;max-width:520px;margin:0 auto;
-  padding:calc(env(safe-area-inset-top,0px) + 10px) var(--g) calc(env(safe-area-inset-bottom,0px) + 16px)}
+#app{position:relative;min-height:100vh;min-height:var(--alto,100dvh);display:flex;flex-direction:column;max-width:520px;margin:0 auto;
+  padding:calc(env(safe-area-inset-top,0px) + 10px) var(--g) calc(var(--fondo,env(safe-area-inset-bottom,0px)) + 16px)}
 .screen{flex:1;display:flex;flex-direction:column;gap:14px;min-height:0}
 .center{justify-content:center;text-align:center}
 .grow{flex:1}
@@ -238,11 +238,9 @@ h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;line-height:1.05;te
 
 /* fogli */
 .sheetbg{position:fixed;inset:0;z-index:40;background:rgba(40,32,26,.45);display:flex;align-items:flex-end;justify-content:center;animation:fade .25s both}
-/* iPhone, app installata: lo strato fisso può fermarsi prima del bordo fisico. 100vh lo porta in fondo, ::after riempie quel che resta col colore del pannello */
-.sheetbg::after{content:"";position:absolute;left:50%;top:calc(100% - 1px);width:100%;max-width:520px;height:140px;transform:translateX(-50%);background:var(--bg);pointer-events:none}
-@media (display-mode:standalone){.sheetbg{bottom:auto;height:100vh}}
+:root{--pan:var(--bg)} /* fondo dei pannelli su iPhone: lib/pannelli.js */
 @keyframes fade{from{opacity:0}}
-.sheet{width:100%;max-width:520px;max-height:86vh;overflow:auto;border-radius:26px 26px 0 0;padding:22px var(--g) calc(env(safe-area-inset-bottom,0px) + 20px);background:var(--bg);animation:up .35s cubic-bezier(.2,.9,.2,1) both;display:flex;flex-direction:column;gap:10px}
+.sheet{width:100%;max-width:520px;max-height:min(86vh,calc(var(--alto) - env(safe-area-inset-top,0px) - 24px));overflow:auto;border-radius:26px 26px 0 0;padding:22px var(--g) calc(var(--fondo,env(safe-area-inset-bottom,0px)) + 20px);background:var(--bg);animation:up .35s cubic-bezier(.2,.9,.2,1) both;display:flex;flex-direction:column;gap:10px}
 @keyframes up{from{transform:translateY(100%)}}
 .sheet h2{font-size:1.9rem}
 .sheet p,.sheet li{color:var(--ink2);font-size:.95rem}
@@ -368,7 +366,7 @@ h1,h2,h3,.big{font-family:var(--display);font-weight:800;letter-spacing:-.01em}
 .qr{box-shadow:0 0 0 3px var(--ink),0 0 0 10px var(--yel),0 0 0 13px var(--ink),0 18px 30px rgba(42,30,23,.25)}
 .seg{background:var(--card2);border:2.5px solid var(--ink);border-radius:16px;box-shadow:0 3px 0 var(--ink)}
 .opt{font:800 .98rem var(--body);border-radius:11px}
-.tset{--k:clamp(0px,calc(100dvh - 640px),260px)}
+.tset{--k:clamp(0px,calc(var(--alto,100dvh) - 640px),260px)}
 .tset .teamcol{padding:calc(12px + var(--k)*.05) 10px;gap:calc(6px + var(--k)*.03)}
 .tset .teamcol b{font-size:calc(1.5rem + var(--k)*.02)}
 .tset .teamcol .pl{font-size:calc(.98rem + var(--k)*.012)}
@@ -540,16 +538,17 @@ body.paused{background-color:#E9B98A;transition:background-color .4s}
 /* riepilogo con tante carte: due per riga, così «Pronto» resta sullo schermo (22/12) */
 .log.fitte{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%}.log.fitte .lg{min-width:0;justify-content:space-between;gap:6px;padding:6px 8px;font-size:clamp(.68rem,3.15vw,.95rem)}.log.fitte .lg em{font-size:.6rem;padding:2px 5px;flex:none}
 </style>
+<script src="lib/pannelli.js?v=1"></script>
 </head>
 <body>
 <main id="app"></main>
 <div id="fx" aria-hidden="true"></div>
 <script src="senzadire-parole.js"></script>
-<script src="lib/occhio.js"></script>
+<script src="lib/occhio.js?v=2"></script>
 <script src="lib/musica.js?v=2212b"></script>
 <script src="lib/foto.js?v=7"></script>
 <script src="lib/ingresso.js?v=6"></script>
-<script src="lib/apertura.js?v=2212b"></script>
+<script src="lib/apertura.js?v=2212f"></script>
 <script src="lib/indietro.js?v=2212"></script>
 <script src="lib/sveglio.js?v=2212"></script>
 <script src="lib/pin.js?v=2212t"></script>

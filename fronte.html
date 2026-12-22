@@ -33,7 +33,7 @@ body{user-select:none;-webkit-user-select:none;overscroll-behavior:none}
 button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;touch-action:manipulation}
 :focus-visible{outline:3px solid #fff;outline-offset:2px}
 h1,h2{font-family:var(--display);font-weight:700;line-height:1.05;margin:0;text-wrap:balance}p{margin:0}
-#app{height:100vh;height:100dvh;max-width:520px;margin:auto;padding:calc(env(safe-area-inset-top,0px) + 10px) 16px calc(env(safe-area-inset-bottom,0px) + 16px);display:flex;flex-direction:column;gap:clamp(8px,1.8vh,18px);position:relative;z-index:1}
+#app{height:100vh;height:var(--alto,100dvh);max-width:520px;margin:auto;padding:calc(env(safe-area-inset-top,0px) + 10px) 16px calc(var(--fondo,env(safe-area-inset-bottom,0px)) + 16px);display:flex;flex-direction:column;gap:clamp(8px,1.8vh,18px);position:relative;z-index:1}
 .top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:46px;flex:none}
 .top>:last-child{justify-self:end}
 .logo{display:grid;justify-items:center;gap:3px;font:700 1.05rem/1 var(--display)}
@@ -72,10 +72,10 @@ html.play,body.play{background:#fff;color:var(--navy)}body.play #app{color:var(-
 body.ok,body.ok #lv{background:var(--ok)}body.no,body.no #lv{background:var(--no)}
 body.play .top{position:relative;z-index:2;pointer-events:none}body.play .ib{pointer-events:auto;background:rgba(11,31,92,.1)}
 .sec{font:700 2.4rem/1 var(--display);font-variant-numeric:tabular-nums}
-.word{position:fixed;inset:calc(env(safe-area-inset-top,0px) + 84px) 14px calc(env(safe-area-inset-bottom,0px) + 58px);display:grid;place-items:center;text-align:center;font:700 80px/1.02 var(--display);z-index:1;pointer-events:none}
+.word{position:fixed;inset:calc(env(safe-area-inset-top,0px) + 84px) 14px calc(var(--fondo,env(safe-area-inset-bottom,0px)) + 58px);display:grid;place-items:center;text-align:center;font:700 80px/1.02 var(--display);z-index:1;pointer-events:none}
 .word span{white-space:pre}
 .hit{position:fixed;left:0;right:0;background:none;z-index:0;display:flex;justify-content:center;font:600 1rem var(--display);color:var(--navy);padding:0}
-.hit.u{top:0;height:50%;align-items:flex-start;padding-top:calc(env(safe-area-inset-top,0px) + 64px)}.hit.d{top:50%;bottom:0;align-items:flex-end;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 18px)}
+.hit.u{top:0;height:50%;align-items:flex-start;padding-top:calc(env(safe-area-inset-top,0px) + 64px)}.hit.d{top:50%;bottom:0;align-items:flex-end;padding-bottom:calc(var(--fondo,env(safe-area-inset-bottom,0px)) + 18px)}
 .hit:focus-visible{outline-offset:-6px;outline-color:var(--navy)}
 .cd{font:700 min(52vw,260px)/1 var(--display);animation:pop .4s}
 @keyframes pop{from{transform:scale(.6);opacity:0}}
@@ -112,14 +112,19 @@ body.play .top{position:relative;z-index:2;pointer-events:none}body.play .ib{poi
 .wait b{font:700 clamp(2.8rem,15vw,5rem)/1 var(--display)}.wait span{font-weight:700;font-size:1.05rem}
 .tapall{position:fixed;inset:0;background:none;z-index:0}
 .ov .btn.g{min-height:50px;font-size:1.05rem}.ov p{max-width:30ch;margin:auto;color:var(--soft)}
-@media(display-mode:standalone){#lv,.ov{bottom:auto;height:100vh}}
+@media(display-mode:standalone){#lv{bottom:auto;height:100vh}}
+.ov{box-shadow:0 140px 0 var(--navy)}
+/* iPhone (lib/pannelli.js): senza overflow:hidden i colori arrivano in fondo; i tasti restano nella parte sicura */
+html.corta,html.corta body{overflow:visible}html.corta #app{height:var(--alto);overflow:hidden}
+html.corta.play{background:var(--sole)}html.corta:has(body.ok){background:var(--ok)}html.corta:has(body.no){background:var(--no)}
 @media(max-height:600px){.cats button{min-height:42px}}
 </style>
+<script src="lib/pannelli.js?v=1"></script>
 </head>
 <body>
 <div id="lv" hidden></div><main id="app"></main>
 <script src="fronte-parole.js"></script>
-<script src="lib/occhio.js"></script>
+<script src="lib/occhio.js?v=2"></script>
 <script src="lib/musica.js?v=2212d"></script>
 <script src="lib/foto.js?v=7"></script>
 <script src="lib/indietro.js?v=2212"></script>

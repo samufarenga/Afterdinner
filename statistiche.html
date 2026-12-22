@@ -36,8 +36,8 @@ input{-webkit-user-select:text;user-select:text}
 button{font:inherit;color:inherit;cursor:pointer}
 h1,h2{font-family:var(--display);font-weight:600;margin:0;line-height:1.1}
 [hidden]{display:none!important}
-.app{height:100dvh;max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:clamp(8px,1.6dvh,14px);
-  padding:calc(env(safe-area-inset-top) + 10px) 16px calc(env(safe-area-inset-bottom) + 12px);overflow:hidden}
+.app{height:var(--alto,100dvh);max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:clamp(8px,1.6dvh,14px);
+  padding:calc(env(safe-area-inset-top) + 10px) 16px calc(var(--fondo,env(safe-area-inset-bottom,0px)) + 12px);overflow:hidden}
 .top{display:grid;grid-template-columns:44px 1fr 44px;align-items:center}
 .back{width:44px;height:44px;border:0;color:var(--paper);border-radius:14px;background:var(--glass);box-shadow:inset 0 0 0 1.5px var(--line);display:grid;place-items:center}
 .back svg{width:22px;height:22px}
@@ -140,6 +140,7 @@ h1,h2{font-family:var(--display);font-weight:600;margin:0;line-height:1.1}
 @media (max-width:340px){.glist .grow .gn b{font-size:.74rem}}
 @media (max-height:680px){.eyebrow{display:none}.app{gap:7px}.box,.games{padding:8px 12px}.split{gap:5px}.grow .gn{gap:2px}.grow .gn b{font-size:.84rem;line-height:1.1}.grow .bar{height:4px}.seg.tabs button{min-height:34px}.seg.per button{min-height:30px}}
 </style>
+<script src="lib/pannelli.js?v=1"></script>
 </head>
 <body>
 <div class="app">

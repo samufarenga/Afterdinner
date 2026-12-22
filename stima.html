@@ -43,8 +43,8 @@ h1,h2,h3{font-family:var(--display);font-weight:600;margin:0;line-height:1.1;tex
 #bg i{position:absolute;left:50%;top:38%;border-radius:50%;border:2px solid rgba(34,196,255,.07);transform:translate(-50%,-50%)}
 #bg i:nth-child(1){width:40vmax;height:40vmax}#bg i:nth-child(2){width:70vmax;height:70vmax}#bg i:nth-child(3){width:100vmax;height:100vmax}#bg i:nth-child(4){width:130vmax;height:130vmax}
 
-#app{position:relative;z-index:1;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;max-width:520px;margin:0 auto;
-  padding:calc(env(safe-area-inset-top,0px) + 10px) var(--g) calc(env(safe-area-inset-bottom,0px) + 14px)}
+#app{position:relative;z-index:1;min-height:100vh;min-height:var(--alto,100dvh);display:flex;flex-direction:column;max-width:520px;margin:0 auto;
+  padding:calc(env(safe-area-inset-top,0px) + 10px) var(--g) calc(var(--fondo,env(safe-area-inset-bottom,0px)) + 14px)}
 .screen{flex:1;display:flex;flex-direction:column;gap:12px;min-height:0}
 .center{justify-content:center;text-align:center}
 .grow{flex:1}
@@ -209,11 +209,9 @@ h1,h2,h3{font-family:var(--display);font-weight:600;margin:0;line-height:1.1;tex
 
 /* fogli */
 .sheetbg{position:fixed;inset:0;z-index:40;background:rgba(2,8,24,.6);display:flex;align-items:flex-end;justify-content:center;animation:fade .25s both}
-/* iPhone, app installata: lo strato fisso può fermarsi prima del bordo fisico. 100vh lo porta in fondo, ::after riempie quel che resta col colore del pannello */
-.sheetbg::after{content:"";position:absolute;left:50%;top:calc(100% - 1px);width:100%;max-width:520px;height:140px;transform:translateX(-50%);background:#0c2552;pointer-events:none}
-@media (display-mode:standalone){.sheetbg{bottom:auto;height:100vh}}
+:root{--pan:#0c2552} /* fondo dei pannelli su iPhone: lib/pannelli.js */
 @keyframes fade{from{opacity:0}}
-.sheet{width:100%;max-width:520px;max-height:86vh;overflow:auto;border-radius:26px 26px 0 0;padding:22px var(--g) calc(env(safe-area-inset-bottom,0px) + 20px);background:#0c2552;animation:up .35s cubic-bezier(.2,.9,.2,1) both;display:flex;flex-direction:column;gap:10px}
+.sheet{width:100%;max-width:520px;max-height:min(86vh,calc(var(--alto) - env(safe-area-inset-top,0px) - 24px));overflow:auto;border-radius:26px 26px 0 0;padding:22px var(--g) calc(var(--fondo,env(safe-area-inset-bottom,0px)) + 20px);background:#0c2552;animation:up .35s cubic-bezier(.2,.9,.2,1) both;display:flex;flex-direction:column;gap:10px}
 @keyframes up{from{transform:translateY(100%)}}
 .sheet h2{font-size:1.6rem}
 .sheet h3{font-size:1.05rem;color:var(--cy);margin-top:4px}
@@ -289,7 +287,7 @@ h1,h2,h3{font-family:var(--display);font-weight:600;margin:0;line-height:1.1;tex
 @keyframes fstr{from{transform:rotate(-1.4deg)}to{transform:rotate(1.4deg)}}
 @keyframes fstr2{from{transform:rotate(-2.8deg) scale(1.02)}to{transform:rotate(2.8deg) scale(1.04)}}
 .finale h1{font-size:clamp(1.7rem,8.5vw,2.3rem);overflow-wrap:anywhere}
-.finact{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:520px;box-sizing:border-box;padding:22px 16px max(14px,env(safe-area-inset-bottom,0px));background:linear-gradient(to top,var(--night) 72%,transparent);z-index:5}
+.finact{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:520px;box-sizing:border-box;padding:22px 16px max(14px,var(--fondo,env(safe-area-inset-bottom,0px)));background:linear-gradient(to top,var(--night) 72%,transparent);z-index:5}
 .finale{padding-bottom:96px}
 
 .finact .hint{margin:0}
@@ -351,7 +349,7 @@ body[data-s=reveal]{overflow:clip}
 .pod{flex:0 1 210px;min-height:120px;position:relative}
 .pod svg{position:absolute;inset:0;width:100%;height:100%}
 .opt{min-height:clamp(44px,8dvh,72px)}
-@media (max-height:700px){.eyebrow{display:none}.aim svg{width:30px;height:30px}.aim b,.aim small{display:inline;font-size:.88rem}.aim b{margin-right:6px}.yn{font-size:.82rem;grid-template-columns:minmax(0,1fr) 108px}.yn .opt{min-height:36px}.oks .av{width:26px;height:26px;font-size:.8rem}#okf{gap:6px}.annp b{font-size:1.6rem}.annp{font-size:.95rem}.ann .big{font-size:1.7rem}.gaps span{padding:4px 0}.ann{gap:5px}.big{font-size:1.55rem}.top{min-height:38px}.screen{gap:7px}#app{padding-top:calc(env(safe-area-inset-top,0px) + 5px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 8px)}
+@media (max-height:700px){.eyebrow{display:none}.aim svg{width:30px;height:30px}.aim b,.aim small{display:inline;font-size:.88rem}.aim b{margin-right:6px}.yn{font-size:.82rem;grid-template-columns:minmax(0,1fr) 108px}.yn .opt{min-height:36px}.oks .av{width:26px;height:26px;font-size:.8rem}#okf{gap:6px}.annp b{font-size:1.6rem}.annp{font-size:.95rem}.ann .big{font-size:1.7rem}.gaps span{padding:4px 0}.ann{gap:5px}.big{font-size:1.55rem}.top{min-height:38px}.screen{gap:7px}#app{padding-top:calc(env(safe-area-inset-top,0px) + 5px);padding-bottom:calc(var(--fondo,env(safe-area-inset-bottom,0px)) + 8px)}
 .setblock{gap:4px}.setblock .opt small{font-size:.7rem}.setblock ~ .waits{display:none}.lbl{font-size:.88rem}.field,.names .field{min-height:42px}.waits{gap:4px}.wt{padding:2px 9px 2px 3px;font-size:.8rem}.wt .av{width:20px;height:20px}
 .link{padding:2px 6px}.qcard.small{padding:7px 12px}.qcard.small .tag,.ans small,.src{display:none}.ans{min-height:34px}.ans b{font-size:1.75rem;margin:0}.rr{padding:3px 8px 3px 5px}
 .res.six{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.res.six .rr{gap:5px;padding:3px 6px 3px 4px}.res.six .av{width:20px;height:20px;font-size:.7rem}.res.six .nm b{font-size:.8rem}.res.six .nm small{font-size:.72rem!important}.res.six .pt{font-size:1.2rem;min-width:12px}
@@ -359,7 +357,8 @@ body[data-s=reveal]{overflow:clip}
 @media (max-height:600px){.key{min-height:32px}.pad{gap:6px}.qr{width:22dvh;padding:8px}}
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 
-#app{height:100vh;height:100dvh}
+#app{height:100vh;height:var(--alto,100dvh)}
+html.corta .qr{max-width:212px}
 .cur{margin:0;align-self:center;max-width:100%;text-align:center;font-size:.92rem;line-height:1.3;color:var(--paper);min-height:3.4em;padding:7px 18px;border-radius:99px;background:var(--glass);box-shadow:inset 0 0 0 1.5px var(--line);display:flex;align-items:center;justify-content:center;text-wrap:balance}
 .off0{visibility:hidden}
 .oks small{display:block;font:700 .78rem var(--display);color:var(--gold)}
@@ -391,6 +390,7 @@ body[data-s=reveal]{overflow:clip}
 @media (max-height:600px){.screen:has(.w8) .qr{width:20dvh}.w8{gap:3px}.w8 .wt{font-size:.72rem;padding:1px 7px 1px 2px;gap:4px}.w8 .wt .av{width:17px;height:17px;font-size:.6rem}}
 @media (max-height:700px){.r8 .rr{padding:3px 4px 4px;gap:1px 4px}.r8 .rr .av{width:20px;height:20px;font-size:.7rem}.r8 .rr .pt{font-size:1.15rem}.r8 .rr .nm b{font-size:.78rem}.r8 .rr .nm small{font-size:.7rem!important}.oks.o8{gap:3px 0}}
 </style>
+<script src="lib/pannelli.js?v=1"></script>
 </head>
 <body>
 <div id="bg" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
@@ -398,11 +398,11 @@ body[data-s=reveal]{overflow:clip}
 <canvas id="confetti" aria-hidden="true"></canvas>
 <div id="fx" aria-hidden="true"></div>
 <script src="stima-domande.js"></script>
-<script src="lib/occhio.js"></script>
+<script src="lib/occhio.js?v=2"></script>
 <script src="lib/musica.js?v=2212b"></script>
 <script src="lib/foto.js?v=7"></script>
 <script src="lib/ingresso.js?v=6"></script>
-<script src="lib/apertura.js?v=2212b"></script>
+<script src="lib/apertura.js?v=2212f"></script>
 <script src="lib/indietro.js?v=2212"></script>
 <script src="lib/sveglio.js?v=2212"></script>
 <script src="lib/pin.js?v=2212t"></script>
