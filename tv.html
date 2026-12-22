@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>AfterDinner sulla TV</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#120d2b">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" media="print" onload="this.media='all'">
+<!-- PROVA (22/12): gioco di corse, la TV è lo schermo e i telefoni (volante.html) sono i comandi.
+     Pagina per smart TV: niente sintassi o CSS recenti (?., ??, gap, inset, clamp, aspect-ratio), perché i browser delle TV
+     sono fermi a versioni vecchie (Samsung 2020 = Chromium 69). Tutto è in rem: 1rem = 1% della larghezza del riquadro 16:9. -->
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#120d2b;color:#fff;font-family:Fredoka,"Trebuchet MS",sans-serif;font-weight:600;cursor:default}
+#stage{position:absolute;overflow:hidden;background:#241a52}
+#stage canvas{position:absolute;left:0;top:0;width:100%;height:100%}
+.logo{text-align:center;font-size:2.1rem;line-height:1;font-weight:700}
+.dots{display:block;margin-bottom:.35em;font-size:.42em;line-height:1}
+.dots i{display:inline-block;width:1em;height:1em;border-radius:50%;margin:0 .25em;background:#ffa41b}
+.dots i:nth-child(2){background:#ff3d72}.dots i:nth-child(3){background:#14d494}
+/* al centro della pista: logo, classifica, misure della prova */
+#hud{position:absolute;left:28rem;width:44rem;top:20.8rem;text-align:center}
+#hud .giro{font-size:1.5rem;margin:.9rem 0 .7rem;color:#cfc6ff}
+#rows{width:27rem;margin:0 auto}
+.row{height:2.5rem;line-height:2.5rem;margin-bottom:.35rem;border-radius:1.25rem;background:rgba(10,6,34,.5);font-size:1.45rem;text-align:left;padding:0 1.1rem;white-space:nowrap;overflow:hidden}
+.row b{display:inline-block;width:2rem;font-weight:700}
+.row i{display:inline-block;width:1.2rem;height:1.2rem;border-radius:50%;vertical-align:-.15rem;margin-right:.8rem}
+.row span{float:right;color:#cfc6ff;font-size:1.25rem}
+#mis{font-size:1.1rem;color:#a99fe0;margin-top:.7rem;font-weight:500}
+/* pannelli pieni: sala d'attesa, risultati, errori */
+.pan{position:absolute;left:0;top:0;width:100%;height:100%;background:#1b1340;text-align:center}
+.pan .logo{padding-top:2.8rem}
+.pan h1{font-size:5rem;line-height:1;font-weight:700;margin:1.7rem 0 2.2rem}
+.pan p{font-size:1.7rem;line-height:1.4;color:#cfc6ff;font-weight:500}
+.due{width:84rem;margin:0 auto;height:28rem;position:relative}
+.qr{position:absolute;left:0;top:0;width:28rem;height:28rem;background:#fff;border-radius:2rem;padding:1.6rem}
+.qr svg{display:block;width:100%;height:100%}
+.posti{position:absolute;left:32rem;top:0;width:52rem}
+.posto{height:6.1rem;margin-bottom:1.2rem;border-radius:1.6rem;background:#2b2060;position:relative;text-align:left;line-height:6.1rem;font-size:2.3rem;padding-left:11rem;white-space:nowrap;overflow:hidden}
+#stage .posto canvas{left:1.5rem;top:.05rem;width:8rem;height:6rem}
+.posto em{position:absolute;right:2rem;top:0;font-style:normal;font-size:1.6rem;color:#cfc6ff}
+.posto em.ok{color:#14d494}
+.posto.vuoto{background:none;border:.18rem dashed #4a3d92;color:#8d82cc;font-size:1.7rem;padding-left:2.5rem;line-height:5.7rem}
+.pan .giu{margin-top:2.3rem;font-size:1.8rem;color:#fff}
+.pan .cod{color:#a99fe0;font-size:1.35rem;margin-top:.5rem}
+.fin{width:62rem;margin:0 auto}
+.fin .posto{padding-left:19rem}
+#stage .fin .posto canvas{left:8.6rem}
+.fin .posto b{position:absolute;left:2.6rem;font-size:3.4rem;font-weight:700}
+#luci{position:absolute;left:0;width:100%;top:22rem;text-align:center}
+#luci .logo{margin-bottom:2rem}
+#luci > div:last-child{display:inline-block;background:rgba(10,6,34,.92);border-radius:4rem;padding:1.6rem 2.4rem}
+#luci > div:last-child i{display:inline-block;width:7rem;height:7rem;border-radius:50%;margin:0 .9rem;background:#3a2f78;vertical-align:middle}
+#luci b{font-size:6.6rem;line-height:7rem;padding:0 2rem}
+#snd{position:absolute;right:2.2rem;top:2.2rem;width:4.4rem;height:4.4rem;border-radius:50%;border:0;background:rgba(10,6,34,.7);color:#fff;outline:0}
+#snd:focus{box-shadow:0 0 0 .25rem #ffa41b}
+#snd svg{width:2.4rem;height:2.4rem;display:block;margin:0 auto}
+.corsa #snd{right:25.4rem;top:20.6rem;width:3.6rem;height:3.6rem}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="fondo"></canvas><canvas id="auto"></canvas>
+  <div id="hud" hidden><div class="logo"><span class="dots"><i></i><i></i><i></i></span>AfterDinner</div><div class="giro" id="giro"></div><div id="rows"></div><div id="mis"></div></div>
+  <div id="luci" hidden></div>
+  <div class="pan" id="pan"></div>
+  <button id="snd" aria-label="Audio"></button>
+</div>
+<script>
+"use strict";
+var $ = function(s){ return document.querySelector(s); };
+var esc = function(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); };
+var LOGO = '<div class="logo"><span class="dots"><i></i><i></i><i></i></span>AfterDinner</div>';
+var LOCAL = /[?&]local\b/.test(location.search);
+var PREFIX = "afterdinner-corse-v1-", NOME = "Giro di tavola", MAX = 4, GIRI = 5;
+var COL = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], BOTN = ["Bot Tappo", "Bot Briciola", "Bot Moka"];
+
+/* ---------- riquadro 16:9 e disegno ---------- */
+var W = 1600, H = 900, fondo = $("#fondo"), au = $("#auto"), fx = fondo.getContext("2d"), ax = au.getContext("2d"), ks = 1, leggero = false;
+function misura(){
+  var w = innerWidth, h = innerHeight, sw = Math.min(w, h * 16 / 9), sh = sw * 9 / 16, st = $("#stage").style;
+  st.width = sw + "px"; st.height = sh + "px"; st.left = (w - sw) / 2 + "px"; st.top = (h - sh) / 2 + "px";
+  document.documentElement.style.fontSize = sw / 100 + "px";
+  var px = Math.min(1920, Math.round(sw * (window.devicePixelRatio || 1)));
+  if(px !== fondo.width){ fondo.width = px; fondo.height = Math.round(px * 9 / 16); disegnaPista(); }
+  misuraAuto();
+}
+function misuraAuto(){
+  var px = leggero ? Math.min(960, fondo.width) : fondo.width;
+  if(au.width !== px){ au.width = px; au.height = Math.round(px * 9 / 16); }
+  ks = au.width / W; ax.setTransform(ks, 0, 0, ks, 0, 0); sporchi = [];
+}
+
+/* ---------- pista: curva chiusa che passa per questi punti ---------- */
+var PT = [[420,800],[780,806],[1130,800],[1400,795],[1500,690],[1440,560],[1300,490],[1290,350],[1425,270],[1455,150],[1330,92],[1100,110],[940,215],[760,235],[610,130],[400,92],[190,110],[98,230],[150,370],[290,450],[270,575],[125,650],[130,770]];
+var R = [], N = 0, LARGA = 60;
+(function(){
+  var d = [], n = PT.length, i, t, L = 0;
+  for(i = 0; i < n; i++){
+    var a = PT[(i + n - 1) % n], b = PT[i], c = PT[(i + 1) % n], e = PT[(i + 2) % n];
+    for(t = 0; t < 1; t += .01) d.push([0, 1].map(function(k){ return .5 * (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - e[k]) * t * t + (3 * b[k] - a[k] - 3 * c[k] + e[k]) * t * t * t); }));
+  }
+  for(i = 0; i < d.length; i++){ var q = d[(i + 1) % d.length]; d[i][2] = L; L += Math.hypot(q[0] - d[i][0], q[1] - d[i][1]); }
+  N = Math.round(L / 10); var j = 0;
+  for(i = 0; i < N; i++){ var s = i * L / N; while(j < d.length - 1 && d[j + 1][2] <= s) j++; R.push({x:d[j][0], y:d[j][1]}); }
+  for(i = 0; i < N; i++){ var p = R[(i + N - 2) % N], z = R[(i + 2) % N]; R[i].a = Math.atan2(z.y - p.y, z.x - p.x); }
+  for(i = 0; i < N; i++){ var da = giro(R[(i + 3) % N].a - R[(i + N - 3) % N].a); R[i].c = da / 60; }
+})();
+function giro(a){ while(a > Math.PI) a -= 2 * Math.PI; while(a < -Math.PI) a += 2 * Math.PI; return a; }
+function mod(a, n){ return ((a % n) + n) % n; }
+
+function disegnaPista(){
+  var c = fx, k = fondo.width / W, i; c.setTransform(k, 0, 0, k, 0, 0);
+  // la tovaglia
+  c.fillStyle = "#33246f"; c.fillRect(0, 0, W, H);
+  c.fillStyle = "rgba(255,255,255,.035)";
+  for(i = 0; i < W; i += 80) c.fillRect(i, 0, 40, H);
+  for(i = 0; i < H; i += 80) c.fillRect(0, i, W, 40);
+  piatto(690, 40, 34); piatto(905, 60, 44); bicchiere(1010, 40, 26);
+  piatto(1535, 440, 46); bicchiere(1420, 420, 26);
+  bicchiere(60, 470, 34); bicchiere(62, 560, 22); posate();
+  function strada(){ c.beginPath(); for(i = 0; i < N; i++) i ? c.lineTo(R[i].x, R[i].y) : c.moveTo(R[i].x, R[i].y); c.closePath(); }
+  c.lineJoin = "round"; c.lineCap = "butt";
+  strada(); c.strokeStyle = "rgba(8,4,30,.35)"; c.lineWidth = LARGA * 2 + 36; c.stroke();
+  strada(); c.strokeStyle = "#fff4e0"; c.lineWidth = LARGA * 2 + 16; c.stroke();
+  var L = N * 10, q = L / Math.round(L / 52) / 2; // cordoli a caramella, in numero intero
+  strada(); c.strokeStyle = "#ff3d72"; c.setLineDash([q, q]); c.stroke(); c.setLineDash([]);
+  strada(); c.strokeStyle = "#17112f"; c.lineWidth = LARGA * 2; c.stroke();
+  strada(); c.strokeStyle = "#221a44"; c.lineWidth = LARGA * 2 - 10; c.stroke();
+  strada(); c.strokeStyle = "rgba(255,255,255,.13)"; c.lineWidth = 3; c.setLineDash([22, 22]); c.stroke(); c.setLineDash([]);
+  // traguardo a scacchi
+  var p = R[0]; c.save(); c.translate(p.x, p.y); c.rotate(p.a);
+  for(var a = 0; a < 3; a++) for(var b = 0; b < 12; b++){ c.fillStyle = (a + b) % 2 ? "#fff" : "#120d2b"; c.fillRect(a * 10 - 15, b * 10 - 60, 10, 10); }
+  c.restore();
+  function tondo(x, y, r, f){ c.beginPath(); c.arc(x, y, r, 0, 7); c.fillStyle = f; c.fill(); }
+  function piatto(x, y, r){ tondo(x + 4, y + 6, r, "rgba(8,4,30,.3)"); tondo(x, y, r, "#fff4e0"); tondo(x, y, r * .7, "#f3dfc0"); tondo(x, y, r * .62, "#fff4e0"); }
+  function bicchiere(x, y, r){ tondo(x + 3, y + 5, r, "rgba(8,4,30,.3)"); tondo(x, y, r, "#bfe9ff"); tondo(x, y, r * .8, "#a3143f"); tondo(x - r * .28, y - r * .28, r * .2, "rgba(255,255,255,.5)"); }
+  /* forchetta e coltello ai lati della classifica, come un posto apparecchiato */
+  function posate(){
+    c.fillStyle = "#e3e0f5"; var i;
+    for(i = 0; i < 4; i++) c.fillRect(478 + i * 11, 400, 6, 62);
+    c.beginPath(); c.moveTo(478, 455); c.lineTo(517, 455); c.quadraticCurveTo(517, 492, 504, 500); c.lineTo(504, 660); c.arc(497.5, 660, 6.5, 0, Math.PI); c.lineTo(491, 500); c.quadraticCurveTo(478, 492, 478, 455); c.fill();
+    c.beginPath(); c.moveTo(1096, 530); c.lineTo(1096, 400); c.quadraticCurveTo(1122, 430, 1118, 530); c.lineTo(1112, 540); c.lineTo(1112, 660); c.arc(1105, 660, 7, 0, Math.PI); c.lineTo(1098, 530); c.fill();
+  }
+}
+
+/* macchinine: disegnate una volta sola, poi solo copiate */
+function faAuto(col, k){
+  var c = document.createElement("canvas"); c.width = 64 * k; c.height = 44 * k; var x = c.getContext("2d"); x.scale(k, k); x.translate(32, 22);
+  function rr(l, t, w, h, r, f){ x.beginPath(); x.moveTo(l + r, t); x.arcTo(l + w, t, l + w, t + h, r); x.arcTo(l + w, t + h, l, t + h, r); x.arcTo(l, t + h, l, t, r); x.arcTo(l, t, l + w, t, r); x.fillStyle = f; x.fill(); }
+  rr(-26, -13, 56, 32, 10, "rgba(5,2,20,.4)");
+  rr(-20, -17, 13, 34, 3, "#0b0720"); rr(9, -17, 12, 34, 3, "#0b0720");
+  rr(-28, -14, 56, 28, 10, "#fff"); rr(-26, -12, 52, 24, 8, col);
+  rr(8, -9, 8, 18, 3, "#1b1340"); rr(-19, -8, 5, 16, 2, "#1b1340");
+  rr(22, -10, 4, 6, 2, "#fff6c2"); rr(22, 4, 4, 6, 2, "#fff6c2");
+  return c;
+}
+var SPR = COL.map(function(c){ return faAuto(c, 3); });
+
+/* ---------- giocatori ---------- */
+/* p: {id, name, c (colore), bot, off, seen, ready, wait (entra alla prossima gara), st, gas, br, seq, ms} più lo stato dell'auto */
+var P = [], fase = "avvio", CODE = "", tempo = 0, via = 0, fine = 0, traccia = 0;
+function byId(id){ for(var i = 0; i < P.length; i++) if(P[i].id === id) return P[i]; return null; }
+function umani(){ return P.filter(function(p){ return !p.bot; }); }
+function capo(){ return umani().filter(function(p){ return !p.off; })[0] || umani()[0]; }
+function colLibero(){ for(var i = 0; i < MAX; i++) if(!P.some(function(p){ return p.c === i; })) return i; return 0; }
+function pulisci(n){ return String(n || "").replace(/\s+/g, " ").trim().slice(0, 12) || "Ospite"; }
+function nomeUnico(n, id){ var b = n, k = 2; while(P.some(function(p){ return p.id !== id && p.name.toLowerCase() === n.toLowerCase(); })) n = b.slice(0, 10) + " " + k++; return n; }
+function nuovo(id, name, bot){ var p = {id:id, name:nomeUnico(name, id), c:colLibero(), bot:!!bot, off:false, seen:Date.now(), ready:false, wait:false, st:0, gas:0, br:0, seq:0, ms:0, x:0, y:0, a:0, vx:0, vy:0, prog:0, fuori:0, fin:0, best:0, lapT:0, giri:0, skill:0}; P.push(p); return p; }
+
+function ricevi(id, m){
+  if(!m || !id) return;
+  var p = byId(id);
+  if(p){ p.seen = Date.now(); if(p.off){ p.off = false; cambia(); } }
+  switch(m.t){
+    case "hello":
+      if(!p){
+        if(P.length >= MAX && (fase === "attesa" || fase === "fine")){ for(var i = P.length - 1; i >= 0; i--) if(P[i].bot){ P.splice(i, 1); break; } }
+        if(P.length >= MAX){ manda(id, {t:"full"}); return; }
+        p = nuovo(id, pulisci(m.name)); p.wait = fase === "luci" || fase === "gara"; suono("entra");
+      } else if(fase === "attesa" || fase === "fine") p.name = nomeUnico(pulisci(m.name), id);
+      cambia(); break;
+    case "i": // comandi: [numero, sterzo -100..100, gas, freno]; i messaggi arrivati fuori ordine si buttano
+      if(p && m.v && (m.v[0] > p.seq || m.v[0] < p.seq - 200)){ p.seq = m.v[0]; p.st = Math.max(-1, Math.min(1, m.v[1] / 100)); p.gas = m.v[2] ? 1 : 0; p.br = m.v[3] ? 1 : 0; }
+      break;
+    case "pg": if(!p){ manda(id, {t:"chi"}); return; } manda(id, {t:"po", k:m.k}); if(p && m.ms != null) p.ms = m.ms; break;
+    case "ready": if(p && ferma()){ p.ready = !!m.v; cambia(); } break;
+    case "go": if(p && p === capo() && ferma()) parti(); break;
+    case "bot": if(p && p === capo() && ferma()){
+        if(m.v > 0 && P.length < MAX) nuovo("bot" + Date.now(), BOTN.filter(function(n){ return !P.some(function(q){ return q.name === n; }); })[0] || "Bot", true);
+        else if(m.v < 0) P = P.filter(function(q){ return !q.bot; });
+        cambia(); } break;
+    case "stop": if(p && p === capo() && fase === "gara") finita(); break;
+    case "bye": if(p){ if(ferma()) P.splice(P.indexOf(p), 1); else { p.off = true; p.gas = p.br = p.st = 0; } cambia(); } break;
+  }
+}
+function ferma(){ return fase === "attesa" || fase === "fine"; }
+function cambia(){ avvisa(); if(ferma()) pannello(); }
+/* a ogni telefono solo quello che deve mostrare */
+function avvisa(){
+  var h = capo(), cl = classifica();
+  umani().forEach(function(p){
+    manda(p.id, {t:"st", f:fase, n:p.name, c:COL[p.c], h:p === h, ch:h ? h.name : "", r:p.ready, w:p.wait, bots:P.filter(function(q){ return q.bot; }).length, pieno:P.length >= MAX,
+      no:umani().filter(function(q){ return q !== h && !q.ready && !q.off; }).map(function(q){ return q.name; }), pos:cl.indexOf(p) + 1, tot:cl.length, g:Math.min(GIRI, p.giri + 1), gt:GIRI, fin:p.fin ? orario(p.fin) : ""});
+  });
+}
+
+/* ---------- gara ---------- */
+function parti(){
+  P.forEach(function(p){ p.wait = false; p.ready = false; });
+  P = P.filter(function(p){ return !p.off || p.bot; });
+  disegnaPista();
+  P.forEach(function(p, i){ // griglia due a due, dietro la linea
+    var k = -4 - i * 5, r = R[mod(k, N)], l = i % 2 ? 26 : -26;
+    p.x = r.x - Math.sin(r.a) * l; p.y = r.y + Math.cos(r.a) * l; p.a = r.a; p.vx = p.vy = 0; p.prog = k; p.fuori = 0; p.fin = 0; p.best = 0; p.lapT = 0; p.giri = 0; p.contro = 0; p.sotto = l > 0; p.skill = .84 + Math.random() * .12; p.linea = (Math.random() - .5) * 40;
+  });
+  fase = "luci"; tempo = 0; fine = 0; via = 3.4; passo = -1; conta = {n:0, t:0, min:999}; $("#pan").hidden = true; $("#luci").hidden = false; document.body.className = "corsa"; righe(true); avvisa();
+}
+var passo = -1;
+function luci(){
+  var s = Math.min(3, Math.floor(tempo / 1)); if(s === passo) return; passo = s;
+  var h = ""; for(var i = 0; i < 3; i++) h += '<i style="' + (i < s ? "background:" + COL[i === 1 ? 1 : i === 2 ? 2 : 0] : "") + '"></i>';
+  $("#luci").innerHTML = LOGO + "<div>" + h + "</div>"; if(s) suono("luce");
+}
+function orario(s){ var m = Math.floor(s / 60), r = (s - m * 60).toFixed(1).replace(".", ","); return m + ":" + (r.length < 4 ? "0" : "") + r; }
+function inGara(){ return P.filter(function(p){ return !p.wait; }); }
+function classifica(){ return inGara().sort(function(a, b){ return a.fin && b.fin ? a.fin - b.fin : a.fin ? -1 : b.fin ? 1 : b.prog - a.prog; }); }
+function finita(){ fase = "fine"; document.body.className = ""; P.forEach(function(p){ p.ready = false; }); $("#hud").hidden = true; $("#luci").hidden = true; suono("vince"); cambia(); }
+
+var VMAX = 330;
+function muovi(p, dt){
+  var st = p.st, gas = p.gas, br = p.br, i = mod(Math.round(p.prog), N);
+  if(p.bot || p.fin){ // i bot, e chi ha finito, seguono la strada da soli
+    var v0 = Math.hypot(p.vx, p.vy), av = R[(i + 6 + Math.round(v0 / 26)) % N], tx = av.x - Math.sin(av.a) * (p.linea || 0), ty = av.y + Math.cos(av.a) * (p.linea || 0);
+    st = Math.max(-1, Math.min(1, giro(Math.atan2(ty - p.y, tx - p.x) - p.a) * 2.6));
+    var cu = 0; for(var k = 0; k < 16; k++) cu = Math.max(cu, Math.abs(R[(i + k) % N].c));
+    var lim = Math.min(VMAX, 2.1 / Math.max(cu, .004)) * (p.skill || .8); if(p.fin) lim = 120;
+    gas = v0 < lim ? 1 : 0; br = v0 > lim + 25 ? 1 : 0;
+  }
+  var ca = Math.cos(p.a), sa = Math.sin(p.a), v = p.vx * ca + p.vy * sa, l = -p.vx * sa + p.vy * ca; // velocità in avanti e di lato
+  var strada = p.dist <= LARGA + 6 || p.dist == null, vm = strada ? VMAX : 120;
+  if(br) v -= (v > 0 ? 560 : 200) * dt; else if(gas) v += 270 * dt * (1 - Math.max(0, v) / (VMAX * 1.12)); else v -= Math.sign(v) * Math.min(Math.abs(v), 130 * dt);
+  if(v > vm) v -= (v - vm) * Math.min(1, (strada ? 2 : 5) * dt); if(v < -80) v = -80;
+  p.a += st * 3.1 * Math.max(-1, Math.min(1, v / 130)) * (1 - .22 * Math.abs(v) / VMAX) * dt;
+  l *= Math.exp(-5.5 * dt); ca = Math.cos(p.a); sa = Math.sin(p.a); // la velocità vecchia non ruota del tutto: è la derapata
+  var ox = p.vx, oy = p.vy; p.vx = v * ca - l * sa; p.vy = v * sa + l * ca;
+  p.vx += (ox - p.vx) * .42 * (strada && Math.abs(v) > 60 ? 1 : 0) * Math.exp(-6 * dt); p.vy += (oy - p.vy) * .42 * (strada && Math.abs(v) > 60 ? 1 : 0) * Math.exp(-6 * dt);
+  p.x += p.vx * dt; p.y += p.vy * dt;
+  if(p.x < 18){ p.x = 18; p.vx = Math.abs(p.vx) * .4; } if(p.x > W - 18){ p.x = W - 18; p.vx = -Math.abs(p.vx) * .4; }
+  if(p.y < 18){ p.y = 18; p.vy = Math.abs(p.vy) * .4; } if(p.y > H - 18){ p.y = H - 18; p.vy = -Math.abs(p.vy) * .4; }
+  // a che punto della pista è: cerco solo vicino a dov'era, così tagliare non fa guadagnare strada
+  var best = 1e9, bi = 0; for(k = -14; k <= 14; k++){ var r = R[mod(i + k, N)], d = (r.x - p.x) * (r.x - p.x) + (r.y - p.y) * (r.y - p.y); if(d < best){ best = d; bi = k; } }
+  p.prog = Math.round(p.prog) + bi; p.dist = Math.sqrt(best);
+  var rr = R[mod(p.prog, N)];
+  p.contro = v > 40 && Math.cos(p.a - rr.a) < -.4 ? p.contro + dt : 0;
+  p.fuori = p.dist > LARGA + 45 ? p.fuori + dt : 0;
+  if(p.fuori > 1.6){ p.x = rr.x; p.y = rr.y; p.a = rr.a; p.vx = p.vy = 0; p.fuori = 0; p.contro = 0; p.lampo = 1.2; }
+  if(p.lampo > 0) p.lampo -= dt;
+  var g = Math.floor(p.prog / N); // giri finiti: all'inizio -1, perché si parte dietro la linea
+  if(!p.fin && g > p.giri){ p.giri = g; var lt = tempo - p.lapT; p.lapT = tempo; if(!p.best || lt < p.best) p.best = lt;
+    if(g >= GIRI){ p.fin = tempo; if(!fine) fine = tempo + 25; suono("traguardo"); } else if(!p.bot) suono("giro"); avvisa(); }
+  if(!leggero && strada && Math.abs(-p.vx * sa + p.vy * ca) > 70 && ++traccia % 2) segno(p, ca, sa);
+}
+/* strisciate disegnate sulla pista: restano lì e non costano nulla dopo */
+function segno(p, ca, sa){ fx.fillStyle = "rgba(8,4,26,.3)"; [-9, 9].forEach(function(o){ fx.beginPath(); fx.arc(p.x - ca * 16 - sa * o, p.y - sa * 16 + ca * o, 3.2, 0, 7); fx.fill(); }); }
+function urti(){
+  var q = inGara(), i, j;
+  for(i = 0; i < q.length; i++) for(j = i + 1; j < q.length; j++){
+    var a = q[i], b = q[j], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, s = 38 - d;
+    if(s <= 0 || a.lampo > 0 || b.lampo > 0) continue; dx /= d; dy /= d;
+    a.x -= dx * s / 2; a.y -= dy * s / 2; b.x += dx * s / 2; b.y += dy * s / 2;
+    var u = (a.vx - b.vx) * dx + (a.vy - b.vy) * dy; if(u > 0){ u *= .85; a.vx -= dx * u; a.vy -= dy * u; b.vx += dx * u; b.vy += dy * u; if(u > 60) suono("urto"); }
+  }
+}
+function avanza(dt){
+  tempo += dt;
+  if(fase === "luci"){ luci(); if(tempo >= via){ fase = "gara"; tempo = 0; $("#luci").innerHTML = LOGO + "<div><b>Via!</b></div>"; setTimeout(function(){ $("#luci").hidden = true; if(fase === "gara") $("#hud").hidden = false; }, 900); suono("via"); avvisa(); } return; }
+  var ora = Date.now();
+  inGara().forEach(function(p){ if(!p.bot && ora - p.seen > 600) p.gas = p.br = p.st = 0; muovi(p, dt); });
+  urti();
+  var u = inGara().filter(function(p){ return !p.bot && !p.off; });
+  if((fine && tempo > fine) || (u.length ? u.every(function(p){ return p.fin; }) && tempo > Math.max.apply(null, u.map(function(p){ return p.fin; })) + 2 : tempo > 5 && !P.some(function(p){ return p.bot; }))) finita();
+}
+
+/* si ripulisce solo dov'erano le auto, non tutto lo schermo: è quello che tiene fluide le TV lente */
+var sporchi = [];
+function disegna(){
+  sporchi.forEach(function(s){ ax.clearRect(s[0], s[1], s[2], s[3]); }); sporchi = [];
+  ax.textAlign = "center"; ax.textBaseline = "middle";
+  inGara().forEach(function(p){
+    var x = p.x, y = p.y;
+    sporchi.push([x - 90, y - 54, 180, 110]);
+    ax.globalAlpha = p.off || (p.lampo > 0 && Math.floor(p.lampo * 8) % 2) ? .4 : 1;
+    ax.save(); ax.translate(x, y); ax.rotate(p.a); ax.drawImage(SPR[p.c], -32, -22, 64, 44); ax.restore();
+    ax.fillStyle = "#120d2b"; ax.font = "700 17px Fredoka,sans-serif"; ax.fillText(p.bot ? "B" : (p.name.charAt(0) || "?").toUpperCase(), x - Math.cos(p.a) * 3, y - Math.sin(p.a) * 3 + 1);
+    var t = p.contro > .8 ? "contromano" : fase === "luci" || tempo < 5 ? p.name : "";
+    if(t){ ax.font = "600 19px Fredoka,sans-serif"; ax.lineWidth = 5; ax.strokeStyle = "#120d2b"; var ty = p.sotto ? y + 36 : y - 34; ax.strokeText(t, x, ty); ax.fillStyle = "#fff"; ax.fillText(t, x, ty); }
+    ax.globalAlpha = 1;
+  });
+}
+
+/* ---------- ciclo: gara a passi fissi di 1/60 s, qualunque sia la velocità della TV ---------- */
+var prima = 0, resto = 0, conta = {n:0, t:0, min:999}, fps = 0, fN = 0, fT = 0, righeT = 0, lenti = 0;
+function ciclo(t){
+  requestAnimationFrame(ciclo);
+  var dt = Math.min(.1, (t - prima) / 1000 || 0); prima = t;
+  fN++; fT += dt; if(fT >= 1){ fps = Math.round(fN / fT); fN = fT = 0; if(fase === "gara"){ conta.n++; conta.t += fps; conta.min = Math.min(conta.min, fps); lenti = fps < 40 ? lenti + 1 : 0; if(lenti >= 3 && !leggero){ leggero = true; misuraAuto(); } } }
+  if(fase === "attesa" || fase === "fine"){ if(ferma()) volanti(); return; }
+  if(fase !== "luci" && fase !== "gara") return;
+  resto += dt; var n = 0; while(resto >= 1 / 60 && n < 8){ avanza(1 / 60); resto -= 1 / 60; n++; if(ferma()) return; } if(n === 8) resto = 0;
+  disegna(); righeT += dt; if(righeT > .25){ righeT = 0; righe(); }
+}
+var ultime = "";
+function ms(){ var u = umani().filter(function(p){ return !p.off && p.ms; }); return u.length ? Math.round(u.reduce(function(s, p){ return s + p.ms; }, 0) / u.length) : 0; }
+function righe(forza){
+  var cl = classifica(), capofila = cl[0];
+  var h = cl.map(function(p, i){ return '<div class="row"><b>' + (i + 1) + '</b><i style="background:' + COL[p.c] + '"></i>' + esc(p.name) + "<span>" + (p.fin ? orario(p.fin) : p.off ? "scollegato" : "giro " + Math.min(GIRI, p.giri + 1)) + "</span></div>"; }).join("");
+  var k = cl.map(function(p){ return p.id; }).join(); if(forza || h !== ultime){ if(k !== righe.k){ righe.k = k; avvisa(); } ultime = h; $("#rows").innerHTML = h; }
+  var g = fine ? "Si chiude tra " + Math.max(0, Math.ceil(fine - tempo)) + " secondi" : "Giro " + Math.min(GIRI, (capofila ? capofila.giri : 0) + 1) + " di " + GIRI;
+  if($("#giro").textContent !== g) $("#giro").textContent = g;
+  var m = "Prova: " + fps + " immagini al secondo" + (ms() ? " · rete " + ms() + " ms" : ""); if($("#mis").textContent !== m) $("#mis").textContent = m;
+}
+
+/* ---------- sala d'attesa e risultati ---------- */
+var QRS = "";
+function link(){ return location.href.replace(/[?#].*$/, "").replace(/tv(\.html)?$/, "") + "volante.html?" + (LOCAL ? "local&" : "") + "room=" + CODE; }
+function pannello(){
+  var pan = $("#pan"), h = capo(), h2 = "", i, p; pan.hidden = false; $("#hud").hidden = true;
+  var manca = umani().filter(function(q){ return q !== h && !q.ready && !q.off; }).map(function(q){ return q.name; });
+  var giu = !h ? "Inquadrate il QR con la fotocamera del telefono" : manca.length ? "Mancano: " + esc(manca.join(", ")) : esc(h.name) + " può dare il via dal telefono";
+  if(fase === "attesa"){
+    for(i = 0; i < MAX; i++){ p = P[i]; h2 += p ? '<div class="posto"><canvas data-i="' + i + '" width="256" height="192"></canvas>' + esc(p.name) + (p.off ? "<em>scollegato</em>" : p.bot || p === h || p.ready ? '<em class="ok">' + (p === h ? "dà il via" : "pronto") + "</em>" : "<em>si prepara</em>") + "</div>" : '<div class="posto vuoto">Posto libero</div>'; }
+    pan.innerHTML = LOGO + "<h1>" + NOME + '</h1><div class="due"><div class="qr">' + QRS + '</div><div class="posti">' + h2 + '</div></div><p class="giu">' + giu + '</p><p class="cod">' + (P.length ? "Provate a sterzare: la macchinina si gira con voi" : "Codice " + CODE + " · Premi OK sul telecomando per audio e schermo intero") + "</p>";
+  } else {
+    classifica().forEach(function(p, n){ h2 += '<div class="posto"><b>' + (n + 1) + '</b><canvas data-i="' + P.indexOf(p) + '" width="256" height="192"></canvas>' + esc(p.name) + "<em>" + (p.ready ? "pronto · " : "") + (p.fin ? orario(p.fin) : "giro " + Math.min(GIRI, p.giri + 1)) + "</em></div>"; });
+    var c = classifica()[0];
+    pan.innerHTML = LOGO + "<h1>" + (c ? "Vince " + esc(c.name) : NOME) + '</h1><div class="fin" style="height:28rem">' + h2 + '</div><p class="giu">' + giu + '</p><p class="cod">Prova: ' + (conta.n ? Math.round(conta.t / conta.n) + " immagini al secondo in media, minimo " + conta.min : "") + (ms() ? " · rete " + ms() + " ms" : "") + "</p>";
+  }
+  volanti(true);
+}
+/* le macchinine della sala girano col telefono: si vede subito se i comandi rispondono */
+function volanti(forza){
+  var cs = document.querySelectorAll("#pan canvas");
+  for(var i = 0; i < cs.length; i++){ var c = cs[i], p = P[+c.getAttribute("data-i")]; if(!p) continue; var a = Math.round(p.st * 60);
+    if(!forza && c._a === a) continue; c._a = a; var x = c.getContext("2d"); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, 256, 192); x.translate(128, 96); x.rotate(a * Math.PI / 180); x.drawImage(SPR[p.c], -96, -66, 192, 132); }
+}
+function errore(t, d, riprova){ fase = "errore"; $("#pan").hidden = false; $("#pan").innerHTML = LOGO + '<h1 style="font-size:3.6rem;margin:7rem 0 2rem">' + t + '</h1><p style="width:66rem;margin:0 auto">' + d + "</p>"; if(riprova) setTimeout(function(){ location.reload(); }, 15000); }
+
+/* ---------- audio: solo effetti brevi; molte TV lo concedono dopo un tasto del telecomando ---------- */
+var AC = null, muto = false; try{ muto = localStorage.getItem("ad.tv.muto") === "1"; }catch(e){}
+function sblocca(){ try{ AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if(AC.state !== "running") AC.resume().then(icona, function(){}); }catch(e){} icona(); }
+function nota(f, at, d, g, tipo, to){ var t = AC.currentTime + at, o = AC.createOscillator(), v = AC.createGain(); o.type = tipo || "triangle"; o.frequency.setValueAtTime(f, t); if(to) o.frequency.exponentialRampToValueAtTime(to, t + d);
+  v.gain.setValueAtTime(g || .15, t); v.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(v); v.connect(AC.destination); o.start(t); o.stop(t + d + .02); }
+var S = { entra:function(){ nota(587, 0, .1); nota(880, .09, .2); }, luce:function(){ nota(440, 0, .3, .2, "square"); }, via:function(){ nota(880, 0, .7, .2, "square"); }, giro:function(){ nota(660, 0, .1); nota(990, .08, .2); },
+  urto:function(){ nota(160, 0, .12, .25, "square", 60); }, traguardo:function(){ [523, 659, 784].forEach(function(f, i){ nota(f, i * .09, .25); }); }, vince:function(){ [392, 494, 587, 784, 988].forEach(function(f, i){ nota(f, i * .13, .4); }); } };
+var ultimo = {};
+function suono(n){ if(muto || !AC || AC.state !== "running") return; var t = Date.now(); if(t - (ultimo[n] || 0) < 120) return; ultimo[n] = t; try{ S[n](); }catch(e){} }
+function icona(){ var on = !muto && AC && AC.state === "running"; $("#snd").innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/>' + (on ? '<path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/>' : '<path d="m17 9.5 5 5M22 9.5l-5 5"/>') + "</svg>"; }
+/* primo OK del telecomando: audio e schermo intero. Poi il tasto in alto accende e spegne l'audio */
+function gesto(e){
+  var nuovoAc = !AC || AC.state !== "running";
+  if(nuovoAc) sblocca();
+  var d = document.documentElement, f = d.requestFullscreen || d.webkitRequestFullscreen; if(f && !document.fullscreenElement && !document.webkitFullscreenElement) try{ var r = f.call(d); if(r && r.catch) r.catch(function(){}); }catch(x){}
+  if(!nuovoAc && e.target.closest && e.target.closest("#snd")){ muto = !muto; try{ localStorage.setItem("ad.tv.muto", muto ? "1" : "0"); }catch(x){} icona(); }
+}
+document.addEventListener("click", gesto);
+$("#snd").focus();
+/* la TV non deve andare in salvaschermo mentre si gioca coi telefoni (dove il browser lo permette) */
+function sveglia(){ if(navigator.wakeLock && document.visibilityState === "visible") navigator.wakeLock.request("screen").catch(function(){}); }
+document.addEventListener("visibilitychange", sveglia); sveglia();
+
+/* ---------- rete ---------- */
+var conns = {}, bc = null, manda = function(){}, peer = null;
+function carica(src, ok){ var s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = function(){ errore("Non riesco a caricare il gioco", "Controlla che la TV sia collegata a internet. Riprovo da solo tra poco.", true); }; document.head.appendChild(s); }
+function codice(){ var a = "ABCDEFGHJKLMNPRSTUVZ", s = ""; for(var i = 0; i < 4; i++) s += a.charAt(Math.floor(Math.random() * a.length)); return s; }
+function pronta(){ var q = qrcode(0, "M"); q.addData(link()); q.make(); QRS = q.createSvgTag({cellSize:6, margin:0, scalable:true}); fase = "attesa"; pannello(); }
+function apri(tenta){
+  // se la pagina si ricarica la stanza resta la stessa: i telefoni si riagganciano da soli
+  try{ CODE = tenta < 3 && sessionStorage.getItem("ad.tv.code") || codice(); sessionStorage.setItem("ad.tv.code", CODE); }catch(e){ CODE = codice(); }
+  if(LOCAL){ CODE = (location.search.match(/room=(\w+)/) || [])[1] || CODE; bc = new BroadcastChannel("adcorse-" + CODE); bc.onmessage = function(e){ if(e.data.to === "tv") ricevi(e.data.from, e.data.m); }; manda = function(id, m){ bc.postMessage({to:id, m:m}); }; pronta(); return; }
+  if(!window.RTCPeerConnection || !RTCPeerConnection.prototype.createDataChannel){ errore("Questo browser non parla coi telefoni", "Il browser di questa TV non ha il collegamento diretto (WebRTC) che serve al gioco.<br>Provate con una Fire TV Stick, oppure con un computer collegato alla TV con il cavo HDMI."); return; }
+  var aperta = false; peer = new Peer(PREFIX + CODE);
+  peer.on("open", function(){ if(!aperta){ aperta = true; pronta(); } });
+  peer.on("error", function(e){ if(aperta) return; try{ peer.destroy(); }catch(x){} if(tenta < 5) setTimeout(function(){ apri(tenta + 1); }, 1500); else errore("Non riesco ad aprire la stanza", "Controlla la connessione della TV. Riprovo da solo tra poco.", true); });
+  peer.on("disconnected", function(){ setTimeout(function(){ try{ if(!peer.destroyed && peer.disconnected && aperta) peer.reconnect(); }catch(x){} }, 1000); });
+  peer.on("connection", function(c){
+    c.on("data", function(m){ if(!m) return; if(m.t === "hello" && m.pid){ c._id = m.pid; conns[m.pid] = c; } if(c._id && conns[c._id] === c) ricevi(c._id, m); });
+    c.on("close", function(){ if(c._id && conns[c._id] === c){ delete conns[c._id]; var p = byId(c._id); if(p){ p.off = true; cambia(); } } });
+  });
+  manda = function(id, m){ var c = conns[id]; if(c && c.open) try{ c.send(m); }catch(x){} };
+}
+/* chi tace da 5 s è scollegato; in attesa, dopo 20 s il posto si libera */
+setInterval(function(){
+  var t = Date.now(), c = false;
+  umani().forEach(function(p){ if(!p.off && t - p.seen > 5000){ p.off = true; c = true; } if(p.off && t - p.seen > 20000 && ferma()){ P.splice(P.indexOf(p), 1); c = true; } });
+  if(ferma() && !umani().length && P.length){ P = []; c = true; }
+  if(fase === "fine" && !umani().length){ fase = "attesa"; c = true; }
+  if(c) cambia();
+}, 1000);
+
+addEventListener("resize", misura); misura(); icona(); sblocca();
+$("#pan").innerHTML = LOGO + '<h1 style="margin-top:12rem">' + NOME + "</h1><p>Apro la stanza…</p>";
+carica("lib/qrcode.js", function(){ LOCAL ? apri(0) : carica("lib/peerjs.tv.js", function(){ apri(0); }); });
+requestAnimationFrame(ciclo);
+if(document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ sporchi = []; });
+</script>
+</body>
+</html>
