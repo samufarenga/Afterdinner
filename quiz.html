@@ -440,6 +440,7 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:50;width:100%
 <canvas id="confetti" aria-hidden="true"></canvas>
 <script src="quiz-domande.js"></script>
 <script src="lib/occhio.js"></script>
+<script src="lib/musica.js?v=2212a"></script>
 <script src="lib/foto.js?v=7"></script>
 <script src="lib/ingresso.js?v=3"></script>
 <script src="lib/apertura.js?v=2212a"></script>
@@ -543,7 +544,7 @@ FOTO.send = img => { if(amHost()) fotoToAll(NET.me, img); else if(NET.toHost) NE
 const AS = () => { try{ const v = JSON.parse(localStorage.getItem("dopocena.v1") || "null"); return Object.assign({sfx:true, gameMusic:true, volume:70, silentOk:false}, v && v.settings); }catch(e){ return {sfx:true, gameMusic:true, volume:70, silentOk:false}; } };
 function asSave(k, val){ try{ const v = JSON.parse(localStorage.getItem("dopocena.v1") || "null"); if(v && v.settings){ v.settings[k] = val; localStorage.setItem("dopocena.v1", JSON.stringify(v)); } else localStorage.setItem("ad.qz.snd", JSON.stringify({[k]:val})); }catch(e){} }
 const sndOn = () => { const a = AS(); let own = {}; try{ own = JSON.parse(localStorage.getItem("ad.qz.snd") || "{}"); }catch(e){} return (own.sfx ?? a.sfx) !== false && a.volume > 0; };
-let AU = null, auOk = false, musT = null, musStep = 0;
+let AU = null, auOk = false;
 const vol = () => AS().volume / 100;
 function actx(){ AU = AU || new (window.AudioContext || window.webkitAudioContext)(); if(AU.state !== "running") AU.resume().catch(() => {}); return AU; }
 function auUnlock(){
@@ -564,7 +565,7 @@ function noise(at, dur, o = {}){
   const a = AU, t = a.currentTime + at, n = Math.max(1, Math.floor(a.sampleRate * dur)), buf = a.createBuffer(1, n, a.sampleRate), d = buf.getChannelData(0);
   for(let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
   const src = a.createBufferSource(), fl = a.createBiquadFilter(), g = a.createGain();
-  src.buffer = buf; fl.type = o.type || "bandpass"; fl.frequency.setValueAtTime(o.from || 800, t); if(o.to) fl.frequency.exponentialRampToValueAtTime(o.to, t + dur); fl.Q.value = o.q || 1;
+  g.gain.value = 0; src.buffer = buf; fl.type = o.type || "bandpass"; fl.frequency.setValueAtTime(o.from || 800, t); if(o.to) fl.frequency.exponentialRampToValueAtTime(o.to, t + dur); fl.Q.value = o.q || 1;
   g.gain.setValueAtTime((o.gain || .1) * vol() + .0001, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
   src.connect(fl).connect(g).connect(a.destination); src.start(t); src.stop(t + dur);
 }
@@ -575,6 +576,7 @@ const SFX = {
   pick(){ tone(660, 0, .07, {type:"sine", gain:.1}); tone(990, .05, .1, {type:"sine", gain:.08}); },
   ok(){ [523,659,784,1047].forEach((f, i) => tone(f, i * .08, .25, {type:"triangle", gain:.1})); },
   bad(){ tone(196, 0, .28, {type:"sawtooth", gain:.07, lp:700}); tone(147, .22, .45, {type:"sawtooth", gain:.07, lp:600}); },
+  hurry(){ tone(740, 0, .16, {type:"square", gain:.06, lp:2400}); tone(740, .2, .16, {type:"square", gain:.06, lp:2400}); },
   jolly(){ [784,988,1175,1568].forEach((f, i) => tone(f, i * .06, .2, {type:"sine", gain:.09})); noise(0, .4, {type:"highpass", from:5000, gain:.03}); },
   ready(){ tone(659, 0, .09, {type:"sine", gain:.1}); tone(988, .08, .2, {type:"sine", gain:.1}); },
   join(){ tone(587, 0, .1, {type:"sine", gain:.11}); tone(880, .09, .18, {type:"sine", gain:.11}); },
@@ -587,23 +589,13 @@ const SFX = {
   correct(){ this.ok(); },
   fanfare(){ [[392,0],[494,.14],[587,.28],[784,.42]].forEach(([f,t]) => tone(f, t, .3, {type:"triangle", gain:.08})); [587,740,880].forEach(f => tone(f, .62, 1, {type:"sine", gain:.06})); }
 };
-function sfx(n, v){ if(!sndOn() || !auOk) return; try{ actx(); SFX[n](v); }catch(e){} }
-/* musica: giro allegro da quiz (basso a salti, pizzicato e charleston), bassa per parlarci sopra */
-const MCH = [[196,247,294],[220,262,330],[175,220,262],[196,247,294]];
-function musTick(){
-  if(!AU || AU.state !== "running") return;
-  const ch = MCH[Math.floor(musStep / 16) % 4], k = musStep % 16, t = .04, v = .02;
-  if(k % 4 === 0) tone(ch[0] / 2 * (k === 8 ? 1.5 : 1), t, .2, {type:"triangle", gain:v * 2.4});
-  if(k % 4 === 2) noise(t, .04, {type:"highpass", from:7000, gain:.007});
-  if([3,6,10,13].includes(k)) tone(ch[(k >> 1) % 3] * 2, t, .12, {type:"sine", gain:v * .9});
-  musStep++;
-}
-function musWants(){ return auOk && sndOn() && AS().gameMusic !== false && document.visibilityState === "visible" && !!G && ["intro","play","end"].includes(G.phase); }
-function musSync(){
-  const want = musWants();
-  if(want && !musT){ try{ actx(); musT = setInterval(musTick, 170); }catch(e){} }
-  else if(!want && musT){ clearInterval(musT); musT = null; }
-}
+ADMusica.suoni(SFX, tone, noise);
+function sfx(n, v){ if(!sndOn() || !auOk) return; ADMusica.segna(n, v); try{ actx(); SFX[n](v); }catch(e){} }
+ADMusica.tocchi(() => sfx("tap"));
+/* musica: i brani stanno in lib/musica.js */
+const brano = () => G.phase === "play" && G.Q && G.Q.ph === "ask" ? "quiz_tempo" : "quiz";
+function musWants(){ return auOk && sndOn() && AS().gameMusic !== false && document.visibilityState === "visible" && !!G; }
+function musSync(){ ADMusica.sync(musWants() ? brano() : null, {ac:actx, vol:vol()}); }
 document.addEventListener("visibilitychange", () => { musSync(); if(document.visibilityState === "hidden"){ try{ AU && AU.suspend(); }catch(e){} } });
 function sndToggle(){ const on = !sndOn(); asSave("sfx", on); if(on && !AS().volume) asSave("volume", 70); musSync(); if(on) sfx("ready"); render(); }
 
@@ -1297,6 +1289,7 @@ function endView(){
 
 let SPARK = null;
 function sparkles(x, y, n = 110){
+  setTimeout(() => sfx("shimmer"), 500);
   if(matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const cv = $("#confetti"), c = cv.getContext("2d"), dpr = devicePixelRatio || 1, W = innerWidth, H = innerHeight;
   cv.width = W * dpr; cv.height = H * dpr;
@@ -1329,7 +1322,7 @@ function finSeq(){
     [...face.children].forEach(k => k.animate([{opacity:1}, {opacity:0}], {duration:ms * .3, easing:"ease-out", fill:"forwards"}));
     el.animate([{left:a.left + "px", top:a.top + "px", width:a.width + "px", height:a.height + "px"}, {left:b.left + "px", top:b.top + "px", width:b.width + "px", height:b.height + "px"}], {duration:ms, easing:"cubic-bezier(.6,0,.25,1)", fill:"forwards"});
     face.animate([{borderRadius:getComputedStyle(face).borderRadius}, {borderRadius:r}], {duration:ms, easing:"cubic-bezier(.6,0,.25,1)", fill:"forwards"});
-    at(ms * .6, () => { show(slot, [{opacity:0}, {opacity:1}], {d:ms * .4, e:"ease-out"}); sfx("pop"); });
+    sfx("shrink"); at(ms * .6, () => { show(slot, [{opacity:0}, {opacity:1}], {d:ms * .4, e:"ease-out"}); sfx("land"); });
     at(ms, () => el.animate([{opacity:1}, {opacity:0}], {duration:180, fill:"forwards"}));
     at(ms + 220, () => el.remove()); };
   const title = sec.querySelector("h1"), finact = sec.querySelector(".finact");
@@ -1342,10 +1335,10 @@ function finSeq(){
   const reveal = (t, cards, sp, onOpen) => {
     const rays = add("fs-rays"); rays.style.top = (parseFloat(cards[0].style.top) + parseFloat(cards[0].style.height) / 2 - 300) + "px";
     at(t, () => { dim.classList.add("on"); sp.animate([{opacity:0, transform:"translateY(8px)"}, {opacity:1, transform:"none"}], {duration:400, fill:"forwards"}); });
-    at(t + 700, () => { cards.forEach(c => c.animate([{opacity:0, transform:"translateY(40px) scale(.85)"}, {opacity:1, transform:"none"}], {duration:500, easing:"cubic-bezier(.3,1.4,.5,1)", fill:"forwards"})); rays.classList.add("on"); sfx("drumroll", 2.6); });
+    at(t + 700, () => { cards.forEach(c => c.animate([{opacity:0, transform:"translateY(40px) scale(.85)"}, {opacity:1, transform:"none"}], {duration:500, easing:"cubic-bezier(.3,1.4,.5,1)", fill:"forwards"})); rays.classList.add("on"); sfx("land"); sfx("drumroll", 2.6); });
     at(t + 1300, () => cards.forEach(c => c.classList.add("tr1")));
     at(t + 2500, () => cards.forEach(c => { c.classList.remove("tr1"); c.classList.add("tr2"); }));
-    at(t + 3300, () => { sp.animate([{opacity:1}, {opacity:0}], {duration:250, fill:"forwards"}); sfx("flip");
+    at(t + 3300, () => { sp.animate([{opacity:1}, {opacity:0}], {duration:250, fill:"forwards"}); sfx("spin");
       cards.forEach(c => { c.classList.remove("tr2"); c.querySelector(".in").animate([{transform:"rotateY(0) scale(1)"}, {transform:"rotateY(300deg) scale(1.1)", offset:.6}, {transform:"rotateY(540deg) scale(1)"}], {duration:1300, easing:"cubic-bezier(.3,.1,.2,1)", fill:"forwards"}); }); });
     at(t + 4300, onOpen);
     at(t + 6300, () => { dim.classList.remove("on"); rays.classList.remove("on"); });
@@ -1362,7 +1355,7 @@ function finSeq(){
       show(title, [{opacity:0, transform:"scale(.7)"}, {opacity:1, transform:"none"}]);
       if(rec){ sfx("fanfare"); const r = cards[0].getBoundingClientRect(); sparkles(r.left + r.width / 2, r.top + r.height / 2, 130); } else sfx("correct"); });
     at(end, () => { const b = big.querySelector("b"); b.style.opacity = 0; show(big, null); fly(cards[0], b); });
-    at(end + 900, () => show(finact, [{opacity:0, transform:"translateY(20px)"}, {opacity:1, transform:"none"}]));
+    at(end + 900, () => { sfx("foot"); show(finact, [{opacity:0, transform:"translateY(20px)"}, {opacity:1, transform:"none"}]); });
     return;
   }
   const lastBox = sec.querySelector(".last"), lis = [...sec.querySelectorAll("li[data-pos]")], byPos = k => lis.filter(l => +l.dataset.pos === k);
@@ -1375,7 +1368,7 @@ function finSeq(){
     at(t, () => { dim.classList.add("on"); sfx("drumroll", .9); });
     at(t + 950, () => { show(st, [{opacity:0, transform:"scale(.75)"}, {opacity:1, transform:"none"}], {d:550}); sfx("sad"); });
     const ws = [...st.querySelectorAll(".quip .w")];
-    ws.forEach((w, i) => at(t + 2500 + i * 120, () => w.classList.add("on")));
+    ws.forEach((w, i) => at(t + 2500 + i * 120, () => { w.classList.add("on"); sfx("word"); }));
     t += 2500 + ws.length * 120 + 1800;
     at(t, () => { dim.classList.remove("on"); fly(st, lastBox, 750); });
     t += 950;
@@ -1386,7 +1379,7 @@ function finSeq(){
   if(mids.length) t += mids.length * 160 + 600;
   const winners = byPos(1);
   // 3 · il terzo cade dall'alto con un riflesso
-  if(byPos(3).length){ at(t, () => byPos(3).forEach(l => { l.style.opacity = 1; l.classList.add("drop3", "shine"); })); at(t + 450, () => sfx("step", 0)); t += 1500; }
+  if(byPos(3).length){ at(t, () => { byPos(3).forEach(l => { l.style.opacity = 1; l.classList.add("drop3", "shine"); }); sfx("fall"); }); at(t + 450, () => sfx("step", 0)); t += 1500; }
   // 4 · il secondo entra girando come una porta
   if(byPos(2).length){ at(t, () => { byPos(2).forEach(l => { l.style.opacity = 1; l.classList.add("swing2", "shine"); }); sfx("whoosh"); }); at(t + 500, () => sfx("step", 1)); t += 1700; }
   // 5 · il primo: buio, rullo, la carta coperta trema e si gira
@@ -1402,7 +1395,7 @@ function finSeq(){
     at(t, () => { winners.forEach(l => { l.style.opacity = 1; l.classList.add("drop3", "shine"); }); show(title, [{opacity:0, transform:"scale(.7)"}, {opacity:1, transform:"none"}]); sfx("fanfare"); sparkles(innerWidth / 2, H / 3, 120); });
     t += 1600;
   }
-  at(t, () => show(finact, [{opacity:0, transform:"translateY(20px)"}, {opacity:1, transform:"none"}]));
+  at(t, () => { sfx("foot"); show(finact, [{opacity:0, transform:"translateY(20px)"}, {opacity:1, transform:"none"}]); });
 }
 
 
@@ -1453,7 +1446,7 @@ function showScene(back){
   const k = Math.min(UI.scene || 0, SC().length - 1), sc = SC()[k], box = $("#scene");
   if(!box){ render(); return; }
   box.classList.remove("swap", "back"); void box.offsetWidth; box.classList.add(back ? "back" : "swap");
-  $("#scvis").innerHTML = sc.v(); $("#sct").textContent = sc.t; $("#scd").textContent = scD(sc);
+  sfx("page"); $("#scvis").innerHTML = sc.v(); $("#sct").textContent = sc.t; $("#scd").textContent = scD(sc);
   $("#scnav").innerHTML = navHTML(); const rb = $("#readybox"); if(rb) rb.innerHTML = readyBox();
 }
 let swX = null, swY = 0;
@@ -1496,7 +1489,7 @@ function render(){
   if(scr === "teams" && amHost()) helpSeen("move");
   if(scr === "play" && Q){ if(Q.ph === "cat" && Q.i > 0) helpSeen("jolly"); if(Q.ph === "ask" && Q.votes[NET.me]) helpSeen("vote"); if(Q.ph === "ask" && Q.tips && Q.tips[NET.me]) helpSeen("tip"); }
   if(scr === "end" && $(".finale.fseq")) finSeq();
-  if(G && G.teams && scr === "play") G.teams.forEach((t, i) => { if(lastPts[i] !== undefined && t.pts !== lastPts[i]){ const el = app.querySelector(`[data-team="${i}"]`); if(el) el.classList.add("bump"); } lastPts[i] = t.pts; });
+  if(G && G.teams && scr === "play") G.teams.forEach((t, i) => { if(lastPts[i] !== undefined && t.pts !== lastPts[i]){ const el = app.querySelector(`[data-team="${i}"]`); if(el){ el.classList.add("bump"); setTimeout(() => sfx("count"), 450); } } lastPts[i] = t.pts; });
   ADSquadre.sync(app);
   if(UI.sheet) showSheet(UI.sheet);
 }
@@ -1523,7 +1516,7 @@ function fxEl(cls, html, style, life){
 function halfNotice(h){
   const who = G.mode === "split" ? `La squadra ${esc(tName(h.ti))}` : G.mode === "team" ? `La squadra «${esc(tName(h.ti))}»` : esc(tName(h.ti));
   const tot = askS(), voi = G.mode !== "solo";
-  sfx("bad");
+  sfx("hurry");
   const sc = $(".score"), bh = sc ? Math.max(64, sc.getBoundingClientRect().bottom - 6) : 72; // copre solo logo e punteggi, mai la domanda né le risposte
   const d = fxEl("halfbg", `<b>${who} ha consegnato!</b><span>Tempo dimezzato · ${voi ? "avete" : "hai"} ancora <em>${h.s}</em> secondi</span>`, {height:bh + "px"}, 2000);
   const t = $(".timer"); if(t){ t.classList.add("cut"); setTimeout(() => t.classList.remove("cut"), 2200); }
