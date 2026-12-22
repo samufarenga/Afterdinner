@@ -173,7 +173,7 @@ var esc = function(s){ return String(s).replace(/[&<>"']/g, function(c){ return 
 var LOGO = '<div class="logo"><span class="dots"><i></i><i></i><i></i></span>AfterDinner</div>';
 var LOCAL = /[?&]local\b/.test(location.search);
 var PREFIX = "afterdinner-corse-v1-", NOME = '<span class="gp">GRAN PREMIO DI<i>·</i>VANO</span>', MAX = 12, GIRI = 5;
-var COL = AUTO.col, LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = CORSE.MURO, SC = .74, VERS = 35, VOL = 22, // SC = grandezza delle auto
+var COL = AUTO.col, LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = CORSE.MURO, SC = .74, VERS = 36, VOL = 22, // SC = grandezza delle auto
     BOTN = ["Tappo", "Briciola", "Moka", "Grissino", "Oliva", "Zenzero", "Limone", "Nocciola", "Cannella", "Cedro", "Mirtillo"].map(function(n){ return "Bot " + n; });
 
 /* ---------- riquadro 16:9 e disegno ---------- */
@@ -310,7 +310,7 @@ function inoltra(q){ // un telefono che non raggiunge GoatCounter passa da qui (
 /* ---------- fine settimana: solo gara, qualifica e gara, oppure prove libere, qualifica e gara ---------- */
 var FORMATI = [["gara"], ["quali", "gara"], ["prove", "quali", "gara"]], FNOME = ["solo gara", "qualifica e gara", "prove libere, qualifica e gara"], formato = 0, sess = "gara", prossima = "gara", ordine = null, sceglie = false;
 var SNOME = {prove:"Prove libere", quali:"Qualifica", gara:"Gara"}, GP = {prove:2, quali:3}; // giri cronometrati
-(function(){ try{ var m = JSON.parse(localStorage.getItem("ad.tv.gara") || "{}"); PISTE.forEach(function(q, i){ if(q.n === m.pn) pista = i; }); if(m.g >= 1 && m.g <= 15) GIRI = m.g | 0; if(FORMATI[m.f]) formato = m.f; if(m.v >= 0 && m.v < 3) window.velScelta = m.v; window.gSalvata = m; }catch(e){} })();
+(function(){ try{ var m = JSON.parse(localStorage.getItem("ad.tv.gara") || "{}"); PISTE.forEach(function(q, i){ if(q.n === m.pn) pista = i; }); if(m.g >= 1 && m.g <= 15) GIRI = m.g | 0; if(FORMATI[m.f]){ formato = m.f; prossima = FORMATI[formato][0]; } if(m.v >= 0 && m.v < 3) window.velScelta = m.v; window.gSalvata = m; }catch(e){} })();
 function ricorda(){ try{ localStorage.setItem("ad.tv.gara", JSON.stringify({pn:PISTE[pista].n, g:GIRI, f:formato, v:vel, d:diff, s:scontri ? 1 : 0, b:bravi})); }catch(e){} }
 function daCapo(){ prossima = FORMATI[formato][0]; ordine = null; P.forEach(function(p){ p.q = 0; }); } // cambia pista o tipo di gara: i tempi presi non valgono più
 function giriS(){ return sess === "gara" ? GIRI : GP[sess]; }
@@ -670,7 +670,7 @@ function tornaTitolo(){ menu = false; $("#scelta").hidden = true; titolo = true;
    Le TV lo mandano in modi diversi: come cronologia, come tasto, o uscendo dallo schermo intero. */
 function storia(){ try{ for(var i = history.state && history.state.tv || 0; i < 4; i++) history.pushState({tv:i + 1}, ""); }catch(e){} }
 var indT = 0;
-function aSala(){ azzittisci(); if(fase === "griglia"){ GRI.id++; zitti(); spegniG(); } sceglie = false; fase = "attesa"; pausa = null; mostraPausa(); document.body.className = ""; $("#hud").hidden = $("#luci").hidden = true; cambia(); }
+function aSala(){ azzittisci(); if(fase === "griglia"){ GRI.id++; zitti(); spegniG(); } sceglie = false; fase = "attesa"; pausa = null; mostraPausa(); document.body.className = ""; $("#hud").hidden = $("#luci").hidden = true; daCapo(); cambia(); } // dalla sala si riparte sempre dalla prima sessione del tipo di gara scelto
 function indietro(){
   if(Date.now() - indT < 700) return; indT = Date.now();
   if(titolo) return;
@@ -762,7 +762,7 @@ setInterval(function(){
   var t = Date.now(), c = false;
   umani().forEach(function(p){ if(!p.off && t - p.seen > 5000){ p.off = true; c = true; } if(p.off && t - p.seen > 600000 && ferma()){ P.splice(P.indexOf(p), 1); c = true; } });
   if(ferma() && !umani().length && P.length){ P = []; c = true; }
-  if(fase === "fine" && !umani().length){ fase = "attesa"; c = true; }
+  if(fase === "fine" && !umani().length){ fase = "attesa"; daCapo(); c = true; }
   if(c) cambia();
 }, 1000);
 
