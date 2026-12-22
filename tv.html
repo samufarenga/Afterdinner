@@ -111,6 +111,7 @@ body:not(.corsa) #stage canvas#fondo,body:not(.corsa) #stage canvas#auto{display
 #posti .av{position:absolute;left:2.95em;top:.6em}#posti b{position:absolute;left:4.85em;top:.24em;line-height:1.2em;font-weight:700}#posti em{position:absolute;left:6.5em;top:1.98em;font-size:.75em;line-height:1.2em;font-style:normal;color:#cfc6ff}#posti em.ok{color:#14d494}
 #posti .altri{position:absolute;left:0;width:100%;text-align:center;font-size:1.35rem;line-height:2rem;color:#a99fe0;font-weight:500;transition:transform .4s}
 #posti .altri.sola{font-size:2.6rem;line-height:3.6rem;color:#fff}
+#esito.gia .bl,#esito.gia .pil,#esito.gia .n,#esito.gia .luce,#esito.gia .posto{animation:none!important}
 /* scelta della pista */
 .vet{position:absolute;left:0;top:0;width:100%;height:100%}
 .vet .ru{position:absolute;left:9rem;top:10.5rem;width:33rem;height:33.2rem;overflow:hidden}
@@ -170,7 +171,7 @@ var esc = function(s){ return String(s).replace(/[&<>"']/g, function(c){ return 
 var LOGO = '<div class="logo"><span class="dots"><i></i><i></i><i></i></span>AfterDinner</div>';
 var LOCAL = /[?&]local\b/.test(location.search);
 var PREFIX = "afterdinner-corse-v1-", NOME = '<span class="gp">GRAN PREMIO DI<i>·</i>VANO</span>', MAX = 12, GIRI = 5;
-var COL = AUTO.col, LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = CORSE.MURO, SC = .74, VERS = 25, VOL = 17, // SC = grandezza delle auto
+var COL = AUTO.col, LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = CORSE.MURO, SC = .74, VERS = 26, VOL = 17, // SC = grandezza delle auto
     BOTN = ["Tappo", "Briciola", "Moka", "Grissino", "Oliva", "Zenzero", "Limone", "Nocciola", "Cannella", "Cedro", "Mirtillo"].map(function(n){ return "Bot " + n; });
 
 /* ---------- riquadro 16:9 e disegno ---------- */
@@ -546,9 +547,9 @@ function pannello(){
     pan.querySelector(".cod").textContent = P.length ? PISTE[pista].n + ", " + (GIRI === 1 ? "un giro" : GIRI + " giri") + ", " + FNOME[formato] + ", " + DNOME[diff] + ": circa " + durata() + " minuti con le pause" : "Chi non riesce a leggerlo apre AfterDinner, tocca «Entra in una partita» e scrive il codice";
   } else {
     var cl = classifica(), c = cl[0], gar = sess === "gara", chiave = finN + "," + cl.map(function(p){ return p.id + (p.foto ? p.foto.length : ""); }).join();
-    if(!$("#esito") || pannello.k !== chiave){ pannello.k = chiave;
+    if(!$("#esito") || pannello.k !== chiave){ var gia = pannello.f === finN; pannello.k = chiave; pannello.f = finN; // già vista (si torna dalla scelta della pista, qualcuno esce): si rimette ferma, senza animazioni né fanfara
       if(!gar) cl.forEach(function(p, n){ h2 += '<div class="posto" style="animation-delay:' + (.15 + n * .09).toFixed(2) + 's"><b>' + (n + 1) + '</b><canvas data-p="' + esc(p.id) + '" width="128" height="88"></canvas>' + bollo(p, 2.8) + esc(p.name) + "<em>" + (p.best ? crono(p.best) : "senza tempo") + "</em></div>"; });
-      pan.innerHTML = LOGO + '<div id="esito"><h1' + (gar && c ? ' id="vinc" class="no"' : "") + ">" + (!c ? NOME : gar ? "Vince " + esc(c.name) : sess === "quali" ? "Pole position: " + esc(c.name) : "Prove libere") + "</h1>" + (gar ? podio(cl) : '<div class="fin">' + h2 + "</div>") + '</div><p class="giu"></p><p class="cod"></p>'; autoSu(pan.querySelectorAll("canvas[data-p]")); if(gar && c) suonaPodio(); }
+      pan.innerHTML = LOGO + '<div id="esito"' + (gia ? ' class="gia"' : "") + "><h1" + (gar && c && !gia ? ' id="vinc" class="no"' : "") + ">" + (!c ? NOME : gar ? "Vince " + esc(c.name) : sess === "quali" ? "Pole position: " + esc(c.name) : "Prove libere") + "</h1>" + (gar ? podio(cl) : '<div class="fin">' + h2 + "</div>") + '</div><p class="giu"></p><p class="cod"></p>'; autoSu(pan.querySelectorAll("canvas[data-p]")); if(gar && c && !gia) suonaPodio(); }
     pan.querySelector(".giu").textContent = giu.replace(/&amp;/g, "&").replace(/&#39;/g, "'");
     pan.querySelector(".cod").textContent = !gar ? "Adesso tocca " + (prossima === "quali" ? "alla qualifica: il giro migliore decide la griglia" : "alla gara: si parte in quest'ordine") : "";
   }
