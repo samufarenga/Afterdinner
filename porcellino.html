@@ -169,6 +169,7 @@ h2 .wdots i{width:10px;height:10px}
 <main id="app"></main>
 <script src="porcellino-domande.js"></script>
 <script src="lib/occhio.js"></script>
+<script src="lib/musica.js?v=2212a"></script>
 <script src="lib/foto.js?v=7"></script>
 <script src="lib/ingresso.js?v=3"></script>
 <script src="lib/apertura.js?v=2212b"></script>
@@ -270,7 +271,7 @@ const PIG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-w
 const AS = () => { try{ const v = JSON.parse(localStorage.getItem("dopocena.v1") || "null"); return Object.assign({sfx:true, gameMusic:true, volume:70, silentOk:false}, v && v.settings); }catch(e){ return {sfx:true, gameMusic:true, volume:70, silentOk:false}; } };
 function asSave(k, val){ try{ const v = JSON.parse(localStorage.getItem("dopocena.v1") || "null"); if(v && v.settings){ v.settings[k] = val; localStorage.setItem("dopocena.v1", JSON.stringify(v)); } else localStorage.setItem("ad.porc.snd", JSON.stringify({[k]:val})); }catch(e){} }
 const sndOn = () => { const a = AS(); let own = {}; try{ own = JSON.parse(localStorage.getItem("ad.porc.snd") || "{}"); }catch(e){} return (own.sfx ?? a.sfx) !== false && a.volume > 0; };
-let AU = null, auOk = false, musT = null, musStep = 0, auIdle = null;
+let AU = null, auOk = false;
 const vol = () => AS().volume / 100;
 function actx(){ AU = AU || new (window.AudioContext || window.webkitAudioContext)(); if(AU.state !== "running") AU.resume().catch(() => {}); return AU; }
 function auUnlock(){
@@ -291,7 +292,7 @@ function noise(at, dur, o = {}){
   const a = AU, t = a.currentTime + at, n = Math.floor(a.sampleRate * dur), buf = a.createBuffer(1, n, a.sampleRate), d = buf.getChannelData(0);
   for(let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
   const src = a.createBufferSource(), fl = a.createBiquadFilter(), g = a.createGain();
-  src.buffer = buf; fl.type = o.type || "bandpass"; fl.frequency.setValueAtTime(o.from || 800, t); if(o.to) fl.frequency.exponentialRampToValueAtTime(o.to, t + dur); fl.Q.value = o.q || 1;
+  g.gain.value = 0; src.buffer = buf; fl.type = o.type || "bandpass"; fl.frequency.setValueAtTime(o.from || 800, t); if(o.to) fl.frequency.exponentialRampToValueAtTime(o.to, t + dur); fl.Q.value = o.q || 1;
   g.gain.setValueAtTime((o.gain || .1) * vol() + .0001, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
   src.connect(fl).connect(g).connect(a.destination); src.start(t); src.stop(t + dur);
 }
@@ -310,25 +311,13 @@ const SFX = {
   go(){ [523,659,784,1047].forEach((f,i) => tone(f, i*.06, .14, {gain:.11})); },
   fanfare(){ [[392,0],[523,.12],[659,.24],[784,.36]].forEach(([f,t]) => tone(f, t, .14, {type:"square", gain:.05, lp:2200})); [784,988,1175].forEach(f => tone(f, .5, .8, {type:"square", gain:.045, lp:2000})); }
 };
-function sfx(n){ if(!sndOn() || !auOk) return; try{ actx(); SFX[n](); }catch(e){} }
-/* musica: accordi morbidi da lounge, basso lento; più si scalda la partita, più il ritmo sale */
-const PCH = [[220,261.6,329.6,392],[174.6,220,261.6,329.6],[196,246.9,293.7,349.2],[164.8,207.7,246.9,293.7]]; // La-7, Fa7+, Sol7, Mi7
-function musTick(){
-  if(!AU || AU.state !== "running") return;
-  const ch = PCH[Math.floor(musStep / 8) % PCH.length], k = musStep % 8, t = .04, v = .035;
-  if(k === 0) ch.forEach(f => tone(f, t, 1.9, {type:"sine", gain:v * .55, attack:.12}));                 // accordo pieno
-  if(k === 0 || k === 5) tone(ch[0] / 2, t, .5, {type:"sine", gain:v * 1.6});                             // basso
-  if(k === 3 || k === 7) tone(ch[(k + musStep) % 4] * 2, t, .3, {type:"triangle", gain:v * .8, lp:1800});   // nota che risponde
-  if(k % 2) noise(t, .05, {type:"highpass", from:7000, gain:.012});                                       // spazzola
-  musStep++;
-}
+ADMusica.suoni(SFX, tone, noise);
+function sfx(n, v){ if(!sndOn() || !auOk) return; ADMusica.segna(n, v); try{ actx(); SFX[n](v); }catch(e){} }
+ADMusica.tocchi(() => sfx("tap"));
+/* musica: i brani stanno in lib/musica.js */
+const brano = () => "porcellino", passo = () => (G.scr !== "end" ? 390 - Math.min(3, (G.round || 1) - 1) * 30 : 390) / 1000; // la musica accelera giro dopo giro
 function musWants(){ return auOk && sndOn() && AS().gameMusic !== false && document.visibilityState === "visible" && !!G; }
-function musSync(){
-  const want = musWants(), ms = G && G.scr !== "end" ? 390 - Math.min(3, (G.round || 1) - 1) * 30 : 390; // la musica accelera giro dopo giro
-  if(want && musT && musT.ms !== ms){ clearInterval(musT.id); musT = null; }
-  if(want && !musT){ try{ actx(); musT = {id:setInterval(musTick, ms), ms}; }catch(e){} }
-  else if(!want && musT){ clearInterval(musT.id); musT = null; }
-}
+function musSync(){ ADMusica.sync(musWants() ? brano() : null, {ac:actx, vol:vol(), passo:G ? passo() : 0}); }
 document.addEventListener("visibilitychange", () => { musSync(); if(document.visibilityState === "hidden"){ try{ AU && AU.suspend(); }catch(e){} } });
 const SPK_ON = `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>`;
 const SPK_OFF = `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>`;
@@ -636,7 +625,7 @@ function goScene(k){
   const S = SCENES(), sc = S[k], box = $("#scene");
   if(!box){ render(); return; }
   box.classList.remove("swap", "back"); void box.offsetWidth; box.classList.add(back ? "back" : "swap");
-  $("#scvis").innerHTML = sc.v(); $("#sct").textContent = sc.t; $("#scd").textContent = sc.d; $("#scnav").innerHTML = navHTML();
+  sfx("page"); $("#scvis").innerHTML = sc.v(); $("#sct").textContent = sc.t; $("#scd").textContent = sc.d; $("#scnav").innerHTML = navHTML();
   if(!UI.introDone) sceneTick();
 }
 function sceneTick(){ clearTimeout(sceneT); if(!G || G.scr !== "intro" || UI.introDone) return; sceneT = setTimeout(() => goScene((UI.scene || 0) + 1), SCENE_MS); }
@@ -792,7 +781,7 @@ function render(){
   if(s === "lobby") drawQR();
   if(s === "intro" && !UI.sceneOn){ UI.sceneOn = true; UI.scene = 0; UI.introDone = false;
     try{ ADOcchio.show({game:"Porcellino", sound:i => sfx("attn", i), onDone:sceneTick}); }catch(e){ sceneTick(); } }
-  if(G && G.fx && G.fx.n !== lastFx){ const first = lastFx === -1 && !amHost(); lastFx = G.fx.n; if(!first) sfx(G.fx.s); }
+  if(G && G.fx && G.fx.n !== lastFx){ const first = lastFx === -1 && !amHost(); lastFx = G.fx.n; if(!first){ sfx(G.fx.s); if(G.fx.s === "pts") setTimeout(() => sfx("land"), 60); } }
   musSync();
 }
 function show(){ UI.fresh = screenName() !== lastScr; render(); if(UI.fresh) window.scrollTo(0, 0); }
