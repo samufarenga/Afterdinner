@@ -432,6 +432,23 @@ button.sylpad:active{transform:scale(.97);background:rgba(255,255,255,.18)}
 @media (max-height:700px){.screen.intro{gap:8px}.intro .scene{min-height:0;padding:10px 14px 12px;gap:6px}.intro .sc-vis{height:128px;zoom:.78}.intro .scene h2{font-size:1.3rem}.intro .scene .lead{font-size:.95rem;min-height:3.1em}
   .intro .hint{margin:6px 0!important}.intro #rivedi{margin:-4px 0 0!important}.intro .wt{padding:2px 9px 2px 3px;font-size:.78rem}.intro .wt .av{width:22px;height:22px;font-size:.72rem}}
 @media (max-height:700px){.rdybox .hint{margin:4px 0 6px!important}.rdybox .wt{padding:2px 9px 2px 3px;font-size:.78rem}.rdybox .wt .av{width:22px;height:22px;font-size:.72rem}}
+/* preparazione della partita: sempre in una schermata, anche con 12 giocatori */
+.row.sm{grid-template-columns:1fr auto 1fr;align-items:center;gap:10px}.row.sm .btn{min-height:44px;padding-inline:8px;font-size:.95rem;white-space:nowrap}.row.sm .code{letter-spacing:.14em}
+.screen:has(#qrbox){gap:12px}#qrbox{width:min(58vw,220px,26dvh)}
+@media (min-height:750px) and (max-height:830px){.screen:has(#qrbox){gap:10px}}
+.lobbyw .wt{opacity:1}.lobbyw .wt u{text-decoration:none;max-width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lobbyw .av{width:24px;height:24px;font-size:.75rem}
+.lots #qrbox{width:min(50vw,22dvh)}.lots .lobbyw{gap:4px}.lots .lobbyw .wt{padding:2px 8px 2px 3px;font-size:.78rem}.lots .lobbyw .av{width:20px;height:20px;font-size:.66rem}.lots .lobbyw u{max-width:62px}
+.screen:has([data-seat]) .table{width:min(100%,300px,44dvh)}
+@media (max-height:700px){.screen:has(#qrbox),.screen:has([data-set]),.screen:has([data-seat]){gap:8px}
+  :is(.screen:has(#qrbox),.screen:has([data-set]),.screen:has([data-seat])) :is(.eyebrow){display:none}:is(.screen:has(#qrbox),.screen:has([data-set]),.screen:has([data-seat])) .big{font-size:1.6rem;margin-top:0!important}
+  .screen:has([data-set]) .opt{padding:9px 6px}.screen:has([data-set]) .lbl{margin-bottom:5px}.screen:has(#qrbox) .field{min-height:46px}}
+@media (max-height:600px){.screen:has([data-set]) .opt small{font-size:.72rem;line-height:1.2}.screen:has([data-set]) .opt{padding:6px 4px;gap:1px}.screen:has([data-set]) .opt .ic{width:20px;height:20px}
+  .screen:has(#qrbox){gap:6px}#qrbox{width:21dvh;padding:8px}.screen:has([data-seat]) .table{width:38dvh}.screen:has([data-seat]) .lead{font-size:.9rem;line-height:1.3}.lots #qrbox{width:17dvh;padding:6px}.lots .lobbyw .av{display:none}.lots .lobbyw .wt{padding:1px 7px}
+  :is(.screen:has(#qrbox),.screen:has([data-set]),.screen:has([data-seat])) .btn{min-height:48px}.row.sm .btn{min-height:38px!important;font-size:.86rem}}
+.folla:not(.mini) .seat .av{width:34px;height:34px;font-size:.92rem}.folla .seat b{max-width:60px;font-size:.68rem;padding:0 4px}
+@media (max-height:600px){.folla:not(.mini) .seat .av{width:26px;height:26px;font-size:.76rem}.folla .seat{gap:1px}.folla .seat b{max-width:50px;font-size:.6rem;line-height:1.25}}
+@media (max-width:350px){.screen:has([data-seat]) .row .btn{font-size:.95rem;padding-inline:6px;white-space:nowrap}}
+@media (min-height:800px) and (min-width:700px){#qrbox{width:300px}.screen:has([data-seat]) .table{width:420px}}
 </style>
 <script src="lib/pannelli.js?v=1"></script>
 </head>
@@ -569,7 +586,7 @@ function loadScript(src, globalName){
 
 /* ---------- stato ---------- */
 let G = null;                 // partita (lo stato vero sta sull'host)
-const UI = { scr:"boot", err:"", joined:false, sheet:null, sel:null, passed:-1, holdAt:0, roundKey:"", roundAt:0 };
+const UI = { scr:"boot", step:0, err:"", joined:false, sheet:null, sel:null, passed:-1, holdAt:0, roundKey:"", roundAt:0 };
 const NET = { role:null, code:null, me:myPid(), name:"", peer:null, conns:new Map(), conn:null, bc:null, status:"idle", seen:{}, lastHost:0, lostAt:0, retryT:null };
 /* foto dei giocatori (lib/foto.js): la propria passa da un gioco all'altro, l'host le gira a tutti */
 FOTO.me = NET.me;
@@ -969,7 +986,7 @@ const nm = id => { const p = P(id); return p ? esc(p.name) : ""; };
 function screenName(){
   if(amHost()){
     if(UI.scr) return UI.scr;
-    return G ? (G.phase === "lobby" ? "lobby" : G.phase) : "boot";
+    return G ? (G.phase === "lobby" ? ["setup", "lobby", "seats"][UI.step] : G.phase) : "boot";
   }
   if(!UI.joined) return "join";
   if(["noroom","full","closed","lost"].includes(NET.status)) return "netmsg";
@@ -996,7 +1013,7 @@ function tableHTML(opts = {}){
   const nextId = G.phase === "play" && G.order !== "rand" ? nextOf(G.holder) : null;
   let bomb = "";
   if(opts.bomb && G.holder){ const hi = ps.findIndex(p => p.id === G.holder); if(hi >= 0){ const [x, y] = seatXY(rot(hi), n); bomb = `<div class="tbomb" style="--x:${x.toFixed(3)};--y:${y.toFixed(3)}">${bombSVG()}</div>`; } }
-  return `<div class="table ${opts.mini ? "mini" : ""}">
+  return `<div class="table ${opts.mini ? "mini" : ""} ${n > 8 ? "folla" : ""}">
     <div class="wood"></div>
     ${G.order !== "rand" ? `<svg class="dir" viewBox="0 0 100 100" aria-hidden="true"><path d="M32.25 88.07A42 42 0 0 1 12.4 31.2" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 4"/><path d="M13.47 39.59L11.93 32.25L5.31 35.79" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>` : ""}
     ${ps.map((p, i) => { const [x, y] = seatXY(rot(i), n);
@@ -1025,6 +1042,14 @@ function rankHTML(final){
   }).join("")}</ul></div>`;
 }
 
+/* passaggio, difficoltà e numero di bombe: stesse scelte prima di aprire la stanza e alla rivincita */
+const optsHTML = () => `<div class="in" style="--d:1"><p class="lbl">A chi passa la bomba</p><div class="seg">
+      <button class="opt ${G.order !== "rand" ? "on" : ""}" data-set="order" data-v="seat">${I.seat}<b>Al vicino</b><small>Si gira a sinistra intorno al tavolo</small></button>
+      <button class="opt ${G.order === "rand" ? "on" : ""}" data-set="order" data-v="rand">${I.dice}<b>A caso</b><small>Nessuno sa chi sarà il prossimo</small></button></div></div>
+    <div class="in" style="--d:2"><p class="lbl">Difficoltà</p><div class="seg three">
+      ${[[0,"Facile","Due lettere comuni"],[1,"Medio","Tre lettere"],[2,"Difficile","Sillabe toste"]].map(([v, l, d]) => `<button class="opt ${(G.diff ?? 1) === v ? "on" : ""}" data-set="diff" data-v="${v}"><b>${l}</b><small>${d}</small></button>`).join("")}</div></div>
+    <div class="in" style="--d:3"><p class="lbl">Quante bombe</p><div class="seg three">
+      ${[[5,"Veloce","circa 10 min"],[8,"Normale","circa 15 min"],[12,"Lunga","circa 25 min"]].map(([t, l, d]) => `<button class="opt ${G.total === t ? "on" : ""}" data-set="total" data-v="${t}"><b>${t}</b><small>${l}</small><small style="opacity:.7">${d}</small></button>`).join("")}</div></div>`;
 const VIEWS = {
   boot: () => `<div class="screen center"></div>`,
   opening: () => `<div class="screen center"><div class="emblem in">${bombSVG()}</div><h2 class="in" style="--d:1">Preparo la stanza<span class="dots"></span></h2></div>`,
@@ -1036,26 +1061,36 @@ const VIEWS = {
     <p class="lead in" style="--d:2">${g ? `${g.players.length} giocatori, ${g.phase === "lobby" ? "ancora nella stanza d'attesa" : `bomba ${Math.min(g.i + 1, g.total)} di ${g.total}`}.` : ""}</p>
     <div class="grow"></div>
     <div class="row in" style="--d:3"><button class="btn ghost" data-a="newgame">Nuova</button><button class="btn" data-a="reload">Riprendi</button></div></div>`; },
-  lobby: () => { const n = G.players.length, me = P(NET.me);
-    return `<div class="screen">
+  /* l'host prepara la partita in tre schermate, ognuna senza scorrere: impostazioni, QR, posti a tavola (solo se la bomba passa al vicino) */
+  setup: () => `<div class="screen">${topbar()}
+    <div class="in" style="text-align:center"><span class="eyebrow">Ognuno col suo telefono</span><h1 class="big" style="margin-top:6px">Come giochiamo?</h1></div>
+    <div class="grow"></div>
+    ${optsHTML()}
+    <div class="grow"></div>
+    <div class="row in" style="--d:4"><button class="btn ghost" data-a="exit">Esci</button><button class="btn" data-a="step" data-v="1">Avanti</button></div>
+  </div>`,
+  lobby: () => { const n = G.players.length, me = P(NET.me), ok = n >= MIN_P, seat = G.order !== "rand";
+    return `<div class="screen ${n > 6 ? "lots" : ""}">
     ${topbar()}
-    <div class="in" style="text-align:center"><span class="eyebrow">Ognuno col suo telefono</span><h1 class="big" style="margin-top:6px">Sedetevi, si accende</h1></div>
+    <div class="in" style="text-align:center"><span class="eyebrow">Miccia · da ${MIN_P} a ${MAX_P}</span><h1 class="big" style="margin-top:6px">Inquadrate il QR</h1></div>
     <div class="qr in" style="--d:1" id="qrbox"></div>
-    <div class="code in" style="--d:1">${NET.code}</div>
-    <div class="row in" style="--d:2"><button class="btn ghost" data-a="copy">Copia link</button><button class="btn ghost" data-a="share">Condividi</button></div>
-    <p class="hint in" style="--d:2">Inquadrate il QR facendo il giro del tavolo verso sinistra: l'ordine d'ingresso diventa l'ordine dei posti.</p>
-    <div class="in" style="--d:3"><p class="lbl">Il tuo nome</p><div class="frow">${FOTO.btn()}<input class="field l" id="hname" value="${esc(me.name)}" maxlength="16" placeholder="Il tuo nome" autocomplete="off"></div></div>
-    <div class="in" style="--d:4"><p class="lbl">Al tavolo (${n})</p>${tableHTML({swap:true})}
-      <p class="swaphint">${n < 2 ? "" : "Tieni premuto un nome e trascinalo al suo posto"}</p>${BOTS_ON ? `<div class="row" style="margin-top:10px"><button class="btn ghost" data-a="bot-add" ${n >= MAX_P ? "disabled" : ""}>+ Bot</button>${G.players.some(p => isBot(p.id)) ? `<button class="btn ghost" data-a="bot-del">Togli i bot</button>` : ""}</div><p class="hint" style="margin-top:4px">Bot: solo per le prove</p>` : ""}</div>
-    <div class="in" style="--d:5"><p class="lbl">A chi passa la bomba</p><div class="seg">
-      <button class="opt ${G.order !== "rand" ? "on" : ""}" data-set="order" data-v="seat">${I.seat}<b>Al vicino</b><small>Si gira a sinistra intorno al tavolo</small></button>
-      <button class="opt ${G.order === "rand" ? "on" : ""}" data-set="order" data-v="rand">${I.dice}<b>A caso</b><small>Nessuno sa chi sarà il prossimo</small></button></div></div>
-    <div class="in" style="--d:6"><p class="lbl">Difficoltà</p><div class="seg three">
-      ${[[0,"Facile","Due lettere comuni"],[1,"Medio","Tre lettere"],[2,"Difficile","Sillabe toste"]].map(([v, l, d]) => `<button class="opt ${(G.diff ?? 1) === v ? "on" : ""}" data-set="diff" data-v="${v}"><b>${l}</b><small>${d}</small></button>`).join("")}</div></div>
-    <div class="in" style="--d:6"><p class="lbl">Quante bombe</p><div class="seg three">
-      ${[[5,"Veloce","circa 10 min"],[8,"Normale","circa 15 min"],[12,"Lunga","circa 25 min"]].map(([t, l, d]) => `<button class="opt ${G.total === t ? "on" : ""}" data-set="total" data-v="${t}"><b>${t}</b><small>${l}</small><small style="opacity:.7">${d}</small></button>`).join("")}</div></div>
-    <p class="hint">${n < MIN_P ? `Servono almeno ${MIN_P} giocatori, ne ${MIN_P - n === 1 ? "manca" : "mancano"} ${MIN_P - n}.` : "Quando siete tutti seduti, si parte."}</p>
-    <div class="row in" style="--d:7"><button class="btn ghost" data-a="exit-ask">Esci</button><button class="btn" data-a="lobby-go" ${n >= MIN_P ? "" : "disabled"}>Accendi la miccia</button></div>
+    <div class="row sm in" style="--d:2"><button class="btn ghost" data-a="copy">Copia link</button><span class="code">${NET.code}</span><button class="btn ghost" data-a="share">Condividi</button></div>
+    <div class="frow in" style="--d:3">${FOTO.btn()}<input class="field l" id="hname" value="${esc(me.name)}" maxlength="16" placeholder="Il tuo nome" aria-label="Il tuo nome" autocomplete="off"></div>
+    <div class="waits lobbyw in" style="--d:4">${G.players.map(p => `<span class="wt ok">${av(p)}<u>${p.id === NET.me ? "Tu" : esc(p.name)}</u></span>`).join("")}</div>
+    ${BOTS_ON ? `<p class="hint in" style="--d:4">Prove: <button class="link" data-a="bot-add" ${n >= MAX_P ? "disabled" : ""}>+ Bot</button>${G.players.some(p => isBot(p.id)) ? ` · <button class="link" data-a="bot-del">Togli i bot</button>` : ""}</p>` : ""}
+    <div class="grow"></div>
+    <p class="hint">${ok ? `${n} giocatori, si può partire` : `Servono almeno ${MIN_P} giocatori, ne ${MIN_P - n === 1 ? "manca" : "mancano"} ${MIN_P - n}`}</p>
+    <div class="row in" style="--d:5"><button class="btn ghost" data-a="step" data-v="0">Indietro</button><button class="btn" data-a="${seat ? "step" : "lobby-go"}" data-v="2" ${ok ? "" : "disabled"}>${seat ? "Avanti" : "Accendi la miccia"}</button></div>
+  </div>`; },
+  seats: () => { const ok = G.players.length >= MIN_P;
+    return `<div class="screen">${topbar()}
+    <div class="in" style="text-align:center"><span class="eyebrow">Al tavolo in ${G.players.length}</span><h1 class="big" style="margin-top:6px">Chi siede dove?</h1></div>
+    <p class="lead in" style="--d:1;text-align:center">Metteteli come siete seduti davvero: la bomba gira verso sinistra.</p>
+    <div class="grow"></div>
+    <div class="in" style="--d:2">${tableHTML({swap:true})}</div>
+    <p class="swaphint">${ok ? "Tieni premuto un nome e trascinalo" : `Servono almeno ${MIN_P} giocatori`}</p>
+    <div class="grow"></div>
+    <div class="row in" style="--d:3"><button class="btn ghost" data-a="step" data-v="1">Indietro</button><button class="btn" data-a="lobby-go" ${ok ? "" : "disabled"}>Accendi la miccia</button></div>
   </div>`; },
   join: () => INGRESSO.view({color: "#ff7a2e", logo: MLOGO, emblem: bombSVG(), game: "Miccia",
     tag: "…che sta per esplodere. Una parola, un tocco, e la bomba passa al prossimo.",
@@ -1090,13 +1125,7 @@ const VIEWS = {
     return `<div class="screen">${topbar()}
     <div class="in" style="text-align:center"><span class="eyebrow">Rivincita · ${G.players.length} al tavolo</span><h1 class="big" style="margin-top:6px">Cambiamo qualcosa?</h1></div>
     <div class="grow"></div>
-    <div class="in" style="--d:1"><p class="lbl">A chi passa la bomba</p><div class="seg">
-      <button class="opt ${G.order !== "rand" ? "on" : ""}" data-set="order" data-v="seat">${I.seat}<b>Al vicino</b><small>Si gira a sinistra intorno al tavolo</small></button>
-      <button class="opt ${G.order === "rand" ? "on" : ""}" data-set="order" data-v="rand">${I.dice}<b>A caso</b><small>Nessuno sa chi sarà il prossimo</small></button></div></div>
-    <div class="in" style="--d:2"><p class="lbl">Difficoltà</p><div class="seg three">
-      ${[[0,"Facile","Due lettere comuni"],[1,"Medio","Tre lettere"],[2,"Difficile","Sillabe toste"]].map(([v, l, d]) => `<button class="opt ${(G.diff ?? 1) === v ? "on" : ""}" data-set="diff" data-v="${v}"><b>${l}</b><small>${d}</small></button>`).join("")}</div></div>
-    <div class="in" style="--d:3"><p class="lbl">Quante bombe</p><div class="seg three">
-      ${[[5,"Veloce","circa 10 min"],[8,"Normale","circa 15 min"],[12,"Lunga","circa 25 min"]].map(([t, l, d]) => `<button class="opt ${G.total === t ? "on" : ""}" data-set="total" data-v="${t}"><b>${t}</b><small>${l}</small><small style="opacity:.7">${d}</small></button>`).join("")}</div></div>
+    ${optsHTML()}
     <div class="grow"></div>
     <div class="row in" style="--d:4"><button class="btn ghost" data-a="resetup-back">Indietro</button><button class="btn" data-a="resetup-go">Avanti</button></div>
   </div>`; },
@@ -1624,6 +1653,7 @@ document.addEventListener("click", async e => {
     case "newgame": ls.del(SAVE_KEY); newRoom(); break;
     case "bot-add": botAdd(); break;
     case "bot-del": botRemoveAll(); break;
+    case "step": UI.sel = null; UI.step = +b.dataset.v; render(); break;
     case "lobby-go": if(G.players.filter(online).length >= MIN_P){ UI.sel = null; startIntro(); } break;
     case "copy": try{ await copyLink(joinUrl()); toast("Link copiato"); }catch(_){ toast("Copia non riuscita: fate inquadrare il QR"); } break;
     case "share": if(navigator.share) navigator.share({title:"Miccia", text:"Vieni a giocare a Miccia", url:joinUrl()}).catch(() => {}); else { try{ await navigator.clipboard.writeText(joinUrl()); toast("Link copiato"); }catch(_){} } break;
@@ -1632,6 +1662,7 @@ document.addEventListener("click", async e => {
       G = s.G; G.fxq = []; lastFx = G.fx ? G.fx.n : -1; NET.code = s.code;
       G.players.forEach(p => { if(p.id !== NET.me) p.on = false; });
       if(G.phase === "play" || G.phase === "boom" || G.phase === "pause" || G.phase === "count"){ G.phase = "recap"; G.resumed = true; initRdy(); } // il timer non si salva: si riaccende la bomba in corso
+      UI.step = 1;
       if(!(await openRoom(true))){ G = null; break; }
       UI.scr = null; commit(); break;
     }
@@ -1668,6 +1699,7 @@ document.addEventListener("visibilitychange", () => { if(!document.hidden && amH
 
 /* ---------- avvio ---------- */
 async function newRoom(){
+  UI.step = 0;
   G = {phase:"lobby", host:NET.me, order:"seat", total:8, diff:1, players:[newPlayer(NET.me, cleanName(rawName()) || "Host", 0)], fxq:[], i:0, turn:0};
   if(await openRoom(false)) commit(); else G = null;
 }
@@ -1682,7 +1714,7 @@ async function newRoom(){
 window.addEventListener("pagehide", () => { if(NET.role === "guest" && NET.toHost) NET.toHost({t:"bye"}); });
 /* gesto indietro del telefono: con la partita in corso chiede conferma, altrimenti torna pulito alla home */
 ADBack.init({
-  busy: () => !["boot","opening","fail","error","resume","setup","names","consent","lobby","join","connecting","netmsg","wait","teams","end"].includes(screenName()),
+  busy: () => !["boot","opening","fail","error","resume","setup","names","consent","lobby","seats","join","connecting","netmsg","wait","teams","end"].includes(screenName()),
   ask: () => { UI.sheet = "exit"; render(); },
   close: () => { const bg = document.querySelector(".sheetbg"); if(!bg) return false; UI.sheet = null; bg.remove(); render(); return true; },
   leave: () => { UI.sheet = null; closeRoom(); ls.del(SAVE_KEY); }
