@@ -176,7 +176,7 @@ body:not(.corsa) #stage canvas#fondo,body:not(.corsa) #stage canvas#auto{display
 <script src="lib/corse-piste.js?v=7"></script>
 <script src="lib/corse-scena.js?v=4"></script>
 <script src="lib/corse-voci.js?v=3"></script>
-<script src="lib/corse-cerimonie.js?v=7"></script>
+<script src="lib/corse-cerimonie.js?v=8"></script>
 <script src="lib/corse-cronaca.js?v=3"></script>
 <script src="lib/tv-annuncio.js?v=1"></script>
 <script>
@@ -186,7 +186,7 @@ var esc = function(s){ return String(s).replace(/[&<>"']/g, function(c){ return 
 var LOGO = '<div class="logo"><span class="dots"><i></i><i></i><i></i></span>AfterDinner</div>';
 var LOCAL = /[?&]local\b/.test(location.search);
 var PREFIX = "afterdinner-corse-v1-", NOME = '<span class="gp">GRAN PREMIO DI<i>·</i>VANO</span>', MAX = 12, GIRI = 5;
-var COL = AUTO.col, LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = CORSE.MURO, SC = .74, VERS = 39, VOL = 24, // SC = grandezza delle auto
+var COL = AUTO.col, LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = CORSE.MURO, SC = .74, VERS = 40, VOL = 24, // SC = grandezza delle auto
     BOTN = ["Tappo", "Briciola", "Moka", "Grissino", "Oliva", "Zenzero", "Limone", "Nocciola", "Cannella", "Cedro", "Mirtillo"].map(function(n){ return "Bot " + n; });
 
 /* ---------- riquadro 16:9 e disegno ---------- */
@@ -484,7 +484,7 @@ function muovi(p, dt){
   if(sess !== "gara" && !p.lanciato && g >= 0){ p.lanciato = true; p.lapT = tempo; p.auto = false; } // in prova il tempo parte dalla linea, uguale per tutti
   if(!p.fin && g > p.giri){ p.giri = g; var lt = tempo - p.lapT, rec = recGiro(p, lt, p.lapT); p.lapT = tempo; if(!p.best || lt < p.best){ p.best = lt; if(inGara().every(function(q){ return q === p || !q.best || q.best > lt; }) && (sess !== "gara" || g > 1)){ lampeggia(p, "vel"); if(!rec) suono("veloce"); CRONACA.veloce(p); } } // giro migliore di tutti: riga viola, come in TV
     if(rec){ recFesta(p, g >= giriS() - 1); if(CRONACA.record) CRONACA.record(p); } // può arrivare anche senza veloce(p): un bot può aver girato più forte
-    if(g >= giriS()){ p.fin = tempo; if(sess === "gara"){ bandiera(p, classifica().indexOf(p) + 1); lampeggia(p, "arrivo"); CRONACA.arrivo(p); } if(!fine) fine = tempo + 25; suono("traguardo"); } else if(!p.bot && !rec) suono("giro"); avvisa(); }
+    if(g >= giriS()){ p.fin = tempo; if(sess === "gara"){ lampeggia(p, "arrivo"); CRONACA.arrivo(p); } if(!fine) fine = tempo + 25; suono("traguardo"); } else if(!p.bot && !rec) suono("giro"); avvisa(); }
   if(!leggero && strada && Math.abs(-p.vx * sa + p.vy * ca) > 70 && ++traccia % 2){ segno(p, ca, sa); if(!p.bot) suono("frena"); }
 }
 /* 1 = sta passando sotto un ponte, 2 = ci sta passando sopra, 0 = altrove; po = quel ponte */
@@ -576,7 +576,7 @@ function righe(forza){
     metti("u", function(v){ var q = e.lastChild.firstChild; q.textContent = v; q.className = v.length > 11 && p.foto && pa > 4 ? "lu" : ""; }, p.name + (p.foto && pa > 4 ? " " : ""));
     var t = e.lastChild.childNodes; // sotto al nome: a sinistra il tempo (viola se è il giro più veloce), a destra il giro
     metti("s", function(v){ t[1].textContent = v; }, p.off ? "fuori" : gv && p.fin ? orario(p.fin) : p.best ? crono(p.best) : ""); metti("r", function(v){ t[1].className = v; }, gv && re === p && !p.fin ? "re" : "");
-    metti("g", function(v){ t[2].textContent = v; }, p.fin ? "fine" : Math.min(giriS(), p.giri + 1) + "/" + giriS()); });
+    metti("g", function(v){ t[2].textContent = v; }, p.fin ? "" : Math.min(giriS(), p.giri + 1) + "/" + giriS()); metti("ba", function(v){ t[2].className = v; }, p.fin ? "ba" : ""); });
   var ve = $("#veloce"), vt = re ? re.name + "|" + crono(re.best) : ""; ve.hidden = !gv; if(ve._t !== vt){ ve._t = vt; ve.className = re ? "" : "no"; ve.innerHTML = re ? "<em>" + crono(re.best) + "</em>Veloce: " + esc(re.name) : "Giro veloce"; }
   for(var z in RIGHE) if(!vive[z]){ box.removeChild(RIGHE[z]); delete RIGHE[z]; }
   var gc = Math.min(GIRI, (capofila ? capofila.giri : 0) + 1), ug = sess === "gara" && GIRI > 1 && gc === GIRI;
