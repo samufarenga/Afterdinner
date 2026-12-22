@@ -86,6 +86,12 @@ p{margin:0;color:#cfc6ff;line-height:1.4}
 .host p{font-size:.84rem;text-align:center;line-height:1.2}
 .chi{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
 .chi button{width:calc((100% - 30px)/6);background:rgba(255,255,255,.12);border-radius:11px;height:36px;padding:0 4px;font:600 .8rem var(--display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.host.pista{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);grid-template-rows:minmax(0,1fr);gap:14px;align-content:stretch;justify-content:stretch}
+.ru{position:relative;overflow:hidden;touch-action:none;border-radius:20px;background:rgba(255,255,255,.07);cursor:grab}
+.ru::after{content:"";position:absolute;left:0;right:0;top:calc(50% - 25px);height:50px;box-sizing:border-box;border:3px solid #ffa41b;border-radius:15px;pointer-events:none}
+.ru ul{list-style:none;margin:0;padding:0;position:absolute;left:0;right:0;top:calc(50% - 23px);will-change:transform}
+.ru li{height:46px;line-height:46px;text-align:center;font:600 1.12rem/46px var(--display);white-space:nowrap}.ru li.on{color:#ffa41b}
+.dx{display:grid;align-content:space-evenly;gap:6px;min-width:0;min-height:0}.dx p{min-height:4.2em;display:block!important}.dx p b{color:#fff}.dx .seg button{font-size:.86rem!important;padding:0 2px}.dx .logo{justify-self:center}
 .host .ok{background:#ff3d72}
 .w{display:inline-flex;gap:8px;justify-content:center}.w i{width:11px;height:11px;border-radius:50%;background:#ffa41b;animation:hop 1.1s ease-in-out infinite}
 .w i:nth-child(2){background:#ff3d72;animation-delay:.15s}.w i:nth-child(3){background:#14d494;animation-delay:.3s}
@@ -98,6 +104,7 @@ p{margin:0;color:#cfc6ff;line-height:1.4}
 <div id="sonda"></div><div id="app"></div>
 <script src="lib/ingresso.js?v=7"></script>
 <script src="lib/corse-auto.js?v=1"></script>
+<script src="lib/corse-piste.js?v=1"></script>
 <script src="lib/tv-avviso.js?v=1"></script>
 <script src="lib/stats.js?v=2212r"></script>
 <script>
@@ -120,7 +127,7 @@ let nome = ls("ad.co.nome") || ls("ad.od.nome") || "", stato = "entra", G = null
    Conta solo quanto pende di lato rispetto a terra (gravità), quindi va bene sia dritto sia un po' sdraiato.
    presa = di quanto è ruotato il telefono in mano: 90 (parte alta a sinistra) o 270 (parte alta a destra); la si capisce
    da soli mentre si aspetta e si blocca durante la gara. ---------- */
-const VERS = 10; // stesso numero di VERS in tv.html: se la TV è più nuova, il telefono si ricarica
+const VERS = 11; // stesso numero di VERS in tv.html: se la TV è più nuova, il telefono si ricarica
 const T = {on:false, v:0, need:typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function"};
 const PIENO = 28, MORTO = 2; // gradi: tutto sterzo, zona ferma
 let presa = 90;
@@ -240,6 +247,8 @@ function vista(){
   if(stato === "perso"){ molla(); a.innerHTML = G ? avviso("Mi ricollego", "Se ci mette tanto, mettiti sullo stesso Wi-Fi della TV.", "", true) : msg("Mi ricollego", "Se ci mette tanto, mettiti sullo stesso Wi-Fi della TV."); return; }
   const corsa = G.f === "luci" || G.f === "gara";
   if(!G.h) foglio = false;
+  if(corsa && foglio === "pista") foglio = false;
+  if(foglio === "pista"){ molla(); if($("#ru")) pistaAgg(); else { a.innerHTML = pistaV(); ruotaVai(G.pi); } return; }
   if(foglio){ molla(); a.innerHTML = host(corsa); return; }
   if(corsa && G.pa){ molla(); a.innerHTML = G.pt ? avviso("Si riparte", "Occhi sulla TV") : avviso("Pausa", G.pv ? "Si riparte quando rientra chi correva" : `Chiesta da ${esc(G.pa)}`, (G.pr ? `<button class="btn" data-a="riprendi">Riprendi</button>` : "") + (G.h ? `<button class="btn g" data-a="host">Comandi host</button>` : "") , !G.pr); return; }
   if(corsa && !G.w && !G.fin){
@@ -250,29 +259,52 @@ function vista(){
       : `<div class="oriz gioco">${P("br", "Freno")}${cen}${P("gas", "Gas", "gas")}</div>`; return;
   }
   molla();
-  if(corsa){ a.innerHTML = avviso(G.w ? "Gara in corso" : `Arrivato ${G.pos}°`, G.w ? "Entri alla prossima, guarda la TV." : `Tempo ${G.fin}. Aspettiamo gli altri.`, G.h ? `<button class="btn g" data-a="host">Comandi host</button>` : "", true); return; }
+  if(corsa){ a.innerHTML = avviso(G.w ? "Gara in corso" : G.se === "gara" ? `Arrivato ${G.pos}°` : "Giri finiti", G.w ? "Entri alla prossima, guarda la TV." : `${G.se === "gara" ? "Tempo" : "Il tuo giro migliore:"} ${G.fin}. Aspettiamo gli altri.`, G.h ? `<button class="btn g" data-a="host">Comandi host</button>` : "", true); return; }
   const ultima = G.f === "fine";
-  a.innerHTML = `<div class="oriz sala"><div class="mia">${LOGO}<canvas id="mia" width="480" height="360"></canvas><h2>${ultima && !G.w && G.pos ? `Sei arrivato ${G.pos}°` : esc(G.n)}</h2></div>
+  a.innerHTML = `<div class="oriz sala"><div class="mia">${LOGO}<canvas id="mia" width="480" height="360"></canvas><h2>${ultima && !G.w && G.pos ? ({prove:`${G.pos}° nelle prove`, quali:`Parti ${G.pos}°`}[G.se] || `Sei arrivato ${G.pos}°`) : esc(G.n)}</h2></div>
     <div class="scelte"><div class="cols">${AUTO.col.map((c, i) => `<button data-c="${i}" class="${i === G.ci ? "on" : ""}" style="background:${c}" aria-label="Auto ${AUTO.nomi[i]}" ${G.occ.includes(i) ? "disabled" : ""}></button>`).join("")}</div>
     <div class="mods">${AUTO.modelli.map((n, i) => `<button data-m="${i}" class="${i === G.m ? "on" : ""}" aria-label="${n}"></button>`).join("")}</div>
     <div class="seg"><button class="${tasti ? "" : "on"}" data-a="incl">Giro il telefono</button><button class="${tasti ? "on" : ""}" data-a="tasti">Uso le frecce</button></div>
-    ${G.h ? `<div class="fila"><button class="btn g" data-a="bot" ${G.pieno ? "disabled" : ""}>+ Bot</button><button class="btn g" data-a="host">Comandi host</button></div><button class="btn" data-a="go">${G.no.length ? "Parti lo stesso" : ultima ? "Rivincita" : "Via alla gara"}</button>`
+    ${G.h ? `<div class="fila"><button class="btn g" data-a="bot" ${G.pieno ? "disabled" : ""}>+ Bot</button><button class="btn g" data-a="pista">Pista e gara</button><button class="btn g" data-a="host">Comandi</button></div><button class="btn" data-a="go">${G.no.length ? "Parti lo stesso" : ultima && G.se === "gara" ? "Rivincita" : {prove:"Via alle prove libere", quali:"Via alla qualifica", gara:"Via alla gara"}[G.pn]}</button>`
     : `<button class="btn ${G.r ? "g" : ""}" data-a="pronto">${G.r ? "Pronto. Tocca per annullare" : "Sono pronto"}</button><p>${G.ch ? `${G.r ? "Aspettiamo il via di" : "Il via lo dà"} ${esc(G.ch)}` : "Il via lo dà chi ha il PIN, entrando dall'app AfterDinner"}</p>`}</div></div>`;
   document.querySelectorAll("[data-m]").forEach(b => { const s = AUTO.fa(+b.dataset.m, G.ci, 3), c = document.createElement("canvas"); c.width = s.width; c.height = s.height; c.getContext("2d").drawImage(s, 0, 0); b.append(c); });
   ruota();
 }
 /* i comandi in più di chi ospita (il telefono sbloccato col PIN: lo controlla la TV) */
 function host(corsa){
-  const v = ["Calma", "Normale", "Turbo"];
   return `<div class="oriz host"><div>${LOGO}</div><h2>Comandi host</h2>
-    <div class="due"><div class="riga">Giri<div class="num"><button data-a="giri" data-v="-1" aria-label="Un giro in meno" ${corsa ? "disabled" : ""}>−</button>${G.gt0}<button data-a="giri" data-v="1" aria-label="Un giro in più" ${corsa ? "disabled" : ""}>+</button></div></div>
-    <div class="riga">Misure<div class="seg"><button data-a="mis" data-v="1" class="${G.mis ? "on" : ""}">Mostra</button><button data-a="mis" data-v="0" class="${G.mis ? "" : "on"}">Nascondi</button></div></div>
-    <div class="riga">Velocità<div class="seg">${v.map((t, i) => `<button data-a="vel" data-v="${i}" class="${G.vel === i ? "on" : ""}">${t}</button>`).join("")}</div></div>
+    <div class="due">${corsa ? `<div class="riga">Velocità${vel()}</div>` : ""}<div class="riga">Misure<div class="seg"><button data-a="mis" data-v="1" class="${G.mis ? "on" : ""}">Mostra</button><button data-a="mis" data-v="0" class="${G.mis ? "" : "on"}">Nascondi</button></div></div>
     <div class="fila">${corsa ? due("rifai", "Ricomincia") + due("stop", "Chiudi gara") : `<button class="btn g" data-a="nobot" ${G.bots ? "" : "disabled"}>Togli i bot</button>${due("agg", G.agg ? "Aggiorna la TV" : "Ricarica la TV")}`}</div></div>
     <p>${G.altri.length ? "Tocca un nome per toglierlo" : "Nessun altro in pista"}</p>
     ${G.altri.length ? `<div class="chi">${G.altri.map(x => `<button data-a="togli" data-id="${esc(x[0])}" data-due>${esc(x[1])}</button>`).join("")}</div>` : ""}
     <button class="btn fine" data-a="chiudi">Fatto</button></div>`;
 }
+const vel = () => `<div class="seg">${["Calma", "Normale", "Turbo"].map((t, i) => `<button data-a="vel" data-v="${i}" class="${G.vel === i ? "on" : ""}">${t}</button>`).join("")}</div>`;
+/* pista e tipo di gara: a sinistra la ruota da scorrere col dito, uno scatto per pista; la TV mostra subito quella scelta */
+const RH = 46, FO = ["Solo gara", "Qualifica", "Completa"], FD = ["Si parte a sorte e si corre.", "Due giri cronometrati: il migliore decide la griglia, poi la gara.", "Due giri di prove libere, due di qualifica, poi la gara."];
+function pistaV(){
+  return `<div class="oriz host pista"><div class="ru" id="ru"><ul>${CORSE.piste.map(p => `<li>${p.n}</li>`).join("")}</ul></div>
+    <div class="dx">${LOGO}<div class="riga">Giri<div class="num"><button data-a="giri" data-v="-1" aria-label="Un giro in meno">−</button><b id="ngi">${G.gt0}</b><button data-a="giri" data-v="1" aria-label="Un giro in più">+</button></div></div>
+    <div class="riga">Velocità<div id="sve">${vel()}</div></div>
+    <div class="riga">Tipo<div class="seg" id="sfo">${FO.map((t, i) => `<button data-a="formato" data-v="${i}">${t}</button>`).join("")}</div></div>
+    <p id="dfo"></p><button class="btn fine" data-a="chiudi">Fatto</button></div></div>`;
+}
+function pistaAgg(){ $("#ngi").textContent = G.gt0; $("#sve").innerHTML = vel(); $("#sfo").querySelectorAll("button").forEach((b, i) => b.classList.toggle("on", i === G.fo)); $("#dfo").innerHTML = `${FD[G.fo]}<br><b>Circa ${G.du} minuti con le pause</b>`; }
+let ry = 0, rv = 0, rk = -1, rgiu = null, rraf = 0, rinvio = 0, giroG = 0; // ry: posizione in piste, rv: velocità
+let AT = null; function scatto(){ if(G.au) return; try{ AT = AT || new (window.AudioContext || window.webkitAudioContext)(); if(AT.state !== "running") AT.resume(); const t = AT.currentTime, o = AT.createOscillator(), g = AT.createGain(); o.type = "square"; o.frequency.value = 1500; g.gain.setValueAtTime(.12, t); g.gain.exponentialRampToValueAtTime(.0001, t + .035); o.connect(g).connect(AT.destination); o.start(t); o.stop(t + .05); }catch(_){} } // si sente dalla TV; dal telefono solo se la TV è muta
+function ruotaDis(){
+  const u = $("#ru ul"); if(!u) return; const n = CORSE.piste.length, k = Math.max(0, Math.min(n - 1, Math.round(ry)));
+  u.style.transform = `translateY(${-ry * RH}px)`; [...u.children].forEach((l, i) => { const d = Math.abs(i - ry); l.style.opacity = Math.max(.08, 1 - d * .34); l.style.transform = `scale(${Math.max(.75, 1.06 - d * .09)})`; l.classList.toggle("on", i === k); });
+  if(k !== rk){ const primo = rk < 0; rk = k; if(!primo){ scatto(); clearTimeout(rinvio); rinvio = setTimeout(() => manda({t:"set", k:"pista", v:rk}), 40); } }
+}
+function ruotaVai(k){ ry = k; rv = 0; rk = -1; ruotaDis(); pistaAgg(); }
+function ruotaMoto(){ cancelAnimationFrame(rraf); const n = CORSE.piste.length - 1; let meta = Math.max(0, Math.min(n, Math.round(ry + rv * 9))); const passo = () => { if(rgiu || !$("#ru")) return; ry += (meta - ry) * .16; if(Math.abs(meta - ry) < .004){ ry = meta; ruotaDis(); return; } ruotaDis(); rraf = requestAnimationFrame(passo); }; passo(); }
+const lungo = e => giroG === 90 ? -e.clientX : giroG === 270 ? e.clientX : giroG === 180 ? -e.clientY : e.clientY; // la pagina può essere girata: conta il verso in cui si vede la ruota
+document.addEventListener("pointerdown", e => { const r = e.target.closest("#ru"); if(!r) return; e.preventDefault(); cancelAnimationFrame(rraf); rgiu = {id:e.pointerId, y:lungo(e), da:lungo(e), ry}; rv = 0; });
+document.addEventListener("pointermove", e => { if(!rgiu || e.pointerId !== rgiu.id) return; const y = lungo(e), v = -(y - rgiu.y) / RH; rgiu.y = y; rv = rv * .6 + v * .4; ry = Math.max(-.4, Math.min(CORSE.piste.length - .6, ry + v)); ruotaDis(); });
+["pointerup", "pointercancel"].forEach(n => document.addEventListener(n, e => { if(!rgiu || e.pointerId !== rgiu.id) return; const fermo = Math.abs(lungo(e) - rgiu.da) < 6; rgiu = null; if(fermo && n === "pointerup"){ const li = document.elementFromPoint(e.clientX, e.clientY), i = li && li.closest("#ru li") ? [...li.closest("ul").children].indexOf(li.closest("li")) : -1; if(i >= 0){ meta(i); return; } } ruotaMoto(); }));
+function meta(i){ cancelAnimationFrame(rraf); const passo = () => { if(rgiu || !$("#ru")) return; ry += (i - ry) * .2; if(Math.abs(i - ry) < .004) ry = i; ruotaDis(); if(ry !== i) rraf = requestAnimationFrame(passo); }; passo(); }
+addEventListener("wheel", e => { if(!$("#ru")) return; rv = 0; meta(Math.max(0, Math.min(CORSE.piste.length - 1, rk + Math.sign(e.deltaY)))); });
 function molla(){ K.l = K.r = K.gas = K.br = false; }
 
 /* ---------- tocchi ---------- */
@@ -283,7 +315,7 @@ const premi = (el, on) => { K[el.dataset.k] = on; el.classList.toggle("giu", on)
 document.addEventListener("pointerdown", e => { const p = e.target.closest(".pad") || vicino(e); if(!p) return; e.preventDefault(); dita.set(e.pointerId, p); premi(p, true); });
 ["pointerup", "pointercancel"].forEach(n => document.addEventListener(n, e => { const p = dita.get(e.pointerId); if(!p) return; dita.delete(e.pointerId); if(![...dita.values()].includes(p)) premi(p, false); }));
 document.addEventListener("contextmenu", e => e.preventDefault());
-document.addEventListener("touchmove", e => { if($(".gioco")) e.preventDefault(); }, {passive:false});
+document.addEventListener("touchmove", e => { if($(".gioco") || $("#ru")) e.preventDefault(); }, {passive:false});
 /* iPhone: il permesso per i sensori si può chiedere solo da un tocco */
 function sensori(poi){ if(!T.need || T.on || tasti) return poi(); DeviceOrientationEvent.requestPermission().then(r => { if(r !== "granted") tasti = true; }).catch(() => { tasti = true; }).then(poi); }
 function entra(){
@@ -312,9 +344,9 @@ document.addEventListener("click", e => {
   else if(a === "bot") manda({t:"bot", v:1});
   else if(a === "nobot") manda({t:"bot", v:-1});
   else if(a === "pausa" || a === "riprendi") manda({t:a});
-  else if(a === "host" || a === "chiudi"){ foglio = a === "host"; vista(); }
+  else if(a === "host" || a === "pista" || a === "chiudi"){ if(a === "pista" || foglio === "pista"){ if(foglio === "pista"){ clearTimeout(rinvio); manda({t:"set", k:"pista", v:rk}); } manda({t:"scegli", v:a === "pista"}); } foglio = a === "chiudi" ? false : a; $("#app").innerHTML = ""; vista(); }
   else if(a === "giri") manda({t:"set", k:"giri", v:G.gt0 + +b.dataset.v});
-  else if(a === "vel" || a === "mis") manda({t:"set", k:a, v:+b.dataset.v});
+  else if(a === "vel" || a === "mis" || a === "formato") manda({t:"set", k:a, v:+b.dataset.v});
   else if(a === "stop" || a === "rifai"){ foglio = false; manda({t:a}); vista(); }
   else if(a === "togli") manda({t:"togli", id:b.dataset.id});
   else if(a === "agg") manda({t:"agg"});
@@ -329,7 +361,7 @@ function raddrizza(){
   const app = navigator.standalone === true || matchMedia("(display-mode:standalone)").matches, so = $("#sonda"), cs = getComputedStyle(so), n = k => parseFloat(cs["padding" + k]) || 0;
   const h = app ? Math.max(innerHeight, Math.min(so.clientHeight - n("Top") - n("Bottom"), screen.height)) : innerHeight, su = n("Top") && app ? n("Top") + 34 : n("Top");
   const largo = (an % 180 === 0) === (w > h) && !("ontouchstart" in window && Math.min(screen.width, screen.height) < 600); // computer o tablet già orizzontali
-  const g = largo ? 0 : ((oriz ? presa : 0) - an + 360) % 360, sc = g % 180 !== 0;
+  const g = largo ? 0 : ((oriz ? presa : 0) - an + 360) % 360, sc = g % 180 !== 0; giroG = g;
   const vert = Math.max(su, n("Bottom")), oriz2 = Math.max(n("Left"), n("Right")), px = v => Math.max(12, v) + "px";
   s.setProperty("--sb", px(sc ? vert : oriz2)); s.setProperty("--sv", px(sc ? oriz2 : vert));
   $("#app").classList.toggle("basso", oriz && (sc ? w : h) < 370);
