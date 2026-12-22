@@ -45,7 +45,7 @@ p{margin:0;color:#cfc6ff;line-height:1.4}
 .pad svg{width:46px;height:46px}
 .pad small{font-size:1.1rem;font-weight:600;line-height:1} /* «retro» sotto FRENO: tenendolo premuto da fermi l'auto va indietro */
 .lat{display:grid;gap:10px;min-height:0}
-.lat.f{grid-template-columns:1fr 1fr}.lat.gf{grid-template-columns:1fr 1fr}.tondo~.lat.gf{grid-template-columns:1fr 1.3fr} /* col volante il GAS è un po' più largo del FRENO (Samu, 22/12) */
+.lat.f{grid-template-columns:1fr 1fr}.lat.gf{grid-template-columns:1fr 1fr}.lat.gf.vo{grid-template-columns:1fr 1.3fr}.lat.gf.vo.inv{grid-template-columns:1.3fr 1fr} /* col volante il GAS è un po' più largo del FRENO (Samu, 22/12) */
 /* FRENO e GAS: pedali in trasparenza, coi toni del colore dell'auto; le strisce sono le gomme antiscivolo, quante ne entrano (grandi()) */
 .ped{--g:linear-gradient(180deg,var(--ca),var(--c) 35%,var(--cb));display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:10px;padding:14px;border-radius:24px;overflow:hidden;text-align:center}.ped.gas{--g:linear-gradient(180deg,#050609,#1b1d27 60%,#4a4e60)}
 .ped.giu{--g:linear-gradient(180deg,#050609,#1b1d27 60%,#4a4e60);transform:scale(.97)}
@@ -157,10 +157,12 @@ if(tondo) tasti = true; // tasti: lo sterzo si tocca sullo schermo (frecce, o vo
    Conta solo quanto pende di lato rispetto a terra (gravità), quindi va bene sia dritto sia un po' sdraiato.
    presa = di quanto è ruotato il telefono in mano: 90 (parte alta a sinistra) o 270 (parte alta a destra); la si capisce
    da soli mentre si aspetta e si blocca durante la gara. ---------- */
-const VERS = 39; // stesso numero di VERS in tv.html: se la TV è più nuova, il telefono si ricarica
+const VERS = 40; // stesso numero di VERS in tv.html: se la TV è più nuova, il telefono si ricarica
 const T = {on:false, v:0, need:typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function"};
 /* sensibilità scelta da ognuno, da 1 a 10: a 10 bastano 28 gradi per sterzare tutto, a 1 ne servono 64 */
 let sens = Math.max(1, Math.min(10, +ls("ad.co.sens") || 10));
+/* comandi invertiti, scelto da ognuno in «Guida»: tutto allo specchio, pedali a sinistra e sterzo a destra; con l'inclinazione GAS a sinistra e FRENO a destra */
+let inv = ls("ad.co.inv") === "1";
 const MORTO = 3, pieno = () => 28 + (10 - sens) * 4; // gradi: zona ferma, tutto sterzo
 /* zero = i gradi che contano come «dritto». Di solito 0 (telefono in piano); ai semafori si prende da solo un piccolo scarto di chi lo tiene fermo un po' storto,
    e il tasto «Raddrizza sterzo» (in «Guida», anche in pausa) fa valere come dritto il modo in cui lo si tiene in quel momento */
@@ -335,8 +337,8 @@ function vista(){
     const q = $("#pos"); if(q){ q.textContent = G.pos + "°"; $("#gi").textContent = giriT(); return; } // i tasti restano gli stessi: chi tiene premuto non perde il comando
     const cen = `<div class="mezzo">${LOGO}<div><b id="pos">${G.pos}°</b><span class="g" id="gi">${giriT()}</span></div><div class="kmh"><b id="km">${kmh}</b>km/h</div><button class="alt" data-a="pausa" aria-label="Pausa">${ALT}</button></div>`;
     const P = (k, t, c) => `<button class="pad ${c || ""}" data-k="${k}">${t}</button>`;
-    a.innerHTML = tasti ? `<div class="oriz gioco">${tondo ? `<div class="tondo" id="tondo">${RUOTAV}</div>` : `<div class="lat f">${P("l", FR("M15 5l-7 7 7 7"))}${P("r", FR("M9 5l7 7-7 7"))}</div>`}${cen}<div class="lat gf">${P("br", ped(FRENO), "ped")}${P("gas", ped("<span>GAS</span>"), "ped gas")}</div></div>`
-      : `<div class="oriz gioco">${P("br", ped(FRENO), "ped")}${cen}${P("gas", ped("<span>GAS</span>"), "ped gas")}</div>`; grandi(); return;
+    const lati = (...x) => (inv ? x.reverse() : x).join(""), fr = P("br", ped(FRENO), "ped"), ga = P("gas", ped("<span>GAS</span>"), "ped gas");
+    a.innerHTML = `<div class="oriz gioco">${tasti ? lati(tondo ? `<div class="tondo" id="tondo">${RUOTAV}</div>` : `<div class="lat f">${P("l", FR("M15 5l-7 7 7 7"))}${P("r", FR("M9 5l7 7-7 7"))}</div>`, cen, `<div class="lat gf ${tondo ? "vo" : ""} ${inv ? "inv" : ""}">${lati(fr, ga)}</div>`) : lati(fr, cen, ga)}</div>`; grandi(); return;
   }
   molla();
   if(corsa){ a.innerHTML = avviso(G.w ? "Gara in corso" : G.se === "gara" ? `Arrivato ${G.pos}°` : "Giri finiti", G.w ? "Entri alla prossima, guarda la TV." : `${G.se === "gara" ? "Tempo" : "Il tuo giro migliore:"} ${G.fin}. Aspettiamo gli altri.`, G.h ? `<button class="btn g" data-a="host">Comandi host</button>` : "", true); return; }
@@ -379,8 +381,9 @@ function miniature(){ document.querySelectorAll("[data-mini]").forEach(c => { co
 /* come si sterza: ognuno per sé, anche in pausa. L'auto a sinistra gira mentre si prova */
 function sterzoV(){
   return `<div class="oriz sala ster"><div class="mia">${LOGO}<div id="mia"></div><h2>Prova qui</h2></div><div class="scelte"><div class="seg tre"><button class="${tasti ? "" : "on"}" data-a="incl">Giro il telefono</button><button class="${tondo ? "on" : ""}" data-a="tondo">Volante</button><button class="${tasti && !tondo ? "on" : ""}" data-a="tasti">Frecce</button></div>
-    ${tasti ? tondo ? `<div class="tondo" id="tondo">${RUOTAV}</div><p>Giralo col dito: se lo lasci torna dritto</p>` : `<div class="lat f"><button class="pad" data-k="l" aria-label="Sinistra">${FR("M15 5l-7 7 7 7")}</button><button class="pad" data-k="r" aria-label="Destra">${FR("M9 5l7 7-7 7")}</button></div>` : `<p>Sensibilità <b>${sens}</b> su 10</p><div class="dieci">${Array.from({length:10}, (_, i) => `<button data-a="sens" data-v="${i + 1}" class="${i < sens ? "on" : ""}" aria-label="Sensibilità ${i + 1}"></button>`).join("")}</div><p>${sens === 10 ? "Massima: basta poco e l'auto gira tutta." : "Più è bassa, più devi girare il telefono."}</p><button class="btn g" data-a="zero">Raddrizza sterzo</button>`}
-    <button class="btn" data-a="chiudi">Fatto</button></div></div>`;
+    ${tasti ? tondo ? `<div class="tondo" id="tondo">${RUOTAV}</div><p>Giralo col dito: se lo lasci torna dritto</p>` : `<div class="lat f"><button class="pad" data-k="l" aria-label="Sinistra">${FR("M15 5l-7 7 7 7")}</button><button class="pad" data-k="r" aria-label="Destra">${FR("M9 5l7 7-7 7")}</button></div>` : `<p>Sensibilità <b>${sens}</b> su 10</p><div class="dieci">${Array.from({length:10}, (_, i) => `<button data-a="sens" data-v="${i + 1}" class="${i < sens ? "on" : ""}" aria-label="Sensibilità ${i + 1}"></button>`).join("")}</div><p>${sens === 10 ? "Massima: basta poco e l'auto gira tutta." : "Più è bassa, più devi girare il telefono."}</p>`}
+    <div class="seg">${["destra", "sinistra"].map((t, i) => `<button data-a="inv" data-v="${i}" class="${+inv === i ? "on" : ""}">${tasti ? "Pedali" : "Gas"} a ${t}</button>`).join("")}</div>
+    <div class="fila">${tasti ? "" : `<button class="btn g" data-a="zero">Raddrizza sterzo</button>`}<button class="btn" data-a="chiudi">Fatto</button></div></div></div>`;
 }
 /* i comandi in più di chi ospita (il telefono sbloccato col PIN: lo controlla la TV) */
 function host(corsa){
@@ -515,7 +518,8 @@ document.addEventListener("click", e => {
   else if(["host", "pista", "gara", "esci", "sterzo", "auto", "chiudi"].includes(a)){ if(a === "chiudi" && $("#giostra")) prendiAuto(PEDANA.davanti()); if(G.h && (a === "pista" || foglio === "pista")){ if(foglio === "pista"){ clearTimeout(rinvio); manda({t:"set", k:"pista", v:rk}); } manda({t:"scegli", v:a === "pista"}); } if(a === "auto") rombo(G.m); else rombiZitti(); foglio = a === "chiudi" ? false : a; $("#app").innerHTML = ""; vista(); }
   else if(a === "fuori"){ manda({t:"esci"}); const casa = TORNA || APP || G.h; scorda(); foglio = false; stato = "uscito"; G = null; giro++; setTimeout(() => { try{ peer && peer.destroy(); }catch(_){} if(casa) location.replace("./"); }, 250); vista(); }
   else if(a === "sens"){ sens = +b.dataset.v; ls("ad.co.sens", String(sens)); vista(); }
-  else if(a === "zero"){ if(Math.abs(grezzo) < 35) zero = grezzo; b.textContent = "Fatto, ora è dritto"; setTimeout(() => { if(b.isConnected) b.textContent = "Raddrizza sterzo"; }, 1600); }
+  else if(a === "inv"){ inv = b.dataset.v === "1"; ls("ad.co.inv", inv ? "1" : "0"); vista(); }
+  else if(a === "zero"){ if(Math.abs(grezzo) < 35) zero = grezzo; b.textContent = "Ora è dritto"; setTimeout(() => { if(b.isConnected) b.textContent = "Raddrizza sterzo"; }, 1600); }
   else if(a === "bot10") manda({t:"set", k:"bot", v:G.bv + +b.dataset.v});
   else if(a === "giri") manda({t:"set", k:"giri", v:G.gt0 + +b.dataset.v});
   else if(["vel", "vol", "diff", "formato"].includes(a)) manda({t:"set", k:a, v:+b.dataset.v});
