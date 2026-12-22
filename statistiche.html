@@ -102,6 +102,22 @@ h1,h2{font-family:var(--display);font-weight:600;margin:0;line-height:1.1}
 .grow .bar{height:6px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden}
 .grow .bar i{display:block;height:100%;border-radius:9px;background:var(--c)}
 .grow span{font-variant-numeric:tabular-nums}
+/* schermata Tester (22/12) */
+.tlist{flex:1;min-height:0;display:grid;grid-template-rows:repeat(10,minmax(0,64px));align-content:space-evenly;padding:4px 12px}
+.trow{display:grid;grid-template-columns:12px minmax(0,1fr) 76px;gap:10px;align-items:center;min-height:0;border-bottom:1px solid var(--line)}
+.trow:last-child{border-bottom:0}
+.trow .dot,.tleg .dot{width:11px;height:11px;border-radius:50%;box-sizing:border-box;border:2px solid #a99bc9;flex:none}
+.dot.on{background:var(--mint);border-color:var(--mint)!important;box-shadow:0 0 0 3px rgba(20,212,148,.25)}
+.dot.off{background:#a99bc9}
+.dot.out{border-color:#ff7aa8!important}
+.trow .who{display:flex;flex-direction:column;min-width:0}
+.trow input{width:100%;border:0;background:none;padding:0;color:var(--paper);font:600 1rem var(--display);line-height:1.2;height:1.3em;border-radius:6px;text-overflow:ellipsis}
+.trow input:focus{outline:2px solid var(--sun);outline-offset:2px}
+.trow .st{font-size:.74rem;line-height:1.2;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trow button{border:0;border-radius:11px;height:min(36px,84%);background:var(--glass);box-shadow:inset 0 0 0 1.5px var(--line);font:700 1rem var(--display);letter-spacing:.12em;font-variant-numeric:tabular-nums}
+.trow button[aria-pressed=true]{color:var(--sun)}
+.tleg{display:flex;justify-content:center;gap:14px;font-size:.76rem;color:var(--muted)}
+.tleg span{display:flex;align-items:center;gap:6px;white-space:nowrap}
 .empty{margin:auto;text-align:center;color:var(--muted);font-size:.92rem;padding:10px}
 .foot{display:flex;justify-content:space-between;align-items:center;font-size:.78rem;color:var(--muted)}
 .foot button{border:0;background:none;color:var(--muted);text-decoration:underline;font-size:.78rem;padding:6px 0}
@@ -132,10 +148,11 @@ h1,h2{font-family:var(--display);font-weight:600;margin:0;line-height:1.1}
     <a class="adlogo" href="./" aria-label="AfterDinner"><span class="ldots" aria-hidden="true"><i></i><i></i><i></i></span><span class="lname">After<span class="ld">D</span>inner</span></a>
     <button class="back" id="mine" aria-label="I miei telefoni" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 17.5h2"/></svg></button>
   </div>
-  <div class="head"><span class="eyebrow">Modalità sviluppatore</span><h1>Statistiche</h1></div>
+  <div class="head"><span class="eyebrow">Modalità sviluppatore</span><h1 id="title">Statistiche</h1></div>
   <main id="view" class="center"></main>
 </div>
 
+<script src="lib/pin.js?v=2212t"></script>
 <script src="lib/aggiorna.js?v=1312w"></script>
 <script>
 const PIN_HASH = "318aee3fed8c9d040d35a7fc1fa776fb31303833aa2de885354ddf3d44d8fb69"; // solo il PIN dell'host, non quello tester
@@ -150,7 +167,7 @@ const GAMES = {scarabocchi:["Scarabocchi gruppo","#22c4ff"], coppia:["Scarabocch
 const $ = s => document.querySelector(s);
 const view = $("#view");
 let PHONES = false, TAB = "pan", METRIC = "min", SORT = "partite", WHEN = "ore", SEL = -1, OS = {}; // schede (21/12)
-let HITS = null, PERIOD = "7", LOADED_AT = null, LAST = Date.now(), AUTO = false;
+let HITS = null, PERIOD = "7", LOADED_AT = null, LAST = Date.now(), AUTO = false, CALLS = 1;
 
 const isHost = () => DEMO || (() => { try{ return localStorage.getItem("ad.host") === PIN_HASH; }catch(e){ return false; } })();
 const getKey = () => { try{ return localStorage.getItem("ad.statsKey") || ""; }catch(e){ return ""; } };
@@ -189,6 +206,49 @@ function phones(){
   if(window.qrcode) put(); else { const s = document.createElement("script"); s.src = "lib/qrcode.js"; s.onload = put; document.head.appendChild(s); }
 }
 
+/* schermata Tester (22/12): 10 PIN personali, nomi salvati solo su questo telefono, presenza dai segnali «tester/<n>/m<k>» */
+const TESTER = new URLSearchParams(location.search).has("tester");
+let SHOW = new Set(), PINS = null, NOKEY = false;
+const tNames = () => { try{ return JSON.parse(localStorage.getItem("ad.testerNomi")) || {}; }catch(e){ return {}; } };
+function tName(n, v){ const o = tNames(); v = v.trim().slice(0, 24); if(v) o[n] = v; else delete o[n]; try{ localStorage.setItem("ad.testerNomi", JSON.stringify(o)); }catch(e){} }
+/* nel sito c'è solo l'impronta dei PIN: i numeri li ritrova questo telefono provandoli tutti (meno di un secondo) */
+async function findPins(){
+  const enc = new TextEncoder(), out = {};
+  const all = Array.from({length:1e4}, (_, i) => String(i).padStart(4, "0"));
+  for(let i = 0; i < 1e4; i += 1000) await Promise.all(all.slice(i, i + 1000).map(async p => {
+    const h = [...new Uint8Array(await crypto.subtle.digest("SHA-256", enc.encode(p)))].map(b => b.toString(16).padStart(2, "0")).join("");
+    const k = TESTER_HASHES.indexOf(h); if(k >= 0) out[k + 1] = p;
+  }));
+  return out;
+}
+/* ultimo segnale di ogni tester. GoatCounter dà giorno e ora nel fuso dell'account: lo ricavo da «tester-ora/<ora UTC>» */
+function lastSeen(){
+  let off = -new Date().getTimezoneOffset() / 60, best = ""; const seen = {};
+  for(const h of HITS){ const p = parts(h); if(p[0] !== "tester-ora") continue;
+    for(const x of h.stats || []) (x.hourly || []).forEach((c, hr) => { const k = x.day + String(hr).padStart(2, "0"); if(c && k > best){ best = k; off = (hr - Number(p[1]) + 36) % 24 - 12; } }); }
+  for(const h of HITS){ const p = parts(h); if(p[0] !== "tester" || !/^m\d+$/.test(p[2] || "")) continue;
+    for(const x of h.stats || []) (x.hourly || []).forEach((c, hr) => { if(!c) return;
+      const t = Date.parse(x.day + "T00:00:00Z") + (hr - off) * 36e5 + Number(p[2].slice(1)) * 18e4; if(t > (seen[p[1]] || 0)) seen[p[1]] = t; }); }
+  return seen;
+}
+const ago = ms => { const m = Math.round(ms / 6e4); return m < 60 ? m + " min fa" : m < 1440 ? Math.floor(m / 60) + " h fa" : m < 2880 ? "ieri" : Math.floor(m / 1440) + " giorni fa"; };
+function testers(){
+  if(view.contains(document.activeElement) && document.activeElement.tagName === "INPUT") return; // sta scrivendo un nome
+  $("#title").textContent = "Tester"; $("#mine").hidden = true;
+  const seen = lastSeen(), names = tNames(), now = Date.now();
+  view.className = ""; view.style.cssText = "flex:1;min-height:0;display:flex;flex-direction:column;gap:clamp(6px,1.4dvh,14px)";
+  view.innerHTML = `<div class="box tlist">${TESTER_HASHES.map((h, i) => {
+    const n = i + 1, t = seen[n], d = now - t, nome = names[n] || "Tester " + n;
+    const [c, s] = !h ? ["", "PIN disattivato"] : NOKEY ? ["", "Stato non collegato"] : !t ? ["", "Mai entrato"] : d < 36e4 ? ["on", "Online"] : d < 14 * 864e5 ? ["off", "Offline, visto " + ago(d)] : ["out", "Non attivo, visto " + ago(d)];
+    return `<div class="trow"><i class="dot ${c}" aria-hidden="true"></i><span class="who"><input data-n="${n}" value="${esc(nome)}" maxlength="24" aria-label="Nome del tester ${n}" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"><span class="st">${s}</span></span>
+      ${h ? `<button data-pin="${n}" aria-pressed="${SHOW.has(n)}" aria-label="${SHOW.has(n) ? "Nascondi" : "Mostra"} il PIN di ${esc(nome)}">${SHOW.has(n) && PINS ? PINS[n] || "?" : "••••"}</button>` : "<span></span>"}</div>`; }).join("")}</div>
+    <div class="tleg"><span><i class="dot on"></i>Online</span><span><i class="dot off"></i>Offline</span><span><i class="dot out"></i>Non attivo da 14 giorni</span></div>
+    <div class="foot"><span>${DEMO ? "Dati di prova" : NOKEY ? "Collega le statistiche per lo stato" : "Aggiornato alle " + LOADED_AT}</span><span>${NOKEY ? "" : `<button id="reload">Aggiorna</button> · `}<button data-go="statistiche.html">Statistiche</button></span></div>`;
+}
+view.addEventListener("change", e => { if(e.target.dataset.n){ tName(e.target.dataset.n, e.target.value); if(!e.target.value.trim()) e.target.value = "Tester " + e.target.dataset.n; } });
+view.addEventListener("focusin", e => { if(e.target.dataset.n && e.target.value === "Tester " + e.target.dataset.n) e.target.select(); });
+view.addEventListener("keydown", e => { if(e.key === "Enter" && e.target.dataset.n) e.target.blur(); });
+
 function askKey(msg){
   view.innerHTML = `<div class="card"><h2 style="font-size:1.2rem;margin-bottom:10px">Collega le statistiche (una volta sola)</h2>
     <ol class="steps">
@@ -206,9 +266,10 @@ function askKey(msg){
 }
 
 async function fetchAll(key){
-  const out = [], ex = [];
+  const out = [], ex = []; CALLS = 0;
   for(let i = 0; i < 40; i++){
     const url = API + "?start=" + START + "&group=day&limit=100" + (ex.length ? "&exclude_paths=" + ex.join(",") : "");
+    CALLS++;
     const r = await fetch(url, {headers:{Authorization:"Bearer " + key}});
     if(r.status === 401 || r.status === 403) throw new Error("chiave");
     if(r.status === 429) throw new Error("troppe");
@@ -217,7 +278,7 @@ async function fetchAll(key){
     for(const h of (j.hits || [])){ out.push(h); ex.push(h.path_id); }
     if(!j.more || !(j.hits || []).length) break;
   }
-  for(const h of out) h.stats = (h.stats || []).filter(x => x.day >= DAL).map(x => { if(x.day !== DAL) return x;
+  for(const h of out) h.stats = (h.stats || []).filter(x => x.day >= DAL).map(x => { if(x.day !== DAL || /^\/?tester/.test(h.path)) return x;
     const hourly = (x.hourly || []).map((n, i) => i < DALLE ? 0 : n); return {...x, hourly, daily:hourly.reduce((s, n) => s + n, 0)}; });
   return out;
 }
@@ -232,6 +293,8 @@ function demoHits(){
     for(let i = 0; i < n; i++){ const id = "d" + ((i * 3 + k) % 24), hr = [21, 22, 23, 20, 0][i % 5]; add("telefono/" + id, k, hr, 1); if(i % 2) add("ingresso-qr/" + id, k, hr, 1); add("minuti-app/" + (i + 1), k, hr, 18 + i);
       const g = Object.keys(G)[(i + k) % 8]; add("telefono-gioco/" + g + "/" + id, k, hr, 1); add("minuti-gioco/" + g + "/" + (i + 1), k, hr, 8 + G[g]); if(i % 2 === 0) add("partita/" + g + "/1", k, hr, 1); }
   }
+  const seen = (n, min) => { const d = new Date(Date.now() - min * 6e4), hr = d.getHours(), path = "tester/" + n + "/m" + Math.floor(d.getMinutes() / 3), hourly = Array(24).fill(0); hourly[hr] = 1; out.push({path, path_id:9e3 + n, stats:[{day:ymd(d), hourly, daily:1}]}); };
+  seen(1, 1); seen(2, 45); seen(3, 60 * 30); seen(4, 1440 * 20);
   return out;
 }
 
@@ -381,6 +444,7 @@ async function loadOS(ids){
 }
 
 function draw(){
+  if(TESTER) return testers();
   PHONES = false; $("#mine").hidden = false;
   const a = aggregate();
   const seg = (k, l) => `<button data-p="${k}" aria-pressed="${PERIOD === k}">${l}</button>`;
@@ -390,13 +454,17 @@ function draw(){
     <div class="seg tabs" role="group" aria-label="Sezione">${[["pan", "Panoramica"], ["gio", "Giochi"], ["pub", "Pubblico"]].map(([k, l]) => `<button data-t="${k}" aria-pressed="${TAB === k}">${l}</button>`).join("")}</div>
     <div class="seg per" role="group" aria-label="Periodo">${seg("1","Oggi")}${seg("7","7 giorni")}${seg("30","30 giorni")}${seg("all","Tutto")}</div>
     ${TAB === "gio" ? giochi(a) : TAB === "pub" ? pubblico(a) : panoramica(a)}
-    <div class="foot"><span>${DEMO ? "Dati di prova" : "Aggiornato alle " + LOADED_AT}</span><span><button id="reload">Aggiorna</button> · <button id="unlink">Scollega</button></span></div>`;
+    <div class="foot"><span>${DEMO ? "Dati di prova" : "Aggiornato alle " + LOADED_AT}</span><span><button data-go="statistiche.html?tester">Tester</button> · <button id="reload">Aggiorna</button> · <button id="unlink">Scollega</button></span></div>`;
   if(TAB === "pub") loadOS(a.ids);
 }
 
 view.addEventListener("click", e => {
   const b = e.target.closest("button"); if(!b) return;
   const d = b.dataset;
+  if(d.go){ location.href = d.go; return; }
+  if(d.pin){ const n = Number(d.pin); if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    if(SHOW.delete(n)) return testers();
+    SHOW.add(n); if(PINS) return testers(); b.textContent = "…"; findPins().then(p => { PINS = p; testers(); }, () => { SHOW.delete(n); testers(); }); return; }
   if(d.mio){ mioSet(d.mio === "1"); return mioPage(); }
   if(d.back) return draw();
   if(d.copy){ (navigator.clipboard ? navigator.clipboard.writeText(d.copy) : Promise.reject()).then(() => b.textContent = "Link copiato", () => b.textContent = "Copia non riuscita: usa il codice"); return; }
@@ -414,6 +482,7 @@ async function load(){
   if(!isHost()) return locked();
   if(DEMO){ HITS = demoHits(); LOADED_AT = "ora"; return draw(); }
   const key = getKey();
+  if(!key && TESTER){ NOKEY = true; HITS = []; return testers(); }
   if(!key) return askKey();
   view.className = "center"; view.style.cssText = ""; view.innerHTML = wait();
   try{
@@ -435,14 +504,14 @@ load();
 /* aggiornamento automatico silenzioso: ogni 60 s solo con la pagina visibile; al ritorno aggiorna se sono passati 60 s */
 
 async function silent(){
-  if(AUTO || DEMO || !HITS || document.hidden || Date.now() - LAST < 55000) return;
+  if(AUTO || DEMO || !HITS || document.hidden || Date.now() - LAST < Math.max(55000, CALLS * 9000)) return;
   const key = getKey(); if(!key) return;
   AUTO = true;
   try{
     const h = await fetchAll(key);
     HITS = h; LAST = Date.now();
     LOADED_AT = new Date().toLocaleTimeString("it-IT", {hour:"2-digit", minute:"2-digit"});
-    if(HITS && view.querySelector(".tabs")) draw();
+    if(HITS && view.querySelector(".tabs,.tlist")) draw();
   }catch(err){ if(err.message === "chiave") load(); }
   AUTO = false;
 }
