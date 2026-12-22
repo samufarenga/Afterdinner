@@ -157,9 +157,7 @@ h1,h2{font-family:var(--display);font-weight:600;margin:0;line-height:1.1}
 <script>
 const PIN_HASH = "318aee3fed8c9d040d35a7fc1fa776fb31303833aa2de885354ddf3d44d8fb69"; // solo il PIN dell'host, non quello tester
 const API = "https://afterdinner.goatcounter.com/api/v0/stats/hits";
-/* 22/12 (Samu): si riparte da qui, perché prima c'erano anche le sue prove e non si possono separare.
-   I dati vecchi restano su GoatCounter: per rivederli basta spostare indietro giorno e ora. */
-const DAL = "2026-12-22", DALLE = 11, START = DAL + "T00:00:00Z";
+const START = "2026-12-01T00:00:00Z"; // tutti i dati: niente azzeramenti se Samu non lo chiede (22/12)
 const DEMO = new URLSearchParams(location.search).has("demo") && !/github\.io$/.test(location.hostname); // solo prove in locale
 const GAMES = {scarabocchi:["Scarabocchi gruppo","#22c4ff"], coppia:["Scarabocchi coppia","#ff3d72"], lampo:["Lampo","#ffa41b"],
   miccia:["Miccia","#ff7a2e"], termometro:["Termometro","#ffd21f"], porcellino:["Porcellino","#e8233f"], quizzami:["Quizzami","#ffa41b"],
@@ -199,7 +197,6 @@ function phones(){
   view.innerHTML = `<div class="card" style="text-align:center"><h2 style="font-size:1.3rem;margin-bottom:6px">I miei telefoni</h2>
     <p class="sub">Questo è già escluso. Inquadra il codice con gli altri tuoi telefoni: non conteranno più.</p>
     <div id="mqr" style="width:min(50vw,30dvh,220px);aspect-ratio:1;margin:12px auto 0;border-radius:16px;background:#fff;padding:8px"></div></div>
-    <p class="sub">Conteggio ripartito il ${dm(dayOf(DAL))} alle ${DALLE}</p>
     <button class="btn" data-copy="${esc(link)}">Copia link</button>
     <button class="btn" data-back="1" style="background:var(--glass);color:var(--paper);box-shadow:inset 0 0 0 1.5px var(--line)">Torna alle statistiche</button>`;
   const put = () => { const q = qrcode(0, "M"); q.addData(link); q.make(); const b = $("#mqr"); if(b){ b.innerHTML = q.createSvgTag({cellSize:6, margin:0, scalable:true}); } };
@@ -278,8 +275,6 @@ async function fetchAll(key){
     for(const h of (j.hits || [])){ out.push(h); ex.push(h.path_id); }
     if(!j.more || !(j.hits || []).length) break;
   }
-  for(const h of out) h.stats = (h.stats || []).filter(x => x.day >= DAL).map(x => { if(x.day !== DAL || /^\/?tester/.test(h.path)) return x;
-    const hourly = (x.hourly || []).map((n, i) => i < DALLE ? 0 : n); return {...x, hourly, daily:hourly.reduce((s, n) => s + n, 0)}; });
   return out;
 }
 
