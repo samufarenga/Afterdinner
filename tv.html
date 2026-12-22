@@ -175,7 +175,7 @@ body:not(.corsa) #stage canvas#fondo,body:not(.corsa) #stage canvas#auto{display
   <button id="snd" aria-label="Audio"></button>
 </div>
 <script src="lib/pin.js?v=2212t"></script>
-<script src="lib/corse-auto.js?v=5"></script>
+<script src="lib/corse-auto.js?v=6"></script>
 <script src="lib/corse-rombi.js?v=2"></script>
 <script src="lib/corse-piste.js?v=9"></script>
 <script src="lib/corse-scena.js?v=6"></script>
@@ -188,10 +188,10 @@ body:not(.corsa) #stage canvas#fondo,body:not(.corsa) #stage canvas#auto{display
 var $ = function(s){ return document.querySelector(s); };
 var esc = function(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); };
 var LOGO = '<div class="logo"><span class="dots"><i></i><i></i><i></i></span>AfterDinner</div>';
-var V3D = 3; // versione di lib/corse-3d.js, la stessa di volante.html
+var V3D = 4; // versione di lib/corse-3d.js, la stessa di volante.html
 var LOCAL = /[?&]local\b/.test(location.search);
 var PREFIX = "afterdinner-corse-v1-", NOME = '<span class="gp">GRAN PREMIO DI<i>·</i>VANO</span>', MAX = 12, GIRI = 5;
-var COL = AUTO.col, LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = CORSE.MURO, SC = .74, VERS = 59, VOL = 38, // SC = grandezza delle auto
+var COL = AUTO.col, LUCIDE = COL.map(AUTO.lucida), SCRITTE = COL.map(function(c){ return AUTO.tinte(c).t; }), LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = CORSE.MURO, SC = .74, VERS = 60, VOL = 39, // SC = grandezza delle auto
     BOTN = ["Tappo", "Briciola", "Moka", "Grissino", "Oliva", "Zenzero", "Limone", "Nocciola", "Cannella", "Cedro", "Mirtillo", "Pistacchio"]; // nomi dei bot, senza «Bot» davanti (Samu, 22/12): un bot si riconosce solo da p.bot. Sono 12 = MAX, così ne resta sempre uno libero
 
 /* ---------- riquadro 16:9 e disegno ---------- */
@@ -577,7 +577,7 @@ function disegna(){
     sporchi.push([x - lx, y - ly, lx * 2, ly * 2]); if(p.scint > 0 || p.contro > .8) sporchi.push([x - 80, y - 46, 160, 92]);
     ax.globalAlpha = p.off || (p.lampo > 0 && Math.floor(p.lampo * 8) % 2) ? .4 : 1;
     ax.save(); ax.translate(x, y); ax.rotate(p.a); ax.drawImage(vestita(p), -26, -17, 52, 34); ax.restore();
-    ax.fillStyle = "#120d2b"; ax.font = "700 13px Fredoka,sans-serif"; ax.fillText((p.name.charAt(0) || "?").toUpperCase(), x - Math.cos(p.a) * 3, y - Math.sin(p.a) * 3 + 1);
+    ax.fillStyle = SCRITTE[p.c]; ax.font = "700 13px Fredoka,sans-serif"; ax.fillText((p.name.charAt(0) || "?").toUpperCase(), x - Math.cos(p.a) * 3, y - Math.sin(p.a) * 3 + 1);
     if(p.scint > 0) for(var j = 0; j < 7; j++){ var f = (.3 - p.scint) * 130 + 4, w = (j - 3) * .42, dx = p.sx * Math.cos(w) - p.sy * Math.sin(w), dy = p.sx * Math.sin(w) + p.sy * Math.cos(w); ax.fillStyle = j % 2 ? "#fff6c2" : "#ffa41b"; ax.fillRect(x + p.sx * 14 - dx * f * .7 - 2, y + p.sy * 14 - dy * f * .7 - 2, 4, 4); }
     var t = p.contro > .8 ? "contromano" : "";
     if(t){ ax.font = "600 17px Fredoka,sans-serif"; ax.lineWidth = 5; ax.strokeStyle = "#120d2b"; var ty = p.sotto ? y + 29 : y - 27; ax.strokeText(t, x, ty); ax.fillStyle = "#fff"; ax.fillText(t, x, ty); }
@@ -625,7 +625,7 @@ function righe(forza){
     function metti(q, n, v){ if(e._t[q] !== v){ e._t[q] = v; n(v); } }
     metti("y", function(v){ e.style.transform = "translateY(" + v + "rem)"; }, i * pa); metti("p1", function(v){ e.classList[v ? "add" : "remove"]("p1"); }, !i);
     metti("n", function(v){ e.childNodes[1].textContent = v; }, i + 1);
-    metti("f", function(){ var q = e.firstChild, n = e.childNodes[1]; q.className = p.foto ? "fo" : ""; q.style.background = COL[p.c]; if(p.foto){ if(!e._f){ e._f = document.createElement("s"); e._f.className = "vo"; e.insertBefore(e._f, e.lastChild); } e._f.style.backgroundImage = "url(" + p.foto + ")"; } else if(e._f){ e.removeChild(e._f); e._f = null; } n.style.lineHeight = (p.foto ? pa - 1.95 : pa) + "rem"; n.style.fontSize = p.foto ? "1.2rem" : ""; }, p.c + "|" + pa + (p.foto || ""));
+    metti("f", function(){ var q = e.firstChild, n = e.childNodes[1]; q.className = p.foto ? "fo" : ""; q.style.background = LUCIDE[p.c]; n.style.color = SCRITTE[p.c]; if(p.foto){ if(!e._f){ e._f = document.createElement("s"); e._f.className = "vo"; e.insertBefore(e._f, e.lastChild); } e._f.style.backgroundImage = "url(" + p.foto + ")"; } else if(e._f){ e.removeChild(e._f); e._f = null; } n.style.lineHeight = (p.foto ? pa - 1.95 : pa) + "rem"; n.style.fontSize = p.foto ? "1.2rem" : ""; }, p.c + "|" + pa + (p.foto || ""));
     var t = e.lastChild.childNodes; metti("u", function(){ var f = pa * .3; t[0].textContent = p.name; t[0].style.fontSize = Math.min(f, f * (p.fin ? 4.2 : 5.9) / larghezza(p.name, f)) + "rem"; }, p.name + pa + !!p.fin);
     var x = "", cla = ""; // il numero grande
     if(p.off && !p.fin) x = "fuori", cla = "te"; else if(!gv) x = p.best ? crono(p.best) : ""; else if(!i) x = p.fin ? orario(p.fin) : "in testa", cla = p.fin ? "" : "te"; else { var d = scarto(p, capofila, scr); if(d < 0) x = "+" + -d + (d < -1 ? " giri" : " giro"), cla = "te"; else if(d != null){ scr = d; x = "+" + crono(d); } }

@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Figtree:wght@400;500;700&display=swap" media="print" onload="this.media='all'">
 <!-- PROVA (22/12): il telefono come volante per il gioco di corse sulla TV (tv.html) -->
 <style>
-:root{--c:#22c4ff;--display:"Fredoka",system-ui,sans-serif;--body:"Figtree",system-ui,sans-serif}
+:root{--c:#0aa6e0;--ca:#54c1e9;--cm:#097cab;--cb:#074661;--t:#fff;--display:"Fredoka",system-ui,sans-serif;--body:"Figtree",system-ui,sans-serif}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(150% 95% at 50% -10%,#23266c,#101237 50%,#06071a) #06071a;color:#fff;font-family:var(--body);overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 input{-webkit-user-select:text;user-select:text}
@@ -33,22 +33,22 @@ p{margin:0;color:#cfc6ff;line-height:1.4}
 .link{font-size:.92rem;color:#cfc6ff;text-decoration:underline;text-underline-offset:3px;min-height:40px;padding:0 4px}
 /* ---- da qui il telefono sta in orizzontale: .oriz riempie #app, che viene girato da raddrizza() ---- */
 .oriz #fmsg{left:21%;top:44px} /* avviso di lib/foto.js: tra logo e macchina, mai sopra i tasti */
-.oriz{touch-action:none;width:100%;height:100%;position:relative;overflow:hidden;background:var(--c);color:#0d0f2e;display:grid;padding:var(--sv,12px) var(--sb,12px)} /* margini uguali sui due lati, calcolati da raddrizza() */
+.oriz{touch-action:none;width:100%;height:100%;position:relative;overflow:hidden;background:radial-gradient(closest-side,var(--c),var(--cm) 52%,var(--cb)) var(--cb);color:var(--t);display:grid;padding:var(--sv,12px) var(--sb,12px)} /* margini uguali sui due lati, calcolati da raddrizza() */
 #sonda{position:fixed;left:0;top:0;width:0;height:100vh;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);box-sizing:content-box}
 .oriz .btn{min-height:46px;border-radius:14px;font-size:1.05rem}
-.oriz .logo{font-size:.95rem;color:#0d0f2e;justify-self:center}.oriz .logo b{color:inherit}.oriz.host .logo{color:#fff}.oriz.host .logo b{color:#ffa41b} /* senza riquadro dietro (Samu, 22/12): scritta scura, si legge su ogni auto */
+.oriz .logo{font-size:.95rem;color:var(--t);justify-self:center}.oriz .logo b{color:inherit}.oriz.host .logo{color:#fff}.oriz.host .logo b{color:#ffa41b} /* senza riquadro dietro (Samu, 22/12): scritta chiara o scura secondo l'auto */
 /* gara: due metà da premere coi pollici, in mezzo le cose da guardare */
 .gioco{grid-template-columns:1fr 132px 1fr;gap:10px;touch-action:none}
-.pad{border-radius:30px;font:700 3rem/1 var(--display);touch-action:none;display:grid;place-items:center;align-content:center;gap:4px;background:rgba(13,15,46,.2);color:#0d0f2e;min-width:0;min-height:0}
-.pad.gas{background:rgba(255,255,255,.5)}
-.pad.giu{background:#0d0f2e;color:var(--c)}
+.pad{border-radius:30px;font:700 3rem/1 var(--display);touch-action:none;display:grid;place-items:center;align-content:center;gap:4px;color:#fff;min-width:0;min-height:0;background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,0) 30%),linear-gradient(180deg,rgba(8,9,16,.82),rgba(8,9,16,.93));box-shadow:inset 0 1.5px 0 rgba(255,255,255,.4),inset 0 0 0 1px rgba(255,255,255,.1),0 5px 12px rgba(0,0,0,.3)} /* cristallo nero: solo sfumature ferme, niente filtri (leggerezza, Samu 22/12) */
+.pad.gas{color:var(--t);background:linear-gradient(180deg,var(--ca),var(--c) 30%,var(--cm) 78%,var(--c));box-shadow:inset 0 1.5px 0 rgba(255,255,255,.75),inset 0 0 0 1px rgba(255,255,255,.16),0 5px 12px rgba(0,0,0,.34)}
+.pad.giu{color:var(--t);background:linear-gradient(180deg,var(--c),var(--ca))}
 .pad svg{width:46px;height:46px}
 .pad small{font-size:1.1rem;font-weight:600;line-height:1} /* «retro» sotto FRENO: tenendolo premuto da fermi l'auto va indietro */
 .lat{display:grid;gap:10px;min-height:0}
 .lat.f{grid-template-columns:1fr 1fr}.lat.gf{grid-template-columns:1fr 1fr}.tondo~.lat.gf{grid-template-columns:1fr 1.3fr} /* col volante il GAS è un po' più largo del FRENO (Samu, 22/12) */
 /* FRENO e GAS: pedali in trasparenza, coi toni del colore dell'auto; le strisce sono le gomme antiscivolo, quante ne entrano (grandi()) */
-.ped{--g:rgba(13,15,46,.26);display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:10px;padding:14px;border-radius:24px;overflow:hidden;text-align:center}.ped.gas{--g:rgba(13,15,46,.2)}
-.ped.giu{--g:rgba(255,255,255,.2);transform:scale(.97)}
+.ped{--g:linear-gradient(180deg,var(--ca),var(--c) 35%,var(--cb));display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:10px;padding:14px;border-radius:24px;overflow:hidden;text-align:center}.ped.gas{--g:linear-gradient(180deg,#050609,#1b1d27 60%,#4a4e60)}
+.ped.giu{--g:linear-gradient(180deg,#050609,#1b1d27 60%,#4a4e60);transform:scale(.97)}
 .gomme{flex:1 1 0;min-height:0;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between}.gomme i{height:13px;border-radius:7px;background:var(--g);flex:none}
 .ped .et{display:grid;justify-items:center;gap:4px;margin:0 -12px}
 .tondo{display:grid;place-items:center;touch-action:none;min-width:0;min-height:0;overflow:hidden}.tondo svg{width:100%;height:100%;max-height:320px;will-change:transform}.tondo .bo{display:none}.ster .tondo .bo{display:inline} /* solo il volante, nessun riquadro dietro (Samu, 22/12); sul pannello scuro ha un bordo bianco per staccarsi */
@@ -56,10 +56,10 @@ p{margin:0;color:#cfc6ff;line-height:1.4}
 .mezzo{display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;min-height:0;font-family:var(--display)}
 #pos{font-size:clamp(2.4rem,15vmin,4rem);line-height:1;display:block}
 .mezzo span.g{font-weight:600;font-size:1rem}
-.kmh{font-weight:600;font-size:.85rem;line-height:1}.kmh b{display:block;font-size:clamp(2rem,12vmin,3.1rem);line-height:1;font-variant-numeric:tabular-nums}
-.alt{width:84px;height:66px;border-radius:20px;background:#0d0f2e;color:#ffd21f;display:grid;place-items:center}
+.kmh{font-weight:600;color:var(--t);font-size:.85rem;line-height:1}.kmh b{display:block;font-size:clamp(2rem,12vmin,3.1rem);line-height:1;font-variant-numeric:tabular-nums}
+.alt{width:84px;height:66px;border-radius:20px;background:linear-gradient(180deg,#343747,#12131c 45%,#08090f);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.4),0 5px 12px rgba(0,0,0,.3);color:#ffc21a;display:grid;place-items:center}
 .alt svg{width:40px;height:40px}
-#app .mia .fbtn{color:#0d0f2e}#app .basso .mia .fbtn{width:42px;height:42px}
+#app .mia .fbtn{color:var(--t)}#app .basso .mia .fbtn{width:42px;height:42px}
 /* sala: a sinistra la macchina, a destra le scelte */
 .sala{grid-template-columns:.8fr 1.2fr;gap:12px}
 .mia{display:flex;flex-direction:column;align-items:center;justify-content:space-between;min-height:0;gap:6px;text-align:center}
@@ -89,12 +89,12 @@ p{margin:0;color:#cfc6ff;line-height:1.4}
 .fila{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
 .mia{position:relative}.esc{position:absolute;left:0;top:0;width:44px;height:44px;border-radius:50%;background:#0d0f2e;color:#fff;display:grid;place-items:center}.esc svg{width:22px;height:22px}
 .dieci{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;height:clamp(48px,17vmin,74px);align-items:end}.dieci button{border-radius:8px;background:rgba(255,255,255,.14);height:100%}.dieci button.on{background:#ffa41b}.scelte p b{color:#ffa41b;font:700 1.25rem var(--display)}
-.ster .tondo,.ster .lat{flex:1;min-height:0}.ster .pad{background:var(--c)}.ster .pad.giu{background:#fff;color:#0d0f2e}
+.ster .tondo,.ster .lat{flex:1;min-height:0}.ster .pad{color:var(--t);background:linear-gradient(180deg,var(--ca),var(--c) 30%,var(--cm) 78%,var(--c))}.ster .pad.giu{background:#fff;color:#0d0f2e}
 .fila.e{grid-auto-flow:row;grid-template-columns:.45fr 1fr}.quattro .btn{font-size:.95rem;padding:0 2px}
 /* avvisi e comandi dell'host */
 .avv{place-items:center;align-content:center;text-align:center;gap:14px}
 .avv .fila>:only-child{max-width:280px;justify-self:center}
-.avv h2{font-size:1.9rem}.avv p{color:#0d0f2e;opacity:.8}.avv .fila{width:min(100%,560px)}.avv .btn{background:#0d0f2e;color:#fff;padding:0 14px}.avv .btn.g{background:rgba(13,15,46,.18);color:#0d0f2e}
+.avv h2{font-size:1.9rem}.avv p{color:inherit;opacity:.85}.avv .fila{width:min(100%,560px)}.avv .btn{background:#0d0f2e;color:#fff;padding:0 14px}.avv .btn.g{background:rgba(5,6,12,.26);color:inherit}
 .host{background:#0d0f2e;color:#fff;grid-template-columns:minmax(0,660px);justify-content:center;align-content:space-evenly;gap:8px}
 .oriz.host .logo{padding:0}
 .basso .host{gap:4px}.basso .host .due{gap:7px 14px}.basso .host p{display:none}.basso .host .seg,.basso .host .num,.basso .host .num button{height:40px}.basso .host .due .btn{min-height:40px;font-size:.88rem}.basso .chi button{height:34px;font-size:.74rem}.basso .host .fine{min-height:44px}
@@ -118,7 +118,7 @@ p{margin:0;color:#cfc6ff;line-height:1.4}
 .host .ok{background:#ff3d72}
 .w{display:inline-flex;gap:8px;justify-content:center}.w i{width:11px;height:11px;border-radius:50%;background:#ffa41b;animation:hop 1.1s ease-in-out infinite}
 .w i:nth-child(2){background:#ff3d72;animation-delay:.15s}.w i:nth-child(3){background:#14d494;animation-delay:.3s}
-.avv .w i{background:#0d0f2e!important}
+.avv .w i{background:currentColor!important}
 @keyframes hop{0%,60%,100%{transform:none}30%{transform:translateY(-8px)}}
 .ing-name{letter-spacing:.03em!important;padding-left:.03em}.gp{--gs:.03em;white-space:nowrap}.gp i{display:inline-block;width:.19em;height:.19em;border-radius:50%;background:#ff3d72;font-size:1em;color:transparent!important;overflow:hidden;line-height:0;letter-spacing:0;text-indent:9em;vertical-align:.245em;margin:0 .03em 0 calc(.13em - var(--gs))}
 @media (max-width:360px),(max-height:340px){.host .seg button{font-size:.78rem;padding:0 1px}}
@@ -130,9 +130,9 @@ html.corta,html.corta body{overflow:visible} /* iPhone: con overflow:hidden il f
 <div id="sonda"></div><div id="app"></div>
 <script src="lib/ingresso.js?v=9"></script>
 <script src="lib/foto.js?v=8"></script>
-<script src="lib/corse-auto.js?v=5"></script>
+<script src="lib/corse-auto.js?v=6"></script>
 <script src="lib/corse-rombi.js?v=2"></script>
-<script src="lib/corse-3d.js?v=3"></script>
+<script src="lib/corse-3d.js?v=4"></script>
 <script src="lib/corse-piste.js?v=9"></script>
 <script src="lib/tv-avviso.js?v=1"></script>
 <script src="lib/stats.js?v=2212v"></script>
@@ -157,7 +157,7 @@ if(tondo) tasti = true; // tasti: lo sterzo si tocca sullo schermo (frecce, o vo
    Conta solo quanto pende di lato rispetto a terra (gravità), quindi va bene sia dritto sia un po' sdraiato.
    presa = di quanto è ruotato il telefono in mano: 90 (parte alta a sinistra) o 270 (parte alta a destra); la si capisce
    da soli mentre si aspetta e si blocca durante la gara. ---------- */
-const VERS = 38; // stesso numero di VERS in tv.html: se la TV è più nuova, il telefono si ricarica
+const VERS = 39; // stesso numero di VERS in tv.html: se la TV è più nuova, il telefono si ricarica
 const T = {on:false, v:0, need:typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function"};
 /* sensibilità scelta da ognuno, da 1 a 10: a 10 bastano 28 gradi per sterzare tutto, a 1 ne servono 64 */
 let sens = Math.max(1, Math.min(10, +ls("ad.co.sens") || 10));
@@ -287,7 +287,7 @@ const prontaVoce = () => { if(VO && !prontaVoce.ok) try{ prontaVoce.ok = 1; cons
 const LOGO = `<div class="logo" role="img" aria-label="AfterDinner"><span aria-hidden="true"><i></i><i></i><i></i></span><div>After<b>D</b>inner</div></div>`;
 const W3 = `<span class="w" aria-hidden="true"><i></i><i></i><i></i></span>`;
 const VOL = `<svg viewBox="0 0 120 120" aria-hidden="true"><g fill="none" stroke="currentColor"><circle cx="60" cy="60" r="46" stroke-width="13"/><path d="M16 58h88M60 62v40" stroke-width="12"/><circle cx="60" cy="60" r="13" fill="currentColor" stroke="none"/></g></svg>`;
-const RUOTAV = `<svg viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="vP" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#474c74"/><stop offset=".5" stop-color="#23264a"/><stop offset="1" stop-color="#15172f"/></linearGradient><linearGradient id="vM" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f4f5ff"/><stop offset=".55" stop-color="#b3b8d6"/><stop offset="1" stop-color="#7f85ab"/></linearGradient></defs><path class="bo" d="M72 176Q61.7 176 50.7 168A84 84 0 1 1 149.3 168Q138.3 176 128 176Z" fill="none" stroke="#fff" stroke-width="32"/><g stroke="#0d0f2e" stroke-width="5" stroke-linejoin="round" fill="url(#vM)"><path d="M28 88Q62 92 78 80H122Q138 92 172 88V108Q140 112 124 126L115 172H85L76 126Q60 112 28 108Z"/></g><g fill="#0d0f2e"><path d="M94 136h12l-3 26h-6z"/><rect x="36" y="94" width="26" height="8" rx="4"/><rect x="138" y="94" width="26" height="8" rx="4"/></g><g fill="none"><path d="M72 176Q61.7 176 50.7 168A84 84 0 1 1 149.3 168Q138.3 176 128 176Z" stroke="#0d0f2e" stroke-width="29"/><path d="M72 176Q61.7 176 50.7 168A84 84 0 1 1 149.3 168Q138.3 176 128 176Z" stroke="url(#vP)" stroke-width="22"/><path d="M171.2 55.5A84 84 0 0 1 171.2 144.5M28.8 144.5A84 84 0 0 1 28.8 55.5" stroke="#0d0f2e" stroke-width="22"/><path d="M176.8 59.2A87 87 0 0 1 176.8 140.8M23.2 140.8A87 87 0 0 1 23.2 59.2" stroke="#5a608c" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="0 6.5"/><path d="M45.8 43.9A78 78 0 0 1 81.1 24.3M118.9 24.3A78 78 0 0 1 154.2 43.9M168.9 63.4A78 78 0 0 1 168.9 136.6M31.1 136.6A78 78 0 0 1 31.1 63.4" stroke="var(--c)" stroke-width="2.6" stroke-dasharray="5 3.5"/><path d="M34.5 36.8A91 91 0 0 1 81.1 11.0M118.9 11.0A91 91 0 0 1 165.5 36.8" stroke="#fff" stroke-opacity=".3" stroke-width="3" stroke-linecap="round"/><path d="M89.8 16.6A84 84 0 0 1 110.2 16.6" stroke="#fff" stroke-width="22"/></g><circle cx="100" cy="103" r="30" fill="#0d0f2e"/><circle cx="100" cy="103" r="25.5" fill="url(#vM)"/><circle cx="100" cy="103" r="21.5" fill="var(--c)"/><path d="M85.3 91.5A17 17 0 0 1 114.7 91.5" transform="translate(0 3)" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="3" stroke-linecap="round"/><text x="100" y="111" text-anchor="middle" font-size="20" font-weight="700" fill="#0d0f2e" style="font-family:var(--display)">GP</text></svg>`; // volante sportivo: cuciture e centro del colore dell'auto; la fascia bianca in alto dice dov'è il dritto
+const RUOTAV = `<svg viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="vP" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#5b5f70"/><stop offset=".28" stop-color="#262833"/><stop offset=".7" stop-color="#12131a"/><stop offset="1" stop-color="#2a2c38"/></linearGradient><linearGradient id="vM" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffffff"/><stop offset=".3" stop-color="#b9bdc9"/><stop offset=".48" stop-color="#6f7484"/><stop offset=".56" stop-color="#e6e8ef"/><stop offset="1" stop-color="#5d6170"/></linearGradient><linearGradient id="vC" x1="0" y1="0" x2="0" y2="1"><stop stop-color="var(--ca)"/><stop offset=".4" stop-color="var(--c)"/><stop offset="1" stop-color="var(--cb)"/></linearGradient></defs><path class="bo" d="M72 176Q61.7 176 50.7 168A84 84 0 1 1 149.3 168Q138.3 176 128 176Z" fill="none" stroke="#fff" stroke-width="32"/><g stroke="#07080d" stroke-width="5" stroke-linejoin="round" fill="url(#vM)"><path d="M28 88Q62 92 78 80H122Q138 92 172 88V108Q140 112 124 126L115 172H85L76 126Q60 112 28 108Z"/></g><g fill="#07080d"><path d="M94 136h12l-3 26h-6z"/><rect x="36" y="94" width="26" height="8" rx="4"/><rect x="138" y="94" width="26" height="8" rx="4"/></g><g fill="none"><path d="M72 176Q61.7 176 50.7 168A84 84 0 1 1 149.3 168Q138.3 176 128 176Z" stroke="#07080d" stroke-width="29"/><path d="M72 176Q61.7 176 50.7 168A84 84 0 1 1 149.3 168Q138.3 176 128 176Z" stroke="url(#vP)" stroke-width="22"/><path d="M171.2 55.5A84 84 0 0 1 171.2 144.5M28.8 144.5A84 84 0 0 1 28.8 55.5" stroke="#07080d" stroke-width="22"/><path d="M176.8 59.2A87 87 0 0 1 176.8 140.8M23.2 140.8A87 87 0 0 1 23.2 59.2" stroke="#8a90a4" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="0 6.5"/><path d="M45.8 43.9A78 78 0 0 1 81.1 24.3M118.9 24.3A78 78 0 0 1 154.2 43.9M168.9 63.4A78 78 0 0 1 168.9 136.6M31.1 136.6A78 78 0 0 1 31.1 63.4" stroke="var(--ca)" stroke-width="2.6" stroke-dasharray="5 3.5"/><path d="M34.5 36.8A91 91 0 0 1 81.1 11.0M118.9 11.0A91 91 0 0 1 165.5 36.8" stroke="#fff" stroke-opacity=".3" stroke-width="3" stroke-linecap="round"/><path d="M89.8 16.6A84 84 0 0 1 110.2 16.6" stroke="#fff" stroke-width="22"/></g><circle cx="100" cy="103" r="30" fill="#07080d"/><circle cx="100" cy="103" r="25.5" fill="url(#vM)"/><circle cx="100" cy="103" r="21.5" fill="url(#vC)"/><path d="M85.3 91.5A17 17 0 0 1 114.7 91.5" transform="translate(0 3)" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="3" stroke-linecap="round"/><text x="100" y="111" text-anchor="middle" font-size="20" font-weight="700" fill="var(--t)" style="font-family:var(--display)">GP</text></svg>`; // volante sportivo: cuciture e centro del colore dell'auto; la fascia bianca in alto dice dov'è il dritto
 const FR = (d, w) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w || 3}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 const ALT = FR("M12 3.4 21.6 20H2.4zM12 10v4.4M12 17.2v.1", 2.2);
 const msg = (h, p, b) => `<div class="screen">${LOGO}<div class="grow"></div><h2>${h}</h2><p>${p}</p>${b ? "" : W3}<div class="grow"></div>${b || ""}</div>`;
@@ -304,9 +304,9 @@ function grandi(){ // GAS e FRENO scritti uguali tra loro, grandi quanto permett
   document.querySelectorAll(".gomme").forEach(g => { const n = Math.max(1, Math.floor((g.clientHeight + 9) / 22)); if(g.childElementCount !== n) g.innerHTML = "<i></i>".repeat(n); }); }
 function vista(){
   const a = $("#app"), oriz = !!G && (stato === "dentro" || stato === "perso");
-  if(G) document.documentElement.style.setProperty("--c", AUTO.col[G.ci]);
+  const tn = G && AUTO.tinte(AUTO.col[G.ci]); if(tn) [["--c", tn.c], ["--ca", tn.a], ["--cm", tn.m], ["--cb", tn.b], ["--t", tn.t]].forEach(q => document.documentElement.style.setProperty(q[0], q[1]));
   /* lo stesso colore anche dietro: sull'iPhone la barra di stato e il fondo si vedono oltre la pagina */
-  const tinta = !oriz || (stato === "dentro" && foglio && !["sterzo", "esci"].includes(foglio)) ? "#0d0f2e" : AUTO.col[G.ci];
+  const tinta = !oriz || (stato === "dentro" && foglio && !["sterzo", "esci"].includes(foglio)) ? "#0d0f2e" : tn.b;
   document.querySelector("meta[name=theme-color]").content = tinta; document.documentElement.style.background = document.body.style.background = oriz ? tinta : "";
   raddrizza();
   if(stato === "entra"){
@@ -342,7 +342,7 @@ function vista(){
   if(corsa){ a.innerHTML = avviso(G.w ? "Gara in corso" : G.se === "gara" ? `Arrivato ${G.pos}°` : "Giri finiti", G.w ? "Entri alla prossima, guarda la TV." : `${G.se === "gara" ? "Tempo" : "Il tuo giro migliore:"} ${G.fin}. Aspettiamo gli altri.`, G.h ? `<button class="btn g" data-a="host">Comandi host</button>` : "", true); return; }
   const ultima = G.f === "fine", conEsci = b => ultima ? `<div class="fila e"><button class="btn g" data-a="esci">Esci</button>${b}</div>` : b;
   a.innerHTML = `<div class="oriz sala"><div class="mia"><button class="esc" data-a="esci" aria-label="Esci">${FR("M15 5l-7 7 7 7", 2.8)}</button>${LOGO}<div id="mia"></div>${FOTO.btn()}<h2>${ultima && !G.w && G.pos ? ({prove:`${G.pos}° nelle prove`, quali:`Parti ${G.pos}°`}[G.se] || `Sei arrivato ${G.pos}°`) : esc(G.n)}</h2></div>
-    <div class="scelte"><div class="cols">${AUTO.col.map((c, i) => `<button data-c="${i}" class="${i === G.ci ? "on" : ""}" style="background:${c}" aria-label="Auto ${AUTO.nomi[i]}" ${G.occ.includes(i) ? "disabled" : ""}></button>`).join("")}</div>
+    <div class="scelte"><div class="cols">${AUTO.col.map((c, i) => `<button data-c="${i}" class="${i === G.ci ? "on" : ""}" style="background:${AUTO.lucida(c)}" aria-label="Auto ${AUTO.nomi[i]}" ${G.occ.includes(i) ? "disabled" : ""}></button>`).join("")}</div>
     <button class="btn g scegli" data-a="auto"><canvas data-mini="${G.m}"></canvas><span>${AUTO.modelli[G.m]}</span>Cambia auto${FR("M9 5l7 7-7 7", 2.8)}</button>
     ${G.h ? `<button class="btn g" data-a="sterzo">Guida: ${tondo ? "volante" : tasti ? "frecce" : `giro il telefono, sensibilità ${sens}`}</button>` : `<div class="fila"><button class="btn g" data-a="sterzo">Guida</button><button class="btn g" data-a="pista">Piste</button></div>`}
     ${G.h ? `<div class="fila quattro"><button class="btn g" data-a="bot" ${G.pieno ? "disabled" : ""}>+ Bot</button><button class="btn g" data-a="pista">Pista</button><button class="btn g" data-a="gara">Gara</button><button class="btn g" data-a="host">Comandi</button></div>${conEsci(`<button class="btn" data-a="go">${G.no.length ? "Parti lo stesso" : ultima && G.se === "gara" ? "Rivincita" : {prove:"Via alle prove libere", quali:"Via alla qualifica", gara:"Via alla gara"}[G.pn]}</button>`)}`
