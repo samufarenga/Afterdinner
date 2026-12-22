@@ -176,7 +176,7 @@ body:not(.corsa) #stage canvas#fondo,body:not(.corsa) #stage canvas#auto{display
 </div>
 <script src="lib/pin.js?v=2212t"></script>
 <script src="lib/corse-auto.js?v=5"></script>
-<script src="lib/corse-rombi.js?v=1"></script>
+<script src="lib/corse-rombi.js?v=2"></script>
 <script src="lib/corse-piste.js?v=9"></script>
 <script src="lib/corse-scena.js?v=6"></script>
 <script src="lib/corse-voci.js?v=4"></script>
@@ -191,7 +191,7 @@ var LOGO = '<div class="logo"><span class="dots"><i></i><i></i><i></i></span>Aft
 var V3D = 3; // versione di lib/corse-3d.js, la stessa di volante.html
 var LOCAL = /[?&]local\b/.test(location.search);
 var PREFIX = "afterdinner-corse-v1-", NOME = '<span class="gp">GRAN PREMIO DI<i>·</i>VANO</span>', MAX = 12, GIRI = 5;
-var COL = AUTO.col, LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = CORSE.MURO, SC = .74, VERS = 54, VOL = 37, // SC = grandezza delle auto
+var COL = AUTO.col, LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = CORSE.MURO, SC = .74, VERS = 55, VOL = 38, // SC = grandezza delle auto
     BOTN = ["Tappo", "Briciola", "Moka", "Grissino", "Oliva", "Zenzero", "Limone", "Nocciola", "Cannella", "Cedro", "Mirtillo", "Pistacchio"]; // nomi dei bot, senza «Bot» davanti (Samu, 22/12): un bot si riconosce solo da p.bot. Sono 12 = MAX, così ne resta sempre uno libero
 
 /* ---------- riquadro 16:9 e disegno ---------- */
@@ -705,6 +705,10 @@ function nota(f, at, d, g, tipo, to){ var t = AC.currentTime + at, o = AC.create
   v.gain.setValueAtTime(g || .15, t); v.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(v); v.connect(USC); o.start(t); o.stop(t + d + .02); }
 function fruscio(at, d, g, da, a){ var t = AC.currentTime + at, n = Math.floor(AC.sampleRate * d), b = AC.createBuffer(1, n, AC.sampleRate), x = b.getChannelData(0); for(var i = 0; i < n; i++) x[i] = Math.random() * 2 - 1;
   var s = AC.createBufferSource(), f = AC.createBiquadFilter(), v = AC.createGain(); s.buffer = b; f.type = "bandpass"; f.frequency.setValueAtTime(da, t); f.frequency.exponentialRampToValueAtTime(a, t + d); v.gain.setValueAtTime(g, t); v.gain.exponentialRampToValueAtTime(.0001, t + d); s.connect(f); f.connect(v); v.connect(USC); s.start(t); }
+/* registrazioni vere (lib/corse-rombi.js): una a caso tra quelle date, mai due volte di fila la stessa, appena più alta o più bassa. false = non è ancora arrivata: suona quella calcolata */
+var fatti = {};
+function vero(nomi, g, at){ if(!window.ROMBI) return false; var q = nomi.filter(function(n){ return ROMBI.pezzo(n); }); if(!q.length) return false; if(q.length > 1) q = q.filter(function(n){ return n !== fatti[nomi[0]]; });
+  var n = fatti[nomi[0]] = q[Math.floor(Math.random() * q.length)], s = AC.createBufferSource(), v = AC.createGain(); s.buffer = ROMBI.pezzo(n); s.playbackRate.value = .93 + Math.random() * .14; v.gain.value = g; s.connect(v); v.connect(USC); s.start(AC.currentTime + (at || 0)); return true; }
 /* mattoni dei suoni «da cinema»: ottoni sintetici che si aprono, timpani, piatti, salita. Passano da un'eco leggera (due ritardi: costa quasi nulla anche alle TV lente) */
 var ECO = null;
 function eco(){ if(ECO) return ECO; ECO = AC.createGain(); ECO.connect(USC); [[.13, .3], [.21, .24]].forEach(function(q){ var d = AC.createDelay(.5), g = AC.createGain(), f = AC.createBiquadFilter(); d.delayTime.value = q[0]; g.gain.value = q[1]; f.type = "lowpass"; f.frequency.value = 2400; ECO.connect(d); d.connect(f); f.connect(g); g.connect(d); g.connect(USC); }); return ECO; }
@@ -720,31 +724,47 @@ var S = { posto:function(x){ var k = Math.pow(2, Math.round((x || 0) * 7) / 12);
   riga:function(){ fruscio(0, .1, .07, 900, 2600); nota(330, .01, .07, .05, "triangle"); }, rullo:function(){ for(var i = 0; i < 22; i++) timpano(i * .055, .05 + i * .018, 92); salita(0, 1.22, .15); },
   record:function(x){ var d = x ? 1 : 0; salita(d, .35, .1); [523, 659, 784, 1047].forEach(function(f, i){ nota(f, d + .1 + i * .08, .12, .1, "triangle"); }); ottoni([523, 659, 784], d + .42, .16, .055); ottoni([587, 740, 880, 1175], d + .62, 1.1, .065); timpano(d + .62, .7, 98); piatto(d + .62, 1.8, .12); },
   veloce:function(){ nota(1319, 0, .08, .09); nota(1760, .07, .08, .09); nota(2093, .14, .22, .09); }, gradino:function(){ timpano(0, .75, 110); ottoni([196, 247, 294], .02, .5, .055); fruscio(0, .16, .14, 900, 300); }, podio:function(){ timpano(0, .85, 98); piatto(0, 3, .18); ottoni([262, 330, 392, 523], 0, .2, .06); ottoni([262, 330, 392, 523], .24, .14, .055); ottoni([262, 330, 392, 523], .42, .14, .055); ottoni([349, 440, 523, 698], .6, .42, .065); ottoni([392, 494, 587, 784], 1.06, .42, .065); ottoni([262, 392, 523, 659, 1046], 1.52, 1.9, .06); [.6, 1.06, 1.52].forEach(function(t){ timpano(t, .7, 98); }); piatto(1.52, 2.8, .16); },
-  tic:function(){ nota(1500, 0, .035, .16, "square"); nota(420, .004, .05, .14, "triangle"); }, entra:function(){ nota(587, 0, .1); nota(880, .09, .2); }, pronto:function(){ nota(660, 0, .09); nota(990, .08, .18); }, luce:function(){ nota(440, 0, .3, .2, "square"); nota(75, 0, .8, .16, "sawtooth", 130); },
-  via:function(){ nota(880, 0, .7, .2, "square"); [90, 105, 120].forEach(function(f, i){ nota(f, i * .05, 1.5, .12, "sawtooth", f * 3.2); }); fruscio(0, 1.2, .16, 500, 2600); },
-  giro:function(){ nota(660, 0, .1); nota(990, .08, .2); }, ultimo:function(){ salita(0, .3, .12); [0, .16, .32].forEach(function(t, i){ timpano(t, .5); ottoni(i === 2 ? [349, 440, 523, 698] : [262, 330, 392], t, i === 2 ? .8 : .1, .06); }); }, sorpasso:function(){ fruscio(0, .35, .12, 700, 3000); nota(520, 0, .16, .09, "triangle", 880); },
-  urto:function(x){ x = .35 + (x || .5) * .65; nota(190, 0, .13, .3 * x, "square", 60); fruscio(0, .13, .5 * x, 1500, 300); fruscio(.05, .22, .18 * x, 3800, 1800); },
-  muro:function(x){ x = .35 + (x || .5) * .65; nota(110, 0, .2, .4 * x, "square", 42); fruscio(0, .2, .6 * x, 700, 160); fruscio(.04, .35, .16 * x, 2900, 1100); }, pausa:function(){ nota(660, 0, .16, .16, "triangle"); nota(440, .17, .32, .16, "triangle"); }, frena:function(){ fruscio(0, .28, .07, 2600, 1700); }, traguardo:function(){ ottoni([392, 494, 587], 0, .16, .05); ottoni([523, 659, 784], .18, .5, .05); piatto(.18, 1.4, .1); },
+  tic:function(){ nota(1500, 0, .035, .16, "square"); nota(420, .004, .05, .14, "triangle"); }, entra:function(){ nota(587, 0, .1); nota(880, .09, .2); }, pronto:function(){ nota(660, 0, .09); nota(990, .08, .18); }, luce:function(){ nota(440, 0, .3, .2, "square"); if(!ROMBI.pezzo("via")) nota(75, 0, .8, .16, "sawtooth", 130); },
+  via:function(){ nota(880, 0, .7, .2, "square"); if(vero(["via"], .2)) return; [90, 105, 120].forEach(function(f, i){ nota(f, i * .05, 1.5, .12, "sawtooth", f * 3.2); }); fruscio(0, 1.2, .16, 500, 2600); },
+  giro:function(){ nota(660, 0, .1); nota(990, .08, .2); }, ultimo:function(){ salita(0, .3, .12); [0, .16, .32].forEach(function(t, i){ timpano(t, .5); ottoni(i === 2 ? [349, 440, 523, 698] : [262, 330, 392], t, i === 2 ? .8 : .1, .06); }); }, sorpasso:function(){ if(vero(["passa"], .09)) return; fruscio(0, .35, .12, 700, 3000); nota(520, 0, .16, .09, "triangle", 880); },
+  scoppi:function(){ var n = 2 + Math.floor(Math.random() * 3), t = 0; for(var i = 0; i < n; i++){ fruscio(t, .05 + Math.random() * .03, .2 - i * .03, 900 + Math.random() * 500, 180); nota(95, t, .06, .12, "triangle", 50); t += .05 + Math.random() * .08; } }, // il gas si chiude di colpo ad alti giri: lo scarico scoppietta
+  urto:function(x){ x = .35 + (x || .5) * .65; if(vero(["u0", "u1", "u2", "u3"], .5 * x)) return; nota(190, 0, .13, .3 * x, "square", 60); fruscio(0, .13, .5 * x, 1500, 300); fruscio(.05, .22, .18 * x, 3800, 1800); },
+  muro:function(x){ x = .35 + (x || .5) * .65; if(x < .6 ? vero(["u0", "u2", "u3"], .7 * x) : vero(["w0", "w1", "w2"], .24 * x)) return; /* strisciata: colpo secco; botta forte: lamiere */ nota(110, 0, .2, .4 * x, "square", 42); fruscio(0, .2, .6 * x, 700, 160); fruscio(.04, .35, .16 * x, 2900, 1100); }, pausa:function(){ nota(660, 0, .16, .16, "triangle"); nota(440, .17, .32, .16, "triangle"); }, frena:function(){ if(ROMBI.pezzo("gomme")) return; fruscio(0, .28, .07, 2600, 1700); }, traguardo:function(){ ottoni([392, 494, 587], 0, .16, .05); ottoni([523, 659, 784], .18, .5, .05); piatto(.18, 1.4, .1); },
   vince:function(){ timpano(0, .7, 98); piatto(0, 2, .12); ottoni([294, 370, 440], 0, .24, .06); ottoni([392, 494, 587], .3, 1.1, .06); timpano(.3, .7, 98); } };
 /* rombo dei motori: una voce per auto, sale con la velocità e scala di marcia come un cambio vero. Ogni modello ha il suo (lib/corse-rombi.js): si calcolano uno alla volta, già in sala, così al via la TV non rallenta */
-var MOT = {};
+var MOT = {}, STR = {}; // STR: gomme che stridono e aria della scia, una sola voce per tutta la pista
 function motori(){
   if(!AC || !window.ROMBI) return;
-  var on = !muto && AC.state === "running" && !pausa && (fase === "luci" || fase === "gara"), vivi = {}, t = AC.currentTime, q = P.filter(function(p){ return !ROMBI.pronto(p.m); })[0];
-  if(q) ROMBI.prepara(AC, q.m);
-  var n = inGara().length;
+  var on = !muto && AC.state === "running" && !pausa && (fase === "luci" || fase === "gara"), vivi = {}, t = AC.currentTime, q = P.filter(function(p){ return !ROMBI.pronto(p.m); })[0], stri = 0, aria = 0;
+  if(q) ROMBI.prepara(AC, q.m); if(P.length) ROMBI.effetti(AC);
+  var n = inGara().length, parla = VOCE.fino > t ? .45 : 1;
   if(on) inGara().forEach(function(p){
-    var m = MOT[p.id]; if(m && m.m !== p.m){ ROMBI.spegni(m, t); m = null; } if(!m){ if(!ROMBI.pronto(p.m)) return; m = MOT[p.id] = ROMBI.accendi(AC, USC, p.m); m.m = p.m; } vivi[p.id] = 1;
-    var v = Math.min(1, Math.hypot(p.vx, p.vy) / VMAX), mar = Math.min(4, Math.floor(v * 5)), giriM = v * 5 - mar, spinta = p.bot ? (fase === "gara" ? .7 : .2) : p.gas;
-    var hz = fase === "luci" ? 58 + spinta * 70 : ROMBI.elettrica(p.m) ? 62 + v * 115 + spinta * 8 : 62 + mar * 13 + giriM * (74 - mar * 6) + spinta * 8;
-    ROMBI.gira(m, p.m, hz * (1 + p.c * .008), 700 + v * 1500 + spinta * 900, VOLM * (p.bot ? .62 : 1) / Math.sqrt(Math.max(1, n / 2)) * (.55 + spinta * .45) * (VOCE.fino > t ? .45 : 1), t);
+    var m = MOT[p.id]; if(m && m.m !== p.m){ ROMBI.spegni(m, t); m = null; } if(!m){ if(!ROMBI.pronto(p.m)) return; m = MOT[p.id] = suLato(function(d){ return ROMBI.accendi(AC, d, p.m); }); m.m = p.m; m.mar = 0; m.gas = 0; } vivi[p.id] = 1;
+    /* cambio a cinque marce, con un po' di gioco: sul filo tra due marce non saltella. Salendo di marcia il motore «stacca» un attimo */
+    var vv = Math.hypot(p.vx, p.vy), v = Math.min(1, vv / VMAX), v5 = v * 5, mar = m.mar, spinta = p.bot ? (fase === "gara" ? .7 : .2) : p.gas, stacca = 1, el = ROMBI.elettrica(p.m);
+    if(v5 >= mar + 1.04 && mar < 4){ mar = Math.min(4, Math.floor(v5)); if(fase === "gara" && !el) stacca = .3; } else if(v5 < mar - .12) mar = Math.max(0, Math.floor(v5)); m.mar = mar;
+    if(!p.bot && !el && fase === "gara" && m.gas > 9 && spinta < .3 && v > .55) suono("scoppi"); m.gas = spinta > .5 ? m.gas + 1 : 0; // solo dopo almeno mezzo secondo di gas
+   
+    var giriM = Math.max(0, Math.min(1.05, v5 - mar)), hz = fase === "luci" ? 58 + spinta * 70 : el ? 62 + v * 115 + spinta * 8 : 62 + mar * 13 + giriM * (74 - mar * 6) + spinta * 8;
+    ROMBI.gira(m, p.m, hz * (1 + p.c * .008), 700 + v * 1500 + spinta * 900, VOLM * (p.bot ? .62 : 1) / Math.sqrt(Math.max(1, n / 2)) * (.55 + spinta * .45) * stacca * parla, t);
+    if(m.lato) m.lato.pan.setTargetAtTime(Math.max(-.7, Math.min(.7, (p.x / W - .5) * 1.4)), t, .1); // l'auto a sinistra dello schermo si sente più a sinistra
+    if(!p.bot && fase === "gara" && vv > 60){ stri = Math.max(stri, Math.min(1, (Math.abs(-p.vx * Math.sin(p.a) + p.vy * Math.cos(p.a)) - 45) / 90), p.br && v > .35 ? .35 : 0); if(p.scia > .1) aria = Math.max(aria, p.scia); }
   });
   for(var k in MOT) if(!vivi[k]){ ROMBI.spegni(MOT[k], t); delete MOT[k]; }
+  continuo("gomme", stri > 0 ? .035 + stri * .1 : 0, .94 + stri * .12, 6500, parla, t); continuo("aria", aria * .05, 1, 1100, parla, t);
 }
+function suLato(fa){ if(!AC.createStereoPanner) return fa(USC); var l = AC.createStereoPanner(), v = fa(l); l.connect(USC); v.lato = l; return v; }
+/* suoni che durano finché serve: si accendono e si spengono sfumando */
+function continuo(n, vol, rate, taglio, parla, t){
+  var v = STR[n]; if(!v){ if(!vol) return; if(n === "aria"){ if(!ARIA){ var L = AC.sampleRate * 2, d; ARIA = AC.createBuffer(1, L, AC.sampleRate); d = ARIA.getChannelData(0); for(var i = 0; i < L; i++) d[i] = Math.random() * 2 - 1; } v = {s:AC.createBufferSource(), f:AC.createBiquadFilter(), g:AC.createGain()}; v.s.buffer = ARIA; v.s.loop = true; v.f.type = "bandpass"; v.f.Q.value = .6; v.g.gain.value = 0; v.s.connect(v.f); v.f.connect(v.g); v.g.connect(USC); v.s.start(); } else { if(!ROMBI.pezzo(n)) return; v = ROMBI.anello(AC, n, USC); } v.f.frequency.value = taglio; STR[n] = v; }
+  if(!vol){ v.zero = (v.zero || 0) + 1; if(v.zero > 12){ ROMBI.spegni(v, t); delete STR[n]; return; } } else v.zero = 0;
+  v.g.gain.setTargetAtTime(vol * parla, t, vol ? .05 : .09); v.s.playbackRate.setTargetAtTime(rate, t, .1);
+}
+var ARIA = null;
 var VOLM = .1; // volume di un motore: misurato, come quello di prima
 setInterval(motori, 70);
 var ultimo = {};
-function suono(n, x){ if(muto || !AC || AC.state !== "running") return; var t = Date.now(); if(t - (ultimo[n] || 0) < (n === "frena" ? 450 : n === "tic" ? 30 : 120)) return; ultimo[n] = t; if(window.ADMusica && {via:1, record:1, traguardo:1, vince:1, ultimo:1, pole:1, podio:1, rullo:1, griglia:1}[n]) ADMusica.duck({podio:3.2, pole:2.2, rullo:1.6, griglia:2}[n] || .9); try{ S[n](x); }catch(e){} }
+function suono(n, x){ if(muto || !AC || AC.state !== "running") return; var t = Date.now(); if(t - (ultimo[n] || 0) < (n === "frena" ? 450 : n === "tic" ? 30 : n === "sorpasso" ? 900 : n === "scoppi" ? 1500 : 120)) return; ultimo[n] = t; if(window.ADMusica && {via:1, record:1, traguardo:1, vince:1, ultimo:1, pole:1, podio:1, rullo:1, griglia:1}[n]) ADMusica.duck({podio:3.2, pole:2.2, rullo:1.6, griglia:2}[n] || .9); try{ S[n](x); }catch(e){} }
 function icona(){ var on = !muto && AC && AC.state === "running"; $("#snd").innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/>' + (on ? '<path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/>' : '<path d="m17 9.5 5 5M22 9.5l-5 5"/>') + "</svg>"; }
 /* musica: i brani stanno in lib/musica.js; se il file non arriva si gioca lo stesso, solo con gli effetti */
 function musica(){ if(!window.ADMusica) return; var on = !muto && AC && AC.state === "running"; var ult = fase === "gara" && sess === "gara" && inGara().some(function(p){ return p.giri >= GIRI - 1; }) && GIRI > 1; // ultimo giro: la stessa musica, più veloce

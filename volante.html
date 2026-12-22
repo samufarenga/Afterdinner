@@ -131,7 +131,7 @@ html.corta,html.corta body{overflow:visible} /* iPhone: con overflow:hidden il f
 <script src="lib/ingresso.js?v=9"></script>
 <script src="lib/foto.js?v=8"></script>
 <script src="lib/corse-auto.js?v=5"></script>
-<script src="lib/corse-rombi.js?v=1"></script>
+<script src="lib/corse-rombi.js?v=2"></script>
 <script src="lib/corse-3d.js?v=3"></script>
 <script src="lib/corse-piste.js?v=9"></script>
 <script src="lib/tv-avviso.js?v=1"></script>
@@ -157,7 +157,7 @@ if(tondo) tasti = true; // tasti: lo sterzo si tocca sullo schermo (frecce, o vo
    Conta solo quanto pende di lato rispetto a terra (gravità), quindi va bene sia dritto sia un po' sdraiato.
    presa = di quanto è ruotato il telefono in mano: 90 (parte alta a sinistra) o 270 (parte alta a destra); la si capisce
    da soli mentre si aspetta e si blocca durante la gara. ---------- */
-const VERS = 37; // stesso numero di VERS in tv.html: se la TV è più nuova, il telefono si ricarica
+const VERS = 38; // stesso numero di VERS in tv.html: se la TV è più nuova, il telefono si ricarica
 const T = {on:false, v:0, need:typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function"};
 /* sensibilità scelta da ognuno, da 1 a 10: a 10 bastano 28 gradi per sterzare tutto, a 1 ne servono 64 */
 let sens = Math.max(1, Math.min(10, +ls("ad.co.sens") || 10));
@@ -355,6 +355,7 @@ let aiutoG = !ls("ad.co.giostra"); // come si fa: solo la prima volta, finché n
 const sottoG = i => aiutoG ? "Scorri di lato per cambiare, trascina l'auto per girarla" : `${i + 1} di ${AUTO.modelli.length}`;
 const scriviG = i => { const h = $("#gn"); if(h){ h.textContent = AUTO.modelli[i]; $("#gs").textContent = sottoG(i); } };
 function giostraV(a){
+  ROMBI.scarica(); // le registrazioni dei motori arrivano mentre si guarda la prima auto
   if(PEDANA.va()){
     if(!$("#giostra")) a.innerHTML = `<div class="oriz gio"><div id="giostra"></div>${LOGO}<div class="giu"><h2 id="gn">${AUTO.modelli[G.m]}</h2><p id="gs">${sottoG(G.m)}</p><div class="tr"><button class="btn g" data-a="gprima" aria-label="Auto precedente">${FR("M15 5l-7 7 7 7", 2.8)}</button><button class="btn" data-a="chiudi">Fatto</button><button class="btn g" data-a="gdopo" aria-label="Auto successiva">${FR("M9 5l7 7-7 7", 2.8)}</button></div></div></div>`;
     if(PEDANA.giostra($("#giostra"), G.m, AUTO.col[G.ci], i => { if(aiutoG){ aiutoG = false; ls("ad.co.giostra", "1"); } scriviG(i); rombiZitti(); scatto(); }, i => { rombo(i); prendiAuto(i); })) return;
