@@ -34,12 +34,14 @@ body{overscroll-behavior:none}
 button,input{font:inherit;color:inherit}
 h1,h2{font-family:var(--display);font-weight:600;margin:0;line-height:1.05;text-wrap:balance}
 .ic{width:1.15em;height:1.15em;vertical-align:-.2em;flex:none}
-#bg{position:fixed;inset:0;overflow:hidden;pointer-events:none;background:radial-gradient(120% 80% at 50% 110%,#7a0b45,var(--bg0) 70%)}
+#bg{position:fixed;inset:0 0 auto;height:100vh;overflow:hidden;pointer-events:none;background:radial-gradient(120% 80% at 50% 110%,#7a0b45,var(--bg0) 70%)}
 #bg .blob{position:absolute;border-radius:50%;opacity:.5;animation:br 7s ease-in-out infinite}
 /* stesse macchie di prima, ma già sfumate nel gradiente: la sfocatura dal vivo pesava a ogni fotogramma */
 #bg .blob:nth-child(1){width:calc(80vw + 312px);height:calc(80vw + 312px);left:calc(-25vw - 156px);bottom:calc(-30vw - 156px);background:radial-gradient(closest-side,rgba(179,18,46,0.966) 0%,rgba(179,18,46,0.958) 7.1%,rgba(179,18,46,0.931) 14.3%,rgba(179,18,46,0.881) 21.4%,rgba(179,18,46,0.802) 28.6%,rgba(179,18,46,0.693) 35.7%,rgba(179,18,46,0.561) 42.9%,rgba(179,18,46,0.420) 50%,rgba(179,18,46,0.287) 57.1%,rgba(179,18,46,0.177) 64.3%,rgba(179,18,46,0.098) 71.4%,rgba(179,18,46,0.047) 78.6%,rgba(179,18,46,0.019) 85.7%,rgba(179,18,46,0.006) 92.9%,rgba(179,18,46,0.000) 100%)}
 #bg .blob:nth-child(2){width:calc(65vw + 312px);height:calc(65vw + 312px);right:calc(-25vw - 156px);bottom:calc(-10vw - 156px);background:radial-gradient(closest-side,rgba(179,18,46,0.892) 0%,rgba(179,18,46,0.879) 7.1%,rgba(179,18,46,0.837) 14.3%,rgba(179,18,46,0.768) 21.4%,rgba(179,18,46,0.673) 28.6%,rgba(179,18,46,0.558) 35.7%,rgba(179,18,46,0.435) 42.9%,rgba(179,18,46,0.315) 50%,rgba(179,18,46,0.211) 57.1%,rgba(179,18,46,0.129) 64.3%,rgba(179,18,46,0.072) 71.4%,rgba(179,18,46,0.035) 78.6%,rgba(179,18,46,0.015) 85.7%,rgba(179,18,46,0.005) 92.9%,rgba(179,18,46,0.000) 100%);animation-delay:-3s}
 @media (min-width:600px){#bg .blob:nth-child(1){background:radial-gradient(closest-side,rgba(179,18,46,1.000) 0%,rgba(179,18,46,1.000) 7.1%,rgba(179,18,46,1.000) 14.3%,rgba(179,18,46,1.000) 21.4%,rgba(179,18,46,0.997) 28.6%,rgba(179,18,46,0.987) 35.7%,rgba(179,18,46,0.954) 42.9%,rgba(179,18,46,0.874) 50%,rgba(179,18,46,0.726) 57.1%,rgba(179,18,46,0.521) 64.3%,rgba(179,18,46,0.310) 71.4%,rgba(179,18,46,0.147) 78.6%,rgba(179,18,46,0.053) 85.7%,rgba(179,18,46,0.013) 92.9%,rgba(179,18,46,0.000) 100%)}#bg .blob:nth-child(2){background:radial-gradient(closest-side,rgba(179,18,46,1.000) 0%,rgba(179,18,46,1.000) 7.1%,rgba(179,18,46,0.999) 14.3%,rgba(179,18,46,0.994) 21.4%,rgba(179,18,46,0.980) 28.6%,rgba(179,18,46,0.944) 35.7%,rgba(179,18,46,0.868) 42.9%,rgba(179,18,46,0.740) 50%,rgba(179,18,46,0.566) 57.1%,rgba(179,18,46,0.378) 64.3%,rgba(179,18,46,0.215) 71.4%,rgba(179,18,46,0.101) 78.6%,rgba(179,18,46,0.038) 85.7%,rgba(179,18,46,0.010) 92.9%,rgba(179,18,46,0.000) 100%)}}
+/* in fondo lo sfondo si spegne nel colore della pagina: su iPhone il livello fisso può finire prima del bordo e si vedeva una fascia rossastra (22/12) */
+#bg::after{content:"";position:absolute;left:0;right:0;bottom:0;height:34vh;background:linear-gradient(#12020a00,#12020a12 14%,#12020a40 28%,#12020a99 48%,#12020ae0 64%,#12020a 78%);pointer-events:none}
 @keyframes br{50%{transform:scale(1.15);opacity:.75}}
 #app{position:relative;z-index:1;max-width:460px;min-height:100vh;min-height:100dvh;margin:0 auto;display:flex;flex-direction:column;
   padding:calc(env(safe-area-inset-top,0px) + 12px) 18px calc(env(safe-area-inset-bottom,0px) + 20px)}
@@ -74,7 +76,7 @@ h1,h2{font-family:var(--display);font-weight:600;margin:0;line-height:1.05;text-
 .seg button{min-width:64px;height:44px;padding:0 12px;border:0;border-radius:11px;background:none;font-family:var(--display);font-weight:700;cursor:pointer}
 .seg button.on{background:var(--red2)}
 .btn{min-height:60px;border:0;border-radius:20px;font-family:var(--display);font-weight:700;font-size:1.15rem;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 16px;
-  background:linear-gradient(180deg,#ff5272,#d8183c);box-shadow:0 8px 24px rgba(255,40,80,.35),inset 0 1px 0 rgba(255,255,255,.3);transition:transform .12s}
+  background:linear-gradient(180deg,#ff5272,#d8183c);box-shadow:0 5px 14px rgba(255,40,80,.35),inset 0 1px 0 rgba(255,255,255,.3);transition:transform .12s}
 .btn:active{transform:scale(.97)}.btn:disabled{opacity:.4}
 .btn.ghost{background:var(--glass);box-shadow:inset 0 0 0 1.5px var(--line)}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -158,7 +160,7 @@ h2 .wdots i{width:10px;height:10px}
 .sheetbg{position:fixed;inset:0;z-index:20;background:rgba(10,0,5,.72);display:grid;place-items:end center}
 /* iPhone, app installata: lo strato fisso può fermarsi prima del bordo fisico. 100vh lo porta in fondo, ::after riempie quel che resta col colore del pannello */
 .sheetbg::after{content:"";position:absolute;left:50%;top:calc(100% - 1px);width:100%;max-width:460px;height:140px;transform:translateX(-50%);background:#2a0612;pointer-events:none}
-@media (display-mode:standalone){.sheetbg,#bg{bottom:auto;height:100vh}}
+@media (display-mode:standalone){.sheetbg{bottom:auto;height:100vh}}
 .sheet{width:min(460px,100%);max-height:88vh;overflow:auto;background:#2a0612;border-radius:26px 26px 0 0;padding:22px 20px calc(env(safe-area-inset-bottom,0px) + 22px);display:grid;gap:12px;box-shadow:0 -10px 40px rgba(0,0,0,.5)}
 .sheet ul{margin:0;padding-left:20px;display:grid;gap:8px}
 .sheet p{margin:0;color:var(--muted)}
