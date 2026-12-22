@@ -79,6 +79,8 @@ body:not(.corsa) #stage canvas#fondo,body:not(.corsa) #stage canvas#auto{display
 .posto em.ok{color:#14d494}
 .posto.vuoto{background:none;border:.18rem dashed #4a3d92;color:#8d82cc;font-size:1.35rem;padding-left:1.8rem;line-height:3.9rem}
 .pan .giu{margin-top:2.3rem;font-size:1.8rem;color:#fff}
+.sala h1{font-size:4rem;margin:1.3rem 0 .7rem}
+.invito{height:3.2rem;line-height:3.2rem;font-size:2.5rem;font-weight:700;margin-bottom:1.8rem;white-space:nowrap;transition:opacity .35s,transform .35s}.invito.via{opacity:0;transform:translateY(.8rem)}
 .pan .cod{color:#a99fe0;font-size:1.35rem;margin-top:.5rem}
 .fin{width:67.8rem;margin:0 auto}
 .fin .posto{padding-left:12rem;width:33rem;height:4.4rem;line-height:4.4rem}
@@ -276,7 +278,7 @@ function parti(){
   disegnaPista();
   P.forEach(function(p, i){ // griglia due a due, dietro la linea
     var k = -3 - i * 4, r = R[mod(k, N)], l = i % 2 ? 20 : -20;
-    p.x = r.x - Math.sin(r.a) * l; p.y = r.y + Math.cos(r.a) * l; p.a = r.a; p.vx = p.vy = 0; p.prog = k; p.fuori = 0; p.fin = 0; p.scint = 0; p.lampo = 0; p.best = 0; p.lapT = 0; p.giri = 0; p.contro = 0; p.sotto = l > 0; p.skill = .84 + Math.random() * .12; p.linea = (Math.random() - .5) * 34;
+    p.x = r.x - Math.sin(r.a) * l; p.y = r.y + Math.cos(r.a) * l; p.a = r.a; p.vx = p.vy = 0; p.prog = k; p.fuori = 0; p.fin = 0; p.scint = 0; p.lampo = 0; p.botta = 0; p.muro = 0; p.best = 0; p.lapT = 0; p.giri = 0; p.contro = 0; p.sotto = l > 0; p.skill = .84 + Math.random() * .12; p.linea = (Math.random() - .5) * 34;
   });
   pausa = null; mostraPausa(); fase = "luci"; tempo = 0; fine = 0; via = 3.4; passo = -1; conta = {n:0, t:0, min:999}; $("#pan").hidden = true; $("#luci").hidden = false; document.body.className = "corsa"; righe(true); avvisa();
 }
@@ -306,14 +308,19 @@ function muovi(p, dt){
     var v0 = Math.hypot(p.vx, p.vy), av = R[(i + 6 + Math.round(v0 / 26)) % N], tx = av.x - Math.sin(av.a) * (p.linea || 0), ty = av.y + Math.cos(av.a) * (p.linea || 0);
     st = Math.max(-1, Math.min(1, giro(Math.atan2(ty - p.y, tx - p.x) - p.a) * 2.6));
     var cu = 0; for(var k = 0; k < 16; k++) cu = Math.max(cu, Math.abs(R[(i + k) % N].c));
-    var lim = Math.min(VMAX, 2.1 / Math.max(cu, .004)) * (p.skill || .8); if(p.fin) lim = 120;
+    var lim = Math.min(VMAX, 2.9 / Math.max(cu, .004)) * (p.skill || .8); if(p.fin) lim = 120;
     gas = v0 < lim ? 1 : 0; br = v0 > lim + 25 ? 1 : 0;
   }
   var ca = Math.cos(p.a), sa = Math.sin(p.a), v = p.vx * ca + p.vy * sa, l = -p.vx * sa + p.vy * ca; // velocità in avanti e di lato
   var strada = p.dist <= LARGA + 6 || p.dist == null, vm = strada ? VMAX : 210;
-  if(br) v -= (v > 0 ? 560 : 200) * dt; else if(gas) v += 270 * dt * (1 - Math.max(0, v) / (VMAX * 1.12)); else v -= Math.sign(v) * Math.min(Math.abs(v), 130 * dt);
+  if(p.botta > 0) p.botta -= dt; // dopo una botta il motore riprende piano, come su un go-kart
+  if(br) v -= (v > 0 ? 560 : 200) * dt; else if(gas) v += (p.botta > 0 ? 95 : 270) * dt * (1 - Math.max(0, v) / (VMAX * 1.12)); else v -= Math.sign(v) * Math.min(Math.abs(v), 130 * dt);
   if(v > vm) v -= (v - vm) * Math.min(1, (strada ? 2 : 3) * dt); if(v < -80) v = -80;
-  p.a += st * 3.1 * Math.max(-1, Math.min(1, v / 130)) * (1 - .22 * Math.abs(v) / VMAX) * dt;
+  /* a tutto volante ogni curva è percorribile: la strada aiuta chi gira dalla sua parte, e le gomme frenano da sole chi entra troppo forte.
+     Chi sterza pulito gira più forte di chi sterza a scatti. Provato con piloti simulati su tutte le velocità */
+  var rc = R[mod(i + 2, N)].c, as = Math.abs(st), stretta = Math.max(0, as - .45) / .55;
+  var tiene = gas ? 130 : 185; if(stretta && v > tiene) v -= (v - tiene) * stretta * (gas ? 4.2 : 1.2) * dt;
+  p.a += st * (3.2 * Math.max(-1, Math.min(1, v / 115)) * (1 - .16 * Math.min(1, Math.abs(v) / 330)) + (st * rc > 0 && v > 0 ? .25 * v * Math.abs(rc) : 0)) * dt;
   l *= Math.exp(-5.5 * dt); ca = Math.cos(p.a); sa = Math.sin(p.a); // la velocità vecchia non ruota del tutto: è la derapata
   var ox = p.vx, oy = p.vy; p.vx = v * ca - l * sa; p.vy = v * sa + l * ca;
   p.vx += (ox - p.vx) * .42 * (strada && Math.abs(v) > 60 ? 1 : 0) * Math.exp(-6 * dt); p.vy += (oy - p.vy) * .42 * (strada && Math.abs(v) > 60 ? 1 : 0) * Math.exp(-6 * dt);
@@ -328,9 +335,16 @@ function muovi(p, dt){
   // contro il muro: rimbalza, perde velocità, scintille; il muso si riallinea piano alla strada così non resta incastrato
   if(p.dist > MURO - 12){
     var nx = (p.x - rr.x) / p.dist, ny = (p.y - rr.y) / p.dist, vn = p.vx * nx + p.vy * ny; p.x = rr.x + nx * (MURO - 12); p.y = rr.y + ny * (MURO - 12); p.dist = MURO - 12;
-    if(vn > 0){ p.vx = (p.vx - nx * vn * 1.35) * .985; p.vy = (p.vy - ny * vn * 1.35) * .985; if(vn > 45){ suono("muro", Math.min(1, vn / 220)); p.scint = .3; p.sx = nx; p.sy = ny; } }
-    var verso = Math.cos(p.a - rr.a) >= 0 ? rr.a : rr.a + Math.PI; p.a += giro(verso - p.a) * Math.min(1, 3.2 * dt);
+    if(vn > 0){ // la botta si paga: resta al massimo il 55% della velocità lungo il muro, meno se ci si arriva dritti; chi striscia rallenta finché non si stacca
+      var tx1 = -ny, ty1 = nx, vt = p.vx * tx1 + p.vy * ty1, nuovaB = !(p.muro > 0);
+      vt *= nuovaB && vn > 12 ? Math.max(.12, .55 - vn / 420) : Math.exp(-2.6 * dt);
+      var ri = nuovaB ? Math.min(70, 16 + vn * .3) : 6; p.vx = tx1 * vt - nx * ri; p.vy = ty1 * vt - ny * ri;
+      if(nuovaB && vn > 12){ p.botta = .45 + Math.min(.45, vn / 300); suono("muro", Math.min(1, vn / 200)); p.scint = .3; p.sx = nx; p.sy = ny; }
+      p.muro = .35;
+    }
+    var verso = Math.cos(p.a - rr.a) >= 0 ? rr.a : rr.a + Math.PI; p.a += giro(verso - p.a) * Math.min(1, 2.4 * dt);
   }
+  if(p.muro > 0) p.muro -= dt;
   // fermo col gas premuto (bloccato da qualcosa): dopo 2,5 s torna in mezzo alla strada
   p.fuori = gas && !br && Math.hypot(p.vx, p.vy) < 14 ? p.fuori + dt : 0;
   if(p.fuori > 2.5){ p.x = rr.x; p.y = rr.y; p.a = rr.a; p.vx = p.vy = 0; p.fuori = 0; p.contro = 0; p.lampo = 1.2; }
@@ -349,7 +363,7 @@ function urti(){
     var a = q[i], b = q[j], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, s = 28 - d;
     if(s <= 0 || a.lampo > 0 || b.lampo > 0) continue; dx /= d; dy /= d;
     a.x -= dx * s / 2; a.y -= dy * s / 2; b.x += dx * s / 2; b.y += dy * s / 2;
-    var u = (a.vx - b.vx) * dx + (a.vy - b.vy) * dy; if(u > 0){ u *= .85; a.vx -= dx * u; a.vy -= dy * u; b.vx += dx * u; b.vy += dy * u; if(u > 40){ suono("urto", Math.min(1, u / 220)); a.scint = .25; a.sx = dx; a.sy = dy; } }
+    var u = (a.vx - b.vx) * dx + (a.vy - b.vy) * dy; if(u > 0){ u *= .85; a.vx -= dx * u; a.vy -= dy * u; b.vx += dx * u; b.vy += dy * u; if(u > 60) (a.vx * dx + a.vy * dy > -(b.vx * dx + b.vy * dy) ? a : b).botta = .3; if(u > 40){ suono("urto", Math.min(1, u / 220)); a.scint = .25; a.sx = dx; a.sy = dy; } }
   }
 }
 function avanza(dt){
@@ -406,6 +420,10 @@ function righe(forza){
 
 /* ---------- sala d'attesa e risultati ---------- */
 var QRS = "";
+/* frasi che invitano a entrare, un colore dell'app per pezzo; cambiano ogni 7 secondi */
+var INVITI = ["Chi arriva ultimo |sparecchia, |chi vince guarda", "Il telefono è il volante, |il divano |è il sedile", "Patente? |Non serve. |Coraggio sì", "Allacciate |le cinture, |spostate i bicchieri", "C'è ancora posto: |chi ha paura |di perdere?", "Il dolce può aspettare, |la griglia |no", "Tutti bravi a parole: |adesso |in pista"], invN = 0;
+function invito(){ return INVITI[invN % INVITI.length].split("|").map(function(t, i){ return '<span style="color:' + LOGOC[i % 3] + '">' + esc(t) + "</span>"; }).join(""); }
+setInterval(function(){ var e = $("#invito"); if(!e || titolo) return; e.className = "invito via"; setTimeout(function(){ invN++; e = $("#invito"); if(e){ e.innerHTML = invito(); e.className = "invito"; } }, 380); }, 7000);
 function link(){ return location.href.replace(/[?#].*$/, "").replace(/tv(\.html)?$/, "") + "volante.html?" + (LOCAL ? "local&" : "") + "room=" + CODE; }
 function pannello(){
   var pan = $("#pan"), h = capo(), h2 = "", i, p; pan.hidden = false; $("#hud").hidden = true;
@@ -413,7 +431,7 @@ function pannello(){
   var giu = !h ? (umani().length ? "Per dare il via serve il telefono di chi ospita, sbloccato col PIN" : "Inquadrate il QR col telefono") : manca.length ? "Mancano: " + esc(manca.join(", ")) : esc(h.name) + " può dare il via dal telefono";
   if(fase === "attesa"){
     for(i = 0; i < MAX; i++){ p = P[i]; h2 += p ? '<div class="posto"><canvas data-i="' + i + '" width="256" height="192"></canvas>' + esc(p.name) + (p.off ? "<em>scollegato</em>" : p.bot || p === h || p.ready ? '<em class="ok">' + (p === h ? "dà il via" : "pronto") + "</em>" : "<em>si prepara</em>") + "</div>" : '<div class="posto vuoto">Posto libero</div>'; }
-    pan.innerHTML = LOGO + "<h1>" + NOME + '</h1><div class="due"><div class="qr">' + QRS + '</div><div class="codice">' + CODE + '</div><div class="posti">' + h2 + '</div></div><p class="giu">' + giu + '</p><p class="cod">' + (P.length ? "Scegliete colore e macchina dal telefono, poi provate a sterzare" : "Chi non riesce a leggerlo apre AfterDinner, tocca «Entra in una partita» e scrive il codice") + "</p>";
+    pan.innerHTML = LOGO + '<div class="sala"><h1>' + NOME + '</h1><div class="invito" id="invito">' + invito() + '</div></div><div class="due"><div class="qr">' + QRS + '</div><div class="codice">' + CODE + '</div><div class="posti">' + h2 + '</div></div><p class="giu">' + giu + '</p><p class="cod">' + (P.length ? "Scegliete colore e macchina dal telefono, poi provate a sterzare" : "Chi non riesce a leggerlo apre AfterDinner, tocca «Entra in una partita» e scrive il codice") + "</p>";
   } else {
     classifica().forEach(function(p, n){ h2 += '<div class="posto"><b>' + (n + 1) + '</b><canvas data-i="' + P.indexOf(p) + '" width="256" height="192"></canvas>' + esc(p.name) + "<em>" + (p.ready ? "pronto · " : "") + (p.fin ? orario(p.fin) : "giro " + Math.min(GIRI, p.giri + 1)) + "</em></div>"; });
     var c = classifica()[0];
