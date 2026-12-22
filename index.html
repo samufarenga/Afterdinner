@@ -82,7 +82,7 @@ h2{font-size:1.6rem}
 .joinbtn{align-self:center;display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;margin:0 auto;padding:0 20px;border:0;border-radius:999px;background:var(--mint);color:var(--ink);font:600 1rem var(--display)}
 .joinbtn svg{width:20px;height:20px}
 .joinbtn:active{transform:scale(.97)}
-.joinbtn.soft{position:relative;gap:7px;min-height:32px;padding:0 13px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);color:rgba(255,255,255,.8);font-size:.82rem;font-weight:500}
+.joinbtn.soft{position:relative;gap:7px;min-height:32px;padding:0 13px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);color:var(--paper);font:600 .9rem var(--body)}
 .joinbtn.soft svg{width:15px;height:15px}
 .joinbtn.soft::after{content:"";position:absolute;inset:-6px 0} /* si vede piccolo, ma si tocca su 44px */
 .hero{padding:0;margin-top:-6px;text-align:center}
@@ -2136,7 +2136,7 @@ function copyLink(u){
   return navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(u).catch(old) : old();
 }
 /* versione dell'app: lib/aggiorna.js la confronta con quella online e mostra «Nuova versione · tocca», anche in partita */
-const APP_VERSION = "22.12 · 11:33";
+const APP_VERSION = "22.12 · 11:36";
 function hardReload(){ AGGIORNA.reload({resume:false}); } // «trascina giù» nella home
 /* nella home, senza partita né finestre aperte, si aggiorna da sola; altrimenti la pillola in alto */
 const busyGame = () => !!NET.role || !!(S.game && !S.game.over && ["pass","play","who","result","board"].includes(S.screen));
