@@ -126,7 +126,7 @@ var esc = function(s){ return String(s).replace(/[&<>"']/g, function(c){ return 
 var LOGO = '<div class="logo"><span class="dots"><i></i><i></i><i></i></span>AfterDinner</div>';
 var LOCAL = /[?&]local\b/.test(location.search);
 var PREFIX = "afterdinner-corse-v1-", NOME = "Racing", MAX = 12, GIRI = 5;
-var COL = AUTO.col, LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = 62, SC = .74, VERS = 10, VOL = 9, // SC = grandezza delle auto
+var COL = AUTO.col, LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = 62, SC = .74, VERS = 11, VOL = 10, // SC = grandezza delle auto
     BOTN = ["Tappo", "Briciola", "Moka", "Grissino", "Oliva", "Zenzero", "Limone", "Nocciola", "Cannella", "Cedro", "Mirtillo"].map(function(n){ return "Bot " + n; });
 
 /* ---------- riquadro 16:9 e disegno ---------- */
@@ -211,15 +211,22 @@ function nuovo(id, name, bot){ var p = {id:id, name:nomeUnico(name, id), c:colLi
 function ricevi(id, m){
   if(!m || !id) return;
   var p = byId(id);
-  if(p){ p.seen = Date.now(); if(p.off){ p.off = false; cambia(); } }
+  if(m.t === "via"){ if(p){ p.off = true; p.via = Date.now(); p.gas = p.br = p.st = 0; cambia(); } return; } // è uscito un attimo (altra app, blocco schermo, pagina chiusa)
+  if(p && m.t === "i" && Date.now() - (p.via || 0) < 400) return; // comandi partiti prima del «via» e arrivati dopo
+  if(!p && m.t === "hello"){ // stessa persona da un altro browser (su iPhone app e Safari non si parlano): stesso nome di uno scollegato = riprende il suo posto
+    var n0 = pulisci(m.name).toLowerCase(); p = umani().filter(function(q){ return q.off && q.name.toLowerCase() === n0; })[0];
+    if(p){ if(pausa && pausa.id === p.id) pausa.id = id; delete conns[p.id]; p.id = id; }
+  }
+  if(p){ p.seen = Date.now(); if(p.off){ p.off = false; if(pausa && pausa.id === "vuota" && !p.wait){ pausa.t = 3; mostraPausa(); } cambia(); } }
   switch(m.t){
     case "hello":
       if(!p){
         if(P.length >= MAX && (fase === "attesa" || fase === "fine")){ for(var i = P.length - 1; i >= 0; i--) if(P[i].bot){ P.splice(i, 1); break; } }
+        if(P.length >= MAX){ var via = umani().filter(function(q){ return q.off && (ferma() || q.wait); })[0]; if(via) P.splice(P.indexOf(via), 1); } // il posto tenuto a chi è uscito si cede se serve
         if(P.length >= MAX){ manda(id, {t:"full"}); return; }
         p = nuovo(id, pulisci(m.name)); auto(p, m.c, m.m); p.wait = fase === "luci" || fase === "gara"; suono("entra");
       } else if(fase === "attesa" || fase === "fine") p.name = nomeUnico(pulisci(m.name), id);
-      byId(id).pro = grado(m.k); byId(id).mio = !!m.mio || grado(m.k) === 2;
+      byId(id).pro = grado(m.k); byId(id).seq = 0; // la pagina riaperta riconta i comandi da capo byId(id).mio = !!m.mio || grado(m.k) === 2;
       if(titolo && !titoloT) apriSala();
       cambia(); break;
     case "i": // comandi: [numero, sterzo -100..100, gas, freno]; i messaggi arrivati fuori ordine si buttano
@@ -235,16 +242,17 @@ function ricevi(id, m){
         cambia(); } break;
     case "car": if(p && (ferma() || p.wait)){ auto(p, m.c, m.m); cambia(); } break;
     case "pausa": if(p && !p.wait && (fase === "gara" || fase === "luci") && !pausa){ pausa = {id:id, name:p.name, t:0}; suono("pausa"); mostraPausa(); avvisa(); } break;
-    case "riprendi": if(p && pausa && !pausa.t && (pausa.id === id || p === capo())){ pausa.t = 3; mostraPausa(); avvisa(); } break;
+    case "riprendi": if(p && pausa && !pausa.t && puoRipartire(p)){ pausa.t = 3; mostraPausa(); avvisa(); } break;
     // da qui in poi solo il telefono che comanda
     case "stop": if(p && p === capo() && (fase === "gara" || fase === "luci")) finita(); break;
     case "rifai": if(p && p === capo() && (fase === "gara" || fase === "luci")) parti(); break;
     case "agg": if(p && p === capo() && ferma()) ricarica(); break;
     case "set": if(p && p === capo()){ if(m.k === "giri" && ferma()) GIRI = Math.max(1, Math.min(15, m.v | 0)); if(m.k === "vel" && VEL[m.v]){ vel = m.v; VMAX = VEL[vel]; } if(m.k === "mis"){ misure = !!m.v; $("#mis").style.visibility = misure ? "" : "hidden"; } cambia(); } break;
     case "togli": var z = byId(m.id); if(p && p === capo() && z && z !== p){ if(!z.bot) manda(z.id, {t:"fuori"}); P.splice(P.indexOf(z), 1); if(pausa && pausa.id === m.id) pausa.id = p.id; righe(true); cambia(); } break;
-    case "bye": if(p){ if(ferma()) P.splice(P.indexOf(p), 1); else { p.off = true; p.gas = p.br = p.st = 0; } cambia(); } break;
   }
 }
+/* riparte chi ha chiesto la pausa o chi comanda; se chi l'ha chiesta è uscito, chiunque */
+function puoRipartire(p){ var c = pausa && byId(pausa.id); return !!pausa && pausa.id !== "vuota" && (pausa.id === p.id || p === capo() || (pausa.id !== "tv" && (!c || c.off))); }
 function ferma(){ return fase === "attesa" || fase === "fine"; }
 function cambia(){ avvisa(); if(ferma()) pannello(); }
 /* a ogni telefono solo quello che deve mostrare */
@@ -253,7 +261,7 @@ function avvisa(){
   umani().forEach(function(p){
     manda(p.id, {t:"st", f:fase, n:p.name, c:COL[p.c], h:p === h, ch:h ? h.name : "", r:p.ready, w:p.wait, bots:P.filter(function(q){ return q.bot; }).length, pieno:P.length >= MAX,
       no:umani().filter(function(q){ return q !== h && !q.ready && !q.off; }).map(function(q){ return q.name; }), pos:cl.indexOf(p) + 1, tot:cl.length, g:Math.min(GIRI, p.giri + 1), gt:GIRI, fin:p.fin ? orario(p.fin) : "", ci:p.c, m:p.m, occ:umani().filter(function(q){ return q !== p; }).map(function(q){ return q.c; }),
-      pa:pausa ? pausa.name : "", pr:!!pausa && (pausa.id === p.id || p === h), pt:pausa ? pausa.t > 0 : false, vel:vel, mis:misure, gt0:GIRI, vers:VOL, cv:vera(), ga:gara && gara.da === p.id ? gara.n : "", agg:nuova, altri:p === h ? P.filter(function(q){ return q !== p; }).map(function(q){ return [q.id, q.name]; }) : []});
+      pa:pausa ? pausa.name : "", pr:puoRipartire(p), pv:!!pausa && pausa.id === "vuota", pt:pausa ? pausa.t > 0 : false, vel:vel, mis:misure, gt0:GIRI, vers:VOL, cv:vera(), ga:gara && gara.da === p.id ? gara.n : "", agg:nuova, altri:p === h ? P.filter(function(q){ return q !== p; }).map(function(q){ return [q.id, q.name]; }) : []});
   });
 }
 
@@ -272,11 +280,11 @@ function inoltra(q){ // un telefono che non raggiunge GoatCounter passa da qui (
 
 /* ---------- gara ---------- */
 function parti(){
-  P.forEach(function(p){ p.wait = false; p.ready = false; });
-  P = P.filter(function(p){ return !p.off || p.bot; });
+  // chi è uscito da poco corre lo stesso (l'auto va da sola), chi manca da più di 20 s tiene posto e colore per la prossima
+  P.forEach(function(p){ p.wait = p.off && Date.now() - p.seen > 20000; p.ready = false; });
   if(!gara && vera() && capo()) gara = {n:Date.now().toString(36), da:capo().id};
   disegnaPista();
-  P.forEach(function(p, i){ // griglia due a due, dietro la linea
+  inGara().forEach(function(p, i){ // griglia due a due, dietro la linea
     var k = -3 - i * 4, r = R[mod(k, N)], l = i % 2 ? 20 : -20;
     p.x = r.x - Math.sin(r.a) * l; p.y = r.y + Math.cos(r.a) * l; p.a = r.a; p.vx = p.vy = 0; p.prog = k; p.fuori = 0; p.fin = 0; p.scint = 0; p.lampo = 0; p.botta = 0; p.muro = 0; p.best = 0; p.lapT = 0; p.giri = 0; p.contro = 0; p.sotto = l > 0; p.skill = .84 + Math.random() * .12; p.linea = (Math.random() - .5) * 34;
   });
@@ -287,7 +295,7 @@ var passo = -1;
 var pausa = null;
 function mostraPausa(){
   var el = $("#ferma"); el.hidden = !pausa; if(!pausa) return;
-  var h = pausa.t > 0 ? "<b>" + Math.ceil(pausa.t) + "</b>" : '<svg viewBox="0 0 24 24" fill="none" stroke="#ffd21f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3.2 22 20.5H2z"/><path d="M12 10v5M12 17.6v.1"/></svg><h1>Pausa</h1><p>Chiesta da ' + esc(pausa.name) + "</p>";
+  var h = pausa.t > 0 ? "<b>" + Math.ceil(pausa.t) + "</b>" : '<svg viewBox="0 0 24 24" fill="none" stroke="#ffd21f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3.2 22 20.5H2z"/><path d="M12 10v5M12 17.6v.1"/></svg><h1>Pausa</h1><p>' + (pausa.id === "vuota" ? "Si riparte quando rientra chi correva" : "Chiesta da " + esc(pausa.name)) + "</p>";
   if(mostraPausa.h !== h || !el.innerHTML){ mostraPausa.h = h; el.innerHTML = "<div>" + h + "</div>"; }
 }
 function luci(){
@@ -304,11 +312,12 @@ function finita(){ fase = "fine"; pausa = null; mostraPausa(); document.body.cla
 var VEL = [260, 330, 410], vel = 1, VMAX = VEL[1], misure = true;
 function muovi(p, dt){
   var st = p.st, gas = p.gas, br = p.br, i = mod(Math.round(p.prog), N);
-  if(p.bot || p.fin){ // i bot, e chi ha finito, seguono la strada da soli
+  var solo = !p.bot && (p.off || Date.now() - p.seen > 2000); // chi è uscito: l'auto va avanti da sola, piano, finché non rientra
+  if(p.bot || p.fin || solo){ // i bot, e chi ha finito, seguono la strada da soli
     var v0 = Math.hypot(p.vx, p.vy), av = R[(i + 6 + Math.round(v0 / 26)) % N], tx = av.x - Math.sin(av.a) * (p.linea || 0), ty = av.y + Math.cos(av.a) * (p.linea || 0);
     st = Math.max(-1, Math.min(1, giro(Math.atan2(ty - p.y, tx - p.x) - p.a) * 2.6));
     var cu = 0; for(var k = 0; k < 16; k++) cu = Math.max(cu, Math.abs(R[(i + k) % N].c));
-    var lim = Math.min(VMAX, 2.9 / Math.max(cu, .004)) * (p.skill || .8); if(p.fin) lim = 120;
+    var lim = Math.min(VMAX, 2.9 / Math.max(cu, .004)) * (p.skill || .8); if(p.fin) lim = 120; else if(solo) lim = Math.min(lim, VMAX * .6);
     gas = v0 < lim ? 1 : 0; br = v0 > lim + 25 ? 1 : 0;
   }
   var ca = Math.cos(p.a), sa = Math.sin(p.a), v = p.vx * ca + p.vy * sa, l = -p.vx * sa + p.vy * ca; // velocità in avanti e di lato
@@ -366,6 +375,13 @@ function urti(){
     var u = (a.vx - b.vx) * dx + (a.vy - b.vy) * dy; if(u > 0){ u *= .85; a.vx -= dx * u; a.vy -= dy * u; b.vx += dx * u; b.vy += dy * u; if(u > 60) (a.vx * dx + a.vy * dy > -(b.vx * dx + b.vy * dy) ? a : b).botta = .3; if(u > 40){ suono("urto", Math.min(1, u / 220)); a.scint = .25; a.sx = dx; a.sy = dy; } }
   }
 }
+/* nessuno di chi corre è collegato: la gara aspetta in pausa 3 minuti (20 secondi se qualcuno sta guardando), poi si chiude */
+function vuota(dt){
+  if(pausa && pausa.id !== "vuota") return;
+  if(!pausa){ var c = inGara().filter(function(p){ return !p.bot; }); if(!c.length || c.some(function(p){ return !p.off; }) || c.every(function(p){ return p.fin; })) return; pausa = {id:"vuota", name:"", t:0, da:0}; suono("pausa"); mostraPausa(); avvisa(); return; }
+  if(pausa.t > 0) return;
+  pausa.da += dt; if(pausa.da > (umani().some(function(p){ return !p.off; }) ? 20 : 180)) finita();
+}
 function avanza(dt){
   tempo += dt;
   if(fase === "luci"){ luci(); if(tempo >= via){ fase = "gara"; tempo = 0; $("#luci").innerHTML = LOGO + "<div><b>Via!</b></div>"; setTimeout(function(){ $("#luci").hidden = true; if(fase === "gara") $("#hud").hidden = false; }, 900); suono("via"); avvisa(); } return; }
@@ -403,6 +419,7 @@ function ciclo(t){
   fN++; fT += dt; if(fT >= 1){ fps = Math.round(fN / fT); fN = fT = 0; if(fase === "gara"){ conta.n++; conta.t += fps; conta.min = Math.min(conta.min, fps); lenti = fps < 40 ? lenti + 1 : 0; if(lenti >= 3 && !leggero){ leggero = true; misuraAuto(); } } }
   if(fase === "attesa" || fase === "fine"){ if(ferma()) volanti(); return; }
   if(fase !== "luci" && fase !== "gara") return;
+  vuota(dt); if(ferma()) return;
   if(pausa){ if(pausa.t > 0){ var q0 = Math.ceil(pausa.t); pausa.t -= dt; if(pausa.t <= 0){ pausa = null; suono("via"); avvisa(); } else if(Math.ceil(pausa.t) !== q0) suono("luce"); mostraPausa(); } return; }
   resto += dt; var n = 0; while(resto >= 1 / 60 && n < 8){ avanza(1 / 60); resto -= 1 / 60; n++; if(ferma()) return; } if(n === 8) resto = 0;
   disegna(); righeT += dt; if(righeT > .25){ righeT = 0; righe(); }
@@ -558,15 +575,15 @@ function apri(tenta){
   peer.on("error", function(e){ if(aperta) return; try{ peer.destroy(); }catch(x){} if(tenta < 5) setTimeout(function(){ apri(tenta + 1); }, 1500); else errore("Non riesco ad aprire la stanza", "Controlla la connessione della TV. Riprovo da solo tra poco.", true); });
   peer.on("disconnected", function(){ setTimeout(function(){ try{ if(!peer.destroyed && peer.disconnected && aperta) peer.reconnect(); }catch(x){} }, 1000); });
   peer.on("connection", function(c){
-    c.on("data", function(m){ if(!m) return; if(m.t === "hello" && m.pid){ c._id = m.pid; conns[m.pid] = c; } if(c._id && conns[c._id] === c) ricevi(c._id, m); });
+    c.on("data", function(m){ if(!m) return; if(m.t === "hello" && m.pid){ var v = conns[m.pid]; if(v && v !== c && v.open) try{ v.send({t:"altrove"}); }catch(x){} c._id = m.pid; conns[m.pid] = c; } if(c._id && conns[c._id] === c) ricevi(c._id, m); });
     c.on("close", function(){ if(c._id && conns[c._id] === c){ delete conns[c._id]; var p = byId(c._id); if(p){ p.off = true; cambia(); } } });
   });
   manda = function(id, m){ var c = conns[id]; if(c && c.open) try{ c.send(m); }catch(x){} };
 }
-/* chi tace da 5 s è scollegato; in attesa, dopo 20 s il posto si libera */
+/* chi tace da 5 s è scollegato; in attesa il posto resta suo per 10 minuti */
 setInterval(function(){
   var t = Date.now(), c = false;
-  umani().forEach(function(p){ if(!p.off && t - p.seen > 5000){ p.off = true; c = true; } if(p.off && t - p.seen > 20000 && ferma()){ P.splice(P.indexOf(p), 1); c = true; } });
+  umani().forEach(function(p){ if(!p.off && t - p.seen > 5000){ p.off = true; c = true; } if(p.off && t - p.seen > 600000 && ferma()){ P.splice(P.indexOf(p), 1); c = true; } });
   if(ferma() && !umani().length && P.length){ P = []; c = true; }
   if(fase === "fine" && !umani().length){ fase = "attesa"; c = true; }
   if(c) cambia();

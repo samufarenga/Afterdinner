@@ -105,14 +105,20 @@ const QS = new URLSearchParams(location.search), LOCAL = QS.has("local"), PREFIX
 let ROOM = (QS.get("room") || "").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 4);
 const ss = (k, v) => { try{ return v === undefined ? sessionStorage.getItem(k) : sessionStorage.setItem(k, v); }catch(_){ return null; } };
 const ls = (k, v) => { try{ return v === undefined ? localStorage.getItem(k) : localStorage.setItem(k, v); }catch(_){ return null; } };
-const ME = ss("ad.co.id") || Math.random().toString(36).slice(2, 12); ss("ad.co.id", ME); // per scheda: chi ricarica riprende la sua auto
+const mem = LOCAL ? ss : ls; // con ?local ogni scheda è un telefono diverso
+const ME = mem("ad.co.id") || Math.random().toString(36).slice(2, 12); mem("ad.co.id", ME); // del telefono: chi chiude e riapre riprende la sua auto
+/* ultima stanza in cui si era dentro: riaprendo la pagina si rientra senza rifare l'ingresso; riaprendo l'app ci porta qui la home (?torna) */
+const TORNA = QS.has("torna"), APP = navigator.standalone === true || matchMedia("(display-mode:standalone)").matches;
+let salvata = 0; const salva = () => { if(Date.now() - salvata > 4000){ salvata = Date.now(); mem("ad.co.sala", JSON.stringify({r:ROOM, t:salvata})); } };
+const scorda = () => { salvata = 0; mem("ad.co.sala", ""); };
+const eroQui = () => { try{ const s = JSON.parse(mem("ad.co.sala")); return s.r === ROOM && Date.now() - s.t < 6 * 3600e3; }catch(_){ return false; } };
 let nome = ls("ad.co.nome") || "", stato = "entra", G = null, tasti = ls("ad.co.tasti") === "1", zitto = false;
 
 /* ---------- sterzo: il telefono si tiene in orizzontale e si gira come un volante.
    Conta solo quanto pende di lato rispetto a terra (gravità), quindi va bene sia dritto sia un po' sdraiato.
    presa = di quanto è ruotato il telefono in mano: 90 (parte alta a sinistra) o 270 (parte alta a destra); la si capisce
    da soli mentre si aspetta e si blocca durante la gara. ---------- */
-const VERS = 9; // stesso numero di VERS in tv.html: se la TV è più nuova, il telefono si ricarica
+const VERS = 10; // stesso numero di VERS in tv.html: se la TV è più nuova, il telefono si ricarica
 const T = {on:false, v:0, need:typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function"};
 const PIENO = 28, MORTO = 2; // gradi: tutto sterzo, zona ferma
 let presa = 90;
@@ -134,13 +140,14 @@ const sterzo = () => tasti ? (K.r ? 1 : 0) - (K.l ? 1 : 0) : T.v;
 /* ---------- comandi: subito quando cambiano (al massimo ogni 16 ms), e comunque 12 volte al secondo ---------- */
 let seq = 1, ultimoT = 0, ultimoV = "", rtt = 0;
 function invia(forza){
-  if(stato !== "dentro") return;
+  if(stato !== "dentro" || document.hidden) return;
   const v = [Math.round(sterzo() * 100), K.gas ? 1 : 0, K.br ? 1 : 0], k = v.join(), t = performance.now();
   if(!forza && (k === ultimoV || t - ultimoT < 16)) return;
   ultimoV = k; ultimoT = t; manda({t:"i", v:[seq++, ...v]}); ruota();
 }
 setInterval(() => invia(true), 80);
-setInterval(() => { if(stato === "dentro") manda({t:"pg", k:performance.now(), ms:Math.round(rtt)}); }, 1000);
+const ping = () => manda({t:"pg", k:performance.now(), ms:Math.round(rtt)});
+setInterval(() => { if(stato === "dentro" && !document.hidden) ping(); }, 1000);
 function ruota(){ // in sala la propria macchina gira col telefono: si vede subito se lo sterzo risponde
   const c = $("#mia"); if(!c || !G) return; const x = c.getContext("2d"); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, 480, 360); x.translate(240, 180); x.rotate(sterzo() * 60 * Math.PI / 180 - Math.PI / 2); x.drawImage(AUTO.fa(G.m, G.ci, 6), -192, -132);
 }
@@ -162,20 +169,32 @@ async function collega(){
     c.on("open", () => { if(mio === giro){ visto = Date.now(); ciao(); } });
     c.on("data", m => { if(mio === giro) ricevi(m); });
     c.on("close", () => perso(mio)); });
-  peer.on("error", e => { if(mio !== giro || (conn && conn.open)) return; if(e.type === "peer-unavailable" && !G){ stato = "assente"; giro++; vista(); } else perso(mio); });
+  peer.on("error", e => { if(mio !== giro || (conn && conn.open)) return; if(e.type === "peer-unavailable" && !G){ scorda(); stato = "assente"; giro++; vista(); } else perso(mio); });
   manda = m => { if(conn && conn.open) try{ conn.send(m); }catch(_){} };
   ritenta = setTimeout(() => { if(mio === giro && !(conn && conn.open)) perso(mio); }, 9000);
 }
-function perso(mio){ if(mio !== giro || ["assente", "pieno", "entra", "tolto"].includes(stato)) return; giro++; da = da || Date.now(); if(Date.now() - da > 60000){ stato = "assente"; G = null; da = 0; vista(); return; } if(stato !== "perso" || !$(".w")){ stato = "perso"; vista(); } clearTimeout(ritenta); ritenta = setTimeout(collega, 1200); }
-setInterval(() => { if(stato === "dentro" && Date.now() - visto > 5000) perso(giro); }, 1000);
+function perso(mio){ if(mio !== giro || ["assente", "pieno", "entra", "tolto", "torna", "altrove"].includes(stato)) return; giro++;
+  if(document.hidden){ stato = "perso"; clearTimeout(ritenta); return; } // mentre si è fuori non si riprova e non si conta il tempo: ci pensa ritorno()
+  da = da || Date.now(); if(Date.now() - da > 60000){ stato = "assente"; G = null; da = 0; vista(); return; } if(stato !== "perso" || !$(".w")){ stato = "perso"; vista(); } clearTimeout(ritenta); ritenta = setTimeout(collega, 1200); }
+setInterval(() => { if(stato === "dentro" && !document.hidden && Date.now() - visto > 5000) perso(giro); }, 1000);
+/* si torna da un'altra app o dal blocco schermo: se il collegamento è vivo si continua, altrimenti si rifà subito */
+function riaggancia(){ da = Date.now(); stato = G ? "perso" : "collego"; vista(); collega(); }
+function ritorno(){
+  if(["perso", "collego", "assente", "altrove"].includes(stato)){ sveglio(); riaggancia(); return; }
+  if(stato !== "dentro") return;
+  sveglio(); if(!LOCAL && !(conn && conn.open)){ riaggancia(); return; }
+  const segno = visto = Date.now() - 3000; ping();
+  setTimeout(() => { if(stato === "dentro" && visto === segno && !document.hidden) riaggancia(); }, 900);
+}
 function ricevi(m){
   visto = Date.now();
-  if(m.t === "po"){ const d = performance.now() - m.k; rtt = rtt ? rtt * .7 + d * .3 : d; return; }
-  if(m.t === "fuori"){ stato = "tolto"; G = null; giro++; try{ peer && peer.destroy(); }catch(_){} vista(); return; }
+  if(m.t === "po"){ salva(); const d = performance.now() - m.k; rtt = rtt ? rtt * .7 + d * .3 : d; return; }
+  if(m.t === "altrove"){ stato = "altrove"; G = null; giro++; clearTimeout(ritenta); try{ peer && peer.destroy(); }catch(_){} vista(); return; } // stesso telefono, altra scheda
+  if(m.t === "fuori"){ scorda(); stato = "tolto"; G = null; giro++; try{ peer && peer.destroy(); }catch(_){} vista(); return; }
   if(m.t === "st" && m.vers > VERS && ss("ad.co.ric") !== String(m.vers)){ ss("ad.co.ric", String(m.vers)); const f = () => location.reload(); fetch(location.href, {cache:"reload"}).then(f, f); return; }
   if(m.t === "chi"){ ciao(); return; }
   if(m.t === "full"){ stato = "pieno"; giro++; vista(); return; }
-  if(m.t === "st"){ const k = JSON.stringify(m); if(stato === "dentro" && k === ricevi.k) return; ricevi.k = k; G = m; stato = "dentro"; conta(); da = 0; clearTimeout(ritenta); vista(); }
+  if(m.t === "st"){ salva(); const k = JSON.stringify(m); if(stato === "dentro" && k === ricevi.k) return; ricevi.k = k; G = m; stato = "dentro"; conta(); da = 0; clearTimeout(ritenta); vista(); }
 }
 
 /* ---------- statistiche: la TV calcola la gara ma non è un telefono e non manda nulla di suo. Dice lei se la partita conta
@@ -208,15 +227,18 @@ function vista(){
     if(!ROOM){ a.innerHTML = `<div class="screen">${LOGO}<div class="grow"></div><h1>Codice della TV</h1><p>Le 4 lettere scritte sulla televisione</p><input class="field" id="cod" maxlength="4" autocapitalize="characters" autocomplete="off" aria-label="Codice"><div class="grow"></div><button class="btn" data-a="cod">Avanti</button></div>`; return; }
     a.innerHTML = INGRESSO.view({cls:"screen", color:"#ffa41b", logo:LOGO, emblem:VOL.replace("<svg", '<svg style="color:#ffa41b"'), game:"Racing", tag:"La gara è sulla TV, il telefono è il volante: poi tienilo in orizzontale.", room:ROOM, note:"",
       input:`<input class="field" data-ing="name" id="nome" maxlength="12" value="${esc(INGRESSO.val(nome))}" placeholder="Come ti chiami?" aria-label="Il tuo nome" autocomplete="off" enterkeyhint="go">`, btn:`<button class="btn" data-a="entra">Entro</button>`}); return; }
+  const casa = TORNA || APP ? `<button class="btn g" data-a="casa">Vai alla home</button>` : "";
+  if(stato === "torna"){ a.innerHTML = msg("Riprendi Racing", "La tua auto ti aspetta.", `<button class="btn" data-a="torna">Rientra</button>${casa}`); return; }
+  if(stato === "altrove"){ a.innerHTML = msg("Racing è aperto in un'altra scheda", "Puoi giocare da una sola alla volta.", `<button class="btn" data-a="riprova">Gioca qui</button>`); return; }
   if(stato === "collego"){ a.innerHTML = msg("Mi collego alla TV", "Se ci mette tanto, mettiti sullo stesso Wi-Fi della TV."); return; }
-  if(stato === "assente"){ a.innerHTML = msg("Stanza non trovata", "Il QR è vecchio: inquadra quello che c'è adesso sulla TV.", `<button class="btn" data-a="riprova">Riprova</button>`); return; }
+  if(stato === "assente"){ a.innerHTML = msg("Stanza non trovata", "Il QR è vecchio: inquadra quello che c'è adesso sulla TV.", `<button class="btn" data-a="riprova">Riprova</button>${casa}`); return; }
   if(stato === "pieno"){ a.innerHTML = msg("Pista piena", "Si gioca al massimo in 12.", `<button class="btn" data-a="riprova">Riprova</button>`); return; }
   if(stato === "tolto"){ a.innerHTML = msg("Sei fuori dalla gara", "Chi ospita ti ha tolto dalla partita.", `<button class="btn" data-a="riprova">Rientra</button>`); return; }
   if(stato === "perso"){ molla(); a.innerHTML = G ? avviso("Mi ricollego", "Se ci mette tanto, mettiti sullo stesso Wi-Fi della TV.", "", true) : msg("Mi ricollego", "Se ci mette tanto, mettiti sullo stesso Wi-Fi della TV."); return; }
   const corsa = G.f === "luci" || G.f === "gara";
   if(!G.h) foglio = false;
   if(foglio){ molla(); a.innerHTML = host(corsa); return; }
-  if(corsa && G.pa){ molla(); a.innerHTML = G.pt ? avviso("Si riparte", "Occhi sulla TV") : avviso("Pausa", `Chiesta da ${esc(G.pa)}`, (G.pr ? `<button class="btn" data-a="riprendi">Riprendi</button>` : "") + (G.h ? `<button class="btn g" data-a="host">Comandi host</button>` : "") , !G.pr); return; }
+  if(corsa && G.pa){ molla(); a.innerHTML = G.pt ? avviso("Si riparte", "Occhi sulla TV") : avviso("Pausa", G.pv ? "Si riparte quando rientra chi correva" : `Chiesta da ${esc(G.pa)}`, (G.pr ? `<button class="btn" data-a="riprendi">Riprendi</button>` : "") + (G.h ? `<button class="btn g" data-a="host">Comandi host</button>` : "") , !G.pr); return; }
   if(corsa && !G.w && !G.fin){
     const q = $("#pos"); if(q){ q.textContent = G.pos + "°"; $("#gi").textContent = `giro ${G.g}/${G.gt}`; return; } // i tasti restano gli stessi: chi tiene premuto non perde il comando
     const cen = `<div class="mezzo">${LOGO}<div><b id="pos">${G.pos}°</b><span class="g" id="gi">giro ${G.g}/${G.gt}</span></div><button class="alt" data-a="pausa" aria-label="Pausa">${ALT}</button></div>`;
@@ -264,9 +286,10 @@ function sensori(poi){ if(!T.need || T.on || tasti) return poi(); DeviceOrientat
 function entra(){
   nome = ($("#nome").value || "").trim(); if(!nome){ $("#nome").focus(); return; }
   ls("ad.co.nome", nome); $("#nome").blur();
-  sensori(() => { stato = "collego"; vista(); collega(); });
+  sensori(riparti);
   schermo();
 }
+function riparti(){ stato = "collego"; vista(); collega(); }
 /* Android: schermo intero e bloccato in orizzontale; dove non si può, ci pensa raddrizza() */
 function schermo(){ const d = document.documentElement; try{ const r = d.requestFullscreen && d.requestFullscreen(); r && r.then(() => screen.orientation.lock("landscape")).catch(() => {}); }catch(_){} sveglio(); }
 document.addEventListener("click", e => {
@@ -275,8 +298,10 @@ document.addEventListener("click", e => {
   const b = e.target.closest("[data-a]"); if(!b) return; const a = b.dataset.a;
   if(b.dataset.due != null && !b.dataset.ok){ b.dataset.ok = 1; b.dataset.t = b.textContent; b.textContent = "Sicuro?"; b.classList.add("ok"); setTimeout(() => { if(b.isConnected){ delete b.dataset.ok; b.textContent = b.dataset.t; b.classList.remove("ok"); } }, 2500); return; }
   if(a === "entra") entra();
+  else if(a === "torna"){ sensori(riparti); schermo(); }
+  else if(a === "casa"){ scorda(); location.replace("./"); }
   else if(a === "cod"){ ROOM = $("#cod").value.toUpperCase().replace(/[^A-Z]/g, ""); if(ROOM.length === 4) vista(); else ROOM = ""; }
-  else if(a === "riprova"){ G = null; stato = "collego"; vista(); collega(); }
+  else if(a === "riprova"){ G = null; da = 0; riparti(); }
   else if(a === "incl"){ tasti = false; sensori(() => { ls("ad.co.tasti", tasti ? "1" : "0"); vista(); }); }
   else if(a === "tasti"){ tasti = true; ls("ad.co.tasti", "1"); vista(); invia(true); }
   else if(a === "pronto") manda({t:"ready", v:!G.r});
@@ -311,10 +336,18 @@ function raddrizza(){
 addEventListener("resize", raddrizza); addEventListener("orientationchange", () => setTimeout(raddrizza, 150));
 /* schermo acceso, e al ritorno da un'altra app ci si ricollega subito */
 let lock = null; async function sveglio(){ try{ if(!lock || lock.released) lock = await navigator.wakeLock.request("screen"); }catch(_){} }
-document.addEventListener("visibilitychange", () => { if(document.hidden){ molla(); invia(true); } else if(stato === "dentro" || stato === "perso"){ sveglio(); if(Date.now() - visto > 3000 || !LOCAL && !(conn && conn.open)) perso(giro); } });
+document.addEventListener("visibilitychange", () => { if(document.hidden){ molla(); if(stato === "dentro") manda({t:"via"}); } else ritorno(); });
+addEventListener("pagehide", () => { if(stato === "dentro") manda({t:"via"}); });
+addEventListener("online", () => { if(stato === "perso" && !document.hidden) riaggancia(); });
 /* il gesto indietro in gara non deve buttare fuori */
-history.pushState({c:1}, ""); addEventListener("popstate", () => { if(stato === "dentro") history.pushState({c:1}, ""); else history.back(); });
-vista();
+history.pushState({c:1}, ""); addEventListener("popstate", () => { if(stato === "dentro" || G) history.pushState({c:1}, ""); else history.back(); });
+/* riaperta la pagina di una stanza in cui si era già: dentro da soli. Su iPhone, se i sensori vanno richiesti, serve un tocco */
+if(nome && ROOM && eroQui()){
+  stato = "torna"; vista();
+  const da_solo = () => { if(stato !== "torna") return; riparti(); sveglio(); document.addEventListener("click", schermo, {once:true}); };
+  if(!TORNA){ if(!T.need || tasti) da_solo(); else DeviceOrientationEvent.requestPermission().then(r => { if(r === "granted") da_solo(); }).catch(() => {});
+    [300, 900].forEach(t => setTimeout(() => { if(T.on) da_solo(); }, t)); } // i sensori arrivano già (Android): nessun tocco
+} else vista();
 </script>
 </body>
 </html>
