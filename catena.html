@@ -1,0 +1,1414 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#04221d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="robots" content="noindex">
+<title>Disegno a catena · AfterDinner</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<!-- anteprima del link (WhatsApp, Telegram...): logo con i puntini SOPRA la scritta -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AfterDinner">
+<meta property="og:title" content="Disegno a catena · AfterDinner">
+<meta property="og:description" content="Giochi per la serata con gli amici">
+<meta property="og:image" content="https://samufarenga.github.io/Afterdinner/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="AfterDinner">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Figtree:wght@400;500;700&display=swap" media="print" onload="this.media='all'">
+<style>
+/* Disegno a catena: notte verde. Menta = la catena tiene, rosa = si spezza, giallo = voto. Fogli chiari */
+:root{
+  --bg0:#04221d; --bg1:#0b4a3c; --sheet:#fff9ec; --cy:#7cf5cb; --cy2:#14d494; --gold:#ffd21f; --org:#ff9f1c; --pink:#ff4f9a; --lav:#7cf5cb; --off:#6b7ba3;
+  --paper:#f3fffa; --muted:rgba(222,250,240,.74); --line:rgba(160,240,212,.24); --glass:rgba(255,255,255,.08);
+  --display:"Fredoka",system-ui,sans-serif; --body:"Figtree",system-ui,sans-serif; --g:16px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:var(--bg0);color:var(--paper);font-family:var(--body);font-size:16px;line-height:1.45;font-variant-numeric:tabular-nums}
+body{overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input{-webkit-user-select:text;user-select:text}
+button{font:inherit;color:inherit;cursor:pointer}
+h1,h2,h3{font-family:var(--display);font-weight:600;margin:0;line-height:1.1;text-wrap:balance}
+[hidden]{display:none!important}
+
+/* sfondo: anelli di catena, fermi e leggeri */
+#bg{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(110% 70% at 50% 0,var(--bg1),var(--bg0) 75%)}
+#bg svg{width:100%;height:100%;opacity:.06;display:block}
+
+#app{position:relative;z-index:1;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;max-width:520px;margin:0 auto;
+  padding:calc(env(safe-area-inset-top,0px) + 10px) var(--g) calc(env(safe-area-inset-bottom,0px) + 14px)}
+.screen{flex:1;display:flex;flex-direction:column;gap:12px;min-height:0}
+.center{justify-content:center;text-align:center}
+.grow{flex:1}
+#app[data-fresh="1"] .in{animation:enter .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--d,0)*60ms)}
+@keyframes enter{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* barra in alto: stessa larghezza a sinistra e a destra */
+/* logo AfterDinner piccolo, sempre verticale (puntini sopra la scritta): in alto in tutte le schermate di gioco */
+.mlogo{display:inline-flex;flex-direction:column;align-items:center;gap:3px;line-height:1;font:700 .98rem var(--display);letter-spacing:-.01em;white-space:nowrap;justify-self:center;color:var(--paper)}
+.mlogo .ldots{display:flex;gap:4px}.mlogo .ldots i{width:7px;height:7px;border-radius:50%;display:block}
+.mlogo .ldots i:nth-child(1){background:#ffa41b}.mlogo .ldots i:nth-child(2){background:#ff3d72}.mlogo .ldots i:nth-child(3){background:#14d494}
+.mlogo .ld{color:#ffa41b}
+@media (max-width:350px){.mlogo{font-size:.86rem}.mlogo .ldots i{width:6px;height:6px}}
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;min-height:44px}
+.brand{display:flex;align-items:center;gap:8px;font:700 1.05rem var(--display);min-width:0}
+.brand .ic{width:26px;height:26px;color:var(--cy);filter:drop-shadow(0 0 8px rgba(20,212,148,.6))}
+.tools{display:flex;justify-content:flex-end;align-items:center;gap:6px}
+.tools.tl{justify-content:flex-start;gap:8px}
+@media (max-width:350px){.tools.tl{gap:5px}.tools.tl .round small{display:none}} /* logo al centro: Regole e giro a sinistra, audio e menu a destra */
+.ib{width:38px;height:38px;border-radius:50%;border:0;background:var(--glass);box-shadow:inset 0 0 0 1.5px var(--line);font:700 1rem var(--display);display:grid;place-items:center;transition:transform .15s;padding:0}
+.ib:active{transform:scale(.9)}
+.ib .ic{width:20px;height:20px}
+.round{font-family:var(--display);text-align:center;line-height:1}
+.round b{display:block;font-size:1.25rem;font-weight:700}
+.round small{font-size:.62rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+
+/* logo: sempre verticale, puntini sopra la scritta */
+.adlogo{display:flex;flex-direction:column;align-items:center;gap:6px;line-height:1;font:700 1.6rem var(--display)}
+.adlogo .ldots{display:flex;gap:6px}
+.adlogo .ldots i{width:10px;height:10px;border-radius:50%;display:block}
+.adlogo .ldots i:nth-child(1){background:#ffa41b}.adlogo .ldots i:nth-child(2){background:#ff3d72}.adlogo .ldots i:nth-child(3){background:#14d494}
+
+/* testi */
+.eyebrow{font:600 .76rem var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--cy)}
+.big{font-size:clamp(1.8rem,8vw,2.4rem)}
+.lead{color:var(--muted);margin:0}
+.hint{color:var(--muted);font-size:.9rem;margin:0;text-align:center}
+.lbl{font:600 .95rem var(--display);margin:0}
+
+/* pulsanti */
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:56px;padding:12px 18px;border:0;border-radius:18px;width:100%;
+  font:600 1.08rem var(--display);color:#03281d;background:linear-gradient(180deg,#5cf0bd,#14d494);
+  box-shadow:0 12px 26px -12px rgba(20,212,148,.9),inset 0 1px 0 rgba(255,255,255,.6);transition:transform .15s,opacity .2s}
+.btn:active{transform:scale(.96)}
+.btn .ic{width:20px;height:20px}
+.btn.ghost{background:var(--glass);color:var(--paper);box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn.gold{background:linear-gradient(180deg,#ffe25c,#ffb800);color:#2a1800;box-shadow:0 12px 26px -12px rgba(255,190,0,.9),inset 0 1px 0 rgba(255,255,255,.6)}
+.btn.danger{color:#ffb3c8;background:var(--glass);box-shadow:inset 0 0 0 1.5px rgba(255,90,140,.5)}
+.btn[disabled]{opacity:.42;filter:saturate(.4);pointer-events:none}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.row.sm{grid-template-columns:1fr auto 1fr;align-items:center;gap:10px}
+.row.sm .btn{min-height:44px;font-size:.95rem}
+@media (max-width:350px){.row.sm{gap:6px}.row.sm .btn{font-size:.86rem;padding-left:6px;padding-right:6px;white-space:nowrap}.row.sm .code{font-size:1.1rem;letter-spacing:.1em}} /* telefoni piccoli: «Copia link» su una riga */
+.link{background:none;border:0;color:var(--muted);text-decoration:underline;text-underline-offset:3px;padding:6px;font-size:.9rem}
+.link:disabled{opacity:.4}
+
+/* scelte */
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.opt{border:0;border-radius:16px;min-height:54px;padding:8px;background:var(--glass);box-shadow:inset 0 0 0 1.5px var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;transition:transform .15s}
+.opt:active{transform:scale(.96)}
+.opt b{font:600 1.25rem var(--display)}
+.opt small{font-size:.74rem;color:var(--muted)}
+.opt.on{background:linear-gradient(180deg,rgba(20,212,148,.32),rgba(20,212,148,.18));box-shadow:inset 0 0 0 2px var(--cy),0 10px 24px -14px var(--cy)}
+.opt[disabled]{cursor:default}
+.setblock{display:flex;flex-direction:column;gap:8px;text-align:center}
+
+/* stanza QR (modello Termometro) */
+.qr{width:min(58vw,220px);aspect-ratio:1;margin:0 auto;border-radius:20px;background:#fff;padding:12px;
+  box-shadow:0 0 0 6px rgba(20,212,148,.25),0 0 40px rgba(20,212,148,.55);display:grid;place-items:center}
+.qr svg{width:100%;height:100%}
+.code{font:700 1.5rem var(--display);letter-spacing:.18em;text-align:center}
+.field{width:100%;min-height:50px;border-radius:16px;border:0;padding:0 16px;font:500 1.05rem var(--body);color:var(--paper);background:var(--glass);box-shadow:inset 0 0 0 1.5px var(--line);outline:none}
+.field:focus{box-shadow:inset 0 0 0 2px var(--cy)}
+.field::placeholder{color:rgba(222,250,240,.5)}
+.waits{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.wt{display:inline-flex;align-items:center;gap:6px;padding:4px 11px 4px 4px;border-radius:99px;background:var(--glass);box-shadow:inset 0 0 0 1.5px var(--line);font-size:.88rem;max-width:100%}
+.wt.ok{box-shadow:inset 0 0 0 2px var(--cy);background:rgba(20,212,148,.14)}
+.wt.off{opacity:.45;text-decoration:line-through}
+.wt.noav{padding-left:11px}
+.av{font-style:normal;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:700 .8rem var(--display);background:var(--c);color:#04221d;flex:none}
+.wdots{display:inline-flex;gap:5px;margin-left:8px;vertical-align:middle}
+.wdots i{width:8px;height:8px;border-radius:50%;display:block;animation:wdot 1.2s ease-in-out infinite}
+.wdots i:nth-child(1){background:#ffa41b}.wdots i:nth-child(2){background:#ff3d72;animation-delay:.12s}.wdots i:nth-child(3){background:#14d494;animation-delay:.24s}
+@keyframes wdot{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-7px)}}
+
+.wready{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;border-radius:18px;box-shadow:inset 0 0 0 1.5px var(--line);color:var(--muted)}
+/* come si gioca: 5 s per scena */
+.scene{flex:1;max-height:470px;border-radius:24px;padding:16px;background:var(--glass);box-shadow:inset 0 0 0 1.5px var(--line);text-align:center;cursor:pointer;min-height:250px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;touch-action:pan-y}
+.scene.swap{animation:scIn .4s cubic-bezier(.2,.9,.3,1)}
+.scene.back{animation:scBack .4s cubic-bezier(.2,.9,.3,1)}
+@keyframes scIn{from{opacity:0;transform:translateX(24px)}}
+@keyframes scBack{from{opacity:0;transform:translateX(-24px)}}
+.scene h2{font-size:1.6rem}
+.scene .lead{max-width:30ch}
+.sc-vis{min-height:140px;width:100%;display:flex;align-items:center;justify-content:center}
+.navrow{display:flex;align-items:center;justify-content:center;gap:10px}
+.navrow .ib[disabled]{opacity:.3}
+.dots5{display:flex;justify-content:center;gap:6px}
+.dots5 i{width:8px;height:8px;border-radius:99px;background:var(--line);transition:all .3s;cursor:pointer}
+.dots5 i.done{background:var(--muted)}
+.dots5 i.on{width:22px;background:var(--cy)}
+
+/* avvisi piccoli, mai sopra i tasti */
+#fx{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 58px);transform:translateX(-50%);padding:6px 14px;border-radius:99px;background:rgba(3,30,24,.9);color:var(--paper);font:500 .82rem var(--body);animation:toast 2.2s ease forwards;white-space:nowrap;box-shadow:inset 0 0 0 1px var(--line)}
+@keyframes toast{0%{opacity:0;transform:translate(-50%,-8px)}12%,80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
+.pop{position:fixed;font:700 2.6rem var(--display);color:var(--gold);pointer-events:none;animation:popup 1s ease-out forwards;z-index:60;text-shadow:0 2px 16px rgba(0,0,0,.4)}
+@keyframes popup{0%{opacity:0;transform:translate(-50%,10px) scale(.6)}25%{opacity:1;transform:translate(-50%,-10px) scale(1.15)}100%{opacity:0;transform:translate(-50%,-70px) scale(1)}}
+
+/* fogli */
+.sheetbg{position:fixed;inset:0;z-index:40;background:rgba(2,18,15,.6);display:flex;align-items:flex-end;justify-content:center;animation:fade .25s both}
+/* iPhone, app installata: lo strato fisso può fermarsi prima del bordo fisico. 100vh lo porta in fondo, ::after riempie quel che resta col colore del pannello */
+.sheetbg::after{content:"";position:absolute;left:50%;top:calc(100% - 1px);width:100%;max-width:520px;height:140px;transform:translateX(-50%);background:#0a3a30;pointer-events:none}
+@media (display-mode:standalone){.sheetbg,#bg{bottom:auto;height:100vh}}
+@keyframes fade{from{opacity:0}}
+.sheet{width:100%;max-width:520px;max-height:86vh;overflow:auto;border-radius:26px 26px 0 0;padding:22px var(--g) calc(env(safe-area-inset-bottom,0px) + 20px);background:#0a3a30;animation:up .35s cubic-bezier(.2,.9,.2,1) both;display:flex;flex-direction:column;gap:10px}
+@keyframes up{from{transform:translateY(100%)}}
+.sheet h2{font-size:1.6rem}
+.sheet h3{font-size:1.05rem;color:var(--cy);margin-top:4px}
+.sheet p,.sheet li{color:var(--paper);font-size:.95rem}
+.sheet ul,.sheet ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.ic{width:1.15em;height:1.15em;vertical-align:-.22em;display:inline-block;flex:none;overflow:visible}
+@media (max-height:700px){.screen{gap:9px}.big{font-size:1.8rem}}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.01ms!important}}
+.hostset{align-self:center;display:inline-flex;align-items:center;gap:8px;max-width:100%;margin:0 auto;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.2);color:#fff;font:700 .8rem var(--body);line-height:1.2;text-align:center}.hostset .hsd{flex:none;width:8px;height:8px;border-radius:50%;background:#7cf5cb;animation:hsd 1.4s ease-in-out infinite}@keyframes hsd{50%{opacity:.25;transform:scale(.7)}}@media (max-width:370px){.hostset .hsx{display:none}}
+/* ---- classifica finale animata (da Quizzami) ---- */
+:root{--night:#04221d;--night-2:#0d4236;--night-3:#17614f;--ink:#04221d;--mango:#ffa41b;--mint:#14d494}
+.finale .av{width:38px;height:38px;flex:none;border-radius:50%;display:grid;place-items:center;font:700 1.05rem var(--display);color:var(--ink)}
+.finale{gap:14px}
+.rv{opacity:0;animation:rise .55s cubic-bezier(.2,1.4,.4,1) forwards}
+@keyframes rise{from{opacity:0;transform:translateY(24px) scale(.96)}to{opacity:1;transform:none}}
+.podium-list,.mid-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.podium-list li,.mid-list li,.lastrow{display:grid;grid-template-columns:44px 38px 1fr auto;align-items:center;gap:12px;background:var(--night-2);border-radius:18px;padding:12px 16px}
+.podium-list li{padding:16px}
+.podium-list .pnum{font:700 1.6rem var(--display)}
+.podium-list .pname{font:700 1.25rem var(--display)}
+.pod-oro{background:linear-gradient(100deg,#ffcf4a,#ffa41b)!important;color:var(--ink)}
+.pod-oro .pname{font-size:1.6rem!important}
+.pod-argento{background:linear-gradient(100deg,#e6e8f5,#b9bdd8)!important;color:var(--ink)}
+.pod-bronzo{background:linear-gradient(100deg,#f0a979,#c9774a)!important;color:var(--ink)}
+.pnum{font:700 1.1rem var(--display);text-align:center;font-variant-numeric:tabular-nums}
+.pname{font-weight:700;min-width:0;overflow-wrap:anywhere}
+.ppts{font:700 1.1rem var(--display);font-variant-numeric:tabular-nums}
+.mid-list li{opacity:0}
+.last{background:var(--night-2);border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:10px;text-align:center}
+.last .lastrow{grid-template-columns:38px 1fr auto;background:transparent;padding:0}
+.quip{font:600 1.15rem var(--display);margin:0;color:var(--paper);text-wrap:balance}
+.quip b{color:var(--pink)}
+/* classifica finale a sequenza: ultimo → frase → intermedi → 3° → 2° → carta del 1° che si gira */
+.podium-list li,.mid-list li{position:relative;overflow:hidden}
+.fseq h1,.fseq .podium-list li,.fseq .mid-list li,.fseq .last,.fseq .finact,.fseq .duobig,.fseq .duostats li{opacity:0}
+.fdone h1,.fdone .podium-list li,.fdone .mid-list li,.fdone .last,.fdone .finact,.fdone .duobig,.fdone .duostats li{opacity:1;animation:none}
+.fs-dim{position:fixed;inset:0;z-index:30;background:rgba(8,10,30,.78);opacity:0;transition:opacity .45s ease;pointer-events:none}
+.fs-dim.on{opacity:1}
+.fs-spot{position:fixed;left:16px;right:16px;z-index:33;text-align:center;font:600 1.45rem/1.2 var(--display);opacity:0;pointer-events:none;text-wrap:balance}
+.fs-stage{position:fixed;left:50%;width:min(320px,calc(100vw - 48px));margin-left:calc(min(320px,calc(100vw - 48px)) / -2);z-index:32;background:var(--night-2);border-radius:26px;padding:22px 18px;
+  display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;box-shadow:0 24px 70px rgba(0,0,0,.5);will-change:transform,opacity}
+.fs-stage .avs{display:flex;gap:8px;justify-content:center}.fs-stage .av{width:68px;height:68px;font-size:1.9rem}
+.fs-stage .bn{font:700 1.9rem/1.1 var(--display);overflow-wrap:anywhere}.fs-stage .bp{font:700 1.1rem var(--display);color:var(--muted)}
+.fs-stage .quip{font-size:1.15rem;min-height:2.6em}
+.quip .w{opacity:0;transition:opacity .25s ease}.quip .w.on{opacity:1}
+.drop3{animation:drop3 .95s cubic-bezier(.3,1.35,.5,1) both}
+@keyframes drop3{0%{opacity:0;transform:translateY(-220px)}50%{opacity:1;transform:translateY(6px)}72%{transform:translateY(-4px)}100%{opacity:1;transform:none}}
+.ol-swing{perspective:800px}
+.swing2{transform-origin:0 50%;animation:swing2 1.1s cubic-bezier(.3,1.25,.5,1) both}
+@keyframes swing2{0%{opacity:0;transform:rotateY(-95deg)}35%{opacity:1}100%{opacity:1;transform:none}}
+.shine::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.7) 50%,transparent 70%);transform:translateX(-120%);animation:sweep 1s .6s ease-in-out forwards;pointer-events:none}
+@keyframes sweep{to{transform:translateX(120%)}}
+.fs-rays{position:fixed;left:50%;width:600px;height:600px;margin-left:-300px;z-index:31;border-radius:50%;opacity:0;transition:opacity .8s;pointer-events:none;
+  background:repeating-conic-gradient(rgba(255,207,74,.16) 0 10deg,transparent 10deg 20deg);-webkit-mask:radial-gradient(circle,#000 22%,transparent 66%);mask:radial-gradient(circle,#000 22%,transparent 66%);animation:fsspin 16s linear infinite}
+.fs-rays.on{opacity:1}
+@keyframes fsspin{to{transform:rotate(360deg)}}
+.fs-card{position:fixed;z-index:34;perspective:1000px;will-change:transform,opacity}
+.fs-card .in{position:relative;width:100%;height:100%;transform-style:preserve-3d}
+.fs-card .bk,.fs-card .fr{position:absolute;inset:0;border-radius:24px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:10px;text-align:center}
+.fs-card .bk{background:linear-gradient(160deg,var(--night-3),var(--night-2));box-shadow:0 0 0 3px #1f8a6c,0 24px 70px rgba(0,0,0,.5)}
+.fs-card .bk .dots{display:flex;gap:7px}.fs-card .bk .dots i{width:14px;height:14px;border-radius:50%}
+.fs-card .bk .dots i:nth-child(1){background:var(--mango)}.fs-card .bk .dots i:nth-child(2){background:var(--pink)}.fs-card .bk .dots i:nth-child(3){background:var(--mint)}
+.fs-card .bk .wl{font:700 1.5rem var(--display);color:var(--paper)}.fs-card .bk .wl span{color:var(--mango)}
+.fs-card .fr{transform:rotateY(180deg);background:linear-gradient(150deg,#ffe07a,#ffa41b);color:var(--ink);box-shadow:0 0 0 3px #ffe08a,0 0 80px rgba(255,190,60,.5)}
+.fs-card .fr.plain{background:var(--night-2);color:var(--paper);box-shadow:0 0 0 3px var(--night-3),0 24px 70px rgba(0,0,0,.5)}
+.fs-card .fr .eyebrow{color:inherit;opacity:.75}
+.fs-card .fr .av{width:84px;height:84px;font-size:2.3rem;box-shadow:0 0 0 4px rgba(255,255,255,.65)}
+.fs-card .fr b{font:700 2.1rem/1.05 var(--display);overflow-wrap:anywhere}.fs-card .fr .wp{font:700 1.25rem var(--display)}
+.fs-card .fr .big{font:700 5.4rem/1 var(--display)}
+.fs-card.n2 .fr .av{width:60px;height:60px;font-size:1.6rem}.fs-card.n2 .fr b{font-size:1.45rem}
+.fs-card.n3 .fr .av{width:46px;height:46px;font-size:1.2rem}.fs-card.n3 .fr b{font-size:1.1rem}.fs-card.n3 .fr .wp{font-size:.95rem}
+.fs-card.tr1{animation:fstr .14s ease-in-out infinite alternate}.fs-card.tr2{animation:fstr2 .07s ease-in-out infinite alternate}
+@keyframes fstr{from{transform:rotate(-1.4deg)}to{transform:rotate(1.4deg)}}
+@keyframes fstr2{from{transform:rotate(-2.8deg) scale(1.02)}to{transform:rotate(2.8deg) scale(1.04)}}
+.finale h1{font-size:clamp(1.7rem,8.5vw,2.3rem);overflow-wrap:anywhere}
+.finact{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:520px;box-sizing:border-box;padding:22px 16px max(14px,env(safe-area-inset-bottom,0px));background:linear-gradient(to top,var(--night) 72%,transparent);z-index:5}
+.finale{padding-bottom:96px}
+
+.finact .hint{margin:0}
+.finact.rv{animation-name:finfade}
+@keyframes finfade{from{opacity:0}to{opacity:1}} /* fisso in basso: compare senza scivolare fuori dallo schermo */
+canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:50;width:100%;height:100%}
+
+.finale .top{position:relative;z-index:2}
+.fbody{flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px;min-height:0}
+.fbody .podium-list li{padding:20px 16px}
+.finale{padding-bottom:0}.finact{position:static;margin:0;max-width:none;padding:0;background:none}.finale .pname{text-wrap:balance}
+.finale .pnum,.finale .ppts{color:inherit}
+@media (max-height:700px){.fbody{gap:7px}.podium-list,.mid-list{gap:6px}.fbody .podium-list li{padding:8px 14px}.mid-list li{padding:5px 14px}.pod-oro .pname{font-size:1.3rem!important}.podium-list .pnum{font-size:1.25rem}.podium-list .pname{font-size:1.1rem}
+.last{padding:8px 12px;gap:4px;border-radius:18px}.quip{font-size:.98rem}.finale li .av,.lastrow .av{width:30px;height:30px;font-size:.9rem}.finale h1{font-size:1.5rem}}
+/* ---- Disegno a catena: pezzi suoi ---- */
+.opt{min-height:clamp(44px,8dvh,72px)}.setblock{gap:clamp(4px,1.4dvh,14px)}.setblock .opt{min-height:clamp(46px,11dvh,108px)}.setblock .opt b{font-size:clamp(1.02rem,2.6dvh,1.5rem)}.setblock .opt small{font-size:clamp(.74rem,1.7dvh,.95rem)}.setblock .lbl{font-size:clamp(.88rem,2.1dvh,1.15rem)}.opt b{line-height:1.15}
+.qr{width:min(58vw,220px,32dvh)}
+.btn{flex:none}.row .btn{white-space:nowrap;padding-inline:8px}
+.name{font-size:clamp(2.2rem,11vw,3.4rem);font-weight:700;letter-spacing:-.02em;line-height:1;overflow-wrap:anywhere}
+.mid{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,2.2vh,22px);text-align:center}.mid>*{width:100%;margin:0}
+body{overflow-x:clip}
+.lots .qr{width:min(48vw,23dvh)}.lots .waits{gap:4px}.lots .wt{font-size:.78rem;padding:2px 8px 2px 3px}.lots .wt .av{width:19px;height:19px;font-size:.68rem}
+.mid>.xlav{display:grid;place-items:center}.xlav .av{width:clamp(76px,16vh,130px);height:clamp(76px,16vh,130px);font-size:clamp(2rem,7vh,3.4rem)}
+.mid>.ok1{width:auto}
+/* disegna e scrivi */
+.bar{display:flex;align-items:center;gap:10px;flex:none}.bar p{flex:1;min-width:0;margin:0;color:var(--muted);font-size:.95rem;line-height:1.2}.bar p b{color:var(--paper);display:block;font-size:1.05rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.time{flex:none;min-width:2.5em;text-align:center;border-radius:12px;padding:9px 10px;font:700 1.25rem/1 var(--display);background:var(--glass)}.time.low{background:var(--pink);color:#2a0010}
+.bar .btn{width:auto;min-height:44px;padding:0 20px;border-radius:14px}
+.word{flex:none;background:var(--sheet);color:var(--ink);border-radius:18px;text-align:center;font:700 clamp(2rem,11vw,3.1rem)/1.05 var(--display);padding:6px 12px 9px;overflow-wrap:anywhere}
+.word.long{font-size:clamp(1.5rem,7.6vw,2.2rem)}
+.boardwrap{flex:1;position:relative;min-height:0}
+#board{position:absolute;inset:0;width:100%;height:100%;background:var(--sheet);border-radius:20px;touch-action:none;cursor:crosshair;display:block}
+.toolbar{position:absolute;left:8px;right:8px;bottom:8px;display:flex;flex-wrap:wrap;justify-content:space-evenly;gap:2px 6px;padding:6px 10px;border-radius:20px;background:rgba(4,34,29,.95)}
+/* 15 colori in una fila che scorre col dito, come in Scarabocchi */
+.inks{flex:1 1 100%;min-width:0;display:flex;gap:9px;overflow-x:auto;padding:5px 14px;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x;overscroll-behavior-x:contain;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12px,#000 calc(100% - 18px),transparent);mask-image:linear-gradient(90deg,transparent,#000 12px,#000 calc(100% - 18px),transparent)}
+.inks::-webkit-scrollbar{display:none}
+.ink{flex:none;width:28px;height:28px;border-radius:50%;border:0;padding:0;background:var(--k);box-shadow:0 0 0 1px rgba(255,255,255,.25)}.ink[aria-pressed="true"]{box-shadow:0 0 0 2px var(--bg0),0 0 0 4px var(--paper)}
+.tbtn{width:40px;height:36px;border:0;border-radius:12px;background:transparent;display:grid;place-items:center;padding:0}.tbtn svg{width:21px;height:21px}.tbtn[aria-pressed="true"]{background:var(--paper);color:var(--ink)}
+.sz{width:8px;height:8px;border-radius:50%;background:currentColor;transition:transform .15s}.sz.thick{transform:scale(2.1)}
+.bfit{position:absolute;top:10px;right:10px;display:flex;align-items:center;gap:6px;border:0;border-radius:99px;padding:8px 12px;background:rgba(4,34,29,.95);font:600 .85rem var(--body)}.bfit svg{width:18px;height:18px}
+.paper{flex:1;min-height:0;width:100%;background:var(--sheet);border-radius:22px;color:var(--ink);display:grid;place-items:center;overflow:hidden;position:relative}
+.paper>svg{position:absolute;inset:0;width:100%;height:100%}
+.paper .w{font:700 clamp(2.1rem,12vw,3.6rem)/1.05 var(--display);padding:12px;text-align:center;overflow-wrap:anywhere;max-width:100%}.paper .w.none{font-size:1.2rem;opacity:.6}
+.ask{display:flex;gap:8px;flex:none;margin:0}.ask input{flex:1;min-width:0;min-height:54px}.ask .btn{width:auto;padding-inline:20px;min-height:54px}
+/* la catena: anello intero = tiene, aperto = spezzata */
+.chain{flex:none;width:100%;display:block}
+.popin{animation:popin .45s cubic-bezier(.2,1.4,.4,1) both}@keyframes popin{from{opacity:0;transform:scale(.86)}}
+.who{display:flex;align-items:center;justify-content:center;gap:8px;font:600 1.12rem var(--display);flex:none}.who .av{width:30px;height:30px;font-size:.9rem}
+.res{flex:none;border-radius:16px;min-height:48px;display:grid;place-items:center;font:600 1.05rem/1.2 var(--display);padding:6px 12px;text-align:center}
+.res.y{background:rgba(20,212,148,.22);box-shadow:inset 0 0 0 2px var(--cy)}.res.n{background:rgba(255,79,130,.2);box-shadow:inset 0 0 0 2px var(--pink)}
+.ends{flex:none;display:grid;gap:2px;text-align:center}.ends b{font:700 clamp(1.5rem,7.6vw,2.3rem)/1.08 var(--display);overflow-wrap:anywhere}.ends span{color:var(--muted)}.ends .bad{color:#ff8fb0}.ends .good{color:var(--cy)}
+.vote{flex:1;min-height:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px}
+.vote>*{display:flex;flex-direction:column;border:0;border-radius:18px;background:var(--glass);box-shadow:inset 0 0 0 1.5px var(--line);padding:6px;gap:5px;color:var(--paper);min-width:0}
+.vote .paper{border-radius:13px}.vote .paper .w{font-size:.95rem!important}.vote .mine{box-shadow:inset 0 0 0 3px var(--gold)}
+.cap{display:flex;align-items:center;justify-content:center;gap:6px;font:600 .95rem var(--display);min-width:0}.cap u{text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vd{display:flex;flex-wrap:wrap;gap:3px;min-height:22px;justify-content:center;align-items:center;font:700 .95rem var(--display);color:var(--gold)}.vd .av{width:20px;height:20px;font-size:.68rem}
+/* punti a fine giro */
+.tab{display:grid;gap:clamp(4px,1vh,9px)}
+.tab>div{display:grid;grid-template-columns:34px minmax(0,1fr) auto 40px;gap:10px;align-items:center;text-align:left;padding:4px 14px 4px 8px;min-height:clamp(38px,7vh,62px);border-radius:16px;background:rgba(3,30,24,.6)}
+.tab .av{width:32px;height:32px;font-size:.95rem}.tab u{text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tab b{font:700 1.3rem var(--display);text-align:right}.tab em{font-style:normal;font-weight:700;color:var(--cy)}
+.scart{width:min(100%,190px);aspect-ratio:1.25;background:var(--sheet);border-radius:20px;color:var(--ink);display:grid;place-items:center;font:700 1.7rem var(--display)}.scart svg{width:100%;height:100%}
+.scch{width:min(100%,290px)}
+#okf{flex:none;display:flex;flex-direction:column;gap:8px}
+.okr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:stretch}.okr .btn{width:auto;font-size:.95rem;padding-inline:14px}.okr .wready{font-size:.95rem;min-height:48px}
+.wready{padding:4px 12px;text-align:center}
+/* classifica finale con tanti giocatori */
+.finale.many .mid-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.finale.many .mid-list li{grid-template-columns:26px 28px minmax(0,1fr) auto;gap:7px;padding:6px 10px}.finale.many .mid-list .av{width:28px;height:28px;font-size:.85rem}.finale.many .fbody{gap:9px}.finale.many .podium-list{gap:6px}.finale.many .podium-list li{padding:7px 14px}.finale.many .last{padding:10px 14px;gap:5px}.finale.many .pname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.finale.many .mid-list .pname{font-size:.9rem}
+@media (max-height:700px){.eyebrow{display:none}.big{font-size:1.55rem}.top{min-height:38px}.screen{gap:7px}#app{padding-top:calc(env(safe-area-inset-top,0px) + 5px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 8px)}.lbl{font-size:.88rem}.field{min-height:42px}.waits{gap:4px}.wt{padding:2px 9px 2px 3px;font-size:.8rem}.wt .av{width:20px;height:20px}.link{padding:2px 6px}.btn{min-height:48px;padding-block:8px}.sm .btn{min-height:42px}.qr{width:min(50vw,24dvh)}.finale.many .last{padding:5px 12px}.finale.many .fbody{gap:5px}.finale.many .podium-list li{padding:5px 14px}}
+@media (max-height:600px){.scene{padding:8px 12px;gap:5px}.scene h2{font-size:1.2rem}.scene .lead{font-size:.86rem;line-height:1.3}.sc-vis{min-height:0;zoom:.72}#readybox .wt .av{display:none}#readybox .wt{padding:1px 7px}.qr{width:19dvh;padding:6px}.wt{font-size:.74rem;padding-right:7px}.finale.many .mid-list li{padding:3px 8px}.finale.many .quip{font-size:.88rem}}
+@media (max-height:600px){.lots .qr{width:15dvh}.lots .wt .av{display:none}.lots .wt{padding:1px 7px}.lots .big{font-size:1.3rem}}
+@media (max-width:350px){.row .btn{font-size:.98rem;padding-inline:10px}.finale.many .mid-list .av{display:none}.finale.many .mid-list li{grid-template-columns:24px minmax(0,1fr) auto}}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#app{height:100vh;height:100dvh}
+</style>
+</head>
+<body>
+<div id="bg" aria-hidden="true"><svg><defs><pattern id="pt" width="150" height="150" patternUnits="userSpaceOnUse"><g fill="none" stroke="#7cf5cb" stroke-width="9"><rect x="8" y="22" width="80" height="38" rx="19"/><path d="M70 41h50"/><rect x="83" y="97" width="80" height="38" rx="19"/><rect x="-67" y="97" width="80" height="38" rx="19"/><path d="M-5 116h50"/></g></pattern></defs><rect width="100%" height="100%" fill="url(#pt)"/></svg></div>
+<main id="app"></main>
+<canvas id="confetti" aria-hidden="true"></canvas>
+<div id="fx" aria-hidden="true"></div>
+<script src="disegno-parole.js?v=2212"></script>
+<script src="lib/occhio.js"></script>
+<script src="lib/musica.js?v=2212d"></script>
+<script src="lib/foto.js?v=7"></script>
+<script src="lib/ingresso.js?v=5"></script>
+<script src="lib/apertura.js?v=2212a"></script>
+<script src="lib/indietro.js?v=2212"></script>
+<script src="lib/pin.js?v=1312b"></script>
+<script src="lib/aggiorna.js?v=1312w"></script>
+<script src="lib/stats.js?v=2212b"></script>
+<script>
+"use strict";
+/* =====================================================================
+   DISEGNO A CATENA: da 4 a 8, un telefono a testa (stanza col QR).
+   Ognuno disegna la sua parola, il vicino scrive cosa vede, quello dopo disegna quella scritta, e così via: tutti insieme.
+   I passi sono sempre pari (4 fino a 5 giocatori, 6 da 6 in su), poi si scoprono le catene un foglio alla volta e si vota.
+   L'host tiene lo stato vero (G) e lo manda agli altri (PeerJS; ?local per provare in più schede). I disegni (DR) viaggiano a parte.
+   Fasi: lobby → setup → intro → play [Q.ph: do → pass → do … → show → vote → vres → … → tab] → end
+   ===================================================================== */
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const QS = new URLSearchParams(location.search);
+const USE_LOCAL = QS.has("local");
+const ROOM = (QS.get("room") || "").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 4);
+const PEER_PREFIX = "afterdinner-ca-v1-";
+const PIN_HASH = "318aee3fed8c9d040d35a7fc1fa776fb31303833aa2de885354ddf3d44d8fb69"; // come in index.html
+const LOCK_ON = !!PIN_HASH && /github\.io$/.test(location.hostname);
+const SAVE_KEY = "ad.ca", SAVE_TTL = 3 * 3600e3;
+const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const app = $("#app");
+
+/* ---------- regole ---------- */
+const MIN_PLAYERS = 4, MAX_PLAYERS = 8, RNS = [1, 2, 3], SECS = [30, 60, 120], WRITE_S = 30;
+const PAPER = "#fff9ec", INKS = ["#1d1b2e","#9aa0a6","#8d5a35","#f2c79b","#e53935","#ff3d72","#ff9ecb","#ffa41b","#ffd600","#14b886","#0b6e4f","#26c6da","#3d8bff","#1a3fa0","#8e44ef"];
+/* disegni pronti: per le scene delle regole e per i bot */
+const SKETCH = {
+  "Fungo": [["#ff3d72",8,"M62 196L70 158L92 128L126 108L168 100L212 107L248 128L270 158L280 194L230 204L170 208L110 205L62 196"],["#1d1b2e",6,"M146 208L148 244L144 278L136 306L170 312L206 304L200 276L197 244L198 208"],["#ff3d72",6,"M122 146L133 158L122 170L111 158L122 146M182 126L195 139L182 152L169 139L182 126M228 162L238 172L228 182L218 172L228 162"]],
+  "Vulcano": [["#8d5a35",7,"M50 312L84 260L112 200L132 142M292 314L256 262L228 206L208 140M44 314L300 313"],["#ff3d72",9,"M133 142L152 151L188 151L207 141M150 148L152 178L156 214M186 148L186 178L188 204"],["#ffa41b",8,"M168 128L168 62M146 128L128 104L104 92M192 126L210 104L236 92"]],
+  "Ombrello": [["#8e44ef",8,"M60 190L74 146L104 114L146 97L194 97L236 114L266 146L280 190L60 190"],["#1d1b2e",7,"M170 190L170 300L160 318L142 318L132 300"]],
+  "Squalo": [["#1d1b2e",7,"M40 210L84 172L140 150L200 154L246 178L270 200L316 156L308 262L270 222L232 248L170 262L104 250L64 230L40 210M150 148L176 96L200 152M98 190L98 191"],["#ff3d72",6,"M70 226L92 234L120 228"]]
+};
+
+/* ---------- icone ---------- */
+const sv = body => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
+const I = {
+  check: sv('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
+  arrow: sv('<path d="M5 12h14M13 6l6 6-6 6"/>'),
+  more: sv('<circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/>')
+};
+const TICONS = {undo:sv('<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>'), eraser:sv('<path d="m7 21-4-4a2 2 0 0 1 0-3L13 4a2 2 0 0 1 3 0l5 5a2 2 0 0 1 0 3l-9 9"/><path d="M7 21h14M9 10l6 6"/>'),
+  trash:sv('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>'), fit:sv('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>') + "Intera"};
+const SPK_ON = sv('<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>');
+const SPK_OFF = sv('<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M16 9.5l5 5M21 9.5l-5 5"/>');
+
+/* ---------- memoria locale ---------- */
+const ls = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} },
+  del(k){ try{ localStorage.removeItem(k); }catch(e){} }
+};
+function rawName(){ try{ return localStorage.getItem("ad.name") || ""; }catch(e){ return ""; } }
+function storeName(n){ try{ localStorage.setItem("ad.name", n); }catch(e){} }
+function myPid(){
+  const mk = () => "u" + Math.random().toString(36).slice(2, 10);
+  try{ const st = USE_LOCAL ? sessionStorage : localStorage; let id = st.getItem("ad.pid"); if(!id){ id = mk(); st.setItem("ad.pid", id); } return id; }catch(e){ return mk(); }
+}
+const cleanName = n => String(n || "").replace(/\s+/g, " ").trim().slice(0, 14);
+const newCode = () => Array.from({length:4}, () => "ABCDEFGHJKLMNPQRSTUVWXYZ"[Math.floor(Math.random() * 24)]).join("");
+const joinUrl = () => location.origin + location.pathname + "?room=" + NET.code + (USE_LOCAL ? "&local" : "");
+function loadScript(src, globalName){
+  if(window[globalName]) return Promise.resolve();
+  return new Promise((res, rej) => { const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = () => rej(new Error(src)); document.head.appendChild(s); });
+}
+/* ---------- stato ---------- */
+let G = null;
+const UI = { scr:"boot", err:"", joined:false, sheet:null, tk:"", pick:null, out:null, endLocal:0 };
+const NET = { role:null, code:null, me:myPid(), name:"", peer:null, conns:new Map(), conn:null, bc:null, status:"idle", seen:{}, lastHost:0, lostAt:0, retryT:null };
+/* foto dei giocatori (lib/foto.js): la propria passa da un gioco all'altro, l'host le gira a tutti */
+FOTO.me = NET.me;
+const fotoToAll = (id, img) => { if(G && NET.sendTo) G.players.forEach(p => { if(p.id !== NET.me && p.id !== id && !isBot(p.id)) NET.sendTo(p.id, {t:"photo", id, img}); }); };
+FOTO.send = img => { if(amHost()) fotoToAll(NET.me, img); else if(NET.toHost) NET.toHost({t:"photo", img}); render(); };
+
+/* ---------- audio: effetti sintetizzati e una base allegra, stesse impostazioni di AfterDinner ---------- */
+const AS = () => { try{ const v = JSON.parse(localStorage.getItem("dopocena.v1") || "null"); return Object.assign({sfx:true, gameMusic:true, volume:70, silentOk:false}, v && v.settings); }catch(e){ return {sfx:true, gameMusic:true, volume:70, silentOk:false}; } };
+function asSave(k, val){ try{ const v = JSON.parse(localStorage.getItem("dopocena.v1") || "null"); if(v && v.settings){ v.settings[k] = val; localStorage.setItem("dopocena.v1", JSON.stringify(v)); } else localStorage.setItem("ad.ca.snd", JSON.stringify({[k]:val})); }catch(e){} }
+const sndOn = () => { const a = AS(); let own = {}; try{ own = JSON.parse(localStorage.getItem("ad.ca.snd") || "{}"); }catch(e){} return (own.sfx ?? a.sfx) !== false && a.volume > 0; };
+let AU = null, auOk = false;
+const vol = () => AS().volume / 100;
+function actx(){ AU = AU || new (window.AudioContext || window.webkitAudioContext)(); if(AU.state !== "running") AU.resume().catch(() => {}); return AU; }
+function auUnlock(){
+  if(auOk) return;
+  try{ if(navigator.audioSession) navigator.audioSession.type = AS().silentOk ? "playback" : "ambient"; }catch(e){}
+  try{ const a = actx(), b = a.createBuffer(1, 1, 22050), src = a.createBufferSource(); src.buffer = b; src.connect(a.destination); src.start(0); auOk = true; }catch(e){}
+  setTimeout(musSync, 50);
+}
+["pointerdown","touchend","keydown"].forEach(ev => document.addEventListener(ev, auUnlock, {passive:true, capture:true}));
+setTimeout(auUnlock, 0); // dove il telefono lo permette la musica parte già all'apertura; su iPhone aspetta il primo tocco
+function tone(f, at, dur, o = {}){
+  const a = AU, t = a.currentTime + at, osc = a.createOscillator(), g = a.createGain();
+  osc.type = o.type || "triangle"; osc.frequency.setValueAtTime(f, t); if(o.to) osc.frequency.exponentialRampToValueAtTime(o.to, t + dur);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime((o.gain || .14) * vol() + .0001, t + (o.attack || .01)); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  let node = osc; if(o.lp){ const fl = a.createBiquadFilter(); fl.type = "lowpass"; fl.frequency.value = o.lp; osc.connect(fl); node = fl; }
+  node.connect(g).connect(a.destination); osc.start(t); osc.stop(t + dur + .03);
+}
+function noise(at, dur, o = {}){
+  const a = AU, t = a.currentTime + at, n = Math.max(1, Math.floor(a.sampleRate * dur)), buf = a.createBuffer(1, n, a.sampleRate), d = buf.getChannelData(0);
+  for(let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+  const src = a.createBufferSource(), fl = a.createBiquadFilter(), g = a.createGain();
+  g.gain.value = 0; src.buffer = buf; fl.type = o.type || "bandpass"; fl.frequency.setValueAtTime(o.from || 800, t); if(o.to) fl.frequency.exponentialRampToValueAtTime(o.to, t + dur); fl.Q.value = o.q || 1;
+  g.gain.setValueAtTime((o.gain || .1) * vol() + .0001, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  src.connect(fl).connect(g).connect(a.destination); src.start(t); src.stop(t + dur);
+}
+const SFX = {
+  attn(i){ if(!i){ tone(784, 0, .22, {type:"sine", gain:.13}); tone(587, .2, .5, {type:"sine", gain:.12}); } else tone([523,659,784][i - 1] || 659, 0, .12, {type:"sine", gain:.08}); },
+  tick(){ tone(1500, 0, .035, {type:"square", gain:.03, lp:2600}); },
+  card(){ noise(0, .16, {from:900, to:2600, gain:.06}); },
+  send(){ tone(660, 0, .08, {type:"sine", gain:.1}); tone(990, .07, .18, {type:"sine", gain:.1}); },
+  whoosh(){ noise(0, .4, {from:700, to:2600, gain:.09}); },
+  pop(){ tone(520, 0, .1, {type:"sine", gain:.1, to:780}); },
+  step(i){ tone(392 * 2 ** ((i || 0) / 4), 0, .25, {gain:.12}); },
+  flip(){ noise(0, .35, {from:900, to:3000, gain:.08}); },
+  sad(){ [392, 370, 349, 294].forEach((f, i) => tone(f, i * .22, .3, {type:"sawtooth", gain:.05, lp:1400})); },
+  drumroll(d){ for(let t = 0; t < d; t += .045) noise(t, .04, {type:"highpass", from:1500, gain:.05 + .07 * (t / d)}); },
+  link(){ tone(1240, 0, .16, {type:"square", gain:.035, lp:3200}); tone(1860, .05, .3, {type:"sine", gain:.08}); tone(988, .12, .35, {type:"sine", gain:.09}); },   // l'anello si chiude
+  snap(){ noise(0, .09, {from:2600, to:700, gain:.16}); tone(420, .03, .32, {type:"sawtooth", gain:.05, to:140, lp:1400}); },   // la catena si spezza
+  sting(){ tone(220, 0, .5, {gain:.14, lp:1600}); tone(311, .02, .6, {gain:.1, lp:1600}); tone(294, .3, .7, {gain:.1, lp:1600}); },   // si vota
+  hit(){ tone(880, 0, .1, {type:"sine", gain:.12}); tone(1320, .08, .3, {type:"sine", gain:.11}); noise(0, .2, {from:3000, to:6000, gain:.04}); },
+  ready(){ tone(659, 0, .09, {type:"sine", gain:.1}); tone(988, .08, .2, {type:"sine", gain:.1}); },
+  join(){ tone(587, 0, .1, {type:"sine", gain:.11}); tone(880, .09, .18, {type:"sine", gain:.11}); },
+  go(){ [440, 554, 659, 880].forEach((f, i) => tone(f, i * .07, .16, {type:"sine", gain:.1})); },
+  fanfare(){ [[392,0],[494,.14],[587,.28],[784,.42]].forEach(([f,t]) => tone(f, t, .3, {type:"triangle", gain:.08})); [587,740,880].forEach(f => tone(f, .62, 1, {type:"sine", gain:.06})); }
+};
+ADMusica.suoni(SFX, tone, noise);
+function sfx(n, v){ if(!sndOn() || !auOk) return; ADMusica.segna(n, v); try{ ADMusica.subito(actx(), () => SFX[n](v)); }catch(e){} }
+ADMusica.sblocca(() => sndOn() && auOk ? AU : null);
+ADMusica.tocchi(() => sfx("tap"));
+/* musica: i brani stanno in lib/musica.js. Mentre si disegna o si scrive la base si fa rada */
+const brano = () => G && G.phase === "play" && G.Q && ["do","pass"].includes(G.Q.ph) ? "disegno" : "catena";
+function musWants(){ return auOk && sndOn() && AS().gameMusic !== false && document.visibilityState === "visible"; } // da subito, anche nelle schermate prima della stanza
+function musSync(){ ADMusica.sync(musWants() ? brano() : null, {ac:actx, vol:vol()}); }
+let lastPhS = "";
+function phSound(Q){ const k = Q ? Q.key + Q.t : ""; if(k === lastPhS) return; lastPhS = k; if(!Q) return;
+  if(Q.ph === "do") sfx("go"); else if(Q.ph === "pass") sfx("whoosh"); else if(Q.ph === "vote") sfx("turn");
+  else if(Q.ph === "show"){ sfx("flip"); if(Q.v > 0 && Q.v % 2) setTimeout(() => sfx(Q.hit[Q.c][(Q.v - 1) / 2] ? "link" : "snap"), 300); }
+  else if(Q.ph === "vres"){ sfx("pop"); if(Q.win.length) setTimeout(() => sfx("hit"), 250); }
+  else if(Q.ph === "tab"){ sfx("land"); for(let i = 0; i < 4; i++) setTimeout(() => sfx("count"), 350 + i * 110); } }
+document.addEventListener("visibilitychange", () => { musSync(); if(document.visibilityState === "hidden"){ try{ AU && AU.suspend(); }catch(e){} } });
+function sndToggle(){ const on = !sndOn(); asSave("sfx", on); if(on && !AS().volume) asSave("volume", 70); musSync(); if(on) sfx("ready"); const b = $('[data-a="snd"]'); if(b){ b.innerHTML = on ? SPK_ON : SPK_OFF; b.setAttribute("aria-label", on ? "Spegni musica ed effetti" : "Accendi musica ed effetti"); } }
+
+/* =====================================================================
+   PARTITA (sull'host)
+   ===================================================================== */
+const P = id => G && G.players.find(p => p.id === id);
+const amHost = () => NET.role !== "guest";
+const online = p => p.on !== false;
+const isBot = id => typeof id === "string" && id.startsWith("bot-");
+const ids = () => G.players.map(p => p.id);
+const onIds = () => G.players.filter(online).map(p => p.id);
+const PCOL = ["#ffa41b", "#ff7fb0", "#6db3ff", "#b79bff", "#ffe25c", "#ff8a5c", "#7ce8f2", "#c4e86b"];
+const colorOf = id => PCOL[Math.max(0, G.players.findIndex(p => p.id === id)) % PCOL.length];
+const initial = n => esc((String(n || "?").trim()[0] || "?").toUpperCase());
+const av = id => FOTO.av(`<span class="av" style="--c:${colorOf(id)}">${initial(P(id) ? P(id).name : "?")}</span>`, id);
+function newPlayer(id, name){ return {id, name, on:true}; }
+const shuffle = l => { const a = l.slice(); for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+/* parole di partenza: le Beginner e le Medium di Scarabocchi. Nessuna torna finché non è uscito tutto il mazzo
+   (come Termometro, Stima e L'Intruso). La memoria sta sul telefono dell'host */
+const DECK = [...new Set([...DRAW_WORDS.beginner, ...DRAW_WORDS.medium])];
+const SEEN_KEY = "ad.ca.seen";
+function drawWord(){
+  let S = ls.get(SEEN_KEY, null); if(!S || !Array.isArray(S.q)) S = {q:[], g:"", cur:[]};
+  if(S.g !== G.gid){ S.g = G.gid; S.cur = []; }
+  const seen = new Set(S.q); let from = DECK.filter(w => !seen.has(w));
+  if(!from.length){ S.q = S.cur.slice(); from = DECK.filter(w => !S.cur.includes(w)); }
+  const w = from[Math.floor(Math.random() * from.length)];
+  S.q.push(w); S.cur.push(w); ls.set(SEEN_KEY, S); return w;
+}
+/* i disegni viaggiano una volta sola, separati dallo stato: qui stanno per nome (giro-catena-passo) */
+let DR = {};
+const DR_KEY = "ad.ca.dr";
+/* un disegno buono: {h, s:[[colore, spessore, tratto]]} in unità da 340 di larghezza. Tutto il resto si scarta: arriva da altri telefoni */
+function goodDraw(d){
+  if(!d || typeof d !== "object" || !Array.isArray(d.s) || !d.s.length || d.s.length > 3000) return null;
+  const h = Math.min(1200, Math.max(100, Math.round(+d.h) || 400)); let len = 0;
+  const s = d.s.filter(a => Array.isArray(a) && /^#[0-9a-f]{6}$/i.test(a[0]) && +a[1] > 0 && +a[1] < 80 && typeof a[2] === "string" && /^M[\d.\s\-ML]+$/.test(a[2]) && (len += a[2].length) < 900000).map(a => [a[0], +a[1], a[2]]);
+  return s.some(a => a[0] !== PAPER) ? {h, s} : null; // solo gomma = foglio bianco
+}
+const stepsFor = n => Math.min(6, n - n % 2); // sempre pari: si finisce con una scritta, e nessuno rivede la stessa catena
+const N = () => G.Q.order.length;
+const doer = (c, s) => G.Q.order[(c + s) % N()];             // chi fa il passo s della catena c
+const chainOf = (id, s) => { const i = G.Q.order.indexOf(id); return i < 0 ? -1 : (i - s % N() + N()) % N(); };
+/* la parola che ha ricevuto chi disegna al passo s: l'ultima scritta valida */
+const wordAt = (c, s) => { for(let k = s - 1; k > 0; k -= 2) if(G.Q.it[c][k]) return G.Q.it[c][k]; return G.Q.w[c]; };
+const same = (t, w) => guessOk(t, DECK.find(x => normWord(x) === normWord(w)) || w);
+const drawings = c => Array.from({length:G.Q.n / 2}, (_, k) => k * 2).filter(s => G.Q.it[c][s]); // passi con un disegno vero
+const voters = () => { const Q = G.Q, d = drawings(Q.c); return onIds().filter(id => d.some(s => doer(Q.c, s) !== id)); };
+
+function setPh(ph){
+  const Q = G.Q; Q.ph = ph; Q.ok = {}; Q.t = (Q.t || 0) + 1; delete Q.endAt; delete Q.left;
+  ids().forEach(id => { if(isBot(id)) Q.ok[id] = true; });
+}
+function newGiro(){
+  const order = shuffle(ids()), n = order.length;
+  DR = {}; ls.del(DR_KEY);
+  G.Q = {key:G.i + "-" + Math.random().toString(36).slice(2, 6), order, n:stepsFor(n), w:order.map(() => drawWord()), it:order.map(() => []), s:0, c:0, v:-1, votes:{}, win:[], hit:[], sub:{}, gain:{}, t:0};
+  ids().forEach(id => { G.Q.gain[id] = 0; });
+  startStep();
+}
+const stepSecs = s => s % 2 ? WRITE_S : G.secs;
+function startStep(){ const Q = G.Q; Q.sub = {}; setPh("do"); Q.endAt = Date.now() + stepSecs(Q.s) * 1000; }
+function startGame(){
+  if(window.STATS) STATS.partita(); // statistiche: una partita iniziata
+  G.pts = {}; ids().forEach(id => { G.pts[id] = 0; });
+  G.gid = Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+  G.i = 0; G.phase = "play"; newGiro(); commit();
+}
+function startIntro(again){
+  Object.assign(G, {phase:"intro", ready:{}, again:!!again});
+  ids().forEach(d => { if(isBot(d)) G.ready[d] = true; });
+  commit();
+}
+/* consegna: un disegno o una scritta. Vuoto = foglio bianco */
+function take(id, val){
+  const Q = G.Q, c = chainOf(id, Q.s); if(c < 0 || Q.sub[id]) return false;
+  if(Q.s % 2) Q.it[c][Q.s] = cleanWord(val);
+  else { const d = goodDraw(val); if(d){ const k = `${Q.key}-${c}-${Q.s}`; DR[k] = d; Q.it[c][Q.s] = k; ls.set(DR_KEY, DR); const nx = doer(c, Q.s + 1); if(nx !== NET.me && !isBot(nx) && NET.sendTo) NET.sendTo(nx, {t:"dr", k, d}); } else Q.it[c][Q.s] = ""; }
+  Q.sub[id] = true; return true;
+}
+const cleanWord = v => { const t = String(v || "").replace(/\s+/g, " ").trim().slice(0, 28); return t ? t[0].toUpperCase() + t.slice(1) : ""; };
+function endStep(){
+  const Q = G.Q; Q.order.forEach((_, c) => { if(Q.it[c][Q.s] == null) Q.it[c][Q.s] = ""; });
+  Q.s++;
+  if(Q.s < Q.n){ setPh("pass"); commit(); return; }
+  Q.c = 0; Q.v = -1;
+  // un passaggio tiene se la scritta è la parola che aveva ricevuto chi ha disegnato
+  Q.hit = Q.order.map((_, c) => Array.from({length:Q.n / 2}, (_, k) => !!(Q.it[c][2 * k] && Q.it[c][2 * k + 1] && same(Q.it[c][2 * k + 1], wordAt(c, 2 * k)))));
+  setPh("show"); commit();
+}
+/* si gira un foglio; dopo l'ultimo si vota */
+function turnPage(){
+  const Q = G.Q; Q.v++;
+  if(Q.v < Q.n){ setPh("show"); if(Q.v % 2 && Q.hit[Q.c][(Q.v - 1) / 2]){ [doer(Q.c, Q.v), doer(Q.c, Q.v - 1)].forEach(id => give(id)); } commit(); return; }
+  Q.votes = {}; Q.win = []; setPh("vote"); if(!voters().length) return closeVote(); commit();
+}
+function give(id){ if(!P(id)) return; G.Q.gain[id] = (G.Q.gain[id] || 0) + 1; G.pts[id] = (G.pts[id] || 0) + 1; }
+function closeVote(){
+  const Q = G.Q, d = drawings(Q.c), cnt = d.map(s => Object.values(Q.votes).filter(v => v === s).length), max = Math.max(0, ...cnt);
+  Q.win = max ? d.filter((_, i) => cnt[i] === max) : []; Q.win.forEach(s => give(doer(Q.c, s)));
+  setPh("vres"); commit();
+}
+function finish(){ G.phase = "end"; G.Q = null; ls.del(SAVE_KEY); ls.del(DR_KEY); commit(); }
+function commit(){ save(); publish(); render(); }
+function save(){ if(amHost() && G && G.phase !== "end") ls.set(SAVE_KEY, {G, code:NET.code, at:Date.now()}); }
+/* passa alla fase dopo: quando ci sono tutti, o se l'host sceglie «Parti lo stesso» */
+function advance(){
+  const Q = G.Q;
+  if(Q.ph === "pass"){ startStep(); commit(); }
+  else if(Q.ph === "do") endStep();
+  else if(Q.ph === "show") turnPage();
+  else if(Q.ph === "vote") closeVote();
+  else if(Q.ph === "vres"){
+    if(++Q.c < N()){ Q.v = -1; setPh("show"); commit(); }
+    else if(G.i + 1 >= G.rn) finish();
+    else { setPh("tab"); commit(); }
+  }
+  else if(Q.ph === "tab"){ G.i++; newGiro(); commit(); }
+}
+function step(){
+  const Q = G.Q, on = onIds(); if(G.phase !== "play" || !Q || !on.length || Q.ph === "show") return false;
+  if(!(Q.ph === "do" ? on.every(d => Q.sub[d]) : Q.ph === "vote" ? voters().every(d => Q.votes[d] != null) : on.every(d => Q.ok[d]))) return false;
+  advance(); return true;
+}
+/* tempo scaduto: i telefoni consegnano da soli, l'host aspetta ancora un attimo i ritardatari */
+setInterval(() => { if(amHost() && G && G.phase === "play" && G.Q && G.Q.ph === "do" && Date.now() > G.Q.endAt + 3000) endStep(); }, 300);
+
+function hostAct(dev, a, v){
+  if(!G) return;
+  const isHost = dev === NET.me, Q = G.Q;
+  if(["lobby","setup"].includes(G.phase)){
+    if(!isHost) return;
+    switch(a){
+      case "set": { const [k, x] = String(v).split(":"); if(k === "rn" && RNS.includes(+x)) G.rn = +x; if(k === "secs" && SECS.includes(+x)) G.secs = +x; ls.set("ad.ca.cfg", {rn:G.rn, secs:G.secs}); commit(); return; }
+      case "to-setup": if(G.players.length >= MIN_PLAYERS){ G.phase = "setup"; commit(); } return;
+      case "to-lobby": if(G.rematch){ G.rematch = false; G.phase = "end"; } else G.phase = "lobby"; commit(); return;
+      case "start": { if(G.phase !== "setup" || G.players.length < MIN_PLAYERS) return; const re = !!G.rematch; G.rematch = false; startIntro(re); return; }
+    }
+    return;
+  }
+  if(a === "ready"){ if(G.phase !== "intro") return; G.ready[dev] = true; if(onIds().every(d => G.ready[d])) startGame(); else commit(); return; }
+  if(a === "go-anyway"){ if(G.phase === "intro" && isHost) startGame(); return; }
+  if(a === "end"){ if(isHost && G.phase === "play") finish(); return; }
+  if(G.phase !== "play" || !Q || !P(dev)) return;
+  const tag = Q.key + Q.t; // un tocco arrivato in ritardo non vale per la fase dopo
+  switch(a){
+    case "ok": if(v !== tag || !["pass","vres","tab"].includes(Q.ph)) return; Q.ok[dev] = true; if(!step()) commit(); return;
+    case "sub": if(!v || v.k !== tag || Q.ph !== "do" || !take(dev, v.d)) return; if(!step()) commit(); return;
+    case "turn": if(v !== tag || Q.ph !== "show" || !(isHost || dev === Q.order[Q.c])) return; turnPage(); return;
+    case "vote": if(!v || v.k !== tag || Q.ph !== "vote" || Q.votes[dev] != null || !drawings(Q.c).includes(v.s) || doer(Q.c, v.s) === dev) return; Q.votes[dev] = v.s; if(!step()) commit(); return;
+    case "force": if(isHost && v === tag) advance(); return; // «Parti lo stesso»
+    case "skip": if(!isHost) return; for(const id in Q.gain) if(id in G.pts) G.pts[id] -= Q.gain[id]; newGiro(); commit(); return; // il giro ricomincia con parole nuove: i suoi punti si tolgono
+  }
+}
+
+/* ---------- bot (solo per le prove, li aggiunge l'host) ---------- */
+const BOT_NAMES = ["Bot Pino", "Bot Gina", "Bot Rocco", "Bot Lia", "Bot Ugo", "Bot Bea", "Bot Teo"];
+const BOT = {};
+function botAdd(){
+  if(!G || G.phase !== "lobby" || G.players.length >= MAX_PLAYERS) return;
+  const name = BOT_NAMES.find(n => !G.players.some(p => p.name === n)) || "Bot";
+  G.players.push(newPlayer("bot-" + Math.random().toString(36).slice(2, 7), name)); commit();
+}
+function botRemoveAll(){ if(G && G.phase === "lobby"){ G.players = G.players.filter(p => !isBot(p.id)); commit(); } }
+/* i bot sanno disegnare poche cose: per il resto fanno uno scarabocchio */
+function botDraw(w){
+  if(SKETCH[w]) return {h:400, s:SKETCH[w]};
+  const r = (a, b) => (a + Math.random() * (b - a)).toFixed(0), ink = () => INKS[Math.floor(Math.random() * INKS.length)];
+  return {h:400, s:Array.from({length:3}, () => [ink(), 7, "M" + Array.from({length:9}, () => r(50, 290) + " " + r(70, 330)).join("L")])};
+}
+setInterval(() => {
+  if(!amHost() || !G || G.phase !== "play" || !G.Q) return;
+  const Q = G.Q, now = Date.now(), k = Q.key + Q.t, due = (id, ms) => { if(!BOT[k + id]) BOT[k + id] = now + ms; return now >= BOT[k + id]; };
+  for(const p of G.players.filter(p => isBot(p.id))){
+    if(Q.ph === "do" && !Q.sub[p.id]){
+      if(!due(p.id, 2500 + Math.random() * 5000)) continue;
+      const w = wordAt(chainOf(p.id, Q.s), Q.s - Q.s % 2);
+      hostAct(p.id, "sub", {k, d:Q.s % 2 ? (Math.random() < .6 ? w : DECK[Math.floor(Math.random() * DECK.length)]) : botDraw(w)});
+    } else if(Q.ph === "vote" && Q.votes[p.id] == null && voters().includes(p.id)){
+      if(!due(p.id, 1200 + Math.random() * 2500)) continue;
+      const l = drawings(Q.c).filter(s => doer(Q.c, s) !== p.id); hostAct(p.id, "vote", {k, s:l[Math.floor(Math.random() * l.length)]});
+    } else if(Q.ph === "show" && Q.order[Q.c] === p.id && due(p.id, 3500)) hostAct(p.id, "turn", k);
+    if(G.Q !== Q || Q.key + Q.t !== k) return;
+  }
+}, 300);
+
+/* =====================================================================
+   RETE (come gli altri giochi: PeerJS, ?local con BroadcastChannel)
+   ===================================================================== */
+async function hostOpen(){
+  if(USE_LOCAL){
+    NET.bc = new BroadcastChannel("adca-" + NET.code);
+    NET.bc.onmessage = e => { const d = e.data; if(d.to === "host") hostReceive(d.from, d.msg); };
+    NET.sendTo = (id, msg) => NET.bc.postMessage({from:"host", to:id, msg});
+    NET.bc.postMessage({from:"host", to:"*", msg:{t:"rehello"}});
+    return;
+  }
+  await loadScript("lib/peerjs.min.js", "Peer");
+  await new Promise((res, rej) => {
+    const peer = new Peer(PEER_PREFIX + NET.code); NET.peer = peer; let opened = false;
+    peer.on("open", () => { opened = true; res(); });
+    peer.on("error", e => { if(!opened) rej(e); else console.warn(e); });
+    peer.on("disconnected", () => { try{ peer.reconnect(); }catch(e){} });
+    peer.on("connection", conn => {
+      conn.on("data", msg => { if(msg && msg.pid){ conn._pid = msg.pid; NET.conns.set(msg.pid, conn); } hostReceive(conn._pid, msg); });
+      conn.on("close", () => { if(conn._pid && NET.conns.get(conn._pid) === conn){ NET.conns.delete(conn._pid); hostReceive(conn._pid, {t:"bye"}); } });
+    });
+  });
+  NET.sendTo = (id, msg) => { const c = NET.conns.get(id); if(c && c.open) try{ c.send(msg); }catch(e){} };
+}
+/* a ognuno arriva solo quello che può sapere: mentre si gioca il foglio che ha in mano, poi le catene un foglio alla volta */
+function forGuest(dev){
+  const g = JSON.parse(JSON.stringify(G)), Q = g.Q; if(!Q) return g;
+  if(Q.endAt) Q.left = Math.max(0, Q.endAt - Date.now()); // gli orologi dei telefoni non coincidono: si manda quanto manca
+  delete Q.endAt;
+  if(["pass","do"].includes(Q.ph)){ const c = chainOf(dev, Q.s); Q.give = c < 0 ? "" : Q.s % 2 ? G.Q.it[c][Q.s - 1] || "" : wordAt(c, Q.s); Q.w = Q.it = null; }
+  else { const c = Q.c, up = Q.ph === "show" ? Q.v : Q.n; Q.w = Q.w.map((w, i) => i === c ? w : ""); Q.it = Q.it.map((l, i) => i === c ? l.map((x, s) => s <= up ? x : null) : []); Q.hit = Q.hit.map((l, i) => i === c ? l.map((x, k) => 2 * k + 1 <= up ? x : null) : []); }
+  if(Q.ph === "vote") for(const id in Q.votes) if(id !== dev) Q.votes[id] = -1;
+  return g;
+}
+/* i disegni della catena che si sta scoprendo partono verso tutti all'inizio, così ogni foglio si gira senza attese */
+let sentC = "";
+function publish(){
+  if(!amHost() || !G || !NET.sendTo) return;
+  const to = ids().filter(d => d !== NET.me && !isBot(d)), Q = G.Q;
+  if(Q && Q.ph === "show" && Q.v < 0 && sentC !== Q.key + Q.c){ sentC = Q.key + Q.c; drawings(Q.c).forEach(s => { const k = Q.it[Q.c][s]; if(DR[k]) to.forEach(d => NET.sendTo(d, {t:"dr", k, d:DR[k]})); }); }
+  to.forEach(d => NET.sendTo(d, {t:"state", G:forGuest(d)}));
+}
+/* chi non ha ancora un disegno (rete debole, rientro) lo richiede */
+const askAt = {};
+function need(k){ if(amHost() || !k || DR[k] || Date.now() - (askAt[k] || 0) < 1200) return; askAt[k] = Date.now(); if(NET.toHost) NET.toHost({t:"need", k}); setTimeout(() => { if(!DR[k] && G && G.Q && document.querySelector(`[data-need="${k}"]`)) need(k); }, 1500); }
+function hostReceive(pid, msg){
+  if(msg && msg.t === "stat"){ if(window.STATS && STATS.inoltra) STATS.inoltra(msg.q); return; } // statistiche di un ospite che non raggiunge GoatCounter
+  if(!G || !pid || !msg) return;
+  NET.seen[pid] = Date.now();
+  const p = P(pid);
+  if(msg.t === "hb"){ if(p && !online(p)){ p.on = true; commit(); } return; }
+  switch(msg.t){
+    case "hello": {
+      const name = cleanName(msg.name) || "Ospite";
+      if(!p){
+        const ghost = G.players.find(x => !isBot(x.id) && x.on === false && x.name.toLowerCase() === name.toLowerCase());
+        if(ghost){ swapId(ghost.id, pid); P(pid).on = true; }
+        else {
+          if(G.phase !== "lobby" || G.players.length >= MAX_PLAYERS){ NET.sendTo(pid, {t:"full"}); return; }
+          G.players.push(newPlayer(pid, uniqueName(name, pid))); toast(`${esc(uniqueName(name, pid))} è entrato`); sfx("join");
+        }
+      } else { p.on = true; if(G.phase === "lobby") p.name = uniqueName(name, pid); }
+      commit(); FOTO.all(m => NET.sendTo(pid, m)); break;
+    }
+    case "photo": // foto facoltativa: piccola, solo in memoria, girata a tutti
+      if(p && FOTO.take(pid, msg.img)){ fotoToAll(pid, msg.img); render(); }
+      break;
+    case "need": if(p && G.Q && typeof msg.k === "string" && DR[msg.k] && (["show","vote","vres"].includes(G.Q.ph) ? G.Q.it[G.Q.c].includes(msg.k) : G.Q.it[chainOf(pid, G.Q.s)]?.[G.Q.s - 1] === msg.k)) NET.sendTo(pid, {t:"dr", k:msg.k, d:DR[msg.k]}); break;
+    case "act": hostAct(pid, msg.a, msg.v); break;
+    case "bye":
+      if(!p) return;
+      if(G.phase === "lobby") G.players = G.players.filter(x => x.id !== pid); else p.on = false;
+      if(step()) return;
+      commit(); break;
+    default: if(p && !online(p)){ p.on = true; commit(); }
+  }
+}
+function uniqueName(name, selfId){
+  let n = name, k = 2; const taken = x => G.players.some(p => p.id !== selfId && p.name.toLowerCase() === x.toLowerCase());
+  while(taken(n)) n = name + " " + k++; return n;
+}
+/* chi rientra con lo stesso nome riprende il suo posto, punti compresi */
+function swapId(o, n){
+  const p = P(o); p.id = n; FOTO.move(o, n);
+  const Q = G.Q, mv = m => { if(m && o in m){ m[n] = m[o]; delete m[o]; } };
+  [G.pts, G.ready].forEach(mv);
+  if(Q){ [Q.ok, Q.votes, Q.sub, Q.gain].forEach(mv); Q.order = Q.order.map(x => x === o ? n : x); }
+  if(G.host === o) G.host = n;
+}
+async function guestOpen(){
+  NET.toHost = msg => {
+    msg = {...msg, pid:NET.me};
+    if(USE_LOCAL){ NET.bc && NET.bc.postMessage({from:NET.me, to:"host", msg}); return; }
+    if(NET.conn && NET.conn.open){ try{ NET.conn.send(msg); }catch(e){} }
+  };
+  NET.status = "connecting"; render();
+  if(USE_LOCAL){
+    NET.bc = new BroadcastChannel("adca-" + NET.code);
+    NET.bc.onmessage = e => { const d = e.data; if(d.to === NET.me || d.to === "*") guestReceive(d.msg); };
+    NET.status = "open"; NET.lastHost = Date.now(); hello(); render(); return;
+  }
+  try{ await loadScript("lib/peerjs.min.js", "Peer"); }catch(e){ NET.status = "lost"; render(); return; }
+  guestConnect();
+}
+const hello = () => { NET.toHost({t:"hello", name:NET.name}); const f = FOTO.mine(); if(f) NET.toHost({t:"photo", img:f}); };
+function guestConnect(){
+  clearTimeout(NET.retryT);
+  if(!NET.peer || NET.peer.destroyed){
+    const peer = new Peer(); NET.peer = peer;
+    peer.on("error", e => { if(NET.peer !== peer) return; if(e.type !== "peer-unavailable" && NET.conn && NET.conn.open) return; guestLost(e.type === "peer-unavailable"); }); // un intoppo del solo server di aggancio non stacca chi è già collegato
+    peer.on("disconnected", () => { try{ !peer.destroyed && peer.reconnect(); }catch(e){} });
+  }
+  clearTimeout(NET.dialT);
+  NET.dialT = setTimeout(() => {
+    if((NET.conn && NET.conn.open) || ["noroom","full","closed","lost"].includes(NET.status)) return;
+    if(NET.lostAt && Date.now() - NET.lostAt > 5 * 60e3) return;
+    NET.slow = (NET.slow || 0) + 1;
+    const c = NET.conn, p = NET.peer; NET.conn = null; NET.peer = null;
+    try{ c && c.close(); }catch(e){} try{ p && p.destroy(); }catch(e){}
+    render(); guestConnect();
+  }, 9000);
+  const peer = NET.peer;
+  const dial = () => {
+    const old = NET.conn; NET.conn = null; try{ old && old.close(); }catch(e){} // staccato prima: la sua chiusura non deve far ripartire il giro
+    const conn = peer.connect(PEER_PREFIX + NET.code, {reliable:true}); NET.conn = conn;
+    conn.on("open", () => { if(NET.conn !== conn) return; clearTimeout(NET.dialT); NET.slow = 0; NET.status = "open"; NET.lostAt = 0; NET.lastHost = Date.now(); hello(); render(); });
+    conn.on("data", m => { NET.lastHost = Date.now(); guestReceive(m); });
+    conn.on("close", () => { if(NET.conn === conn) guestLost(false); });
+  };
+  if(peer.open) dial(); else peer.once("open", dial);
+}
+function guestLost(noroom){
+  if(["closed","full"].includes(NET.status)) return;
+  if(noroom && !G){ NET.status = "noroom"; render(); return; }
+  if(!NET.lostAt) NET.lostAt = Date.now();
+  if(Date.now() - NET.lostAt > 5 * 60e3){ NET.status = "lost"; render(); return; }
+  if(NET.status !== "reconnecting"){ NET.status = "reconnecting"; render(); }
+  clearTimeout(NET.retryT); NET.retryT = setTimeout(guestConnect, 3000);
+}
+function guestReceive(m){
+  if(!m) return;
+  if(m.t === "state"){ G = m.G; if(G.Q && G.Q.left != null) UI.endLocal = Date.now() + G.Q.left; NET.status = "open"; render(); }
+  else if(m.t === "full"){ NET.status = "full"; render(); }
+  else if(m.t === "closed"){ NET.status = "closed"; G = null; render(); }
+  else if(m.t === "rehello"){ hello(); }
+  else if(m.t === "dr"){ const d = goodDraw(m.d); if(d && typeof m.k === "string"){ if(Object.keys(DR).length > 40) DR = {}; DR[m.k] = d; const e = [...document.querySelectorAll("[data-need]")].find(x => x.dataset.need === m.k); if(e) e.outerHTML = pic(m.k, !!e.closest(".vote")); } }
+  else if(m.t === "photo"){ if(FOTO.take(m.id, m.img)) render(); }
+}
+/* battito: ogni 3 s, dopo 10 s di silenzio si è offline */
+setInterval(() => {
+  const now = Date.now();
+  if(NET.role === "host" && G && NET.sendTo){
+    let changed = false;
+    G.players.forEach(p => { if(p.id !== NET.me && !isBot(p.id) && online(p) && NET.seen[p.id] && now - NET.seen[p.id] > 10000){ p.on = false; changed = true; } });
+    ids().forEach(d => { if(d !== NET.me && !isBot(d)) NET.sendTo(d, {t:"hb"}); });
+    if(changed){
+      if(!step()) commit();
+    }
+  } else if(NET.role === "guest" && UI.joined && NET.toHost){
+    if(NET.status === "open") NET.toHost({t:"hb"});
+    if(!USE_LOCAL && NET.status === "open" && NET.lastHost && now - NET.lastHost > 10000){ const c = NET.conn; NET.conn = null; try{ c && c.close(); }catch(e){} guestLost(false); }
+  }
+}, 3000);
+function send(a, v){ if(amHost()) hostAct(NET.me, a, v); else if(NET.toHost) NET.toHost({t:"act", a, v}); }
+function closeRoom(){
+  if(amHost() && G && NET.sendTo) ids().forEach(d => d !== NET.me && !isBot(d) && NET.sendTo(d, {t:"closed"}));
+  try{ NET.peer && NET.peer.destroy(); }catch(e){}
+  try{ NET.bc && NET.bc.close(); }catch(e){}
+}
+async function openRoom(resume){
+  UI.err = ""; UI.scr = "opening"; render();
+  for(let tries = 0; tries < 3; tries++){
+    try{ if(!resume) NET.code = newCode(); await hostOpen(); UI.scr = null; return true; }
+    catch(e){ console.warn(e); try{ NET.peer && NET.peer.destroy(); }catch(_){} if(resume) await new Promise(r => setTimeout(r, 2500)); } // dopo un aggiornamento il codice della stanza può restare occupato qualche secondo
+  }
+  UI.err = "Non riesco ad aprire la stanza. Controlla la connessione e riprova."; UI.scr = "error"; render(); return false;
+}
+
+/* =====================================================================
+   VISTE
+   ===================================================================== */
+const nm = id => { const p = P(id); return p ? esc(p.name) : "?"; };
+const LOGO = `<div class="adlogo" role="img" aria-label="AfterDinner"><span class="ldots" aria-hidden="true"><i></i><i></i><i></i></span><span>AfterDinner</span></div>`;
+const WD = `<span class="wdots" aria-hidden="true"><i></i><i></i><i></i></span>`;
+function screenName(){
+  if(amHost()){ if(UI.scr) return UI.scr; return G ? G.phase : "error"; }
+  if(!UI.joined) return "join";
+  if(["noroom","full","closed","lost"].includes(NET.status)) return "netmsg";
+  if(!G || !P(NET.me)) return "connecting";
+  return G.phase === "lobby" || G.phase === "setup" ? "wait" : G.phase;
+}
+const MLOGO = `<div class="mlogo" role="img" aria-label="AfterDinner"><span class="ldots" aria-hidden="true"><i></i><i></i><i></i></span><span>After<span class="ld">D</span>inner</span></div>`;
+function topbar(){
+  const mid = G && G.phase === "play" ? `<div class="round"><b>${Math.min(G.i + 1, G.rn)}/${G.rn}</b><small>giro</small></div>` : `<div></div>`;
+  const host = amHost() && G && G.phase === "play";
+  return `<header class="top"><div class="tools tl"><button class="ib" data-a="rules" aria-label="Regole">i</button>${mid}</div>${MLOGO}
+    <div class="tools"><button class="ib" data-a="snd" aria-label="${sndOn() ? "Spegni musica ed effetti" : "Accendi musica ed effetti"}">${sndOn() ? SPK_ON : SPK_OFF}</button>${host ? `<button class="ib" data-a="menu" aria-label="Menu dell'host">${I.more}</button>` : ""}</div></header>`;
+}
+const chips = (cls = id => "") => `<div class="waits">${G.players.map(p => `<span class="wt ${online(p) ? "" : "off"} ${cls(p.id)}">${av(p.id)}${p.id === NET.me ? "Tu" : esc(p.name)}</span>`).join("")}</div>`;
+/* stima della durata con persone vere, in secondi per giro: ogni passo col suo tempo più il passaggio, poi ogni catena da scoprire e votare;
+   in più 2 minuti per entrare e leggere le regole. Da tarare con una partita vera */
+const estMin = () => { const n = G.players.length, h = stepsFor(n) / 2; return Math.round(G.rn * (h * (G.secs + 8) + h * 38 + n * (h > 2 ? 60 : 45)) / 60 + 2); };
+const VIEWS = {
+  boot: () => `<div class="screen"></div>`,
+  opening: () => `<div class="screen center"><div class="in">${LOGO}</div><h2 class="in" style="--d:1">Apro la stanza${WD}</h2></div>`,
+  error: () => `<div class="screen center"><div class="grow"></div><div class="in">${LOGO}</div><h2 class="in">Qualcosa non va</h2><p class="lead">${esc(UI.err || "")}</p><div class="grow"></div>
+    <div class="row"><button class="btn ghost" data-a="exit">Esci</button><button class="btn" data-a="open">Riprova</button></div></div>`,
+  resume: () => { const s = ls.get(SAVE_KEY, null), g = s && s.G;
+    return `<div class="screen center"><div class="grow"></div><div class="in">${LOGO}</div>
+    <h2 class="in big" style="--d:1">C'è una partita in corso</h2>
+    <p class="lead in" style="--d:2">${g ? `${g.players.length} giocatori${g.phase === "play" ? `, giro ${Math.min(g.i + 1, g.rn)} di ${g.rn}` : ""}.` : ""}</p>
+    <div class="grow"></div>
+    <div class="row in" style="--d:3"><button class="btn ghost" data-a="newgame">Nuova</button><button class="btn" data-a="resume">Riprendi</button></div></div>`; },
+  lobby: () => { const me = P(NET.me), n = G.players.length, ok = n >= MIN_PLAYERS;
+    return `<div class="screen ${n > 6 ? "lots" : ""}">
+    ${topbar()}
+    <div class="in" style="text-align:center"><span class="eyebrow">Disegno a catena · da 4 a 8</span><h1 class="big" style="margin-top:6px">Inquadrate il QR</h1></div>
+    <div class="qr in" style="--d:1" id="qrbox"></div>
+    <div class="row sm in" style="--d:2"><button class="btn ghost" data-a="copy">Copia link</button><span class="code">${NET.code}</span><button class="btn ghost" data-a="share">Condividi</button></div>
+    <div class="in frow" style="--d:3">${FOTO.btn()}<input class="field" id="hname" aria-label="Il tuo nome" value="${esc(me ? me.name : "")}" maxlength="14" placeholder="Il tuo nome" autocomplete="off"></div>
+    <div class="in" style="--d:4;display:flex;flex-direction:column;gap:6px">${chips()}
+      <p class="hint">Prove: <button class="link" data-a="bot-add" ${n >= MAX_PLAYERS ? "disabled" : ""}>+ Bot</button>${G.players.some(p => isBot(p.id)) ? ` · <button class="link" data-a="bot-del">Togli i bot</button>` : ""}</p></div>
+    <div class="grow"></div>
+    <p class="hint">${ok ? `${n} giocatori, si può partire` : `${MIN_PLAYERS - n === 1 ? "Manca un giocatore" : "Mancano " + (MIN_PLAYERS - n) + " giocatori"}${WD}`}</p>
+    <div class="row"><button class="btn ghost" data-a="exit-ask">Indietro</button><button class="btn" data-a="to-setup" ${ok ? "" : "disabled"}>Avanti ${I.arrow}</button></div>
+  </div>`; },
+  setup: () => { const n = G.players.length;
+    return `<div class="screen">
+    ${topbar()}
+    <div class="in" style="text-align:center"><span class="eyebrow">${G.rematch ? "Rivincita · " : ""}${n} giocatori</span><h1 class="big" style="margin-top:6px">${G.rematch ? "Cambiamo qualcosa?" : "Com'è la partita?"}</h1></div>
+    <div class="grow"></div>
+    <div class="setblock in" style="--d:1"><p class="lbl">Giri</p><div class="seg">${RNS.map(v => `<button class="opt ${G.rn === v ? "on" : ""}" data-a="set" data-v="rn:${v}"><b>${v}</b><small>${v === 1 ? "giro" : "giri"}</small></button>`).join("")}</div></div>
+    <div class="setblock in" style="--d:2"><p class="lbl">Tempo per disegnare</p><div class="seg">${[[30, "30", "secondi"], [60, "1", "minuto"], [120, "2", "minuti"]].map(([x, t, d]) => `<button class="opt ${G.secs === x ? "on" : ""}" data-a="set" data-v="secs:${x}"><b>${t}</b><small>${d}</small></button>`).join("")}</div></div>
+    <div class="grow"></div>
+    <p class="hint">Circa ${estMin()} minuti</p>
+    <div class="row"><button class="btn ghost" data-a="to-lobby">Indietro</button><button class="btn" data-a="start">Si comincia ${I.arrow}</button></div>
+  </div>`; },
+  join: () => INGRESSO.view({color: "#14d494", logo: LOGO, emblem: INGRESSO.disc("chain"), game: "Disegno a catena",
+    tag: "Disegna, passa, indovina. E guarda come va a finire.", room: ROOM, foto: FOTO.btn(),
+    input: `<input class="field" data-ing="name" style="text-align:center" id="jname" value="${esc(INGRESSO.val(rawName()))}" maxlength="14" placeholder="Come ti chiami?" aria-label="Il tuo nome" autocomplete="off" enterkeyhint="go">`,
+    btn: `<button class="btn" data-a="join">Entro ${I.arrow}</button>`}),
+  connecting: () => `<div class="screen center"><div class="grow"></div>
+    <h2 class="in" style="--d:1">${NET.status === "reconnecting" ? "Mi ricollego" : "Entro nella stanza"}${WD}</h2>
+    <p class="lead in" style="--d:2">${NET.slow ? "Il collegamento non parte, ci riprovo da solo. Se continua, mettetevi sullo stesso Wi-Fi." : "Tieni il telefono acceso e l'app aperta."}</p><div class="grow"></div></div>`,
+  netmsg: () => { const M = {noroom:["Stanza non trovata","Il QR è vecchio o l'host ha chiuso l'app. Chiedi quello nuovo."], full:["Stanza piena","La partita è già cominciata o al completo."], closed:["Partita chiusa","L'host ha chiuso la stanza. Grazie di aver giocato!"], lost:["Connessione persa","Non riesco più a raggiungere l'host."]}[NET.status];
+    return `<div class="screen center"><div class="grow"></div><h2 class="in big" style="--d:1">${M[0]}</h2><p class="lead in" style="--d:2">${M[1]}</p><div class="grow"></div>
+    ${NET.status === "closed" || NET.status === "full" ? "" : `<button class="btn in" style="--d:3" data-a="retry">Riprova</button>`}</div>`; },
+  wait: () => G.rematch ? `<div class="screen">
+    ${topbar()}<p class="hostset" role="status"><i class="hsd" aria-hidden="true"></i><span>L'host sta scegliendo le impostazioni<span class="hsx"> della partita</span></span></p><div class="grow"></div>
+    <div class="in" style="--d:1;text-align:center"><span class="eyebrow">Rivincita</span><h1 class="big" style="margin-top:6px">Si riparte tra poco</h1></div>
+    <p class="hint in" style="--d:2">${nm(G.host)} può cambiare le impostazioni${WD}</p>
+    <div class="in" style="--d:3">${chips()}</div>
+    <div class="grow"></div></div>` : `<div class="screen">
+    ${topbar()}<div class="grow"></div>
+    <div class="in" style="--d:1;text-align:center"><span class="eyebrow">Disegno a catena</span><h1 class="big" style="margin-top:6px">Sei dentro, ${nm(NET.me)}</h1></div>
+    <div class="in" style="--d:2">${FOTO.big()}</div>
+    <p class="hint in" style="--d:2">Aspettiamo che ${nm(G.host)} dia il via${WD}</p>
+    <div class="in" style="--d:3">${chips()}</div>
+    <div class="grow"></div></div>`,
+  intro: () => introView(),
+  play: () => `<div class="screen">${topbar()}${BODY[G.Q.ph]()}</div>`,
+  end: () => endView()
+};
+
+/* ---------- il giro ---------- */
+const tagQ = () => G.Q.key + G.Q.t;
+const mineGive = () => { const Q = G.Q; if(!amHost()) return Q.give; const c = chainOf(NET.me, Q.s); return c < 0 ? "" : Q.s % 2 ? Q.it[c][Q.s - 1] || "" : wordAt(c, Q.s); };
+const big = w => String(w).length > 11 ? "long" : "";
+/* un disegno: intero, oppure stretto attorno ai tratti (crop) per vederlo grande anche in piccolo */
+function pic(k, crop){
+  const d = k && DR[k];
+  if(!k) return `<span class="w none">Foglio bianco</span>`;
+  if(!d){ need(k); return `<span class="w none" data-need="${esc(k)}">${WD}</span>`; }
+  let box = `0 0 340 ${d.h}`;
+  if(crop){ let a = 1e9, b = 1e9, c = -1e9, e = -1e9;
+    d.s.forEach(s => { if(s[0] === PAPER) return; const n = s[2].match(/-?\d+(\.\d+)?/g) || []; for(let i = 0; i + 1 < n.length; i += 2){ a = Math.min(a, +n[i]); c = Math.max(c, +n[i]); b = Math.min(b, +n[i + 1]); e = Math.max(e, +n[i + 1]); } });
+    if(c >= a){ const w = Math.max(150, c - a + 34), h = Math.max(150, e - b + 34); box = `${(a + c - w) / 2} ${(b + e - h) / 2} ${w} ${h}`; } }
+  return `<svg viewBox="${box}" fill="none" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Disegno">${d.s.map(s => `<path d="${s[2]}" stroke="${s[0]}" stroke-width="${s[1]}"/>`).join("")}</svg>`;
+}
+/* st: 1 tiene, 0 spezzata, null da scoprire */
+function chainSVG(st, now = -1){
+  const n = st.length, w = 340 / n, R = Math.min(56, w * .31);
+  return `<svg class="chain" viewBox="0 0 340 46" role="img" aria-label="La catena" fill="none" stroke-width="7" stroke-linecap="round">${st.map((s, k) => { const m = k * w + w / 2, c = s == null ? "rgba(160,240,212,.28)" : s ? "#14d494" : "#ff4f82";
+    return `<g stroke="${c}" ${k === now ? `class="popin" style="transform-origin:${m}px 23px"` : ""}>${s === false || s === 0 ? `<path d="M${m - 10} 8H${m - R}a15 15 0 0 0 0 30H${m - 16}M${m + 16} 8H${m + R}a15 15 0 0 1 0 30H${m + 10}"/>` : `<rect x="${m - R - 15}" y="8" width="${2 * R + 30}" height="30" rx="15"/>`}</g>${k < n - 1 ? `<path d="M${m + R + 8} 23H${m + w - R - 8}" stroke="#7cf5cb" opacity=".6"/>` : ""}`; }).join("")}</svg>`;
+}
+/* riquadro in fondo quando si aspetta l'ok di tutti: chi manca, e l'host può partire lo stesso */
+const waitBox = (R, label) => R[NET.me] ? waiting(onIds().filter(d => !R[d])) : `<button class="btn" data-a="ok" data-v="${tagQ()}">${label} ${I.arrow}</button>`;
+const waiting = (miss, force = true) => `<div class="${amHost() && miss.length && force ? "okr" : ""}"><div class="wready" role="status"><span>${miss.length ? `${miss.length === 1 ? "Manca " + nm(miss[0]) : miss.length < 3 ? "Mancano " + miss.map(nm).join(", ") : "Mancano in " + miss.length}${WD}` : "Ci siete tutti"}</span></div>${amHost() && miss.length && force ? `<button class="btn ghost" data-a="force" data-v="${tagQ()}">Parti lo stesso</button>` : ""}</div>`;
+const theChain = c => { const o = G.Q.order[c]; return o === NET.me ? "La tua catena" : "La catena di " + nm(o); };
+const youOr = (id, a, b) => id === NET.me ? a : `${nm(id)} ${b}`;
+/* parte in fondo, che si aggiorna da sola mentre si aspettano gli altri */
+const FOOT = {
+  pass: () => waitBox(G.Q.ok, "Sono pronto"),
+  do: () => G.Q.sub[NET.me] ? chips(id => G.Q.sub[id] ? "ok" : "") : "",
+  show: () => { const Q = G.Q, o = Q.order[Q.c], last = Q.v >= Q.n - 1, t = last ? "Si vota il disegno" : "Gira il foglio";
+    if(o === NET.me) return `<button class="btn" data-a="turn" data-v="${tagQ()}">${t} ${I.arrow}</button>`;
+    return `<div class="${amHost() ? "okr" : ""}"><div class="wready" role="status"><span>${last ? "Tra poco si vota" : `Tocca a ${nm(o)}`}${WD}</span></div>${amHost() ? `<button class="btn ghost" data-a="turn" data-v="${tagQ()}">Gira tu</button>` : ""}</div>`; },
+  vote: () => { const Q = G.Q, V = voters(), can = V.includes(NET.me) && Q.votes[NET.me] == null;
+    return can ? `<button class="btn" data-a="cast" ${UI.pick != null ? "" : "disabled"}>Conferma il voto ${I.arrow}</button>` : waiting(V.filter(d => Q.votes[d] == null)); },
+  vres: () => waitBox(G.Q.ok, G.Q.c + 1 < N() ? "Prossima catena" : G.i + 1 >= G.rn ? "Classifica finale" : "Fine del giro"),
+  tab: () => waitBox(G.Q.ok, "Pronto per il prossimo giro")
+};
+const foot = () => `<div id="okf">${FOOT[G.Q.ph]()}</div>`;
+const BODY = {
+  pass: () => { const Q = G.Q, from = Q.order[(Q.order.indexOf(NET.me) - 1 + N()) % N()];
+    return `<div class="mid"><p class="lead">Passo ${Q.s + 1} di ${Q.n}</p><div class="xlav">${av(from)}</div><h1 class="big">Ti arriva il foglio di ${nm(from)}</h1><p class="lead">${Q.s % 2 ? "Guarda il disegno e scrivi cosa vedi." : "Leggi la parola e disegnala."}</p></div>${foot()}`; },
+  do: () => { const Q = G.Q, w = Q.s % 2;
+    if(Q.sub[NET.me] || UI.out) return `<div class="mid"><h1 class="big">Fatto!</h1><p class="lead">Gli altri stanno finendo${WD}</p><div><span class="time" id="t" style="display:inline-block;font-size:2.4rem;padding:14px 18px"></span></div></div>${foot()}`;
+    const g = mineGive();
+    if(w) return `<div class="bar"><p>Passo ${Q.s + 1} di ${Q.n}<b>Cosa vedi?</b></p><span class="time" id="t"></span></div><div class="paper">${g ? pic(g) : `<span class="w none">Foglio bianco!<br>Inventa tu una parola</span>`}</div>
+      <form class="ask" id="wf" autocomplete="off"><input class="field" id="wtxt" maxlength="28" placeholder="Scrivi cosa vedi" aria-label="Scrivi cosa vedi" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send"><button class="btn" type="submit">Invia</button></form>${foot()}`;
+    return `<div class="bar"><p>Passo ${Q.s + 1} di ${Q.n}<b>Disegna</b></p><span class="time" id="t"></span><button class="btn" data-a="send">Invia</button></div><div class="word ${big(g)}">${esc(g)}</div>
+      <div class="boardwrap"><canvas id="board" aria-label="Lavagna"></canvas><button class="bfit" id="b-fit" hidden>${TICONS.fit}</button>
+        <div class="toolbar" role="toolbar" aria-label="Strumenti"><div class="inks">${INKS.map((c, i) => `<button class="ink" data-ink="${c}" style="--k:${c}" aria-label="Colore ${i + 1}" aria-pressed="${BOARD && !BOARD.eraser ? BOARD.ink === c : !i}"></button>`).join("")}</div>
+          <button class="tbtn" id="b-size" aria-label="Spessore"><span class="sz ${BOARD && BOARD.size > 6 ? "thick" : ""}"></span></button><button class="tbtn" id="b-eraser" aria-label="Gomma" aria-pressed="${!!(BOARD && BOARD.eraser)}">${TICONS.eraser}</button><button class="tbtn" id="b-undo" aria-label="Annulla l'ultimo tratto">${TICONS.undo}</button><button class="tbtn" id="b-clear" aria-label="Cancella tutto">${TICONS.trash}</button></div></div>${foot()}`; },
+  show: () => { const Q = G.Q, c = Q.c, s = Q.v, l = Q.it[c], isD = s >= 0 && s % 2 === 0, wr = s > 0 && !isD, x = s < 0 ? Q.w[c] : l[s], a = s < 0 ? null : doer(c, s), hit = wr && Q.hit[c][(s - 1) / 2];
+    const st = Array.from({length:Q.n / 2}, (_, k) => 2 * k + 1 <= s ? !!Q.hit[c][k] : null), b = wr ? doer(c, s - 1) : null, y = id => id === NET.me ? "tu" : nm(id);
+    return `<p class="lead" style="text-align:center">${theChain(c)} · ${c + 1} di ${N()}</p>${chainSVG(st, wr ? (s - 1) / 2 : -1)}
+      <div class="who">${a ? av(a) + `<span>${isD ? youOr(a, "Hai disegnato", "ha disegnato") : youOr(a, "Hai scritto", "ha scritto")}</span>` : "<span>La parola di partenza</span>"}</div>
+      <div class="paper popin">${isD ? pic(x) : `<span class="w ${x ? "" : "none"}">${esc(x) || "Niente"}</span>`}</div>
+      <div class="res ${wr ? (hit ? "y" : "n") + " popin" : ""}">${wr ? hit ? `La catena tiene! +1 ${y(b)}, +1 ${y(a)}` : x ? "Catena spezzata" : "Non ha scritto niente" : ""}</div>${foot()}`; },
+  vote: () => voteBody(false), vres: () => voteBody(true),
+  tab: () => { const l = ids().sort((a, b) => (G.pts[b] || 0) - (G.pts[a] || 0));
+    return `<div class="mid"><div><p class="lead">Fine del giro ${G.i + 1} di ${G.rn}</p><h1 class="big" style="margin-top:6px">I punti fin qui</h1></div><div class="tab">${l.map(id => `<div>${av(id)}<u>${id === NET.me ? "Tu" : nm(id)}</u><em>${G.Q.gain[id] ? "+" + G.Q.gain[id] : ""}</em><b>${G.pts[id] || 0}</b></div>`).join("")}</div></div>${foot()}`; }
+};
+function voteBody(done){
+  const Q = G.Q, c = Q.c, D = drawings(c), end = Q.it[c].filter((x, s) => s % 2 && x).pop() || Q.w[c], mine = Q.votes[NET.me], can = !done && mine == null && voters().includes(NET.me), good = same(end, Q.w[c]);
+  const win = Q.win.map(s => doer(c, s));
+  return `<div class="ends"><span>Si partiva da</span><b>${esc(Q.w[c])}</b><span>e siamo arrivati a</span><b class="${good ? "good" : "bad"}">${esc(end)}</b></div>${chainSVG(Q.hit[c])}
+    <p class="lbl" style="text-align:center">${done ? !D.length ? "Nessun disegno da votare" : !win.length ? "Nessun voto" : win.length > 1 ? "Pari: +1 a testa" : win[0] === NET.me ? "Vince il tuo disegno: +1" : `Vince il disegno di ${nm(win[0])}: +1` : can ? "Qual è il più divertente?" : mine != null ? "Hai votato" : "Gli altri stanno votando"}</p>
+    <div class="vote">${D.map(s => { const a = doer(c, s), me = a === NET.me, on = done ? Q.win.includes(s) : mine === s, in_ = `<span class="paper">${pic(Q.it[c][s], true)}</span><span class="cap">${av(a)}<u>${me ? "Il tuo" : nm(a)}</u></span>${done ? `<span class="vd popin">${(l => l.length > 3 ? l.length + " voti " : l.map(av).join(""))(ids().filter(id => Q.votes[id] === s))}${Q.win.includes(s) ? "+1" : ""}</span>` : ""}`;
+      return can && !me ? `<button data-pick="${s}" class="${UI.pick === s ? "mine" : ""}" aria-pressed="${UI.pick === s}" aria-label="Vota il disegno di ${nm(a)}">${in_}</button>` : `<div class="${on ? "mine" : ""}">${in_}</div>`; }).join("")}</div>${foot()}`;
+}
+/* consegna: si riprova da sola finché l'host non conferma */
+function sendMine(d){
+  if(!G || !G.Q || G.Q.ph !== "do" || UI.out || G.Q.sub[NET.me]) return;
+  UI.out = {k:tagQ(), d}; sfx("send"); try{ document.activeElement && document.activeElement.blur(); }catch(e){}
+  const o = UI.out; send("sub", o); if(UI.out === o) render();
+}
+setInterval(() => { const o = UI.out; if(o && !amHost() && G && G.Q && G.Q.ph === "do" && tagQ() === o.k && !G.Q.sub[NET.me] && NET.status === "open") send("sub", o); }, 3000);
+const sendAny = () => { if(G.Q.s % 2) sendMine($("#wtxt") ? $("#wtxt").value : ""); else sendMine(boardOut()); };
+document.addEventListener("submit", e => { if(e.target.id !== "wf") return; e.preventDefault(); if($("#wtxt").value.trim()) sendAny(); else $("#wtxt").focus(); });
+let lastT = -1;
+setInterval(() => {
+  const el = $("#t"); if(!el || !G || !G.Q || G.Q.ph !== "do") return;
+  const left = Math.max(0, Math.ceil(((amHost() ? G.Q.endAt : UI.endLocal) - Date.now()) / 1000));
+  if(el.textContent !== String(left)) el.textContent = left; el.classList.toggle("low", left <= 10);
+  const mine = !UI.out && !G.Q.sub[NET.me];
+  if(left !== lastT){ lastT = left; if(mine && left && left <= 5) sfx("tick"); if(!left && mine) sfx("timeUp"); }
+  if(!left && mine) sendAny();
+}, 200);
+/* tastiera aperta mentre si scrive: la schermata si accorcia e il disegno resta visibile */
+if(window.visualViewport){ const fit = () => { const on = document.activeElement && document.activeElement.id === "wtxt"; app.style.height = on ? visualViewport.height + "px" : ""; if(on) scrollTo(0, 0); };
+  visualViewport.addEventListener("resize", fit); document.addEventListener("focusin", () => setTimeout(fit, 60)); document.addEventListener("focusout", () => setTimeout(fit, 60)); }
+
+/* ---------- lavagna (la stessa di Scarabocchi: un dito disegna, due dita ingrandiscono) ---------- */
+let BOARD = null;
+function boardInit(){
+  const cv = $("#board"); if(!cv) return;
+  const r = cv.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2), key = tagQ();
+  cv.width = r.width * dpr; cv.height = r.height * dpr;
+  const g = cv.getContext("2d"); g.scale(dpr, dpr); g.lineCap = "round"; g.lineJoin = "round";
+  let saved = null; if(!BOARD || BOARD.key !== key){ try{ const o = JSON.parse(sessionStorage.getItem("ad.ca.board") || "null"); if(o && o.k === key) saved = o.s; }catch(_){} }
+  BOARD = {cv, g, w:r.width, h:r.height, strokes:BOARD && BOARD.key === key ? BOARD.strokes : saved || [], cur:null, ink:BOARD ? BOARD.ink : INKS[0], size:BOARD ? BOARD.size : 5, eraser:!!(BOARD && BOARD.key === key && BOARD.eraser), key, view:{z:1, x:0, y:0}, pts:new Map(), pinch:null, noDraw:false};
+  boardTools(); boardRedraw();
+  const pos = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  const toBoard = ([x, y]) => { const v = BOARD.view; return [(x - v.x) / v.z / BOARD.w, (y - v.y) / v.z / BOARD.h]; };
+  const pinchInfo = () => { const [a, b] = [...BOARD.pts.values()]; return {d:Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, m:[(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]}; };
+  cv.onpointerdown = e => {
+    if(e.isPrimary){ BOARD.pts.clear(); BOARD.pinch = null; BOARD.noDraw = false; BOARD.cur = null; } // dita rimaste «appese» dopo una notifica: si riparte puliti
+    try{ cv.setPointerCapture(e.pointerId); }catch(_){} BOARD.pts.set(e.pointerId, pos(e));
+    if(BOARD.pts.size === 1 && !BOARD.noDraw){
+      BOARD.cur = {c:BOARD.eraser ? PAPER : BOARD.ink, s:(BOARD.eraser ? 22 : BOARD.size) / BOARD.view.z, p:[toBoard(pos(e))], id:e.pointerId}; BOARD.strokes.push(BOARD.cur); boardRedraw();
+    } else if(BOARD.pts.size === 2){
+      if(BOARD.cur){ const i = BOARD.strokes.indexOf(BOARD.cur); if(i >= 0) BOARD.strokes.splice(i, 1); BOARD.cur = null; } // arriva il secondo dito: il tratto appena iniziato era un errore
+      const pi = pinchInfo(); BOARD.noDraw = true; BOARD.pinch = {d0:pi.d, m0:pi.m, v0:{...BOARD.view}}; boardRedraw();
+    }
+  };
+  cv.onpointermove = e => {
+    if(!BOARD.pts.has(e.pointerId)) return; BOARD.pts.set(e.pointerId, pos(e));
+    if(BOARD.pinch && BOARD.pts.size >= 2){
+      const {d, m} = pinchInfo(), {d0, m0, v0} = BOARD.pinch, w = BOARD.w, h = BOARD.h, z = Math.min(5, Math.max(1, v0.z * d / d0));
+      BOARD.view = {z, x:Math.min(0, Math.max(w - w * z, m[0] - (m0[0] - v0.x) / v0.z * z)), y:Math.min(0, Math.max(h - h * z, m[1] - (m0[1] - v0.y) / v0.z * z))}; boardRedraw(); return;
+    }
+    if(BOARD.cur && BOARD.cur.id === e.pointerId){ const p = toBoard(pos(e)), q = BOARD.cur.p[BOARD.cur.p.length - 1]; if(Math.hypot((p[0] - q[0]) * BOARD.w, (p[1] - q[1]) * BOARD.h) * BOARD.view.z < 1.2) return; BOARD.cur.p.push(p); boardSeg(BOARD.cur); }
+  };
+  cv.onpointerup = cv.onpointercancel = cv.onlostpointercapture = e => {
+    if(!BOARD.pts.has(e.pointerId) && !(BOARD.cur && BOARD.cur.id === e.pointerId)) return;
+    BOARD.pts.delete(e.pointerId);
+    if(BOARD.cur && BOARD.cur.id === e.pointerId){ BOARD.cur = null; boardSave(); }
+    if(BOARD.pts.size < 2) BOARD.pinch = null;
+    if(!BOARD.pts.size) BOARD.noDraw = false;
+  };
+}
+/* il disegno resta sul telefono: se la pagina si ricarica a metà turno non si perde */
+function boardSave(){ try{ sessionStorage.setItem("ad.ca.board", JSON.stringify({k:BOARD.key, s:BOARD.strokes})); }catch(_){} }
+function boardRedraw(){
+  const {g, w, h, view:v} = BOARD; g.save(); g.fillStyle = PAPER; g.fillRect(0, 0, w, h); g.translate(v.x, v.y); g.scale(v.z, v.z);
+  BOARD.strokes.forEach(st => { g.strokeStyle = st.c; g.lineWidth = st.s * w / 340; g.beginPath(); st.p.forEach(([x, y], i) => i ? g.lineTo(x * w, y * h) : g.moveTo(x * w, y * h)); if(st.p.length === 1) g.lineTo(st.p[0][0] * w + .1, st.p[0][1] * h); g.stroke(); });
+  g.restore(); const b = $("#b-fit"); if(b) b.hidden = v.z <= 1.01;
+}
+function boardSeg(st){ const {g, w, h, view:v} = BOARD, p = st.p, n = p.length; g.save(); g.translate(v.x, v.y); g.scale(v.z, v.z); g.strokeStyle = st.c; g.lineWidth = st.s * w / 340; g.beginPath(); g.moveTo(p[n - 2][0] * w, p[n - 2][1] * h); g.lineTo(p[n - 1][0] * w, p[n - 1][1] * h); g.stroke(); g.restore(); }
+function boardOut(){
+  if(!BOARD || BOARD.key !== tagQ() || !BOARD.strokes.length) return null;
+  const H = Math.round(340 * BOARD.h / BOARD.w), n = v => Math.round(v * 10) / 10;
+  return {h:H, s:BOARD.strokes.map(st => [st.c, n(st.s) || .5, "M" + st.p.map(([x, y]) => n(x * 340) + " " + n(y * H)).join("L") + (st.p.length === 1 ? `L${n(st.p[0][0] * 340 + .1)} ${n(st.p[0][1] * H)}` : "")])};
+}
+function boardTools(){
+  document.querySelectorAll(".ink").forEach(b => b.setAttribute("aria-pressed", !BOARD.eraser && b.dataset.ink === BOARD.ink));
+  $("#b-eraser").setAttribute("aria-pressed", BOARD.eraser); $("#b-size .sz").classList.toggle("thick", BOARD.size > 6);
+}
+document.addEventListener("click", e => {
+  if(!BOARD || !$("#board")) return; const b = e.target.closest("button"); if(!b) return;
+  if(b.dataset.ink){ BOARD.ink = b.dataset.ink; BOARD.eraser = false; boardTools(); }
+  else if(b.id === "b-size"){ BOARD.size = BOARD.size > 6 ? 5 : 11; boardTools(); }
+  else if(b.id === "b-eraser"){ BOARD.eraser = !BOARD.eraser; boardTools(); }
+  else if(b.id === "b-undo"){ BOARD.strokes.pop(); boardSave(); boardRedraw(); }
+  else if(b.id === "b-clear"){ BOARD.strokes = []; boardSave(); boardRedraw(); }
+  else if(b.id === "b-fit"){ BOARD.view = {z:1, x:0, y:0}; boardRedraw(); }
+});
+let rsT = null; addEventListener("resize", () => { clearTimeout(rsT); rsT = setTimeout(() => { if($("#board") && !BOARD.cur) boardInit(); }, 200); });
+
+/* ---------- classifica finale: la stessa sequenza di Scarabocchi e Quizzami ---------- */
+const LINES = ["Disegna come parla: non si capisce niente.", "La catena si spezzava sempre lì. Coincidenze.", "Ha visto cose che nessuno aveva disegnato.", "I suoi disegni andrebbero spiegati. In tribunale."];
+const LINES_PL = ["Insieme hanno spezzato più catene di un ladro di biciclette.", "Uno disegnava male, l'altro capiva peggio.", "Anelli deboli, ma almeno in compagnia."];
+let FIN = {id:"", tok:0};
+function endView(){
+  const T = G.players.map(p => ({n:p.name, p:G.pts[p.id] || 0, c:colorOf(p.id), id:p.id}));
+  const pos = x => 1 + T.filter(y => y.p > x.p).length, R = T.slice().sort((a, b) => b.p - a.p), worst = pos(R[R.length - 1]);
+  const last = worst > 1 ? R.filter(x => pos(x) === worst) : [], rest = R.filter(x => !last.includes(x)), top = R.filter(x => pos(x) === 1), mid = rest.filter(x => pos(x) > 3);
+  const a = x => FOTO.av(`<span class="av" style="background:${x.c}">${initial(x.n)}</span>`, x.id), name = x => esc(x.n) + (x.id && x.id === NET.me ? " (tu)" : "");
+  const li = x => `<li data-pos="${pos(x)}" class="${pos(x) < 4 ? "pod-" + ["oro", "argento", "bronzo"][pos(x) - 1] : ""}"><span class="pnum">${pos(x)}°</span>${a(x)}<span class="pname">${name(x)}</span><span class="ppts">${x.p} pt</span></li>`;
+  const L = last.length > 1 ? LINES_PL : LINES, seed = [...String(G.gid)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
+  const fresh = FIN.id !== G.gid && !REDUCED; if(fresh) FIN.id = G.gid;
+  return `<section class="screen finale ${R.length > 6 ? "many" : ""} ${fresh ? "fseq" : "fdone"}">${topbar()}<div class="fbody">
+    <div style="text-align:center"><span class="eyebrow">Fine della partita</span><h1>${top.length > 1 ? top.length > 3 ? `Pareggio in ${top.length}!` : `Pareggio tra ${top.map(x => esc(x.n)).join(" e ")}!` : `Vince ${esc(top[0].n)}!`}</h1></div>
+    <ol class="podium-list ol-swing">${rest.filter(x => pos(x) < 4).map(li).join("")}</ol>
+    ${mid.length ? `<ol class="mid-list">${mid.map(li).join("")}</ol>` : ""}
+    ${last.length ? `<div class="last"><span class="eyebrow">${last.length > 1 ? "Ultimi a pari merito" : "Ultimo posto"}</span>${last.map(x => `<div class="lastrow" data-nm="${esc(x.n)}">${a(x)}<span class="pname">${name(x)}</span><span class="ppts">${x.p} pt</span></div>`).join("")}<p class="quip">${L[seed % L.length]}</p></div>` : ""}
+    </div><div class="finact">${amHost() ? `<div class="row"><button class="btn ghost" data-a="exit-ask">Esci</button><button class="btn gold" data-a="again">Rivincita ${I.arrow}</button></div>` : `<p class="hint">Se ${nm(G.host)} lancia la rivincita, si riparte da qui.</p>`}</div></section>`;
+}
+let SPARK = null;
+function sparkles(x, y, n = 110){
+  setTimeout(() => sfx("shimmer"), 500);
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const cv = $("#confetti"), c = cv.getContext("2d"), dpr = devicePixelRatio || 1, W = innerWidth, H = innerHeight;
+  cv.width = W * dpr; cv.height = H * dpr;
+  if(!SPARK){ SPARK = ["#fff3c4","#ffe08a","#ffcf4a","#ffa41b","#ffffff"].map(col => { const k = document.createElement("canvas"); k.width = k.height = 32; const g = k.getContext("2d"), r = g.createRadialGradient(16,16,0,16,16,16);
+    r.addColorStop(0, "#fff"); r.addColorStop(.18, col); r.addColorStop(.45, col + "55"); r.addColorStop(1, col + "00"); g.fillStyle = r; g.fillRect(0,0,32,32); return k; }); }
+  const ps = Array.from({length:n}, () => { const a = Math.random() * Math.PI * 2, v = 120 + Math.random() * 330;
+    return {x, y, vx:Math.cos(a) * v, vy:Math.sin(a) * v - 90, s:6 + Math.random() * 12, ph:Math.random() * 6, life:1.4 + Math.random() * 1.3, k:SPARK[Math.floor(Math.random() * SPARK.length)]}; });
+  const t0 = performance.now(); let prev = t0;
+  (function fr(now){ now = now || performance.now(); const dt = Math.min(.05, (now - prev) / 1000), el = (now - t0) / 1000; prev = now;
+    c.setTransform(dpr,0,0,dpr,0,0); c.clearRect(0, 0, W, H);
+    if(el < .55){ const k = el / .55; c.globalAlpha = (1 - k) * .5; c.strokeStyle = "#ffe08a"; c.lineWidth = 3 * (1 - k) + .5; c.beginPath(); c.arc(x, y, 24 + k * 190, 0, Math.PI * 2); c.stroke(); }
+    c.globalCompositeOperation = "lighter";
+    let alive = 0;
+    ps.forEach(p => { if(el > p.life) return; alive++; const d = Math.pow(.12, dt); p.vx *= d; p.vy = p.vy * d + 160 * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+      c.globalAlpha = Math.min(1, (p.life - el) / .6) * (.6 + .4 * Math.sin(el * 14 + p.ph)); c.drawImage(p.k, p.x - p.s / 2, p.y - p.s / 2, p.s, p.s); });
+    c.globalCompositeOperation = "source-over"; c.globalAlpha = 1;
+    if(alive) requestAnimationFrame(fr); else c.clearRect(0, 0, W, H); })();
+}
+/* classifica finale a sequenza (Scarabocchi, gruppo e coppia), uguale su tutti i telefoni */
+function finSeq(){
+  const sec = $(".finale.fseq"); if(!sec) return;
+  const tk = ++FIN.tok, at = (ms, f) => setTimeout(() => { if(tk === FIN.tok && sec.isConnected) f(); }, ms);
+  const add = (cls, html = "") => { const d = document.createElement("div"); d.className = cls; d.innerHTML = html; sec.appendChild(d); return d; };
+  const show = (el, kf, o = {}) => { el.style.opacity = 1; if(kf) el.animate(kf, {duration:o.d || 450, easing:o.e || "cubic-bezier(.3,1.4,.5,1)", fill:"backwards"}); };
+  const dim = add("fs-dim"), H = innerHeight;
+  // un elemento in primo piano si rimpicciolisce verso il suo posto mentre la riga vera compare
+  const fly = (el, slot, ms = 750) => { const a = el.getBoundingClientRect(), b = slot.getBoundingClientRect(), face = el.querySelector(".fr") || el, r = getComputedStyle(slot).borderRadius;
+    const bk = el.querySelector(".bk"); if(bk) bk.style.display = "none";
+    el.style.margin = "0"; el.style.left = a.left + "px"; el.style.top = a.top + "px"; el.style.width = a.width + "px"; el.style.height = a.height + "px";
+    [...face.children].forEach(k => k.animate([{opacity:1}, {opacity:0}], {duration:ms * .3, easing:"ease-out", fill:"forwards"}));
+    el.animate([{left:a.left + "px", top:a.top + "px", width:a.width + "px", height:a.height + "px"}, {left:b.left + "px", top:b.top + "px", width:b.width + "px", height:b.height + "px"}], {duration:ms, easing:"cubic-bezier(.6,0,.25,1)", fill:"forwards"});
+    face.animate([{borderRadius:getComputedStyle(face).borderRadius}, {borderRadius:r}], {duration:ms, easing:"cubic-bezier(.6,0,.25,1)", fill:"forwards"});
+    sfx("shrink"); at(ms * .6, () => { show(slot, [{opacity:0}, {opacity:1}], {d:ms * .4, e:"ease-out"}); sfx("land"); });
+    at(ms, () => el.animate([{opacity:1}, {opacity:0}], {duration:180, fill:"forwards"}));
+    at(ms + 220, () => el.remove()); };
+  const title = sec.querySelector("h1"), finact = sec.querySelector(".finact");
+  const cardsFor = (list, front) => { const n = list.length, gap = 12, w = Math.min(n > 1 ? 168 : 236, (innerWidth - 40 - gap * (n - 1)) / n), h = w * 4 / 3 + (n > 2 ? 30 : 0);
+    const x0 = (innerWidth - (n * w + (n - 1) * gap)) / 2, y = Math.max(70, (H - h) / 2 + 10);
+    return list.map((p, i) => { const c = add(`fs-card n${Math.min(n, 3)}`, `<div class="in"><div class="bk"><span class="dots"><i></i><i></i><i></i></span><span class="wl">After<span>D</span>inner</span></div>${front(p)}</div>`);
+      c.style.cssText = `left:${x0 + i * (w + gap)}px;top:${y}px;width:${w}px;height:${h}px;opacity:0`; return c; }); };
+  const spot = (txt, y) => { const d = add("fs-spot", esc(txt)); d.style.top = y + "px"; return d; };
+  // la carta coperta: entra, trema sempre di più, gira e si scopre
+  const reveal = (t, cards, sp, onOpen) => {
+    const rays = add("fs-rays"); rays.style.top = (parseFloat(cards[0].style.top) + parseFloat(cards[0].style.height) / 2 - 300) + "px";
+    at(t, () => { dim.classList.add("on"); sp.animate([{opacity:0, transform:"translateY(8px)"}, {opacity:1, transform:"none"}], {duration:400, fill:"forwards"}); });
+    at(t + 700, () => { cards.forEach(c => c.animate([{opacity:0, transform:"translateY(40px) scale(.85)"}, {opacity:1, transform:"none"}], {duration:500, easing:"cubic-bezier(.3,1.4,.5,1)", fill:"forwards"})); rays.classList.add("on"); sfx("land"); sfx("drumroll", 2.6); });
+    at(t + 1300, () => cards.forEach(c => c.classList.add("tr1")));
+    at(t + 2500, () => cards.forEach(c => { c.classList.remove("tr1"); c.classList.add("tr2"); }));
+    at(t + 3300, () => { sp.animate([{opacity:1}, {opacity:0}], {duration:250, fill:"forwards"}); sfx("spin");
+      cards.forEach(c => { c.classList.remove("tr2"); c.querySelector(".in").animate([{transform:"rotateY(0) scale(1)"}, {transform:"rotateY(300deg) scale(1.1)", offset:.6}, {transform:"rotateY(540deg) scale(1)"}], {duration:1300, easing:"cubic-bezier(.3,.1,.2,1)", fill:"forwards"}); }); });
+    at(t + 4300, onOpen);
+    at(t + 6300, () => { dim.classList.remove("on"); rays.classList.remove("on"); });
+    return t + 6300; };
+
+  let t = 350;
+  if(sec.classList.contains("duofin")){
+    const lis = [...sec.querySelectorAll(".duostats li")], big = sec.querySelector(".duobig"), rec = sec.dataset.rec === "1";
+    lis.forEach((li, i) => at(t + i * 450, () => { show(li, [{opacity:0, transform:"translateY(18px)"}, {opacity:1, transform:"none"}]); sfx("step", i); }));
+    t += lis.length * 450 + 500;
+    const cards = cardsFor([0], () => `<div class="fr ${rec ? "" : "plain"}"><span class="eyebrow">${rec ? "Nuovo record" : "Punteggio di coppia"}</span><span class="big">${esc(big.querySelector("b").textContent)}</span><span class="wp">punti</span></div>`);
+    const sp = spot("Il vostro punteggio…", Math.max(20, parseFloat(cards[0].style.top) - 60));
+    const end = reveal(t, cards, sp, () => {
+      show(title, [{opacity:0, transform:"scale(.7)"}, {opacity:1, transform:"none"}]);
+      if(rec){ sfx("fanfare"); const r = cards[0].getBoundingClientRect(); sparkles(r.left + r.width / 2, r.top + r.height / 2, 130); } else sfx("correct"); });
+    at(end, () => { const b = big.querySelector("b"); b.style.opacity = 0; show(big, null); fly(cards[0], b); });
+    at(end + 900, () => show(finact, [{opacity:0, transform:"translateY(20px)"}, {opacity:1, transform:"none"}]));
+    return;
+  }
+  const lastBox = sec.querySelector(".last"), lis = [...sec.querySelectorAll("li[data-pos]")], byPos = k => lis.filter(l => +l.dataset.pos === k);
+  // 1 · l'ultimo grande al centro; la frase arriva solo dopo l'annuncio
+  if(lastBox){
+    const rows = [...lastBox.querySelectorAll(".lastrow")], words = lastBox.querySelector(".quip").textContent.split(" ");
+    const st = add("fs-stage", `<span class="eyebrow">${esc(lastBox.querySelector(".eyebrow").textContent)}</span><div class="avs">${rows.map(r => r.querySelector(".av").outerHTML).join("")}</div>
+      <div class="bn">${rows.map(r => esc(r.dataset.nm)).join(" e ")}</div><div class="bp">${esc(rows[0].querySelector(".ppts").textContent)}</div><p class="quip">${words.map(w => `<span class="w">${esc(w)}</span>`).join(" ")}</p>`);
+    st.style.opacity = 0; st.style.top = Math.max(60, (H - st.offsetHeight) / 2) + "px";
+    at(t, () => { dim.classList.add("on"); sfx("drumroll", .9); });
+    at(t + 950, () => { show(st, [{opacity:0, transform:"scale(.75)"}, {opacity:1, transform:"none"}], {d:550}); sfx("sad"); });
+    const ws = [...st.querySelectorAll(".quip .w")];
+    ws.forEach((w, i) => at(t + 2500 + i * 120, () => { w.classList.add("on"); sfx("word"); }));
+    t += 2500 + ws.length * 120 + 1800;
+    at(t, () => { dim.classList.remove("on"); fly(st, lastBox, 750); });
+    t += 950;
+  }
+  // 2 · entrano le posizioni intermedie
+  const mids = lis.filter(l => +l.dataset.pos > 3);
+  mids.forEach((l, i) => at(t + i * 160, () => { show(l, [{opacity:0, transform:"translateY(18px)"}, {opacity:1, transform:"none"}]); sfx("pop"); }));
+  if(mids.length) t += mids.length * 160 + 600;
+  const winners = byPos(1);
+  // 3 · il terzo cade dall'alto con un riflesso
+  if(byPos(3).length){ at(t, () => { byPos(3).forEach(l => { l.style.opacity = 1; l.classList.add("drop3", "shine"); }); sfx("fall"); }); at(t + 450, () => sfx("step", 0)); t += 1500; }
+  // 4 · il secondo entra girando come una porta
+  if(byPos(2).length){ at(t, () => { byPos(2).forEach(l => { l.style.opacity = 1; l.classList.add("swing2", "shine"); }); sfx("whoosh"); }); at(t + 500, () => sfx("step", 1)); t += 1700; }
+  // 5 · il primo: buio, rullo, la carta coperta trema e si gira
+  if(winners.length <= 3){
+    const cards = cardsFor(winners, l => `<div class="fr"><span class="eyebrow">1° posto</span>${l.querySelector(".av").outerHTML}<b>${esc(l.querySelector(".pname").textContent)}</b><span class="wp">${esc(l.querySelector(".ppts").textContent)}</span></div>`);
+    const sp = spot(winners.length > 1 ? "E i vincitori della serata sono…" : "E il vincitore della serata è…", Math.max(20, parseFloat(cards[0].style.top) - 70));
+    const end = reveal(t, cards, sp, () => {
+      show(title, [{opacity:0, transform:"scale(.7)"}, {opacity:1, transform:"none"}]); sfx("fanfare");
+      const r = cards[0].getBoundingClientRect(), r2 = cards[cards.length - 1].getBoundingClientRect(); sparkles((r.left + r2.right) / 2, r.top + r.height / 2, 140); });
+    at(end, () => winners.forEach((l, i) => fly(cards[i], l)));
+    t = end + 900;
+  } else { // tutti pari (più di 3 primi): niente carte, solo le righe d'oro
+    at(t, () => { winners.forEach(l => { l.style.opacity = 1; l.classList.add("drop3", "shine"); }); show(title, [{opacity:0, transform:"scale(.7)"}, {opacity:1, transform:"none"}]); sfx("fanfare"); sparkles(innerWidth / 2, H / 3, 120); });
+    t += 1600;
+  }
+  at(t, () => { sfx("foot"); show(finact, [{opacity:0, transform:"translateY(20px)"}, {opacity:1, transform:"none"}]); });
+}
+/* ---------- come si gioca: 5 s per scena, un tocco va avanti, col dito si scorre ---------- */
+const SCENE_MS = 5000;
+const skSVG = k => `<svg viewBox="20 40 300 290" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SKETCH[k].map(s => `<path d="${s[2]}" stroke="${s[0]}" stroke-width="${s[1] * 1.3}"/>`).join("")}</svg>`;
+const ALL_SCENES = [
+  {t:"Disegna la tua parola", dd:() => `Ognuno riceve una parola diversa e la disegna. Giocate tutti insieme, avete ${G.secs === 30 ? "30 secondi" : G.secs === 60 ? "un minuto" : "due minuti"}.`,
+   v:() => `<div class="scart">${skSVG("Fungo")}</div>`},
+  {t:"Passa e scrivi cosa vedi", dd:() => "Ti arriva il disegno di un altro: scrivi cosa vedi. Chi viene dopo disegna quello che hai scritto tu, e così via.",
+   v:() => `<div class="scart">Ombrello?</div>`},
+  {t:"Indovinato? +1 a testa", dd:() => "Se la scritta è giusta la catena tiene: un punto a chi ha scritto e uno a chi ha disegnato. Conta la parola che aveva ricevuto chi ha disegnato.",
+   v:() => `<div class="scch">${chainSVG([1, 0, 1])}</div>`},
+  {t:"Il più divertente: +1", dd:() => "Alla fine si scopre ogni catena, un foglio alla volta, e si vota il disegno più divertente. Mai il proprio. Se è pari, un punto a testa.",
+   v:() => `<svg viewBox="0 0 120 110" width="130" aria-hidden="true"><path d="M60 98C8 62 14 14 42 14c10 0 16 7 18 14 2-7 8-14 18-14 28 0 34 48-18 84Z" fill="#ffd21f"/></svg>`}
+];
+let SCENES = ALL_SCENES;
+function introView(){
+  SCENES = ALL_SCENES.map(x => ({...x, d:x.dd()}));
+  const k = Math.min(UI.scene || 0, SCENES.length - 1), sc = SCENES[k];
+  return `<div class="screen">${topbar()}
+    <div style="text-align:center"><span class="eyebrow">Disegno a catena</span><h1 class="big" style="margin-top:4px">Come si gioca</h1></div>
+    <div class="scene" data-a="scene-tap" id="scene"><div class="sc-vis" id="scvis">${sc.v()}</div><h2 id="sct">${sc.t}</h2><p class="lead" id="scd">${sc.d}</p></div>
+    <div id="scnav">${navHTML()}</div>
+    <div id="readybox">${readyBox()}</div></div>`;
+}
+function navHTML(){
+  const k = Math.min(UI.scene || 0, SCENES.length - 1), free = UI.introDone;
+  return `<div class="navrow"><button class="ib nav" data-a="scene-prev" aria-label="Indietro" ${free ? "" : 'style="visibility:hidden"'} ${k ? "" : "disabled"}>${I.arrow.replace("<svg", '<svg style="transform:scaleX(-1)"')}</button>
+    <div class="dots5">${SCENES.map((_, i) => `<i data-scene="${i}" class="${i === k ? "on" : i < k ? "done" : ""}"></i>`).join("")}</div>
+    <button class="ib nav" data-a="scene-next" aria-label="Avanti" ${free ? "" : 'style="visibility:hidden"'} ${k < SCENES.length - 1 ? "" : "disabled"}>${I.arrow}</button></div>`;
+}
+function readyBox(){
+  const R = G.ready || {}, me = R[NET.me], missing = onIds().filter(d => !R[d]);
+  return `${chips(id => R[id] ? "ok" : "")}
+    <div style="height:8px"></div>
+    ${me ? `<div class="wready">${I.check}${WD}</div>` : `<button class="btn" data-a="ready">Pronto</button>`}
+    ${amHost() && missing.length && Object.keys(R).filter(d => !isBot(d)).length ? `<button class="link" data-a="go-anyway" style="display:block;margin:4px auto 0">Parti lo stesso</button>` : ""}`;
+}
+let sceneT = null;
+function goScene(k){
+  if(k < 0 || k > SCENES.length - 1) return;
+  const back = k < (UI.scene || 0); UI.scene = k;
+  if(back || k === SCENES.length - 1){ UI.introDone = true; clearTimeout(sceneT); }
+  showScene(back); if(!UI.introDone) sceneTick();
+}
+function sceneTick(){ clearTimeout(sceneT); if(!G || G.phase !== "intro" || UI.introDone) return; sceneT = setTimeout(() => goScene((UI.scene || 0) + 1), SCENE_MS); }
+function showScene(back){
+  const k = Math.min(UI.scene || 0, SCENES.length - 1), sc = SCENES[k], box = $("#scene");
+  if(!box){ render(); return; }
+  box.classList.remove("swap", "back"); void box.offsetWidth; box.classList.add(back ? "back" : "swap");
+  sfx("page"); $("#scvis").innerHTML = sc.v(); $("#sct").textContent = sc.t; $("#scd").textContent = sc.d;
+  $("#scnav").innerHTML = navHTML(); const rb = $("#readybox"); if(rb) rb.innerHTML = readyBox();
+}
+let swX = null, swY = 0;
+document.addEventListener("pointerdown", e => { if(e.target.closest("#scene")){ swX = e.clientX; swY = e.clientY; } });
+document.addEventListener("pointerup", e => { if(swX == null) return; const dx = e.clientX - swX, dy = e.clientY - swY; swX = null;
+  if(Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)){ UI.swiped = Date.now(); goScene((UI.scene || 0) + (dx < 0 ? 1 : -1)); } });
+/* ---------- disegno ---------- */
+let lastKey = "";
+function render(){
+  const scr = screenName();
+  if(scr === "intro" && $("#scene") && !UI.sheet){ const rb = $("#readybox"); if(rb) rb.innerHTML = readyBox(); return; }
+  if(scr !== "intro" && UI.sceneOn){ UI.scene = 0; UI.introDone = false; UI.sceneOn = false; clearTimeout(sceneT); ADOcchio.hide(); }
+  const Q = scr === "play" && G.Q;
+  /* fase nuova: si azzerano le scelte fatte su questo telefono */
+  const tk = Q ? tagQ() : ""; if(tk !== UI.tk){ UI.tk = tk; UI.pick = null; UI.out = null; }
+  if(scr === "end" && lastKey.startsWith("end|") && $(".finale")){ if(UI.sheet) showSheet(UI.sheet); return; } // la classifica non si ridisegna: la sequenza va fino in fondo
+  const key = scr + "|" + (Q ? [tk, Q.sub[NET.me] || UI.out ? "d" : "", Q.ph === "vote" ? (Q.votes[NET.me] != null ? "v" : voters().includes(NET.me) ? "c" : "") : "", ids().join()].join("|") : G ? G.phase : "");
+  /* mentre si aspettano gli altri cambia solo la parte in fondo: la lavagna e il testo non si toccano */
+  if(Q && key === lastKey){ const f = $("#okf"); if(f){ const h = FOOT[Q.ph](); if(f.innerHTML !== h) f.innerHTML = h; } if(UI.sheet) showSheet(UI.sheet); return; }
+  const fresh = key !== lastKey; lastKey = key;
+  musSync(); phSound(Q);
+  const keep = {};
+  app.querySelectorAll("input[id]").forEach(el => keep[el.id] = {v:el.value, f:document.activeElement === el});
+  app.dataset.fresh = fresh ? "1" : "0";
+  document.body.dataset.s = Q ? Q.ph : scr;
+  app.innerHTML = VIEWS[scr]();
+  for(const id in keep){ const el = document.getElementById(id); if(el){ if(!fresh) el.value = keep[id].v; if(keep[id].f) el.focus(); } }
+  if(scr === "lobby") drawQR();
+  if(scr === "intro" && !UI.sceneOn){ UI.sceneOn = true; if(G.again){ UI.introDone = true; const n = $("#scnav"); if(n) n.innerHTML = navHTML(); } else ADOcchio.show({game:"Disegno a catena", sound:i => sfx("attn", i), onDone:sceneTick}); }
+  if($("#board")) boardInit();
+  if(scr === "end" && $(".finale.fseq")) finSeq();
+  if(UI.sheet) showSheet(UI.sheet);
+}
+function drawQR(){
+  loadScript("lib/qrcode.js", "qrcode").then(() => { const q = qrcode(0, "M"); q.addData(joinUrl()); q.make(); const b = $("#qrbox"); if(b) b.innerHTML = q.createSvgTag(6, 2); }).catch(() => {});
+}
+function fxEl(cls, html, style, life){
+  const d = document.createElement("div"); d.className = cls; d.innerHTML = html;
+  if(style) for(const k in style) d.style.setProperty(k, style[k]);
+  $("#fx").appendChild(d); setTimeout(() => d.remove(), life || 1800); return d;
+}
+/* copia il link: prima gli appunti moderni, poi il metodo vecchio (funziona nei browser dentro WhatsApp, Instagram…) */
+function copyLink(u){
+  const old = () => new Promise((ok, ko) => { try{ const t = document.createElement("textarea"); t.value = u; t.setAttribute("readonly", ""); t.style.cssText = "position:fixed;top:0;left:0;opacity:0"; document.body.appendChild(t); t.select(); t.setSelectionRange(0, u.length); const r = document.execCommand("copy"); t.remove(); r ? ok() : ko(); }catch(e){ ko(e); } });
+  return navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(u).catch(old) : old();
+}
+function toast(html){ fxEl("toast", html, null, 2300); }
+function showSheet(kind){
+  document.querySelector(".sheetbg")?.remove();
+  const bg = document.createElement("div"); bg.className = "sheetbg";
+  let h = "";
+  if(kind === "rules") h = `<h2>Disegno a catena: le regole</h2>
+    <p style="margin:0;color:var(--muted)">Da 4 a 8, un telefono a testa. Si gioca tutti insieme.</p>
+    <ol>
+      <li>Ognuno riceve una parola diversa e la disegna.</li>
+      <li>I fogli passano: scrivi cosa vedi nel disegno che ti arriva. Chi viene dopo disegna quello che hai scritto. Sono 4 passi in 4 o 5 giocatori, 6 passi da 6 in su.</li>
+      <li>Se la scritta è la parola che aveva ricevuto chi ha disegnato, la catena tiene: 1 punto a chi ha scritto e 1 a chi ha disegnato. Un errore di battitura è perdonato.</li>
+      <li>Alla fine si scoprono le catene, un foglio alla volta, e si vota il disegno più divertente, mai il proprio: 1 punto al più votato, a testa se è pari.</li>
+      <li>Allo scadere del tempo tutto parte da solo, così com'è. Foglio bianco: niente punti.</li>
+    </ol>
+    <button class="btn" data-close>Ho capito</button>`;
+  else if(kind === "menu") h = `<h2>Menu dell'host</h2>
+    <button class="btn ghost" data-a="skip" data-close>Ricomincia il giro con parole nuove</button><button class="btn danger" data-a="end" data-close>Termina la partita</button><button class="btn" data-close>Chiudi</button>`;
+  else if(kind === "exit") h = `<h2>Uscire dalla partita?</h2><p>La stanza si chiude per tutti.</p>
+    <div class="row"><button class="btn ghost" data-close>Resto</button><button class="btn" data-a="exit" data-close>Esci</button></div>`;
+  bg.innerHTML = `<div class="sheet">${h}</div>`;
+  bg.addEventListener("click", e => { if(e.target === bg || e.target.closest("[data-close]")){ UI.sheet = null; bg.remove(); } });
+  document.body.appendChild(bg);
+  UI.sheet = null;
+}
+
+/* ---------- tocchi ---------- */
+function newGame(){
+  const cfg = ls.get("ad.ca.cfg", {});
+  G = {phase:"lobby", host:NET.me, players:[], rn:RNS.includes(cfg.rn) ? cfg.rn : 2, secs:SECS.includes(cfg.secs) ? cfg.secs : 60, i:0, Q:null, pts:{}};
+  G.players.push(newPlayer(NET.me, cleanName(rawName()) || "Host"));
+}
+document.addEventListener("click", async e => {
+  const dt = e.target.closest("[data-scene]"); if(dt && UI.introDone){ goScene(+dt.dataset.scene); return; }
+  const pk = e.target.closest("[data-pick]"); if(pk){ UI.pick = +pk.dataset.pick; document.querySelectorAll("[data-pick]").forEach(x => { x.classList.toggle("mine", x === pk); x.setAttribute("aria-pressed", x === pk); }); sfx("pop"); const f = $("#okf"); if(f) f.innerHTML = FOOT.vote(); return; }
+  const b = e.target.closest("[data-a]"); if(!b) return;
+  const a = b.dataset.a, v = b.dataset.v;
+  switch(a){
+    case "exit": closeRoom(); ls.del(SAVE_KEY); ADBack.home(); break;
+    case "exit-ask": UI.sheet = "exit"; render(); break;
+    case "rules": UI.sheet = "rules"; render(); break;
+    case "menu": UI.sheet = "menu"; render(); break;
+    case "snd": sndToggle(); break;
+    case "open": await hostRoom(); break;
+    case "bot-add": botAdd(); break;
+    case "bot-del": botRemoveAll(); break;
+    case "copy": try{ await copyLink(joinUrl()); toast("Link copiato"); }catch(_){ toast("Copia non riuscita: fate inquadrare il QR"); } break;
+    case "share": if(navigator.share) navigator.share({title:"Disegno a catena", text:"Vieni a giocare a Disegno a catena", url:joinUrl()}).catch(() => {}); else { try{ await navigator.clipboard.writeText(joinUrl()); toast("Link copiato"); }catch(_){} } break;
+    case "scene-next": goScene((UI.scene || 0) + 1); break;
+    case "scene-prev": goScene((UI.scene || 0) - 1); break;
+    case "scene-tap": if(Date.now() - (UI.swiped || 0) > 300) goScene((UI.scene || 0) + 1); break;
+    case "ready": b.disabled = true; sfx("ready"); send("ready"); break;
+    case "ok": b.disabled = true; sfx("ready"); send(a, v); break;
+    case "turn": b.disabled = true; send(a, v); break; // il suono lo fa il foglio che si gira
+    case "send": if(!BOARD || !BOARD.strokes.length){ toast("Disegna qualcosa"); break; } sendAny(); break;
+    case "cast": if(UI.pick == null) break; b.disabled = true; sfx("send"); send("vote", {s:UI.pick, k:tagQ()}); break;
+    case "newgame": ls.del(SAVE_KEY); await hostRoom(); break;
+    case "resume": {
+      const s = ls.get(SAVE_KEY, null); if(!s){ await hostRoom(); break; }
+      G = s.G; NET.code = s.code; DR = ls.get(DR_KEY, {}); if(G.Q && G.Q.ph === "do") G.Q.endAt = Date.now() + stepSecs(G.Q.s) * 1000; // il passo in corso riparte col tempo pieno
+      G.players.forEach(p => { if(p.id !== NET.me && !isBot(p.id)) p.on = false; });
+      if(!(await openRoom(true))){ G = null; break; }
+      UI.scr = null; commit(); break;
+    }
+    case "join": {
+      const n = cleanName($("#jname")?.value);
+      if(!n){ $("#jname")?.focus(); toast("Scrivi il tuo nome"); break; }
+      storeName(n); NET.name = n; UI.joined = true;
+      if(NET.toHost && NET.status === "open"){ hello(); render(); } else guestOpen();
+      break;
+    }
+    case "retry": NET.status = "connecting"; NET.lostAt = 0; render(); if(USE_LOCAL) guestOpen(); else guestConnect(); break;
+    case "again": {
+      if(G.players.some(p => !online(p) && !isBot(p.id))){ toast("Manca qualcuno: aspettate che rientri"); break; }
+      sfx("go"); G.rematch = true; G.phase = "setup"; commit(); break; // rivincita: l'host rivede le impostazioni (scelte di prima già accese)
+    }
+    default: send(a, v); // set, to-setup, to-lobby, start, go-anyway, force, skip, end
+  }
+});
+async function hostRoom(){
+  newGame();
+  if(await openRoom(false)) commit(); else G = null;
+}
+document.addEventListener("input", e => {
+  if(e.target.id === "hname" && G && amHost()){ const p = P(NET.me), v = cleanName(e.target.value); if(v){ p.name = uniqueName(v, NET.me); storeName(v); save(); publish(); } }
+});
+document.addEventListener("keydown", e => {
+  if(e.key === "Enter"){
+    if(e.target.id === "jname") $('[data-a="join"]')?.click();
+    else if(e.target.id === "hname") e.target.blur();
+    return;
+  }
+});
+
+/* ---------- animazione di AfterDinner per chi entra dal QR ---------- */
+/* adSplash() sta in lib/apertura.js */
+
+/* ---------- avvio ---------- */
+(function boot(){
+  if(ROOM){ NET.role = "guest"; NET.code = ROOM; UI.scr = null; render(); adSplash(); return; }
+  if(LOCK_ON){ let ok = false; try{ ok = (window.adPinOk || ((h, p) => h === p))(localStorage.getItem("ad.host"), PIN_HASH); }catch(e){} if(!ok){ location.replace("./"); return; } }
+  NET.role = "host";
+  const s = ls.get(SAVE_KEY, null);
+  if(s && s.G && Date.now() - s.at < SAVE_TTL){ UI.scr = "resume"; render(); }
+  else hostRoom();
+})();
+window.addEventListener("pagehide", () => { if(NET.role === "guest" && NET.toHost) NET.toHost({t:"bye"}); });
+/* gesto indietro del telefono: con la partita in corso chiede conferma, altrimenti torna pulito alla home */
+ADBack.init({
+  busy: () => !["boot","opening","fail","error","resume","setup","names","consent","lobby","join","connecting","netmsg","wait","teams","end"].includes(screenName()),
+  ask: () => { UI.sheet = "exit"; render(); },
+  close: () => { const bg = document.querySelector(".sheetbg"); if(!bg) return false; UI.sheet = null; bg.remove(); render(); return true; },
+  leave: () => { UI.sheet = null; closeRoom(); ls.del(SAVE_KEY); }
+});
+</script>
+</body>
+</html>
