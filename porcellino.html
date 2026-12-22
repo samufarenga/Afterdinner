@@ -169,11 +169,11 @@ h2 .wdots i{width:10px;height:10px}
 <main id="app"></main>
 <script src="porcellino-domande.js"></script>
 <script src="lib/occhio.js"></script>
-<script src="lib/musica.js?v=2212a"></script>
+<script src="lib/musica.js?v=2212b"></script>
 <script src="lib/foto.js?v=7"></script>
 <script src="lib/ingresso.js?v=3"></script>
 <script src="lib/apertura.js?v=2212b"></script>
-<script src="lib/indietro.js?v=1212"></script>
+<script src="lib/indietro.js?v=2212"></script>
 <script src="lib/pin.js?v=1312b"></script>
 <script src="lib/aggiorna.js?v=1312w"></script>
 <script src="lib/stats.js?v=1912a"></script>
@@ -281,6 +281,7 @@ function auUnlock(){
   setTimeout(musSync, 50);
 }
 ["pointerdown","touchend","keydown"].forEach(ev => document.addEventListener(ev, auUnlock, {passive:true, capture:true}));
+setTimeout(auUnlock, 0); // dove il telefono lo permette la musica parte già all'apertura; su iPhone aspetta il primo tocco
 function tone(f, at, dur, o = {}){
   const a = AU, t = a.currentTime + at, osc = a.createOscillator(), g = a.createGain();
   osc.type = o.type || "triangle"; osc.frequency.setValueAtTime(f, t); if(o.to) osc.frequency.exponentialRampToValueAtTime(o.to, t + dur);
@@ -312,11 +313,12 @@ const SFX = {
   fanfare(){ [[392,0],[523,.12],[659,.24],[784,.36]].forEach(([f,t]) => tone(f, t, .14, {type:"square", gain:.05, lp:2200})); [784,988,1175].forEach(f => tone(f, .5, .8, {type:"square", gain:.045, lp:2000})); }
 };
 ADMusica.suoni(SFX, tone, noise);
-function sfx(n, v){ if(!sndOn() || !auOk) return; ADMusica.segna(n, v); try{ actx(); SFX[n](v); }catch(e){} }
+function sfx(n, v){ if(!sndOn() || !auOk) return; ADMusica.segna(n, v); try{ ADMusica.subito(actx(), () => SFX[n](v)); }catch(e){} }
+ADMusica.sblocca(() => sndOn() && auOk ? AU : null);
 ADMusica.tocchi(() => sfx("tap"));
 /* musica: i brani stanno in lib/musica.js */
 const brano = () => "porcellino", passo = () => (G.scr !== "end" ? 390 - Math.min(3, (G.round || 1) - 1) * 30 : 390) / 1000; // la musica accelera giro dopo giro
-function musWants(){ return auOk && sndOn() && AS().gameMusic !== false && document.visibilityState === "visible" && !!G; }
+function musWants(){ return auOk && sndOn() && AS().gameMusic !== false && document.visibilityState === "visible"; } // da subito, anche nelle schermate prima della stanza
 function musSync(){ ADMusica.sync(musWants() ? brano() : null, {ac:actx, vol:vol(), passo:G ? passo() : 0}); }
 document.addEventListener("visibilitychange", () => { musSync(); if(document.visibilityState === "hidden"){ try{ AU && AU.suspend(); }catch(e){} } });
 const SPK_ON = `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>`;

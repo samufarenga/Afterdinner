@@ -1004,7 +1004,7 @@ html.gwaitmode .iconbtn{background:rgba(20,23,63,.35);border-color:rgba(255,255,
 </div>
 
 <script src="lib/occhio.js"></script>
-<script src="lib/musica.js?v=2212a"></script>
+<script src="lib/musica.js?v=2212b"></script>
 <script src="lib/ingresso.js?v=3"></script>
 <script src="lib/pin.js?v=1312b"></script>
 <script src="lib/aggiorna.js?v=1312w"></script>
@@ -1402,14 +1402,13 @@ function unlockAudio(){
 ["pointerdown","touchend","keydown"].forEach(ev => document.addEventListener(ev, unlockAudio, {passive:true, capture:true}));
 /* l'audio resta acceso solo mentre suona: finito l'effetto si spegne, così iPhone non mostra niente sulla Dynamic Island */
 let idleUntil = 0;
-function audioIdle(ms){ const until = Date.now() + ms; if(until < idleUntil) return; idleUntil = until; clearTimeout(idleT); idleT = setTimeout(() => { if(!musicT && !gameT && audio && audio.state === "running") audio.suspend().catch(()=>{}); }, ms); }
+function audioIdle(ms){ const until = Date.now() + ms; if(until < idleUntil) return; idleUntil = until; clearTimeout(idleT); idleT = setTimeout(() => { if(!ADMusica.on && audio && audio.state === "running") audio.suspend().catch(()=>{}); }, ms); }
 
 /* app in background o schermo spento: tutto zitto; al ritorno riparte */
 document.addEventListener("visibilitychange", () => {
-  if(document.visibilityState === "hidden"){ stopMusic(); gameMusicStop(); try{ audio && audio.suspend(); }catch(e){} setAudioSession(false); }
-  else { if(ST().music) startMusic(); gameMusicSync(); }
+  if(document.visibilityState === "hidden"){ ADMusica.sync(null); try{ audio && audio.suspend(); }catch(e){} setAudioSession(false); }
+  else { setAudioSession(true); gameMusicSync(); }
 });
-window.addEventListener("pagehide", () => { stopMusic(); gameMusicStop(); try{ audio && audio.suspend(); }catch(e){} });
 /* effetti sonori sintetizzati: niente file da scaricare */
 function tone(f, at, dur, o = {}){
   const a = audio, t = a.currentTime + at, osc = a.createOscillator(), g = a.createGain();
@@ -1451,7 +1450,7 @@ const SFX = {
   flip(){ noise(0, .14, {type:"highpass", from:2500, gain:.09}); },
   sad(){ [[392,0],[370,.32],[349,.64]].forEach(([f,t]) => tone(f, t, .3, {type:"sawtooth", gain:.08, lp:1200})); tone(330, .96, .9, {type:"sawtooth", gain:.09, lp:1000, to:300}); }
 };
-function sfx(name, ...a){ if(!ST().sfx || !ST().volume) return; ADMusica.segna(name, a[0]); try{ ctx(); SFX[name](...a); audioIdle(name === "drumroll" ? (a[0] || 1) * 1000 + 600 : name === "sad" || name === "fanfare" ? 2600 : 1500); }catch(e){ console.warn("sfx", name, e); } }
+function sfx(name, ...a){ if(!ST().sfx || !ST().volume) return; ADMusica.segna(name, a[0]); try{ ADMusica.subito(ctx(), () => SFX[name](...a)); audioIdle(name === "drumroll" ? (a[0] || 1) * 1000 + 600 : name === "sad" || name === "fanfare" ? 2600 : 1500); }catch(e){ console.warn("sfx", name, e); } }
 ADMusica.suoni(SFX, tone, noise);
 window.__sfxTest = () => Object.keys(SFX).map(k => { try{ ctx(); SFX[k](k === "drumroll" ? .5 : undefined); return k + ":ok"; }catch(e){ return k + ":" + e.message; } });
 function vol(){ return ST().volume/100; }
@@ -1467,35 +1466,18 @@ function beep(freq, dur){
     o.connect(gn).connect(audio.destination); o.start(); o.stop(audio.currentTime+dur);
   }catch(e){}
 }
-/* musica di sottofondo: giro di accordi morbido generato al volo */
-let musicT = null, musicStep = 0;
-const CHORDS = [[261.6,329.6,392],[220,261.6,329.6],[174.6,220,261.6],[196,246.9,293.7]];
-function musicNote(f, t, d, g){
-  const o = audio.createOscillator(), gn = audio.createGain();
-  o.type = "sine"; o.frequency.value = f;
-  gn.gain.setValueAtTime(0.0001, t); gn.gain.linearRampToValueAtTime(g, t+.04); gn.gain.exponentialRampToValueAtTime(0.0001, t+d);
-  o.connect(gn).connect(audio.destination); o.start(t); o.stop(t+d+.05);
-}
-function musicTick(){
-  if(!ST().music || !ST().volume) return;
-  const ch = CHORDS[Math.floor(musicStep/8)%CHORDS.length], t = audio.currentTime+.05, v = .05*vol();
-  if(musicStep%8===0) musicNote(ch[0]/2, t, 2.2, v*1.2);
-  musicNote(ch[[0,1,2,1,0,2,1,2][musicStep%8]]*(musicStep%4===3?2:1), t, .5, v);
-  musicStep++;
-}
-function startMusic(){ if(musicT || !ST().music) return; try{ ctx(); musicT = setInterval(musicTick, 280); }catch(e){} }
-function stopMusic(){ clearInterval(musicT); musicT = null; audioIdle(300); }
-document.addEventListener("pointerdown", () => { setTimeout(gameMusicSync, 30); if(ST().music && !musicT && !gameWants()) startMusic(); });
 /* musica dentro i giochi (22/12, Samu: sempre una base): i brani stanno in lib/musica.js. Mentre si disegna e si indovina
    diventa più rada e bassa. Si spegne col tasto dell'audio in alto a sinistra */
-let gameT = null;
-function gameWants(){
-  return S.screen === "mp" && !!M && !!ST().sfx && ST().volume > 0 && ST().gameMusic !== false && audioUnlocked && document.visibilityState === "visible";
-}
+function gameWants(){ return S.screen === "mp" && !!M && !!ST().sfx && ST().gameMusic !== false; }
+/* home e partite usano lo stesso motore: suona sempre un brano solo, e il passaggio è una dissolvenza */
+const homeWants = () => S.screen !== "mp" && !!ST().music;
 const gameTrack = () => ["turn","reveal"].includes(M.phase) ? "disegno" : M.game === "coppia" ? "coppia" : "scarabocchi";
-function gameMusicStart(){ if(musicT) stopMusic(); gameT = true; ADMusica.sync(gameTrack(), {ac:ctx, vol:vol()}); }
-function gameMusicStop(){ if(!gameT) return; gameT = null; ADMusica.sync(null); audioIdle(700); }
-function gameMusicSync(){ if(gameWants()) gameMusicStart(); else gameMusicStop(); }
+function gameMusicSync(){
+  const ok = audioUnlocked && ST().volume > 0 && document.visibilityState === "visible", t = !ok ? null : gameWants() ? gameTrack() : homeWants() ? "home" : null;
+  if(t) ADMusica.sync(t, {ac:ctx, vol:vol()}); else if(ADMusica.on){ ADMusica.sync(null); audioIdle(700); }
+}
+ADMusica.sblocca(() => ADMusica.on ? audio : null);
+document.addEventListener("pointerdown", () => setTimeout(gameMusicSync, 30));
 document.addEventListener("click", e => { if(e.target.closest("button:not([disabled]):not(#b-send):not(#mp-go):not(.gtile)")) sfx("tap"); }, true);
 
 function confetti(n=90){
@@ -1629,6 +1611,7 @@ function finSeq(){
 
 /* ---------- Render ed eventi ---------- */
 function render(){
+  setTimeout(gameMusicSync, 0); // cambiata schermata, la base giusta parte subito
   if(!screens[S.screen] || (["pass","play","who","result","board","final"].includes(S.screen) && !S.game)) S.screen="home";
   if(S.screen==="mp" && !NET.role) S.screen="home";
   if(LOCK_ON && !isUnlocked() && S.screen!=="mp") S.screen="locked";
@@ -1730,7 +1713,7 @@ function openSettings(){
   m.addEventListener("change", e => {
     const k = e.target.dataset.set; if(!k) return;
     st[k] = e.target.checked; save();
-    if(k==="music"){ st.music ? startMusic() : stopMusic(); }
+    if(k==="music"){ gameMusicSync(); }
     if(k==="silentOk"){ setAudioSession(true); if(st.sfx) sfx("correct"); }
     if(k==="sfx" && st.sfx) sfx("correct");
     if(k==="vibration" && st.vibration) buzz(30);
@@ -1769,7 +1752,7 @@ function ppickInit(){
 }
 /* anteprima con pressione lunga */
 let pressT = null, suppressClick = false;
-function goPage(f){ try{ sessionStorage.setItem("ad.fromHome", f); sessionStorage.removeItem("ad.left"); }catch(_){} location.href = f; }
+function goPage(f){ ADMusica.chiudi(.1); try{ sessionStorage.setItem("ad.fromHome", f); sessionStorage.removeItem("ad.left"); }catch(_){} location.href = f; }
 function openGame(id){
   document.getElementById("preview")?.remove();
   const g = CATALOG.find(x=>x.id===id), tile = document.querySelector(`.gtile[data-game="${id}"]`);
@@ -1784,7 +1767,7 @@ function openGame(id){
     Object.assign(z.style,{left:"0px",top:"0px",width:"100vw",height:"100vh",borderRadius:"0px"});
     z.querySelector("svg").style.transform="scale(1.6) rotate(-8deg)";
   }));
-  sfx("open");
+  sfx("open"); if(!["scarabocchi","coppia","lampo"].includes(id)) ADMusica.chiudi(.45); // la base della home sfuma mentre la tessera si apre
   setTimeout(()=>{ dest(); z.classList.add("fade"); setTimeout(()=>z.remove(),320); }, 520);
 }
 function showPreview(g, ro){
@@ -2919,7 +2902,7 @@ window.addEventListener("pageshow", e => {
   if(!e.persisted) return;
   document.querySelectorAll(".zoom, #preview").forEach(x => x.remove());
   try{ render(); }catch(_){}
-  if(document.visibilityState === "visible"){ try{ if(ST().music) startMusic(); gameMusicSync(); }catch(_){} }
+  if(document.visibilityState === "visible"){ try{ setAudioSession(true); gameMusicSync(); }catch(_){} }
 });
 function mpNotes(){
   let box = document.getElementById("mpnote");
@@ -3009,7 +2992,7 @@ function boardInit(){
     if(BOARD.pts.size === 0) BOARD.noDraw = false; // si torna a disegnare solo dopo aver alzato tutte le dita
   };
 }
-if(/[?&]local/.test(location.search)) window.T = {get snd(){ return {game:!!gameT, audio:audio && audio.state}; }, sfxTest:() => window.__sfxTest(), boardInit, boardFit:() => boardFit(), boardSnapshot:() => boardSnapshot(), get B(){ return BOARD; }, get M(){ return M; }, get LIVE(){ return LIVE; }, hostDo:(a) => hostDo(a), endNow:() => { M.endsAt = Date.now() + 200; armTurnTimer(); }, rerender:() => mpRender(true), setWord:w => { M.word = w; publish(); mpRender(true); }}; // solo per le prove
+if(/[?&]local/.test(location.search)) window.T = {get snd(){ return {game:gameWants() && ADMusica.on, audio:audio && audio.state}; }, sfxTest:() => window.__sfxTest(), boardInit, boardFit:() => boardFit(), boardSnapshot:() => boardSnapshot(), get B(){ return BOARD; }, get M(){ return M; }, get LIVE(){ return LIVE; }, hostDo:(a) => hostDo(a), endNow:() => { M.endsAt = Date.now() + 200; armTurnTimer(); }, rerender:() => mpRender(true), setWord:w => { M.word = w; publish(); mpRender(true); }}; // solo per le prove
 /* coppia: il disegno va in diretta a chi indovina. Si mandano solo i tratti cambiati, ogni 250 ms */
 let LIVE = {key:null, s:[], a:1.6};
 const liveKey = (s = M) => s ? `${s.round}.${s.turn}.${s.startedAt || 0}` : null;

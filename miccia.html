@@ -430,11 +430,11 @@ button.sylpad:active{transform:scale(.97);background:rgba(255,255,255,.18)}
 <main id="app"></main>
 <div id="fx" aria-hidden="true"></div>
 <script src="lib/occhio.js"></script>
-<script src="lib/musica.js?v=2212a"></script>
+<script src="lib/musica.js?v=2212b"></script>
 <script src="lib/foto.js?v=7"></script>
 <script src="lib/ingresso.js?v=3"></script>
 <script src="lib/apertura.js?v=2212b"></script>
-<script src="lib/indietro.js?v=1212"></script>
+<script src="lib/indietro.js?v=2212"></script>
 <script src="lib/pin.js?v=1312b"></script>
 <script src="lib/aggiorna.js?v=1312w"></script>
 <script src="lib/stats.js?v=1912a"></script>
@@ -1356,6 +1356,7 @@ const SND = (() => {
   const session = () => { try{ if(navigator.audioSession) navigator.audioSession.type = gst().silentOk ? "playback" : "ambient"; }catch(e){} };
   function unlock(){ if(unlocked || !on()) return; session(); try{ const a = ctx(), b = a.createBuffer(1, 1, 22050), src = a.createBufferSource(); src.buffer = b; src.connect(a.destination); src.start(0); unlocked = true; }catch(e){} }
   ["pointerdown","touchend","keydown"].forEach(ev => document.addEventListener(ev, unlock, {passive:true, capture:true}));
+  setTimeout(() => { unlock(); try{ soundSync(); }catch(e){} }, 0); // dove il telefono lo permette si parte già all'apertura
   function idle(ms){ clearTimeout(idleT); idleT = setTimeout(() => { if(!tickT && !mus && !ADMusica.on && ac && ac.state === "running") ac.suspend().catch(() => {}); }, ms); }
   function tone(f, at, dur, o = {}){
     const a = ac, t = a.currentTime + at, osc = a.createOscillator(), g = a.createGain();
@@ -1400,7 +1401,8 @@ const SND = (() => {
   function attesa(want){ const y = want && unlocked && on() && gst().gameMusic !== false && !document.hidden; const was = ADMusica.on; ADMusica.sync(y ? "miccia_attesa" : null, {ac:ctx, vol:vol()}); if(was && !y) idle(1200); }
   document.addEventListener("pointerdown", () => setTimeout(() => { try{ soundSync(); }catch(e){} }, 60), {passive:true});
   document.addEventListener("visibilitychange", () => { if(!document.hidden) setTimeout(() => { try{ soundSync(); }catch(e){} }, 100); });
-  function play(name, ms){ if(!on() || document.hidden) return; ADMusica.segna(name); try{ ctx(); FX[name](); idle(ms || 1500); }catch(e){} }
+  function play(name, ms){ if(!on() || document.hidden) return; ADMusica.segna(name); try{ ADMusica.subito(ctx(), () => { FX[name](); idle(ms || 1500); }); }catch(e){} }
+  ADMusica.sblocca(() => on() && (tickT || mus || ADMusica.on) ? ac : null);
   /* ticchettio: tic-tac a ritmo fisso (2 colpi al secondo) solo sul telefono di chi ha la bomba */
   function tickSync(want){
     if(want && on() && !document.hidden){ if(tickT) return; tickN = 0; try{ ctx(); }catch(e){} tickT = setInterval(() => { try{ ctx(); FX[tickN++ % 2 ? "tock" : "tick"](); }catch(e){} }, 500); }
@@ -1447,7 +1449,7 @@ ADMusica.tocchi(() => SND.play("tap"));
 /* suoni legati ai cambi di fase */
 let sndPhase = null;
 function soundSync(){
-  if(!G) return;
+  if(!G){ SND.attesa(true); return; }
   const ph = G.phase;
   SND.tickSync(ph === "play" && G.holder === NET.me && UI.passed !== G.turn);
   SND.musicSync(ph === "play");                 // la base gira finché la bomba è accesa, uguale per tutti

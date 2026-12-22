@@ -125,7 +125,8 @@ h1,h2{font-family:var(--display);font-weight:600;margin:0;line-height:1.1;text-w
 <div id="tip" hidden>Tocca per sganciare il piano</div>
 <div id="layer"></div>
 
-<script src="lib/indietro.js?v=1212"></script>
+<script src="lib/musica.js?v=2212b"></script>
+<script src="lib/indietro.js?v=2212"></script>
 <script src="lib/pin.js?v=1312b"></script>
 <script src="lib/aggiorna.js?v=1312w"></script>
 <script src="lib/stats.js?v=1912a"></script>
@@ -200,7 +201,8 @@ const SND = (() => {
     end(){ [[392,0],[330,.16],[262,.32]].forEach(([f, t]) => tone(f, t, .3, {type:"triangle", gain:.12})); },
     start(){ tone(659, 0, .1, {type:"sine", gain:.12}); tone(988, .09, .2, {type:"sine", gain:.12}); }
   };
-  function play(name, arg){ if(!on() || document.hidden) return; try{ ctx(); FX[name](arg); }catch(e){} }
+  function play(name, arg){ if(!on() || document.hidden) return; try{ ADMusica.subito(ctx(), () => FX[name](arg)); }catch(e){} }
+  ADMusica.sblocca(() => on() ? ac : null);
   /* musica: giro leggero in pentatonica, accelera con l'altezza del palazzo */
   const CH = [[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62]];
   const hz = m => 440 * Math.pow(2, (m - 69) / 12);
@@ -218,7 +220,7 @@ const SND = (() => {
     if(want && on() && !document.hidden){ if(musT) return; try{ ctx(); nextT = ac.currentTime + .05; musT = setInterval(sched, 40); }catch(e){} }
     else if(musT){ clearInterval(musT); musT = null; }
   }
-  document.addEventListener("visibilitychange", () => { if(document.hidden){ music(false); try{ ac && ac.suspend(); }catch(e){} } else if(on()){ try{ ctx(); }catch(e){} music(true); } });
+  document.addEventListener("visibilitychange", () => { if(document.hidden){ music(false); try{ ac && ac.suspend(); }catch(e){} } else if(on() && audioStarted && !paused){ try{ ctx(); }catch(e){} music(true); } });
   return { play, music, on, tempo(v){ bpm = v; }, set(v){ ls.set("ad.edil.sound", !!v); if(v){ try{ ctx(); }catch(e){} music(true); play("tap"); } else music(false); } };
 })();
 const ICON_SND = `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.2L12 5.6v12.8l-4.8-3.9H4z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.6a7.4 7.4 0 0 1 0 10.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;
@@ -226,6 +228,7 @@ const ICON_MUTE = `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path 
 function sndBtn(){ const b = $("#b-snd"); b.innerHTML = SND.on() ? ICON_SND : ICON_MUTE; b.setAttribute("aria-label", SND.on() ? "Spegni l'audio" : "Accendi l'audio"); }
 let audioStarted = false;
 function firstAudio(){ if(audioStarted) return; audioStarted = true; SND.music(true); }
+setTimeout(firstAudio, 0); ["touchend","pointerup","keydown"].forEach(ev => document.addEventListener(ev, firstAudio, {passive:true, capture:true})); // al primo tocco, ovunque
 
 /* ---------- disegno ---------- */
 const cv = $("#cv"); let cx = cv.getContext("2d");
