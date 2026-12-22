@@ -187,7 +187,7 @@ body[data-mode="hot"] .sylbox{background:rgba(70,20,0,.28);box-shadow:inset 0 0 
 .say small{display:block;font:500 .92rem var(--body);opacity:.85;margin-top:4px}
 .play{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .cd{position:relative;height:10rem;width:100%}
-.cd span{position:absolute;inset:0;display:grid;place-items:center;font:700 9rem var(--display);color:var(--paper);text-shadow:0 8px 0 rgba(122,14,4,.8),0 0 50px rgba(255,90,31,.7);opacity:0;animation:cd 1s cubic-bezier(.2,1.4,.4,1) both;animation-delay:calc(var(--k)*1s)}
+.cd span{position:absolute;inset:0;width:9rem;margin:0 auto;display:grid;place-items:center;font:700 9rem var(--display);color:var(--paper);text-shadow:0 8px 0 rgba(122,14,4,.8),0 0 50px rgba(255,90,31,.7);opacity:0;animation:cd 1s cubic-bezier(.2,1.4,.4,1) both;animation-delay:calc(var(--k)*1s)}
 @keyframes cd{0%{transform:scale(2.4);opacity:0}22%{transform:scale(1);opacity:1}78%{opacity:1}100%{transform:scale(.6);opacity:0}}
 .holder{display:inline-flex;align-items:center;gap:10px;padding:6px 16px 6px 6px;border-radius:99px;background:rgba(255,122,46,.18);box-shadow:inset 0 0 0 1.5px var(--or);font:600 1.05rem var(--display);margin:0 auto}
 .holder .av{width:34px;height:34px}
@@ -430,6 +430,10 @@ button.sylpad:active{transform:scale(.97);background:rgba(255,255,255,.18)}
   .cd span{animation:none;opacity:0}.cd span:nth-child(1){opacity:1}
 }
 .hostset{align-self:center;display:inline-flex;align-items:center;gap:8px;max-width:100%;margin:0 auto;padding:5px 12px;border-radius:999px;background:var(--glass);border:1.5px solid var(--line);color:var(--paper);font:700 .8rem var(--body);line-height:1.2;text-align:center}.hostset .hsd{flex:none;width:8px;height:8px;border-radius:50%;background:var(--or);animation:hsd 1.4s ease-in-out infinite}@keyframes hsd{50%{opacity:.25;transform:scale(.7)}}@media (max-width:370px){.hostset .hsx{display:none}}
+/* trailer sui telefoni bassi: tutto in uno schermo, senza scorrere (22/12) */
+@media (max-height:700px){.screen.intro{gap:8px}.intro .scene{min-height:0;padding:10px 14px 12px;gap:6px}.intro .sc-vis{height:128px;zoom:.78}.intro .scene h2{font-size:1.3rem}.intro .scene .lead{font-size:.95rem;min-height:3.1em}
+  .intro .hint{margin:6px 0!important}.intro #rivedi{margin:-4px 0 0!important}.intro .wt{padding:2px 9px 2px 3px;font-size:.78rem}.intro .wt .av{width:22px;height:22px;font-size:.72rem}}
+@media (max-height:700px){.rdybox .hint{margin:4px 0 6px!important}.rdybox .wt{padding:2px 9px 2px 3px;font-size:.78rem}.rdybox .wt .av{width:22px;height:22px;font-size:.72rem}}
 </style>
 </head>
 <body data-mode="calm" data-heat="0">
@@ -441,9 +445,10 @@ button.sylpad:active{transform:scale(.97);background:rgba(255,255,255,.18)}
 <script src="lib/occhio.js"></script>
 <script src="lib/musica.js?v=2212b"></script>
 <script src="lib/foto.js?v=7"></script>
-<script src="lib/ingresso.js?v=3"></script>
+<script src="lib/ingresso.js?v=6"></script>
 <script src="lib/apertura.js?v=2212b"></script>
 <script src="lib/indietro.js?v=2212"></script>
+<script src="lib/sveglio.js?v=2212"></script>
 <script src="lib/pin.js?v=1312b"></script>
 <script src="lib/aggiorna.js?v=1312w"></script>
 <script src="lib/stats.js?v=1912a"></script>
@@ -628,10 +633,12 @@ function recapStarter(){
   if(P(id) && online(P(id))) return id;
   return G.resumed ? G.players.filter(online)[0].id : nextOf(id);
 }
-const recapMissing = () => G.players.filter(p => online(p) && !(G.ready && G.ready[p.id]));
+const conta = p => online(p) || ADSVEGLIO.aspetta(p.id); // chi è collegato e, quando l'host torna da un blocco, chi sta rientrando
+const recapMissing = () => G.players.filter(p => conta(p) && !(G.ready && G.ready[p.id]));
 const COUNT_MS = 3000;
 function startIntro(again){ G.phase = "intro"; G.again = !!again; G.ready = {}; G.players.forEach(p => { if(typeof isBot === "function" && isBot(p.id)) G.ready[p.id] = true; }); commit(); }
-function checkReady(){ if(G && G.phase === "intro" && G.players.filter(online).every(p => G.ready[p.id])) startGame(); }
+function checkReady(){ if(G && G.phase === "intro" && G.players.filter(conta).every(p => G.ready[p.id])) startGame(); }
+function ricontrolla(){ if(G){ commit(); checkReady(); } }
 function startGame(){
   if(window.STATS) STATS.partita(); // statistiche: una partita iniziata
   G.players.forEach(p => p.bombs = 0);
@@ -813,7 +820,7 @@ async function hostOpen(){
     const peer = new Peer(PEER_PREFIX + NET.code); NET.peer = peer; let opened = false;
     peer.on("open", () => { opened = true; res(); });
     peer.on("error", e => { if(!opened) rej(e); else console.warn(e); });
-    peer.on("disconnected", () => { try{ peer.reconnect(); }catch(e){} });
+    peer.on("disconnected", () => setTimeout(() => { try{ !peer.destroyed && peer.disconnected && peer.reconnect(); }catch(e){} }, 1000)); // un respiro tra un tentativo e l'altro: senza rete erano 7 al secondo
     peer.on("connection", conn => {
       conn.on("data", msg => { if(msg && msg.pid){ conn._pid = msg.pid; NET.conns.set(msg.pid, conn); } hostReceive(conn._pid, msg); });
       conn.on("close", () => { if(conn._pid && NET.conns.get(conn._pid) === conn){ NET.conns.delete(conn._pid); hostReceive(conn._pid, {t:"bye"}); } });
@@ -883,7 +890,7 @@ function guestConnect(){
   if(!NET.peer || NET.peer.destroyed){
     const peer = new Peer(); NET.peer = peer;
     peer.on("error", e => { if(NET.peer !== peer) return; if(e.type !== "peer-unavailable" && NET.conn && NET.conn.open) return; guestLost(e.type === "peer-unavailable"); }); // un intoppo del solo server di aggancio non stacca chi è già collegato
-    peer.on("disconnected", () => { try{ !peer.destroyed && peer.reconnect(); }catch(e){} });
+    peer.on("disconnected", () => setTimeout(() => { try{ !peer.destroyed && peer.disconnected && peer.reconnect(); }catch(e){} }, 1000));
   }
   // se in 9 s il collegamento non parte (rete che blocca, server lento), ricomincio da capo con un peer nuovo
   clearTimeout(NET.dialT);
@@ -1216,7 +1223,7 @@ function readyList(){
 }
 function introView(){
   const me = G.ready && G.ready[NET.me], k = UI.scene || 0, end = k >= SCENES.length, sc = SCENES[Math.min(k, SCENES.length - 1)];
-  const missing = G.players.filter(p => online(p) && !(G.ready && G.ready[p.id])).length;
+  const missing = G.players.filter(p => conta(p) && !(G.ready && G.ready[p.id])).length;
   return `<div class="screen intro">${topbar()}
     <div class="in"><div class="howto"><span class="eyebrow">Miccia</span><h1 class="howto-t">Come si gioca</h1></div></div>
     <div class="scene" data-a="scene-tap" id="scene">
@@ -1233,7 +1240,7 @@ function introView(){
 }
 function readyBox(){
   const me = G.ready && G.ready[NET.me], end = UI.introDone;
-  const missing = G.players.filter(p => online(p) && !(G.ready && G.ready[p.id]));
+  const missing = G.players.filter(p => conta(p) && !(G.ready && G.ready[p.id]));
   return `${readyList()}
     <p class="hint" style="margin:10px 0">${missing.length ? `Si parte quando sono tutti pronti: ne ${missing.length === 1 ? "manca" : "mancano"} ${missing.length}.` : "Tutti pronti!"}</p>
     ${me ? `<button class="btn ghost" disabled>${I.check} Pronto, aspettiamo gli altri</button>`

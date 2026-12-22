@@ -428,9 +428,10 @@ h2 .wdots i{width:10px;height:10px}
 <script src="lib/occhio.js"></script>
 <script src="lib/musica.js?v=2212b"></script>
 <script src="lib/foto.js?v=7"></script>
-<script src="lib/ingresso.js?v=3"></script>
+<script src="lib/ingresso.js?v=6"></script>
 <script src="lib/apertura.js?v=2212b"></script>
 <script src="lib/indietro.js?v=2212"></script>
+<script src="lib/sveglio.js?v=2212"></script>
 <script src="lib/pin.js?v=1312b"></script>
 <script src="lib/aggiorna.js?v=1312w"></script>
 <script src="lib/stats.js?v=1912a"></script>
@@ -742,6 +743,8 @@ function aimLoop(){
 const P = id => G && G.players.find(p => p.id === id);
 const amHost = () => NET.role !== "guest";
 const online = p => p.on !== false;
+/* chi conta per i «pronto»: chi è collegato e, quando l'host torna da un blocco, chi sta rientrando */
+const conta = p => online(p) || ADSVEGLIO.aspetta(p.id);
 const isBot = id => typeof id === "string" && id.startsWith("bot-");
 const teamOf = id => G.teams.findIndex(t => t.ids.includes(id));
 /* nomi delle squadre: si possono cambiare (13/12, Samu). Nella stanza decide l'host, col telefono che gira lo si fa nella schermata dei nomi */
@@ -829,11 +832,20 @@ function save(){ if(amHost() && G && G.phase !== "end") ls.set(SAVE_KEY, {G, cod
 
 /* le due squadre nella stanza: il nome lo cambia chiunque, i giocatori li sposta l'host */
 const teamsHTML = () => `<div class="teams">${[0, 1].map(i => `<div class="teamcol" data-tcol="${i}" style="--c:${TEAMS[i].c}">${G.tnLock && !amHost() ? `<span class="tnb">${esc(tname(i))}</span>` : `<button class="tnb" data-a="tname" data-i="${i}">${esc(tname(i))}${I.pen}</button>`}${(G.teams[i] ? G.teams[i].ids : []).map(id => `<span class="${amHost() ? "pchip" : ""} ${UI.pick === id ? "pk" : ""}" data-pid="${esc(id)}">${av(P(id))}${nm(id)}</span>`).join("") || `<span style="color:var(--muted)">…</span>`}</div>`).join("")}</div>`;
+/* l'ultimo che mancava è uscito: gli altri erano già tutti pronti, si va avanti */
+function ricontrolla(){
+  if(!G || G.mode !== "all") return false;
+  const on = G.players.filter(conta), tutti = R => !!R && on.every(p => R[p.id]);
+  if(G.phase === "intro" && tutti(G.ready)){ startGame(); return true; }
+  if(G.phase === "consent18" && G.ok18 && on.every(p => isBot(p.id) || G.ok18[p.id])){ G.hot = true; startIntro(true); return true; }
+  if(G.phase === "play" && G.turn && G.turn.ph === "reveal" && tutti(G.turn.nx)){ nextTurn(); return true; }
+  return false;
+}
 function hostAct(pid, a, v){
   if(!G) return;
   const isHost = pid === NET.me, one = G.mode === "one", T = G.turn;
-  if(a === "ready"){ if(G.phase !== "intro") return; G.ready[pid] = true; if(G.players.filter(online).every(p => G.ready[p.id])) startGame(); else commit(); return; }
-  if(a === "ok18"){ if(G.phase !== "consent18") return; G.ok18[pid] = true; if(G.players.filter(p => !isBot(p.id) && online(p)).every(p => G.ok18[p.id])){ G.hot = true; startIntro(true); } else commit(); return; }
+  if(a === "ready"){ if(G.phase !== "intro") return; G.ready[pid] = true; if(G.players.filter(conta).every(p => G.ready[p.id])) startGame(); else commit(); return; }
+  if(a === "ok18"){ if(G.phase !== "consent18") return; G.ok18[pid] = true; if(G.players.filter(p => !isBot(p.id) && conta(p)).every(p => G.ok18[p.id])){ G.hot = true; startIntro(true); } else commit(); return; }
   if(a === "tnlock"){ if(isHost && G.phase === "lobby"){ G.tnLock = !G.tnLock; commit(); } return; }
   if(a === "tname"){ if((G.tnLock && !isHost) || G.phase !== "lobby" || !v || (v.i !== 0 && v.i !== 1)) return; G.tn = [tname(0), tname(1)]; G.tn[v.i] = cleanTeam(v.n) || TEAMS[v.i].n; commit(); return; }
   if(a === "go-anyway"){ if(G.phase === "intro" && (isHost || one)) startGame(); return; }
@@ -870,7 +882,7 @@ function hostAct(pid, a, v){
       if(T.ph !== "reveal") return;
       if(one){ nextTurn(); return; }
       T.nx[pid] = true;
-      if(G.players.filter(online).every(p => T.nx[p.id])) nextTurn(); else commit();
+      if(G.players.filter(conta).every(p => T.nx[p.id])) nextTurn(); else commit();
       break;
     case "next": if(T.ph === "reveal" && (isHost || one)) nextTurn(); break;
   }
@@ -916,7 +928,7 @@ async function hostOpen(){
     const peer = new Peer(PEER_PREFIX + NET.code); NET.peer = peer; let opened = false;
     peer.on("open", () => { opened = true; res(); });
     peer.on("error", e => { if(!opened) rej(e); else console.warn(e); });
-    peer.on("disconnected", () => { try{ peer.reconnect(); }catch(e){} });
+    peer.on("disconnected", () => setTimeout(() => { try{ !peer.destroyed && peer.disconnected && peer.reconnect(); }catch(e){} }, 1000)); // un respiro tra un tentativo e l'altro: senza rete erano 7 al secondo
     peer.on("connection", conn => {
       conn.on("data", msg => { if(msg && msg.pid){ conn._pid = msg.pid; NET.conns.set(msg.pid, conn); } hostReceive(conn._pid, msg); });
       conn.on("close", () => { if(conn._pid && NET.conns.get(conn._pid) === conn){ NET.conns.delete(conn._pid); hostReceive(conn._pid, {t:"bye"}); } });
@@ -960,7 +972,7 @@ function hostReceive(pid, msg){
     case "bye":
       if(!p) return;
       if(G.phase === "lobby"){ G.players = G.players.filter(x => x.id !== pid); makeTeams(); } else p.on = false;
-      commit(); break;
+      if(!ricontrolla()) commit(); break;
     default: if(p && p.on === false){ p.on = true; commit(); }
   }
 }
@@ -995,7 +1007,7 @@ function guestConnect(){
   if(!NET.peer || NET.peer.destroyed){
     const peer = new Peer(); NET.peer = peer;
     peer.on("error", e => { if(NET.peer !== peer) return; if(e.type !== "peer-unavailable" && NET.conn && NET.conn.open) return; guestLost(e.type === "peer-unavailable"); }); // un intoppo del solo server di aggancio non stacca chi è già collegato
-    peer.on("disconnected", () => { try{ !peer.destroyed && peer.reconnect(); }catch(e){} });
+    peer.on("disconnected", () => setTimeout(() => { try{ !peer.destroyed && peer.disconnected && peer.reconnect(); }catch(e){} }, 1000));
   }
   clearTimeout(NET.dialT);
   NET.dialT = setTimeout(() => {
@@ -1041,7 +1053,7 @@ setInterval(() => {
     let changed = false;
     G.players.forEach(p => { if(p.id !== NET.me && !isBot(p.id) && p.on !== false && NET.seen[p.id] && now - NET.seen[p.id] > 10000){ p.on = false; changed = true; } });
     G.players.forEach(p => { if(p.id !== NET.me && !isBot(p.id)) NET.sendTo(p.id, {t:"hb"}); });
-    if(changed) commit();
+    if(changed && !ricontrolla()) commit();
   } else if(NET.role === "guest" && UI.joined && NET.toHost){
     if(NET.status === "open") NET.toHost({t:"hb"});
     if(!USE_LOCAL && NET.status === "open" && NET.lastHost && now - NET.lastHost > 10000){ const c = NET.conn; NET.conn = null; try{ c && c.close(); }catch(e){} guestLost(false); }
@@ -1216,7 +1228,7 @@ const VIEWS = {
     <div class="row stick"><button class="btn ghost" data-a="resetup-back">Indietro</button><button class="btn" data-a="resetup-go" ${UI.hot || UI.temi.length ? "" : "disabled"}>Avanti ${I.arrow}</button></div>
   </div>`; },
   /* rivincita passata a Hot con più telefoni: ognuno conferma dal suo */
-  consent18: () => { const ok = G.ok18 || {}, list = G.players.filter(p => !isBot(p.id)), mine = !!ok[NET.me], all = list.filter(online).every(p => ok[p.id]);
+  consent18: () => { const ok = G.ok18 || {}, list = G.players.filter(p => !isBot(p.id)), mine = !!ok[NET.me], all = list.filter(conta).every(p => ok[p.id]);
     return `<div class="screen">${topbar()}
     <div class="in" style="text-align:center"><div class="emblem hot cem">${I.flame}<span class="b18">18+</span></div></div>
     <div class="in" style="--d:1;text-align:center"><span class="eyebrow" style="color:#ff7aa8">Rivincita Hot</span><h1 class="big" style="margin-top:6px">Prima, una cosa seria</h1></div>
@@ -1285,7 +1297,7 @@ function playBody(){
 function nxBox(){
   const T = G.turn, last = G.i + 1 >= totalTurns(), label = last ? "Vediamo il finale" : "Prossimo turno";
   if(G.mode === "one") return `<button class="btn in" style="--d:5" data-a="nx">${label} ${I.arrow}</button>`;
-  const R = T.nx || {}, need = G.players.filter(online), missing = need.filter(p => !R[p.id]);
+  const R = T.nx || {}, need = G.players.filter(conta), missing = need.filter(p => !R[p.id]);
   return `<div class="in" style="--d:5;display:flex;flex-direction:column;gap:8px">
     <div class="waits one">${need.map(p => `<span class="wt ${R[p.id] ? "ok" : ""} ${p.id === NET.me ? "me" : ""}">${av(p)}<span class="wn">${p.id === NET.me ? "Tu" : esc(p.name)}</span></span>`).join("")}</div>
     ${R[NET.me] ? `<div class="wready">${missing.length ? trio("titubante", 76) : ""}<span>${missing.length ? "Pronto, aspettiamo gli altri" : `${I.check} Pronti tutti`}</span></div>` : `<button class="btn" data-a="nx">Pronto: ${label.toLowerCase()} ${I.arrow}</button>`}
@@ -1369,7 +1381,7 @@ function navHTML(){
 function readyBox(){
   const end = UI.introDone;
   if(G.mode === "one") return `<button class="btn ${end ? "pulse" : "ghost"}" data-a="go-anyway">Siamo pronti, si gioca ${I.arrow}</button>`;
-  const R = G.ready || {}, me = R[NET.me], missing = G.players.filter(p => online(p) && !R[p.id]);
+  const R = G.ready || {}, me = R[NET.me], missing = G.players.filter(p => conta(p) && !R[p.id]);
   return `<div class="waits">${G.players.map(p => `<span class="wt ${R[p.id] ? "ok" : ""} ${online(p) ? "" : "off"}">${av(p)}${p.id === NET.me ? "Tu" : esc(p.name)}</span>`).join("")}</div>
     <p class="hint" style="margin:8px 0">${missing.length ? `Si parte quando siete tutti pronti: ${missing.length === 1 ? "ne manca 1" : `ne mancano ${missing.length}`}.` : "Tutti pronti!"}</p>
     ${me ? `<div class="wready col">${missing.length ? trio("titubante") : ""}<span>${missing.length ? "Pronto, aspettiamo gli altri" : `${I.check} Pronti tutti`}</span></div>` : `<button class="btn ${end ? "pulse" : "ghost"}" data-a="ready">Sono pronto a giocare</button>`}

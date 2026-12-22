@@ -537,6 +537,8 @@ body.paused{background-color:#E9B98A;transition:background-color .4s}
 .rank.many .rk-pl{gap:3px 9px}.rank.many .rk-pl > span{font-size:.86rem}.rank.many .rk-av{width:22px;height:22px;font-size:.7rem}
 @media (max-height:680px){.rank.many .rk-front{gap:4px;padding:8px 12px}.rank.many .rk-pl > span{font-size:.78rem;gap:4px}.rank.many .rk-av{width:18px;height:18px;font-size:.6rem;border-width:1.5px}.rank.many .rk-st small{font-size:.6rem}.rank.many .rk-st b{font-size:1rem}.rank.many{gap:10px}}
 @media (prefers-reduced-motion:reduce){.rk-in,.rk:not(.up) .rk-in,.rk-back span{animation:none;transition:none}}
+/* riepilogo con tante carte: due per riga, così «Pronto» resta sullo schermo (22/12) */
+.log.fitte{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%}.log.fitte .lg{min-width:0;justify-content:space-between;gap:6px;padding:6px 8px;font-size:clamp(.68rem,3.15vw,.95rem)}.log.fitte .lg em{font-size:.6rem;padding:2px 5px;flex:none}
 </style>
 </head>
 <body>
@@ -546,9 +548,10 @@ body.paused{background-color:#E9B98A;transition:background-color .4s}
 <script src="lib/occhio.js"></script>
 <script src="lib/musica.js?v=2212b"></script>
 <script src="lib/foto.js?v=7"></script>
-<script src="lib/ingresso.js?v=3"></script>
+<script src="lib/ingresso.js?v=6"></script>
 <script src="lib/apertura.js?v=2212b"></script>
 <script src="lib/indietro.js?v=2212"></script>
+<script src="lib/sveglio.js?v=2212"></script>
 <script src="lib/pin.js?v=1312b"></script>
 <script src="lib/aggiorna.js?v=1312w"></script>
 <script src="lib/stats.js?v=1912a"></script>
@@ -713,6 +716,8 @@ const teamOf = id => G.teams.findIndex(t => t.ids.includes(id));
 const devs = () => [...new Set(G.players.map(p => p.dev))];
 const devPlayers = d => G.players.filter(p => p.dev === d);
 const devOn = d => devPlayers(d).some(online);
+/* chi conta per i «pronto»: chi è collegato e, quando l'host torna da un blocco, chi sta rientrando */
+const conta = d => devOn(d) || ADSVEGLIO.aspetta(d);
 const devName = d => devPlayers(d).map(p => p.name).join(" + ");
 const myTeam = () => { const p = G.players.find(x => x.dev === NET.me); return p ? teamOf(p.id) : -1; };
 const turnDur = () => G.tb && G.i >= G.rounds * 2 ? TB_DUR : G.dur;
@@ -796,6 +801,14 @@ function finish(){ G.phase = "end"; G.turn = null; ls.del(SAVE_KEY); commit(); }
 function commit(){ save(); publish(); render(); }
 function save(){ if(amHost() && G && G.phase !== "end") ls.set(SAVE_KEY, {G, code:NET.code, at:Date.now()}); }
 
+/* l'ultimo che mancava è uscito: gli altri erano già tutti pronti, si va avanti */
+function ricontrolla(){
+  if(!G) return false;
+  const tutti = R => !!R && devs().filter(conta).every(d => R[d]);
+  if(G.phase === "intro" && tutti(G.ready)){ startGame(); return true; }
+  if(G.phase === "play" && G.turn && G.turn.ph === "recap" && tutti(G.turn.nx)){ closeTurn(); return true; }
+  return false;
+}
 function hostAct(dev, a, v){
   if(!G) return;
   const isHost = dev === NET.me, T = G.turn;
@@ -821,7 +834,7 @@ function hostAct(dev, a, v){
     }
     return;
   }
-  if(a === "ready"){ if(G.phase !== "intro") return; G.ready[dev] = true; if(devs().filter(devOn).every(d => G.ready[d])) startGame(); else commit(); return; }
+  if(a === "ready"){ if(G.phase !== "intro") return; G.ready[dev] = true; if(devs().filter(conta).every(d => G.ready[d])) startGame(); else commit(); return; }
   if(a === "go-anyway"){ if(G.phase === "intro" && isHost) startGame(); return; }
   if(a === "end"){ if(isHost && G.phase === "play") finish(); return; }
   if(G.phase !== "play" || !T) return;
@@ -853,7 +866,7 @@ function hostAct(dev, a, v){
     case "nx":
       if(T.ph !== "recap") return;
       T.nx[dev] = true;
-      if(devs().filter(devOn).every(d => T.nx[d])) closeTurn(); else commit();
+      if(devs().filter(conta).every(d => T.nx[d])) closeTurn(); else commit();
       break;
     case "next": if(T.ph === "recap" && isHost) closeTurn(); break;
     case "skip": if(isHost){ T.log = []; closeTurn(); } break;
@@ -902,7 +915,7 @@ async function hostOpen(){
     const peer = new Peer(PEER_PREFIX + NET.code); NET.peer = peer; let opened = false;
     peer.on("open", () => { opened = true; res(); });
     peer.on("error", e => { if(!opened) rej(e); else console.warn(e); });
-    peer.on("disconnected", () => { try{ peer.reconnect(); }catch(e){} });
+    peer.on("disconnected", () => setTimeout(() => { try{ !peer.destroyed && peer.disconnected && peer.reconnect(); }catch(e){} }, 1000)); // un respiro tra un tentativo e l'altro: senza rete erano 7 al secondo
     peer.on("connection", conn => {
       conn.on("data", msg => { if(msg && msg.pid){ conn._pid = msg.pid; NET.conns.set(msg.pid, conn); } hostReceive(conn._pid, msg); });
       conn.on("close", () => { if(conn._pid && NET.conns.get(conn._pid) === conn){ NET.conns.delete(conn._pid); hostReceive(conn._pid, {t:"bye"}); } });
@@ -952,7 +965,7 @@ function hostReceive(pid, msg){
     case "bye":
       if(!p) return;
       if(G.phase === "lobby"){ G.players = G.players.filter(x => x.dev !== pid); cleanTeams(); } else setDevOn(pid, false);
-      commit(); break;
+      if(!ricontrolla()) commit(); break;
     default: if(setDevOn(pid, true)) commit();
   }
 }
@@ -989,7 +1002,7 @@ function guestConnect(){
   if(!NET.peer || NET.peer.destroyed){
     const peer = new Peer(); NET.peer = peer;
     peer.on("error", e => { if(NET.peer !== peer) return; if(e.type !== "peer-unavailable" && NET.conn && NET.conn.open) return; guestLost(e.type === "peer-unavailable"); }); // un intoppo del solo server di aggancio non stacca chi è già collegato
-    peer.on("disconnected", () => { try{ !peer.destroyed && peer.reconnect(); }catch(e){} });
+    peer.on("disconnected", () => setTimeout(() => { try{ !peer.destroyed && peer.disconnected && peer.reconnect(); }catch(e){} }, 1000));
   }
   clearTimeout(NET.dialT);
   NET.dialT = setTimeout(() => {
@@ -1033,7 +1046,7 @@ setInterval(() => {
     let changed = false;
     devs().forEach(d => { if(d !== NET.me && !isBot(d) && devOn(d) && NET.seen[d] && now - NET.seen[d] > 10000){ setDevOn(d, false); changed = true; } });
     devs().forEach(d => { if(d !== NET.me && !isBot(d)) NET.sendTo(d, {t:"hb"}); });
-    if(changed) commit();
+    if(changed && !ricontrolla()) commit();
   } else if(NET.role === "guest" && UI.joined && NET.toHost){
     if(NET.status === "open") NET.toHost({t:"hb"});
     if(!USE_LOCAL && NET.status === "open" && NET.lastHost && now - NET.lastHost > 10000){ const c = NET.conn; NET.conn = null; try{ c && c.close(); }catch(e){} guestLost(false); }
@@ -1251,13 +1264,13 @@ function recapBody(){
   const T = G.turn, pts = T.log.reduce((a, l) => a + RES[l.r].p, 0), sp = P(T.speaker), canFix = amHost() || (sp && sp.dev === NET.me);
   const last = G.i + 1 >= totalTurns() && !(G.teams[0].pts + (T.team === 0 ? pts : 0) === G.teams[1].pts + (T.team === 1 ? pts : 0) && (G.tb || 0) < 2);
   return `<div class="in" style="text-align:center"><span class="eyebrow" style="color:${TEAMS[T.team].t}">${esc(tName(T.team))}</span><h1 class="big" style="margin-top:4px">${pts > 0 ? "+" : pts < 0 ? "−" : ""}${Math.abs(pts)} ${Math.abs(pts) === 1 ? "punto" : "punti"}</h1></div>
-    <div class="grow"></div><div class="log in" style="--d:1">${T.log.map((l, i) => `<${canFix ? `button class="lg fx" data-a="fix" data-v="${i}"` : `span class="lg"`} style="--c:${RES[l.r].c}">${esc(l.w)}<em>${RES[l.r].t}</em></${canFix ? "button" : "span"}>`).join("") || `<p class="hint">Nessuna carta giocata.</p>`}</div>
+    <div class="grow"></div><div class="log in ${T.log.length > 7 ? "fitte" : ""}" style="--d:1">${T.log.map((l, i) => `<${canFix ? `button class="lg fx" data-a="fix" data-v="${i}"` : `span class="lg"`} style="--c:${RES[l.r].c}">${esc(l.w)}<em>${RES[l.r].t}</em></${canFix ? "button" : "span"}>`).join("") || `<p class="hint">Nessuna carta giocata.</p>`}</div>
     ${T.log.length && canFix && helpOnce("fix") ? `<p class="hint">Tocca una carta per correggerla.</p>` : ""}
     <div class="grow"></div>
     ${nxBox(last ? "Vediamo il finale" : "Prossimo turno")}`;
 }
 function nxBox(label){
-  const T = G.turn, R = T.nx || {}, need = devs().filter(devOn), missing = need.filter(d => !R[d]);
+  const T = G.turn, R = T.nx || {}, need = devs().filter(conta), missing = need.filter(d => !R[d]);
   return `<div class="in" style="--d:3;display:flex;flex-direction:column;gap:8px">
     <div class="waits">${need.map(d => `<span class="wt ${R[d] ? "ok" : ""}">${d === NET.me ? "Tu" : esc(devName(d))}</span>`).join("")}</div>
     ${R[NET.me] ? `<div class="wready">${I.check}${missing.length ? WD : ""}</div>` : `<button class="btn" data-a="nx">Pronto ${I.arrow}</button>`}
@@ -1327,7 +1340,7 @@ function navHTML(){
     <button class="ib nav" data-a="scene-next" aria-label="Avanti" ${free ? "" : 'style="visibility:hidden"'} ${k < SCENES.length - 1 ? "" : "disabled"}>${I.arrow}</button></div>`;
 }
 function readyBox(){
-  const R = G.ready || {}, me = R[NET.me], need = devs().filter(devOn), missing = need.filter(d => !R[d]);
+  const R = G.ready || {}, me = R[NET.me], need = devs().filter(conta), missing = need.filter(d => !R[d]);
   return `<div class="waits">${devs().map(d => `<span class="wt ${R[d] ? "ok" : ""} ${devOn(d) ? "" : "off"}">${d === NET.me ? "Tu" : esc(devName(d))}</span>`).join("")}</div>
     <div style="height:8px"></div>
     ${me ? `<div class="wready">${I.check}${WD}</div>` : `<button class="btn" data-a="ready">Pronto</button>`}

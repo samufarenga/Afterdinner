@@ -190,9 +190,10 @@ h2 .wdots i{width:10px;height:10px}
 <script src="lib/occhio.js"></script>
 <script src="lib/musica.js?v=2212b"></script>
 <script src="lib/foto.js?v=7"></script>
-<script src="lib/ingresso.js?v=3"></script>
+<script src="lib/ingresso.js?v=6"></script>
 <script src="lib/apertura.js?v=2212b"></script>
 <script src="lib/indietro.js?v=2212"></script>
+<script src="lib/sveglio.js?v=2212"></script>
 <script src="lib/pin.js?v=1312b"></script>
 <script src="lib/aggiorna.js?v=1312w"></script>
 <script src="lib/stats.js?v=1912a"></script>
@@ -391,7 +392,8 @@ function advance(){
   G.scr = "turn"; G.fxs = "deal";
 }
 const cardPts = () => (G.lv || 1) + (G.k === "v" ? 0 : 1); // verità = peperoncini, sfida = peperoncini + 1
-const everyoneReady = () => G.pl.filter(p => online(p)).every(p => G.rd[p.id]);
+const conta = p => online(p) || ADSVEGLIO.aspetta(p.id); // chi è collegato e, quando l'host torna da un blocco, chi sta rientrando
+const everyoneReady = () => G.pl.filter(conta).every(p => G.rd[p.id]);
 function hostAct(pid, a, v){
   if(!G) return;
   const isHost = pid === NET.me, mine = !multi() || isHost || (G.pl[G.cur] && G.pl[G.cur].id === pid);
@@ -469,7 +471,7 @@ async function hostOpen(){
     const peer = new Peer(PEER_PREFIX + NET.code); NET.peer = peer; let opened = false;
     peer.on("open", () => { opened = true; res(); });
     peer.on("error", e => { if(!opened) rej(e); else console.warn(e); });
-    peer.on("disconnected", () => { try{ peer.reconnect(); }catch(e){} });
+    peer.on("disconnected", () => setTimeout(() => { try{ !peer.destroyed && peer.disconnected && peer.reconnect(); }catch(e){} }, 1000)); // un respiro tra un tentativo e l'altro: senza rete erano 7 al secondo
     peer.on("connection", conn => {
       conn.on("data", msg => { if(msg && msg.pid){ conn._pid = msg.pid; NET.conns.set(msg.pid, conn); } hostReceive(conn._pid, msg); });
       conn.on("close", () => { if(conn._pid && NET.conns.get(conn._pid) === conn){ NET.conns.delete(conn._pid); hostReceive(conn._pid, {t:"bye"}); } });
@@ -514,9 +516,11 @@ function hostReceive(pid, msg){
   }
 }
 function recheck(){ // chi esce non blocca chi aspetta i «pronto»
-  if(G && ["intro","end"].includes(G.scr) && Object.keys(G.rd || {}).length && everyoneReady()) hostAct(NET.me, "ready");
+  if(G && ["intro","rready"].includes(G.scr) && Object.keys(G.rd || {}).length && everyoneReady()) hostAct(NET.me, "ready");
   else commit();
 }
+
+const ricontrolla = recheck;
 
 /* ---------- rete: ospite ---------- */
 async function guestOpen(){
@@ -539,7 +543,7 @@ function guestConnect(){
   if(!NET.peer || NET.peer.destroyed){
     const peer = new Peer(); NET.peer = peer;
     peer.on("error", e => { if(NET.peer !== peer) return; if(e.type !== "peer-unavailable" && NET.conn && NET.conn.open) return; guestLost(e.type === "peer-unavailable"); }); // un intoppo del solo server di aggancio non stacca chi è già collegato
-    peer.on("disconnected", () => { try{ !peer.destroyed && peer.reconnect(); }catch(e){} });
+    peer.on("disconnected", () => setTimeout(() => { try{ !peer.destroyed && peer.disconnected && peer.reconnect(); }catch(e){} }, 1000));
   }
   clearTimeout(NET.dialT);
   NET.dialT = setTimeout(() => { // se in 9 s non parte, si ricomincia con un peer nuovo
@@ -672,7 +676,7 @@ const myTurn = () => !multi() || (who() && who().id === NET.me);
 function waitLine(txt){ return `<p class="note wait">${txt} ${WDOTS}</p>`; }
 function readyBox(label){
   if(!multi()) return `<button class="btn" data-a="ready">${G.scr === "intro" ? "Siamo pronti, si gioca" : label} ${I.arrow}</button>`;
-  const R = G.rd || {}, me = R[NET.me], missing = G.pl.filter(p => online(p) && !R[p.id]);
+  const R = G.rd || {}, me = R[NET.me], missing = G.pl.filter(p => conta(p) && !R[p.id]);
   return `<div class="waits">${G.pl.map(p => `<span class="wt ${R[p.id] ? "ok" : ""} ${online(p) ? "" : "off"}">${FOTO.av(`<i class="av" style="--c:${p.c}">${esc(initial(p.n))}</i>`, p.id)}${p.id === NET.me ? "Tu" : esc(p.n)}</span>`).join("")}</div>
     <p class="note" style="margin:8px 0">${missing.length ? `Si va avanti quando siete tutti pronti: ${missing.length === 1 ? "ne manca 1" : `ne mancano ${missing.length}`}.` : "Tutti pronti!"}</p>
     ${me ? `<button class="btn ghost" disabled>${I.check} Pronto, aspettiamo gli altri</button>` : `<button class="btn" data-a="ready">${label}</button>`}

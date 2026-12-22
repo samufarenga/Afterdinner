@@ -389,9 +389,10 @@ body[data-s=reveal]{overflow:clip}
 <script src="lib/occhio.js"></script>
 <script src="lib/musica.js?v=2212b"></script>
 <script src="lib/foto.js?v=7"></script>
-<script src="lib/ingresso.js?v=3"></script>
+<script src="lib/ingresso.js?v=6"></script>
 <script src="lib/apertura.js?v=2212b"></script>
 <script src="lib/indietro.js?v=2212"></script>
+<script src="lib/sveglio.js?v=2212"></script>
 <script src="lib/pin.js?v=1312b"></script>
 <script src="lib/aggiorna.js?v=1312w"></script>
 <script src="lib/stats.js?v=1912a"></script>
@@ -569,7 +570,9 @@ const online = p => p.on !== false;
 const isBot = id => typeof id === "string" && /^(bot|loc)-/.test(id); // senza un telefono suo: bot di prova o giocatore del telefono che gira (loc-)
 const isAuto = id => typeof id === "string" && id.startsWith("bot-");
 const ids = () => G.players.map(p => p.id);
-const onIds = () => G.players.filter(online).map(p => p.id);
+/* chi conta per i «pronto»: chi è collegato e, quando l'host torna da un blocco, chi sta rientrando */
+const onIds = () => G.players.filter(p => online(p) || ADSVEGLIO.aspetta(p.id)).map(p => p.id);
+function ricontrolla(){ return !!G && step(); }
 const teamOf = id => G && G.teams ? G.teams.findIndex(t => t.includes(id)) : -1;
 const tName = i => (G.tn && G.tn[i]) || TNAME[i];
 const canTeam = () => G.players.length === 4 || G.players.length === 6;
@@ -629,6 +632,7 @@ function commit(){ save(); publish(); render(); }
 function save(){ if(amHost() && G && G.phase !== "end") ls.set(SAVE_KEY, {G, code:NET.code, at:Date.now()}); }
 /* se ci sono tutti si va avanti da soli: vale dopo un ok, una consegna o quando qualcuno si stacca */
 function step(){
+  if(G.phase === "intro"){ if(!G.one && onIds().every(d => (G.ready || {})[d])){ startGame(); return true; } return false; } // l'ultimo che mancava è uscito
   const Q = G.Q, on = onIds(); if(G.phase !== "play" || !Q || G.one || !on.length) return false;
   if(Q.ph === "aim" && on.every(d => Q.ok[d])){ startAsk(); return true; }
   if(Q.ph === "ask" && on.every(d => Q.ans[d])){ reveal(); return true; }
@@ -736,7 +740,7 @@ async function hostOpen(){
     const peer = new Peer(PEER_PREFIX + NET.code); NET.peer = peer; let opened = false;
     peer.on("open", () => { opened = true; res(); });
     peer.on("error", e => { if(!opened) rej(e); else console.warn(e); });
-    peer.on("disconnected", () => { try{ peer.reconnect(); }catch(e){} });
+    peer.on("disconnected", () => setTimeout(() => { try{ !peer.destroyed && peer.disconnected && peer.reconnect(); }catch(e){} }, 1000)); // un respiro tra un tentativo e l'altro: senza rete erano 7 al secondo
     peer.on("connection", conn => {
       conn.on("data", msg => { if(msg && msg.pid){ conn._pid = msg.pid; NET.conns.set(msg.pid, conn); } hostReceive(conn._pid, msg); });
       conn.on("close", () => { if(conn._pid && NET.conns.get(conn._pid) === conn){ NET.conns.delete(conn._pid); hostReceive(conn._pid, {t:"bye"}); } });
@@ -823,7 +827,7 @@ function guestConnect(){
   if(!NET.peer || NET.peer.destroyed){
     const peer = new Peer(); NET.peer = peer;
     peer.on("error", e => { if(NET.peer !== peer) return; if(e.type !== "peer-unavailable" && NET.conn && NET.conn.open) return; guestLost(e.type === "peer-unavailable"); }); // un intoppo del solo server di aggancio non stacca chi è già collegato
-    peer.on("disconnected", () => { try{ !peer.destroyed && peer.reconnect(); }catch(e){} });
+    peer.on("disconnected", () => setTimeout(() => { try{ !peer.destroyed && peer.disconnected && peer.reconnect(); }catch(e){} }, 1000));
   }
   clearTimeout(NET.dialT);
   NET.dialT = setTimeout(() => {

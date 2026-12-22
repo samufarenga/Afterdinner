@@ -443,6 +443,11 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:50;width:100%
 .dots5 i.on{width:22px;background:var(--mango)}
 @media (max-height:720px){.screen{gap:9px}.big{font-size:1.9rem}.an{min-height:50px}.an .L{width:34px;height:34px}.scene{min-height:220px}.mode{min-height:70px}.qcard{padding:10px 14px 12px}}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.01ms!important}}
+/* domanda e soluzione in uno schermo anche con 4 e più giocatori; i nomi non coprono la spunta (22/12) */
+.ans.rev .an:has(.mark) .who{right:44px}.ans.rev .an .who{bottom:-12px}
+@media (max-height:860px){.screen:has(.ans.rev){gap:8px}.screen:has(.ans.rev) .wt{padding:3px 9px;font-size:.8rem}.ans.rev .an{min-height:44px}.ans.rev{gap:9px}}
+@media (max-height:700px){.screen:has(.ans){gap:6px}.ans:not(.rev){gap:7px}.ans:not(.rev) .an{min-height:46px}.sendbox .hint{margin:0;font-size:.85rem;line-height:1.2}.screen:has(.ans.rev){gap:6px}.screen:has(.ans.rev) .res h1{font-size:1.7rem}.ans.rev .an{min-height:36px}.ans.rev .an .L{width:26px;height:26px}.screen:has(.ans.rev) .nxbox{gap:5px}.screen:has(.ans.rev) .rlist{gap:4px}.screen:has(.ans.rev) .rl{padding:2px 7px;font-size:.7rem;gap:4px}.ans:not(.rev) .an{min-height:44px}.screen:has(.ans.rev) .qcard{padding:7px 14px 9px}}
+@media (max-height:600px){.screen:has(.ans){gap:5px}.ans:not(.rev){gap:5px}.ans:not(.rev) .an{min-height:38px;padding-top:2px;padding-bottom:2px;font-size:1.02rem}.ans:not(.rev) .an .L{width:28px;height:28px}.screen:has(.ans) .qcard{padding:7px 12px 8px}.screen:has(.ans) .qcard h2{font-size:1.05rem}.screen:has(.ans) .btn{min-height:46px}.screen:has(.ans.rev) :is(.rlist,.waits){display:none}.ans.rev{gap:7px}.ans.rev .an{min-height:32px}}
 </style>
 </head>
 <body>
@@ -453,9 +458,10 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:50;width:100%
 <script src="lib/occhio.js"></script>
 <script src="lib/musica.js?v=2212b"></script>
 <script src="lib/foto.js?v=7"></script>
-<script src="lib/ingresso.js?v=3"></script>
+<script src="lib/ingresso.js?v=6"></script>
 <script src="lib/apertura.js?v=2212b"></script>
 <script src="lib/indietro.js?v=2212"></script>
+<script src="lib/sveglio.js?v=2212"></script>
 <script src="lib/pin.js?v=1312b"></script>
 <script src="lib/aggiorna.js?v=1312w"></script>
 <script src="lib/stats.js?v=1912a"></script>
@@ -618,6 +624,8 @@ function sndToggle(){ const on = !sndOn(); asSave("sfx", on); if(on && !AS().vol
 const P = id => G && G.players.find(p => p.id === id);
 const amHost = () => NET.role !== "guest";
 const online = p => p && p.on !== false;
+/* chi conta per i «pronto»: chi è collegato e, quando l'host torna da un blocco, chi sta rientrando */
+const conta = p => online(p) || ADSVEGLIO.aspetta(p.id);
 const isBot = id => typeof id === "string" && id.startsWith("bot-");
 const others = () => G.players.filter(p => p.id !== NET.me && !isBot(p.id));
 const M = () => MODES[G.mode];
@@ -753,8 +761,16 @@ function nextQ(){ G.qi++; if(G.qi >= G.nq) return finish(); newQ(); commit(); }
 function finish(){ G.phase = "end"; G.Q = null; ls.del(SAVE_KEY); commit(); }
 function commit(){ G.sv = (G.sv || 0) + 1; save(); publish(); render(); }
 function save(){ if(amHost() && G && G.phase !== "end") ls.set(SAVE_KEY, {G, code:NET.code, at:Date.now()}); }
-const voters = () => G.players.filter(p => online(p) && teamOf(p.id) >= 0 && (G.mode !== "split" || isCap(p.id)));
+const voters = () => G.players.filter(p => conta(p) && teamOf(p.id) >= 0 && (G.mode !== "split" || isCap(p.id)));
 
+/* l'ultimo che mancava è uscito: gli altri erano già tutti pronti, si va avanti */
+function ricontrolla(){
+  if(!G) return false;
+  const on = G.players.filter(conta), tutti = R => !!R && on.every(p => R[p.id]);
+  if(G.phase === "intro" && tutti(G.ready)){ startGame(); return true; }
+  if(G.phase === "play" && G.Q && ["cat","rev"].includes(G.Q.ph) && tutti(G.Q.nx)){ advance(); return true; }
+  return false;
+}
 function hostAct(pid, a, v){
   if(!G) return;
   const isHost = pid === NET.me, Q = G.Q;
@@ -780,7 +796,7 @@ function hostAct(pid, a, v){
     }
     return;
   }
-  if(a === "ready"){ if(G.phase !== "intro") return; G.ready[pid] = true; if(G.players.filter(online).every(p => G.ready[p.id])) startGame(); else commit(); return; }
+  if(a === "ready"){ if(G.phase !== "intro") return; G.ready[pid] = true; if(G.players.filter(conta).every(p => G.ready[p.id])) startGame(); else commit(); return; }
   if(a === "go-anyway"){ if(G.phase === "intro" && isHost) startGame(); return; }
   if(a === "end"){ if(isHost && G.phase === "play") finish(); return; }
   if(a === "again"){ if(isHost && G.phase === "end"){ G.played = true; G.phase = G.mode === "split" ? "teams" : "set"; G.teams = null; if(G.mode === "split") cleanSplit(); commit(); } return; }
@@ -813,7 +829,7 @@ function hostAct(pid, a, v){
     case "nx":
       if(Q.ph !== "cat" && Q.ph !== "rev") return;
       Q.nx[pid] = true;
-      if(G.players.filter(online).every(p => Q.nx[p.id])) advance(); else commit();
+      if(G.players.filter(conta).every(p => Q.nx[p.id])) advance(); else commit();
       break;
     case "force": if(isHost && (Q.ph === "cat" || Q.ph === "rev")) advance(); break;
     case "skip": if(isHost) nextQ(); break;
@@ -872,7 +888,7 @@ async function hostOpen(){
     const peer = new Peer(PEER_PREFIX + NET.code); NET.peer = peer; let opened = false;
     peer.on("open", () => { opened = true; res(); });
     peer.on("error", e => { if(!opened) rej(e); else console.warn(e); });
-    peer.on("disconnected", () => { try{ peer.reconnect(); }catch(e){} });
+    peer.on("disconnected", () => setTimeout(() => { try{ !peer.destroyed && peer.disconnected && peer.reconnect(); }catch(e){} }, 1000)); // un respiro tra un tentativo e l'altro: senza rete erano 7 al secondo
     peer.on("connection", conn => {
       conn.on("data", msg => { if(msg && msg.pid){ conn._pid = msg.pid; NET.conns.set(msg.pid, conn); } hostReceive(conn._pid, msg); });
       conn.on("close", () => { if(conn._pid && NET.conns.get(conn._pid) === conn){ NET.conns.delete(conn._pid); hostReceive(conn._pid, {t:"bye"}); } });
@@ -930,7 +946,7 @@ function hostReceive(pid, msg){
     case "bye":
       if(!p) return;
       if(G.phase === "lobby"){ G.players = G.players.filter(x => x.id !== pid); if(G.mode === "split") cleanSplit(); } else p.on = false;
-      commit(); break;
+      if(!ricontrolla()) commit(); break;
     default: if(p && !online(p)){ p.on = true; commit(); }
   }
 }
@@ -961,7 +977,7 @@ function guestConnect(){
   if(!NET.peer || NET.peer.destroyed){
     const peer = new Peer(); NET.peer = peer;
     peer.on("error", e => { if(NET.peer !== peer) return; if(e.type !== "peer-unavailable" && NET.conn && NET.conn.open) return; guestLost(e.type === "peer-unavailable"); }); // un intoppo del solo server di aggancio non stacca chi è già collegato
-    peer.on("disconnected", () => { try{ !peer.destroyed && peer.reconnect(); }catch(e){} });
+    peer.on("disconnected", () => setTimeout(() => { try{ !peer.destroyed && peer.disconnected && peer.reconnect(); }catch(e){} }, 1000));
   }
   clearTimeout(NET.dialT);
   NET.dialT = setTimeout(() => {
@@ -988,7 +1004,6 @@ document.addEventListener("visibilitychange", () => {
   if(document.visibilityState !== "visible") return;
   if(amHost()){ if(G) publish(); return; }
   if(NET.role !== "guest" || !UI.joined) return;
-  if(!USE_LOCAL && NET.status === "open" && NET.lastHost && Date.now() - NET.lastHost > 5000){ const c = NET.conn; NET.conn = null; try{ c && c.close(); }catch(e){} guestLost(false); return; }
   NET.syncAt = 0; askSync();
 });
 function guestLost(noroom){
@@ -1015,7 +1030,7 @@ setInterval(() => {
     let changed = false;
     others().forEach(p => { if(online(p) && NET.seen[p.id] && now - NET.seen[p.id] > 10000){ p.on = false; changed = true; } });
     others().forEach(p => NET.sendTo(p.id, {t:"hb", sv:G.sv})); // col numero di versione: chi è rimasto indietro chiede lo stato
-    if(changed) commit();
+    if(changed && !ricontrolla()) commit();
   } else if(NET.role === "guest" && UI.joined && NET.toHost){
     if(NET.status === "open") NET.toHost({t:"hb"});
     if(!USE_LOCAL && NET.status === "open" && NET.lastHost && now - NET.lastHost > 10000){ const c = NET.conn; NET.conn = null; try{ c && c.close(); }catch(e){} guestLost(false); }
@@ -1234,7 +1249,7 @@ function revTags(o, ti, myV){
   return tags.join("");
 }
 function nxBox(label){
-  const Q = G.Q, R = Q.nx || {}, need = G.players.filter(online), missing = need.filter(p => !R[p.id]);
+  const Q = G.Q, R = Q.nx || {}, need = G.players.filter(conta), missing = need.filter(p => !R[p.id]);
   return `<div class="nxbox">
     ${G.players.length <= (innerHeight < 700 ? 4 : 6) ? `<div class="waits">${need.map(p => `<span class="wt ${R[p.id] ? "ok" : ""}">${FOTO.dot(p.id)}${p.id === NET.me ? "Tu" : esc(p.name)}</span>`).join("")}</div>` : `<p class="hint">${need.length - missing.length} di ${need.length} pronti</p>`}
     ${R[NET.me] ? `<div class="wready">${WD}</div>` : `<button class="btn" data-a="nx">${label} ${I.arrow}</button>`}
@@ -1442,7 +1457,7 @@ function navHTML(){
     <button class="ib nav" data-a="scene-next" aria-label="Avanti" ${free ? "" : 'style="visibility:hidden"'} ${k < SC().length - 1 ? "" : "disabled"}>${I.arrow}</button></div>`;
 }
 function readyBox(){
-  const R = G.ready || {}, me = R[NET.me], need = G.players.filter(online), missing = need.filter(p => !R[p.id]);
+  const R = G.ready || {}, me = R[NET.me], need = G.players.filter(conta), missing = need.filter(p => !R[p.id]);
   return `<div class="waits">${G.players.map(p => `<span class="wt ${R[p.id] ? "ok" : ""} ${online(p) ? "" : "off"}">${FOTO.dot(p.id)}${p.id === NET.me ? "Tu" : esc(p.name)}</span>`).join("")}</div>
     <div style="height:8px"></div>
     ${me ? `<div class="wready">${I.check}${WD}</div>` : `<button class="btn" data-a="ready">Pronto</button>`}

@@ -442,6 +442,7 @@ html.showcasing,html.showcasing body{overflow:hidden}
 .preview .gicon svg{width:48px;height:48px}
 .preview .pmeta{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
 .preview .pmeta span{font-size:.78rem;font-weight:700;background:var(--night-3);color:var(--paper);border-radius:999px;padding:4px 10px}
+.modal.preview .sheet>h2:first-of-type{padding:0 44px}
 .preview .row{width:100%}
 /* multi-telefono */
 .seg button.est{display:flex;flex-direction:column;align-items:center;gap:2px;line-height:1.1}
@@ -989,7 +990,8 @@ html.gwaitmode .iconbtn{background:rgba(20,23,63,.35);border-color:rgba(255,255,
 .gwait .sentbox{width:100%}
 .gwait .sentbox .eyebrow{color:rgba(255,255,255,.85)}
 .gwait .sentlist li{background:rgba(20,23,63,.42)!important}
-@media (max-height:700px){.gwtitle{font-size:2.1rem}.gwait .megatime{font-size:5.2rem}.rdyscreen .big-av{width:84px;height:84px;font-size:2.4rem}.rdyscreen h1{font-size:1.9rem}}
+@media (max-height:700px){.gwtitle{font-size:2.1rem}.gwait .megatime{font-size:5.2rem}.rdyscreen .big-av{width:84px;height:84px;font-size:2.4rem}.rdyscreen h1{font-size:1.9rem}.screen.pass.rdyscreen{gap:10px;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 10px)}.rdyscreen .duoscale{gap:5px}.rdyscreen .duoscale span{padding:5px 7px;font-size:.72rem;white-space:nowrap}.rdyscreen .duoscale b{font-size:.9rem}}
+@media (max-height:600px){.rdyscreen .big-av{width:62px;height:62px;font-size:1.8rem}.rdyscreen h1{font-size:1.55rem}.rdyscreen .lead{font-size:.95rem}.screen.pass.rdyscreen{gap:7px}.rdyscreen .duoscale{gap:4px}.rdyscreen .duoscale span{padding:4px 5px;font-size:.66rem}}
 </style>
 </head>
 <body>
@@ -1018,7 +1020,7 @@ html.gwaitmode .iconbtn{background:rgba(20,23,63,.35);border-color:rgba(255,255,
 <script src="disegno-parole.js?v=2212"></script>
 <script src="lib/occhio.js"></script>
 <script src="lib/musica.js?v=2212b"></script>
-<script src="lib/ingresso.js?v=3"></script>
+<script src="lib/ingresso.js?v=6"></script>
 <script src="lib/pin.js?v=1312b"></script>
 <script src="lib/aggiorna.js?v=1312w"></script>
 <script src="lib/stats.js?v=1912a"></script>
@@ -1401,6 +1403,7 @@ function stopTimer(){ if(timerId){ clearInterval(timerId); timerId=null; } }
 
 /* ---------- Extra: wake lock, suoni, coriandoli ---------- */
 async function grabWake(){ if(!ST().awake) return; try{ wake = await navigator.wakeLock?.request("screen"); }catch(e){ wake=null; } }
+document.addEventListener("visibilitychange", () => { if(document.visibilityState === "visible" && !NET.role && wake && wake.released) grabWake(); }); // Lampo: il telefono lo toglie quando si esce dall'app
 function releaseWake(){ try{ wake?.release(); }catch(e){} wake=null; }
 function ctx(){ audio = audio || new (window.AudioContext||window.webkitAudioContext)(); if(audio.state!=="running") audio.resume().catch(()=>{}); return audio; }
 /* iPhone: con "ambient" il silenzioso zittisce l'app e non compare niente sulla Dynamic Island;
@@ -2122,7 +2125,7 @@ function copyLink(u){
   return navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(u).catch(old) : old();
 }
 /* versione dell'app: lib/aggiorna.js la confronta con quella online e mostra «Nuova versione · tocca», anche in partita */
-const APP_VERSION = "22.12 · 02:08";
+const APP_VERSION = "22.12 · 03:03";
 function hardReload(){ AGGIORNA.reload({resume:false}); } // «trascina giù» nella home
 /* nella home, senza partita né finestre aperte, si aggiorna da sola; altrimenti la pillola in alto */
 const busyGame = () => !!NET.role || !!(S.game && !S.game.over && ["pass","play","who","result","board"].includes(S.screen));
@@ -2212,7 +2215,7 @@ async function hostOpen(){
     const peer = new Peer(PEER_PREFIX + NET.code); NET.peer = peer;
     peer.on("open", res);
     peer.on("error", e => { if(NET.status !== "open") rej(e); else console.warn(e); });
-    peer.on("disconnected", () => { try{ peer.reconnect(); }catch(e){} });
+    peer.on("disconnected", () => setTimeout(() => { try{ !peer.destroyed && peer.disconnected && peer.reconnect(); }catch(e){} }, 1000)); // un respiro tra un tentativo e l'altro: senza rete erano 7 al secondo
     peer.on("connection", conn => {
       conn.on("data", msg => { if(msg && msg.pid){ conn._pid = msg.pid; NET.conns.set(msg.pid, conn); } hostReceive(conn._pid, msg); });
       conn.on("close", () => { if(conn._pid && NET.conns.get(conn._pid) === conn){ NET.conns.delete(conn._pid); hostReceive(conn._pid, {t:"bye"}); } });
@@ -2240,7 +2243,7 @@ function guestConnect(){
   if(!NET.peer || NET.peer.destroyed){
     const peer = new Peer(); NET.peer = peer;
     peer.on("error", e => { if(NET.peer !== peer) return; if(e.type !== "peer-unavailable" && NET.conn && NET.conn.open) return; guestLost(e.type === "peer-unavailable"); }); // un intoppo del solo server di aggancio non stacca chi è già collegato
-    peer.on("disconnected", () => { try{ !peer.destroyed && peer.reconnect(); }catch(e){} });
+    peer.on("disconnected", () => setTimeout(() => { try{ !peer.destroyed && peer.disconnected && peer.reconnect(); }catch(e){} }, 1000));
   }
   // se in 9 s il collegamento non parte (rete che blocca, server lento), ricomincio da capo con un peer nuovo
   clearTimeout(NET.dialT);
