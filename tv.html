@@ -125,6 +125,8 @@ body:not(.corsa) #stage canvas#fondo,body:not(.corsa) #stage canvas#auto{display
 #ferma{position:absolute;left:0;top:0;width:100%;height:100%;background:rgba(6,7,26,.72);text-align:center}
 #ferma div{position:absolute;left:30rem;width:40rem;top:15rem;height:26rem;border-radius:3rem;background:#0d0f2e}
 #ferma svg{width:9rem;height:9rem;display:block;margin:2.6rem auto 1rem}#ferma h1{font-size:5rem;line-height:1.1}#ferma p{font-size:2rem;color:#cfc6ff;margin-top:.6rem}#ferma b{font-size:16rem;line-height:26rem}
+/* 3, 2, 1: solo il numero sopra la pista, senza riquadro né velo (Samu, 22/12) */
+#ferma.conta{background:none}#ferma.conta div{left:23rem;width:77rem;background:none}#ferma.conta b{font-size:20rem;color:#fff;text-shadow:.5rem .5rem 0 #ff3d72,0 0 2.4rem rgba(6,7,26,.95)}
 #indietro{position:absolute;left:2.2rem;top:2.2rem;width:4.4rem;height:4.4rem;border-radius:50%;border:0;background:rgba(10,6,34,.7);color:#fff;outline:0}#indietro:focus{box-shadow:0 0 0 .25rem #ffa41b}#indietro svg{width:2.3rem;height:2.3rem;display:block;margin:0 auto}
 .corsa #indietro,.corsa #snd{display:none} /* in gara lo schermo è solo della gara: volume e uscita stanno sul telefono */
 #snd{position:absolute;right:2.2rem;top:2.2rem;width:4.4rem;height:4.4rem;border-radius:50%;border:0;background:rgba(10,6,34,.7);color:#fff;outline:0}
@@ -172,7 +174,7 @@ var esc = function(s){ return String(s).replace(/[&<>"']/g, function(c){ return 
 var LOGO = '<div class="logo"><span class="dots"><i></i><i></i><i></i></span>AfterDinner</div>';
 var LOCAL = /[?&]local\b/.test(location.search);
 var PREFIX = "afterdinner-corse-v1-", NOME = '<span class="gp">GRAN PREMIO DI<i>·</i>VANO</span>', MAX = 12, GIRI = 5;
-var COL = AUTO.col, LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = CORSE.MURO, SC = .74, VERS = 28, VOL = 18, // SC = grandezza delle auto
+var COL = AUTO.col, LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = CORSE.MURO, SC = .74, VERS = 29, VOL = 18, // SC = grandezza delle auto
     BOTN = ["Tappo", "Briciola", "Moka", "Grissino", "Oliva", "Zenzero", "Limone", "Nocciola", "Cannella", "Cedro", "Mirtillo"].map(function(n){ return "Bot " + n; });
 
 /* ---------- riquadro 16:9 e disegno ---------- */
@@ -340,7 +342,7 @@ var pausa = null;
 function mostraPausa(){
   var el = $("#ferma"); el.hidden = !pausa; if(!pausa) return;
   var h = pausa.t > 0 ? "<b>" + Math.ceil(pausa.t) + "</b>" : '<svg viewBox="0 0 24 24" fill="none" stroke="#ffd21f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3.2 22 20.5H2z"/><path d="M12 10v5M12 17.6v.1"/></svg><h1>Pausa</h1><p>' + (pausa.id === "vuota" ? "Si riparte quando rientra chi correva" : "Chiesta da " + esc(pausa.name)) + "</p>";
-  if(mostraPausa.h !== h || !el.innerHTML){ mostraPausa.h = h; el.innerHTML = "<div>" + h + "</div>"; }
+  if(mostraPausa.h !== h || !el.innerHTML){ mostraPausa.h = h; el.className = pausa.t > 0 ? "conta" : ""; el.innerHTML = "<div>" + h + "</div>"; }
 }
 function luci(){ // cinque luci rosse una alla volta, poi si spengono tutte dopo un attimo sempre diverso: lì si parte
   var s = Math.min(5, Math.floor(tempo / .75)); if(s === passo) return; passo = s;
