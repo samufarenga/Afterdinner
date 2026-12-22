@@ -452,7 +452,7 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:50;width:100%
 <script src="lib/pin.js?v=1312b"></script>
 <script src="lib/aggiorna.js?v=1312w"></script>
 <script src="lib/stats.js?v=1912a"></script>
-<script src="lib/squadre.js?v=1312b"></script>
+<script src="lib/squadre.js?v=2212"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -1488,7 +1488,9 @@ function render(){
   app.querySelectorAll("input[id]").forEach(el => keep[el.id] = {v:el.value, f:document.activeElement === el});
   app.dataset.fresh = fresh ? "1" : "0";
   app.dataset.deal = dealt && !REDUCED ? "1" : "0";
+  const still = scr === "teams" && !fresh ? ADSquadre.snap(app, [".teams"], ".tbig + .hint") : null;
   app.innerHTML = VIEWS[scr]();
+  if(scr === "teams") ADSquadre.hold(app, still);
   for(const id in keep){ const el = document.getElementById(id); if(el){ if(!fresh) el.value = keep[id].v; if(keep[id].f) el.focus(); } }
   if(scr === "lobby") drawQR();
   if(scr === "intro" && !UI.sceneOn){ UI.sceneOn = true; if(G.again){ UI.introDone = true; const n = $("#scnav"); if(n) n.innerHTML = navHTML(); } else ADOcchio.show({game:"Quizzami", sound:i => sfx("attn", i), onDone:sceneTick}); }

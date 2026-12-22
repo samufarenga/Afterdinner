@@ -1508,7 +1508,7 @@ async function hostRoom(){
 }
 /* squadre: l'host trascina un nome sull'altro, o tocca prima uno e poi l'altro */
 let DR = null;
-const swapMen = (x, y) => { UI.sel = null; sfx("pop"); if(teamOf(x) === teamOf(y)){ lastKey = ""; render(); } else { lastKey = ""; send("swap", [x, y]); } };
+const swapMen = (x, y) => { UI.sel = null; sfx("pop"); if(teamOf(x) === teamOf(y)) render(); else send("swap", [x, y]); };
 document.addEventListener("pointerdown", e => { const m = e.target.closest("button.tman"); if(!m || !G || G.phase !== "teams") return; const b = m.getBoundingClientRect(); DR = {id:m.dataset.man, el:m, x:e.clientX, y:e.clientY, b, g:null}; });
 document.addEventListener("pointermove", e => { if(!DR) return; const dx = e.clientX - DR.x, dy = e.clientY - DR.y;
   if(!DR.g){ if(Math.hypot(dx, dy) < 8) return; DR.g = DR.el.cloneNode(true); DR.g.classList.add("drag"); DR.g.style.cssText = `left:${DR.b.left}px;top:${DR.b.top}px;width:${DR.b.width}px`; document.body.appendChild(DR.g); DR.el.style.opacity = .3; }
@@ -1517,7 +1517,7 @@ document.addEventListener("pointermove", e => { if(!DR) return; const dx = e.cli
 const dragEnd = e => { if(!DR) return; const d = DR; DR = null;
   if(d.g){ d.g.remove(); d.el.style.opacity = ""; const o = e.type === "pointerup" && document.elementFromPoint(e.clientX, e.clientY)?.closest(".tman"); document.querySelectorAll(".tman.over").forEach(x => x.classList.remove("over")); if(o && o.dataset.man !== d.id) swapMen(d.id, o.dataset.man); return; }
   if(e.type !== "pointerup") return;
-  if(UI.sel && UI.sel !== d.id) swapMen(UI.sel, d.id); else { UI.sel = UI.sel === d.id ? null : d.id; lastKey = ""; render(); } };
+  if(UI.sel && UI.sel !== d.id) swapMen(UI.sel, d.id); else { UI.sel = UI.sel === d.id ? null : d.id; render(); } };
 ["pointerup", "pointercancel"].forEach(t => document.addEventListener(t, dragEnd));
 document.addEventListener("input", e => {
   if(e.target.dataset.ln && G && G.one){ const p = G.players[+e.target.dataset.ln], v = cleanName(e.target.value); if(p){ p.name = v || "Giocatore " + (+e.target.dataset.ln + 1); save(); } return; }

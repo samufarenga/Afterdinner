@@ -543,7 +543,7 @@ body.paused{background-color:#E9B98A;transition:background-color .4s}
 <script src="lib/pin.js?v=1312b"></script>
 <script src="lib/aggiorna.js?v=1312w"></script>
 <script src="lib/stats.js?v=1912a"></script>
-<script src="lib/squadre.js?v=1312b"></script>
+<script src="lib/squadre.js?v=2212"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -1371,7 +1371,9 @@ function render(){
   app.dataset.fresh = fresh ? "1" : "0";
   app.dataset.deal = dealt && !REDUCED ? "1" : "0";
   document.body.classList.toggle("paused", scr === "play" && !!T && T.ph === "stop");
+  const still = scr === "teams" && !fresh ? ADSquadre.snap(app, [".teams", ".setcol", ".setcol + .hint"], ".setcol ~ .grow + *") : null;
   app.innerHTML = VIEWS[scr]();
+  if(scr === "teams") ADSquadre.hold(app, still);
   for(const id in keep){ const el = document.getElementById(id); if(el){ if(!fresh || id === "addn") el.value = keep[id].v; if(keep[id].f) el.focus(); } }
   if(UI.adding && fresh && $("#addn")) $("#addn").focus();
   if(scr === "lobby") drawQR();
