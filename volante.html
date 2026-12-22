@@ -118,7 +118,7 @@ html.corta,html.corta body{overflow:visible} /* iPhone: con overflow:hidden il f
 <script src="lib/ingresso.js?v=9"></script>
 <script src="lib/foto.js?v=8"></script>
 <script src="lib/corse-auto.js?v=2"></script>
-<script src="lib/corse-piste.js?v=7"></script>
+<script src="lib/corse-piste.js?v=8"></script>
 <script src="lib/tv-avviso.js?v=1"></script>
 <script src="lib/stats.js?v=2212v"></script>
 <script>
@@ -142,7 +142,7 @@ if(tondo) tasti = true; // tasti: lo sterzo si tocca sullo schermo (frecce, o vo
    Conta solo quanto pende di lato rispetto a terra (gravità), quindi va bene sia dritto sia un po' sdraiato.
    presa = di quanto è ruotato il telefono in mano: 90 (parte alta a sinistra) o 270 (parte alta a destra); la si capisce
    da soli mentre si aspetta e si blocca durante la gara. ---------- */
-const VERS = 24; // stesso numero di VERS in tv.html: se la TV è più nuova, il telefono si ricarica
+const VERS = 25; // stesso numero di VERS in tv.html: se la TV è più nuova, il telefono si ricarica
 const T = {on:false, v:0, need:typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function"};
 /* sensibilità scelta da ognuno, da 1 a 10: a 10 bastano 28 gradi per sterzare tutto, a 1 ne servono 64 */
 let sens = Math.max(1, Math.min(10, +ls("ad.co.sens") || 10));
@@ -365,6 +365,19 @@ function pistaV(){
   return `<div class="oriz host pista"><div class="ru" id="ru"><ul>${CORSE.piste.map(p => `<li>${p.n}</li>`).join("")}</ul></div>
     <div class="dx">${LOGO}<canvas id="mapp" width="800" height="556"></canvas><p id="dfo"></p><div class="rec" id="dre" aria-label="Record della pista"></div><button class="btn fine" data-a="chiudi">Fatto</button></div></div>`;
 }
+/* cordoli del disegno piccolo: stessi posti della TV, ma strisce più larghe e più lunghe perché si leggano; due soli tratti di penna, uno per colore */
+function cordoliDis(x, g){
+  const R = g.R, N = g.N, pt = (v, o) => { const a = Math.floor(v), f = v - a, r = R[(a + N) % N], q = R[(a + 1 + N) % N], n = r.a + Math.atan2(Math.sin(q.a - r.a), Math.cos(q.a - r.a)) * f; return [r.x + (q.x - r.x) * f - Math.sin(n) * o, r.y + (q.y - r.y) * f + Math.cos(n) * o]; };
+  const colori = ["#f2406f", "#f6f7ff"].map(c => [c, new Path2D()]);
+  CORSE.cordoli(g).forEach(([da, a, lato]) => {
+    const n = (a - da) * 2, L = [[...pt(da, lato * (CORSE.LARGA + 6)), 0]]; // punti lungo il cordolo, con la distanza dall'inizio
+    for(let i = 1; i <= n; i++){ const p = pt(da + i / 2, lato * (CORSE.LARGA + 6)), u = L[i - 1]; L.push([p[0], p[1], u[2] + Math.hypot(p[0] - u[0], p[1] - u[1])]); }
+    const s = L[n][2]; if(s < 60) return; const m = Math.max(3, Math.round((s / 25 - 1) / 2) * 2 + 1); // dispari: comincia e finisce col rosso
+    let i = 0; const posto = d => { while(i < n - 1 && L[i + 1][2] < d) i++; const u = L[i], v = L[i + 1], f = (d - u[2]) / ((v[2] - u[2]) || 1); return [u[0] + (v[0] - u[0]) * f, u[1] + (v[1] - u[1]) * f]; };
+    for(let j = 0; j < m; j++){ const P = colori[j % 2][1], fine = s * (j + 1) / m; P.moveTo(...posto(s * j / m)); while(i < n - 1 && L[i + 1][2] < fine){ i++; P.lineTo(L[i][0], L[i][1]); } P.lineTo(...posto(fine)); }
+  });
+  x.lineCap = "butt"; x.lineWidth = 17; colori.forEach(([c, P]) => { x.strokeStyle = c; x.stroke(P); });
+}
 let pistaT = 0;
 function pistaAgg(subito){
   const c = $("#mapp"), k = Math.max(0, rk); if(!c) return; const p = CORSE.piste[k];
@@ -372,7 +385,7 @@ function pistaAgg(subito){
   recAgg(); if(c._k === k) return; clearTimeout(pistaT); if(rraf && c._k != null && Math.abs(ry - k) > .02 && !subito){ pistaT = setTimeout(() => pistaAgg(true), 90); return; } // mentre la ruota corre non si disegna ogni pista che passa
   c._k = k; const x = c.getContext("2d"), g = CORSE.geo(k), via = () => { x.beginPath(); g.R.forEach((r, i) => i ? x.lineTo(r.x, r.y) : x.moveTo(r.x, r.y)); x.closePath(); };
   x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, 800, 556); x.scale(800 / (CORSE.W - CORSE.SX), 800 / (CORSE.W - CORSE.SX)); x.translate(-CORSE.SX, 0); x.lineJoin = "round"; const strati = traccia => [["#5661d0", CORSE.MURO * 2], ["#f6f7ff", CORSE.LARGA * 2 + 6], ["#191c49", CORSE.LARGA * 2 - 6]].forEach(q => { traccia(); x.strokeStyle = q[0]; x.lineWidth = q[1]; x.lineCap = q[0] === "#191c49" ? "square" : "butt"; x.stroke(); });
-  strati(via); g.ponti.forEach(b => strati(() => { x.beginPath(); for(let i = b.da; i <= b.a; i++){ const r = g.R[(i + g.N) % g.N]; i > b.da ? x.lineTo(r.x, r.y) : x.moveTo(r.x, r.y); } }));
+  strati(via); cordoliDis(x, g); g.ponti.forEach(b => strati(() => { x.beginPath(); for(let i = b.da; i <= b.a; i++){ const r = g.R[(i + g.N) % g.N]; i > b.da ? x.lineTo(r.x, r.y) : x.moveTo(r.x, r.y); } }));
   const t = g.R[1]; x.translate(t.x, t.y); x.rotate(t.a); x.fillStyle = "#ffa41b"; x.fillRect(-10, -CORSE.LARGA, 20, CORSE.LARGA * 2);
 }
 let ry = 0, rv = 0, rk = -1, rgiu = null, rraf = 0, rinvio = 0, giroG = 0; // ry: posizione in piste, rv: velocità
