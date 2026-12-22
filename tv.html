@@ -14,21 +14,21 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;overflow:hidden;background:#120d2b;color:#fff;font-family:Fredoka,"Trebuchet MS",sans-serif;font-weight:600;cursor:default}
-#stage{position:absolute;overflow:hidden;background:#241a52}
+#stage{position:absolute;overflow:hidden;background:#3c9a4e}
 #stage canvas{position:absolute;left:0;top:0;width:100%;height:100%}
 .logo{text-align:center;font-size:2.1rem;line-height:1;font-weight:700}
 .dots{display:block;margin-bottom:.35em;font-size:.42em;line-height:1}
 .dots i{display:inline-block;width:1em;height:1em;border-radius:50%;margin:0 .25em;background:#ffa41b}
 .dots i:nth-child(2){background:#ff3d72}.dots i:nth-child(3){background:#14d494}
 /* al centro della pista: logo, classifica, misure della prova */
-#hud{position:absolute;left:28rem;width:44rem;top:20.8rem;text-align:center}
-#hud .giro{font-size:1.5rem;margin:.9rem 0 .7rem;color:#cfc6ff}
+#hud{position:absolute;left:34rem;width:32rem;top:20rem;height:19.6rem;padding-top:1rem;text-align:center;background:rgba(20,14,52,.93);border-radius:2rem}
+#hud .giro{font-size:1.5rem;margin:.4rem 0 .4rem;color:#cfc6ff}
 #rows{width:27rem;margin:0 auto}
-.row{height:2.5rem;line-height:2.5rem;margin-bottom:.35rem;border-radius:1.25rem;background:rgba(10,6,34,.5);font-size:1.45rem;text-align:left;padding:0 1.1rem;white-space:nowrap;overflow:hidden}
+.row{height:2.3rem;line-height:2.3rem;margin-bottom:.25rem;border-radius:1.25rem;background:rgba(255,255,255,.1);font-size:1.45rem;text-align:left;padding:0 1.1rem;white-space:nowrap;overflow:hidden}
 .row b{display:inline-block;width:2rem;font-weight:700}
 .row i{display:inline-block;width:1.2rem;height:1.2rem;border-radius:50%;vertical-align:-.15rem;margin-right:.8rem}
 .row span{float:right;color:#cfc6ff;font-size:1.25rem}
-#mis{font-size:1.1rem;color:#a99fe0;margin-top:.7rem;font-weight:500}
+#mis{font-size:1.1rem;color:#a99fe0;margin-top:.3rem;font-weight:500}
 /* pannelli pieni: sala d'attesa, risultati, errori */
 .pan{position:absolute;left:0;top:0;width:100%;height:100%;background:#1b1340;text-align:center}
 .pan .logo{padding-top:2.8rem}
@@ -50,14 +50,14 @@ html,body{height:100%;overflow:hidden;background:#120d2b;color:#fff;font-family:
 #stage .fin .posto canvas{left:8.6rem}
 .fin .posto b{position:absolute;left:2.6rem;font-size:3.4rem;font-weight:700}
 #luci{position:absolute;left:0;width:100%;top:22rem;text-align:center}
-#luci .logo{margin-bottom:2rem}
+#luci .logo{margin-bottom:1.6rem;text-shadow:0 .15rem .5rem rgba(0,30,10,.6)}
 #luci > div:last-child{display:inline-block;background:rgba(10,6,34,.92);border-radius:4rem;padding:1.6rem 2.4rem}
 #luci > div:last-child i{display:inline-block;width:7rem;height:7rem;border-radius:50%;margin:0 .9rem;background:#3a2f78;vertical-align:middle}
 #luci b{font-size:6.6rem;line-height:7rem;padding:0 2rem}
 #snd{position:absolute;right:2.2rem;top:2.2rem;width:4.4rem;height:4.4rem;border-radius:50%;border:0;background:rgba(10,6,34,.7);color:#fff;outline:0}
 #snd:focus{box-shadow:0 0 0 .25rem #ffa41b}
 #snd svg{width:2.4rem;height:2.4rem;display:block;margin:0 auto}
-.corsa #snd{right:25.4rem;top:20.6rem;width:3.6rem;height:3.6rem}
+.corsa #snd{right:28.4rem;top:20rem;width:3.6rem;height:3.6rem}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -95,7 +95,7 @@ function misuraAuto(){
 }
 
 /* ---------- pista: curva chiusa che passa per questi punti ---------- */
-var PT = [[420,800],[780,806],[1130,800],[1400,795],[1500,690],[1440,560],[1300,490],[1290,350],[1425,270],[1455,150],[1330,92],[1100,110],[940,215],[760,235],[610,130],[400,92],[190,110],[98,230],[150,370],[290,450],[270,575],[125,650],[130,770]];
+var PT = [[610,800],[870,800],[1130,800],[1290,800],[1405,780],[1500,690],[1440,560],[1300,490],[1290,350],[1425,270],[1455,150],[1330,92],[1100,110],[940,215],[760,235],[610,130],[400,92],[190,110],[98,230],[150,370],[290,450],[270,575],[125,650],[135,755],[270,800],[420,800]];
 var R = [], N = 0, LARGA = 60;
 (function(){
   var d = [], n = PT.length, i, t, L = 0;
@@ -112,50 +112,72 @@ var R = [], N = 0, LARGA = 60;
 function giro(a){ while(a > Math.PI) a -= 2 * Math.PI; while(a < -Math.PI) a += 2 * Math.PI; return a; }
 function mod(a, n){ return ((a % n) + n) % n; }
 
+/* il circuito: disegnato una volta sola sul fondo, quindi i dettagli non costano nulla durante la gara */
 function disegnaPista(){
-  var c = fx, k = fondo.width / W, i; c.setTransform(k, 0, 0, k, 0, 0);
-  // la tovaglia
-  c.fillStyle = "#33246f"; c.fillRect(0, 0, W, H);
-  c.fillStyle = "rgba(255,255,255,.035)";
-  for(i = 0; i < W; i += 80) c.fillRect(i, 0, 40, H);
-  for(i = 0; i < H; i += 80) c.fillRect(0, i, W, 40);
-  piatto(690, 40, 34); piatto(905, 60, 44); bicchiere(1010, 40, 26);
-  piatto(1535, 440, 46); bicchiere(1420, 420, 26);
-  bicchiere(60, 470, 34); bicchiere(62, 560, 22); posate();
-  function strada(){ c.beginPath(); for(i = 0; i < N; i++) i ? c.lineTo(R[i].x, R[i].y) : c.moveTo(R[i].x, R[i].y); c.closePath(); }
-  c.lineJoin = "round"; c.lineCap = "butt";
-  strada(); c.strokeStyle = "rgba(8,4,30,.35)"; c.lineWidth = LARGA * 2 + 36; c.stroke();
-  strada(); c.strokeStyle = "#fff4e0"; c.lineWidth = LARGA * 2 + 16; c.stroke();
-  var L = N * 10, q = L / Math.round(L / 52) / 2; // cordoli a caramella, in numero intero
-  strada(); c.strokeStyle = "#ff3d72"; c.setLineDash([q, q]); c.stroke(); c.setLineDash([]);
-  strada(); c.strokeStyle = "#17112f"; c.lineWidth = LARGA * 2; c.stroke();
-  strada(); c.strokeStyle = "#221a44"; c.lineWidth = LARGA * 2 - 10; c.stroke();
-  strada(); c.strokeStyle = "rgba(255,255,255,.13)"; c.lineWidth = 3; c.setLineDash([22, 22]); c.stroke(); c.setLineDash([]);
-  // traguardo a scacchi
-  var p = R[0]; c.save(); c.translate(p.x, p.y); c.rotate(p.a);
-  for(var a = 0; a < 3; a++) for(var b = 0; b < 12; b++){ c.fillStyle = (a + b) % 2 ? "#fff" : "#120d2b"; c.fillRect(a * 10 - 15, b * 10 - 60, 10, 10); }
-  c.restore();
+  var c = fx, k = fondo.width / W, i, j, seme = 7; c.setTransform(k, 0, 0, k, 0, 0);
+  function caso(){ seme = (seme * 16807) % 2147483647; return seme / 2147483647; } // sempre la stessa pista a ogni gara
+  function pt(i, o){ var r = R[mod(i, N)]; return [r.x - Math.sin(r.a) * o, r.y + Math.cos(r.a) * o]; } // o = distanza dal centro, positiva a destra
+  function linea(da, a, o){ c.beginPath(); for(var i = da; i <= a; i++){ var q = pt(i, typeof o === "function" ? o(i) : o); i === da ? c.moveTo(q[0], q[1]) : c.lineTo(q[0], q[1]); } }
+  function tratto(col, w, o){ linea(0, N, o || 0); c.closePath(); c.strokeStyle = col; c.lineWidth = w; c.stroke(); }
+  function box(x, y, w, h, r, col){ c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.fillStyle = col; c.fill(); }
   function tondo(x, y, r, f){ c.beginPath(); c.arc(x, y, r, 0, 7); c.fillStyle = f; c.fill(); }
-  function piatto(x, y, r){ tondo(x + 4, y + 6, r, "rgba(8,4,30,.3)"); tondo(x, y, r, "#fff4e0"); tondo(x, y, r * .7, "#f3dfc0"); tondo(x, y, r * .62, "#fff4e0"); }
-  function bicchiere(x, y, r){ tondo(x + 3, y + 5, r, "rgba(8,4,30,.3)"); tondo(x, y, r, "#bfe9ff"); tondo(x, y, r * .8, "#a3143f"); tondo(x - r * .28, y - r * .28, r * .2, "rgba(255,255,255,.5)"); }
-  /* forchetta e coltello ai lati della classifica, come un posto apparecchiato */
-  function posate(){
-    c.fillStyle = "#e3e0f5"; var i;
-    for(i = 0; i < 4; i++) c.fillRect(478 + i * 11, 400, 6, 62);
-    c.beginPath(); c.moveTo(478, 455); c.lineTo(517, 455); c.quadraticCurveTo(517, 492, 504, 500); c.lineTo(504, 660); c.arc(497.5, 660, 6.5, 0, Math.PI); c.lineTo(491, 500); c.quadraticCurveTo(478, 492, 478, 455); c.fill();
-    c.beginPath(); c.moveTo(1096, 530); c.lineTo(1096, 400); c.quadraticCurveTo(1122, 430, 1118, 530); c.lineTo(1112, 540); c.lineTo(1112, 660); c.arc(1105, 660, 7, 0, Math.PI); c.lineTo(1098, 530); c.fill();
-  }
+  function curva(i){ var s = 0; for(var j = -3; j <= 3; j++) s += R[mod(i + j, N)].c; return s / 7; }
+  function curve(soglia){ // tratti consecutivi più stretti della soglia, tutti dallo stesso lato
+    var t = [], da = -1, s = 0; for(var i = 0; i <= N; i++){ var q = i < N ? curva(i) : 0, v = Math.abs(q) > soglia ? (q > 0 ? 1 : -1) : 0; if(v !== s){ if(s) t.push([da, i - 1, s]); da = i; s = v; } } return t; }
+  c.lineJoin = "round"; c.lineCap = "round";
+  // prato tagliato a fasce
+  for(i = 0; i < 16; i++){ c.fillStyle = i % 2 ? "#3c9a4e" : "#43a656"; c.fillRect(i * 100, 0, 100, H); }
+  for(i = 0; i < 1500; i++){ c.fillStyle = i % 2 ? "rgba(255,255,255,.05)" : "rgba(0,40,10,.07)"; c.fillRect(caso() * W, caso() * H, 3, 7); }
+  // vie di fuga in ghiaia, all'esterno delle curve strette
+  curve(.0055).forEach(function(t){ if(t[1] - t[0] < 5) return; linea(t[0], t[1] + 3, -t[2] * 62); c.strokeStyle = "#cdb27c"; c.lineWidth = 92; c.stroke(); c.strokeStyle = "#dcc594"; c.lineWidth = 82; c.stroke();
+    for(j = 0; j < (t[1] - t[0]) * 9; j++){ var q = pt(t[0] + Math.floor(caso() * (t[1] - t[0] + 1)), -t[2] * (66 + caso() * 34)); c.fillStyle = j % 2 ? "rgba(120,90,40,.28)" : "rgba(255,255,255,.35)"; c.fillRect(q[0], q[1], 2.5, 2.5); } });
+  tratto("rgba(0,35,10,.28)", LARGA * 2 + 14);
+  // cordoli bianchi e rossi, solo in curva
+  c.lineCap = "butt";
+  curve(.0038).forEach(function(t){ if(t[1] - t[0] < 4) return; [-1, 1].forEach(function(l){ var o = l * (LARGA + 3);
+    linea(t[0] - 2, t[1] + 2, o); c.strokeStyle = "#fff"; c.lineWidth = 16; c.stroke();
+    for(j = t[0] - 2; j < t[1] + 2; j += 4){ linea(j, Math.min(j + 2, t[1] + 2), o); c.strokeStyle = "#e3263d"; c.stroke(); } }); });
+  // asfalto, grana, traiettoria gommata e righe bianche ai bordi
+  tratto("#f4f4f6", LARGA * 2); tratto("#41444e", LARGA * 2 - 7);
+  for(i = 0; i < 5200; i++){ var g = pt(Math.floor(caso() * N), (caso() - .5) * (LARGA * 2 - 14)); c.fillStyle = i % 2 ? "rgba(255,255,255,.07)" : "rgba(0,0,0,.13)"; c.fillRect(g[0], g[1], 2.2, 2.2); }
+  var ideale = function(i){ var s = 0; for(var j = -9; j <= 9; j++) s += R[mod(i + j, N)].c; return Math.max(-26, Math.min(26, s / 19 * 3600)); };
+  tratto("rgba(12,13,20,.13)", 50, ideale); tratto("rgba(12,13,20,.15)", 28, ideale);
+  // piazzole di partenza e traguardo a scacchi
+  c.strokeStyle = "rgba(255,255,255,.85)"; c.lineWidth = 3;
+  for(i = 0; i < MAX; i++){ var r = R[mod(-4 - i * 5, N)], s = i % 2 ? 26 : -26; c.save(); c.translate(r.x - Math.sin(r.a) * s, r.y + Math.cos(r.a) * s); c.rotate(r.a); c.beginPath(); c.moveTo(16, -20); c.lineTo(34, -20); c.lineTo(34, 20); c.lineTo(16, 20); c.stroke(); c.restore(); }
+  var p = R[1]; c.save(); c.translate(p.x, p.y); c.rotate(p.a);
+  for(i = 0; i < 3; i++) for(j = 0; j < 11; j++){ c.fillStyle = (i + j) % 2 ? "#fff" : "#15161c"; c.fillRect(i * 10.3 - 10, j * 10.3 - 56.6, 10.3, 10.3); }
+  c.restore();
+  // box: corsia, muretto e tetti nei colori delle auto
+  box(420, 652, 760, 78, 8, "rgba(0,35,10,.25)"); box(416, 646, 760, 78, 8, "#6d717d"); box(416, 646, 760, 40, 8, "#eceef4");
+  for(i = 0; i < 12; i++){ var bx = 424 + i * 62.4; box(bx, 652, 57, 27, 4, COL[i % 4]); c.fillStyle = "rgba(255,255,255,.28)"; c.fillRect(bx + 4, 656, 49, 5); c.fillStyle = "rgba(255,255,255,.55)"; c.fillRect(bx + 27, 692, 2.5, 24); }
+  c.fillStyle = "#fff"; c.fillRect(420, 720, 752, 3);
+  // cartelloni lungo il rettilineo
+  for(i = 0; i < 5; i++){ var cx = 430 + i * 152; box(cx, 874, 146, 20, 4, "#1b1340"); tondo(cx + 24, 884, 4, COL[0]); tondo(cx + 35, 884, 4, COL[1]); tondo(cx + 46, 884, 4, COL[2]); c.fillStyle = "#fff"; c.font = "700 14px Fredoka,sans-serif"; c.textAlign = "left"; c.textBaseline = "middle"; c.fillText("AfterDinner", cx + 56, 885); }
+  // tribune col pubblico
+  function tribuna(x, y, n, f){ var w = n * 11 + 16, h = f * 13 + 20; box(x + 5, y + 7, w, h, 6, "rgba(0,35,10,.3)"); box(x, y, w, h, 6, "#e6e8ef"); box(x, y, w, 9, 4, "#1b1340");
+    for(var a = 0; a < f; a++){ c.fillStyle = a % 2 ? "#c3c7d3" : "#b3b8c7"; c.fillRect(x + 5, y + 13 + a * 13, w - 10, 11); for(var b = 0; b < n; b++) if(caso() > .14) tondo(x + 13.5 + b * 11, y + 18.5 + a * 13, 4, ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff", "#fff", "#2a2d4d", "#ffd84a"][Math.floor(caso() * 7)]); } }
+  var tr = [[722, 14, 20, 5], [1452, 352, 11, 5]]; tr.forEach(function(t){ tribuna.apply(null, t); });
+  // alberi dove c'è posto: mai vicino alla strada, ai box, alle tribune o alla classifica
+  var al = [];
+  for(i = 0; i < 1400 && al.length < 60; i++){ var x = caso() * W, y = caso() * H, ra = 13 + caso() * 12, ok = !(x > 530 && x < 1200 && y > 290) && !(x > 380 && y > 620 && y < 760);
+    for(j = 0; ok && j < N; j += 3) if(Math.hypot(R[j].x - x, R[j].y - y) < LARGA + 42 + ra) ok = false;
+    tr.forEach(function(t){ if(x > t[0] - 30 && x < t[0] + t[2] * 11 + 46 && y > t[1] - 30 && y < t[1] + t[3] * 13 + 50) ok = false; });
+    al.forEach(function(q){ if(Math.hypot(q[0] - x, q[1] - y) < (q[2] + ra) * .86) ok = false; }); if(ok) al.push([x, y, ra]); }
+  al.forEach(function(q){ tondo(q[0] + 5, q[1] + 7, q[2], "rgba(0,35,10,.32)"); }); al.forEach(function(q){ tondo(q[0], q[1], q[2], "#1f6b3a"); tondo(q[0] - q[2] * .14, q[1] - q[2] * .16, q[2] * .76, "#2a8449"); tondo(q[0] - q[2] * .28, q[1] - q[2] * .32, q[2] * .4, "#3fa35f"); });
 }
 
 /* macchinine: disegnate una volta sola, poi solo copiate */
 function faAuto(col, k){
   var c = document.createElement("canvas"); c.width = 64 * k; c.height = 44 * k; var x = c.getContext("2d"); x.scale(k, k); x.translate(32, 22);
   function rr(l, t, w, h, r, f){ x.beginPath(); x.moveTo(l + r, t); x.arcTo(l + w, t, l + w, t + h, r); x.arcTo(l + w, t + h, l, t + h, r); x.arcTo(l, t + h, l, t, r); x.arcTo(l, t, l + w, t, r); x.fillStyle = f; x.fill(); }
-  rr(-26, -13, 56, 32, 10, "rgba(5,2,20,.4)");
-  rr(-20, -17, 13, 34, 3, "#0b0720"); rr(9, -17, 12, 34, 3, "#0b0720");
-  rr(-28, -14, 56, 28, 10, "#fff"); rr(-26, -12, 52, 24, 8, col);
-  rr(8, -9, 8, 18, 3, "#1b1340"); rr(-19, -8, 5, 16, 2, "#1b1340");
-  rr(22, -10, 4, 6, 2, "#fff6c2"); rr(22, 4, 4, 6, 2, "#fff6c2");
+  rr(-26, -12, 56, 32, 10, "rgba(5,2,20,.38)");
+  rr(-21, -18, 14, 36, 3, "#14151b"); rr(10, -17, 13, 34, 3, "#14151b"); // gomme
+  rr(-27, -14, 57, 28, 11, "#fff"); rr(-25, -12, 53, 24, 9, col);
+  rr(-25, -3, 53, 6, 2, "rgba(255,255,255,.75)"); // striscia da gara
+  rr(8, -9, 7, 18, 3, "#1c2233"); rr(-17, -8, 4, 16, 2, "#1c2233"); rr(-12, -9, 19, 18, 5, col); // vetri e tetto
+  rr(-31, -15, 7, 30, 3, "#1c2233"); // alettone
+  rr(23, -10, 4, 6, 2, "#fff6c2"); rr(23, 4, 4, 6, 2, "#fff6c2");
   return c;
 }
 var SPR = COL.map(function(c){ return faAuto(c, 3); });
@@ -265,7 +287,7 @@ function muovi(p, dt){
   if(!leggero && strada && Math.abs(-p.vx * sa + p.vy * ca) > 70 && ++traccia % 2) segno(p, ca, sa);
 }
 /* strisciate disegnate sulla pista: restano lì e non costano nulla dopo */
-function segno(p, ca, sa){ fx.fillStyle = "rgba(8,4,26,.3)"; [-9, 9].forEach(function(o){ fx.beginPath(); fx.arc(p.x - ca * 16 - sa * o, p.y - sa * 16 + ca * o, 3.2, 0, 7); fx.fill(); }); }
+function segno(p, ca, sa){ fx.fillStyle = "rgba(10,10,16,.26)"; [-9, 9].forEach(function(o){ fx.beginPath(); fx.arc(p.x - ca * 16 - sa * o, p.y - sa * 16 + ca * o, 3.2, 0, 7); fx.fill(); }); }
 function urti(){
   var q = inGara(), i, j;
   for(i = 0; i < q.length; i++) for(j = i + 1; j < q.length; j++){
@@ -405,7 +427,7 @@ addEventListener("resize", misura); misura(); icona(); sblocca();
 $("#pan").innerHTML = LOGO + '<h1 style="margin-top:12rem">' + NOME + "</h1><p>Apro la stanza…</p>";
 carica("lib/qrcode.js", function(){ LOCAL ? apri(0) : carica("lib/peerjs.tv.js", function(){ apri(0); }); });
 requestAnimationFrame(ciclo);
-if(document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ sporchi = []; });
+if(document.fonts && document.fonts.ready) document.fonts.ready.then(disegnaPista);
 </script>
 </body>
 </html>
