@@ -39,7 +39,7 @@ h1,h2,h3{font-family:var(--display);font-weight:600;margin:0;line-height:1.1;tex
 [hidden]{display:none!important}
 
 /* ---------- sfondo ---------- */
-#bg{position:fixed;inset:0;overflow:hidden;z-index:0;pointer-events:none;background:radial-gradient(130% 85% at 50% 115%,#4a1a06,var(--bg0) 72%)}
+#bg{position:fixed;inset:0 0 auto;height:100vh;overflow:hidden;z-index:0;pointer-events:none;background:radial-gradient(130% 85% at 50% 115%,#4a1a06,var(--bg0) 72%)}
 #bg .glow{position:absolute;border-radius:50%;opacity:.35;animation:breathe 7s ease-in-out infinite}
 /* stesse macchie di prima, ma già sfumate nel gradiente: la sfocatura dal vivo pesava a ogni fotogramma */
 #bg .glow:nth-child(1){width:calc(80vw + 364px);height:calc(80vw + 364px);left:calc(-25vw - 182px);bottom:calc(-30vw - 182px);background:radial-gradient(closest-side,rgba(194,65,12,0.916) 0%,rgba(194,65,12,0.904) 7.1%,rgba(194,65,12,0.866) 14.3%,rgba(194,65,12,0.800) 21.4%,rgba(194,65,12,0.707) 28.6%,rgba(194,65,12,0.592) 35.7%,rgba(194,65,12,0.465) 42.9%,rgba(194,65,12,0.339) 50%,rgba(194,65,12,0.228) 57.1%,rgba(194,65,12,0.140) 64.3%,rgba(194,65,12,0.077) 71.4%,rgba(194,65,12,0.038) 78.6%,rgba(194,65,12,0.016) 85.7%,rgba(194,65,12,0.005) 92.9%,rgba(194,65,12,0.000) 100%)}
@@ -49,7 +49,7 @@ h1,h2,h3{font-family:var(--display);font-weight:600;margin:0;line-height:1.1;tex
 #bg .spark{position:absolute;bottom:-10px;width:3px;height:3px;border-radius:50%;background:#ffd28a;box-shadow:0 0 8px 2px #ff7a2e;opacity:0;animation:rise 9s linear infinite}
 @keyframes rise{0%{transform:translate(0,0);opacity:0}10%{opacity:.9}100%{transform:translate(var(--dx,20px),-105vh) scale(.3);opacity:0}}
 /* chi ha la bomba: lo schermo pulsa sui toni dell'arancione */
-#hot{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0;transition:opacity .35s;
+#hot{position:fixed;inset:0 0 auto;height:100vh;z-index:0;pointer-events:none;opacity:0;transition:opacity .35s;
   background:radial-gradient(120% 90% at 50% 55%,#c7782f 0%,#c75314 38%,#8c2d05 72%,#3a1003 100%)}
 #hot::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 55%,#ffaa26 0%,#ff7101 38%,#e43b00 72%,#5f1400 100%);opacity:0}
 body[data-mode="hot"] #hot{opacity:1}
@@ -58,11 +58,11 @@ body[data-mode="hot"] #hot::after{animation:adGlow var(--spd) ease-in-out infini
 body[data-mode="hot"] #bg{opacity:0}
 /* pulsazione lenta e costante: non dice nulla sul tempo che resta */
 /* a chi è esplosa resta il rosso */
-#red{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0;transition:opacity .5s;background:radial-gradient(120% 90% at 50% 50%,#ff3b2f,#a10e08 55%,#3a0402)}
+#red{position:fixed;inset:0 0 auto;height:100vh;z-index:0;pointer-events:none;opacity:0;transition:opacity .5s;background:radial-gradient(120% 90% at 50% 50%,#ff3b2f,#a10e08 55%,#3a0402)}
 body[data-mode="dead"] #red{opacity:1}
 body[data-mode="dead"] #bg{opacity:0}
 /* niente stacco netto in fondo allo schermo: gli sfondi sfumano nel colore della pagina */
-#bg,#hot,#red{-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent)}
+#bg,#hot,#red{-webkit-mask-image:linear-gradient(#000 calc(82% - 50px),transparent calc(100% - 50px));mask-image:linear-gradient(#000 calc(82% - 50px),transparent calc(100% - 50px))}
 
 #app{position:relative;z-index:1;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;max-width:520px;margin:0 auto;
   padding:calc(env(safe-area-inset-top,0px) + 12px) var(--g) calc(env(safe-area-inset-bottom,0px) + 18px)}
@@ -104,14 +104,14 @@ body[data-mode="dead"] #bg{opacity:0}
 /* ---------- pulsanti ---------- */
 .btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:56px;padding:12px 18px;border:0;border-radius:18px;width:100%;
   font-family:var(--display);font-weight:600;font-size:1.08rem;color:#2a0e00;
-  background:linear-gradient(180deg,#ffb04d,#ff6a1a);box-shadow:0 12px 26px -12px rgba(255,110,30,.9),inset 0 1px 0 rgba(255,255,255,.45);
+  background:linear-gradient(180deg,#ffb04d,#ff6a1a);box-shadow:0 6px 14px -6px rgba(255,110,30,.9),inset 0 1px 0 rgba(255,255,255,.45);
   transition:transform .15s cubic-bezier(.2,.8,.2,1),opacity .2s,filter .2s}
 .btn:active{transform:scale(.96)}
 .btn.ghost{color:var(--paper);background:var(--glass);box-shadow:inset 0 0 0 1.5px var(--line)}
 .btn.danger{color:#ffb3a8;background:var(--glass);box-shadow:inset 0 0 0 1.5px rgba(255,80,60,.5)}
 .btn[disabled]{opacity:.4;filter:saturate(.4);pointer-events:none}
 .btn.pulse{position:relative}
-.btn.pulse::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:0 12px 34px -4px rgba(255,120,30,1);opacity:0;animation:adGlow 1.8s ease-in-out infinite}
+.btn.pulse::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:0 2px 15px 0 rgba(255,120,30,.95);opacity:0;animation:adGlow 1.8s ease-in-out infinite}
 @keyframes adGlow{50%{opacity:1}}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .link{background:none;border:0;color:var(--muted);text-decoration:underline;text-underline-offset:3px;padding:8px;font-size:.92rem}
@@ -412,7 +412,7 @@ button.sylpad:active{transform:scale(.97);background:rgba(255,255,255,.18)}
 .sheetbg{position:fixed;inset:0;z-index:40;background:rgba(10,4,0,.6);display:flex;align-items:flex-end;justify-content:center;animation:fade .25s both}
 /* iPhone, app installata: lo strato fisso può fermarsi prima del bordo fisico. 100vh lo porta in fondo, ::after riempie quel che resta col colore del pannello */
 .sheetbg::after{content:"";position:absolute;left:50%;top:calc(100% - 1px);width:100%;max-width:520px;height:140px;transform:translateX(-50%);background:#1c0c04;pointer-events:none}
-@media (display-mode:standalone){.sheetbg,#bg{bottom:auto;height:100vh}}
+@media (display-mode:standalone){.sheetbg{bottom:auto;height:100vh}}
 @keyframes fade{from{opacity:0}}
 .sheet{width:100%;max-width:520px;max-height:86vh;overflow:auto;border-radius:28px 28px 0 0;padding:22px var(--g) calc(env(safe-area-inset-bottom,0px) + 22px);background:linear-gradient(180deg,#3a1a08,#1c0c04);box-shadow:inset 0 1px 0 rgba(255,255,255,.12);animation:up .4s cubic-bezier(.2,.9,.2,1) both;display:flex;flex-direction:column;gap:14px}
 @keyframes up{from{transform:translateY(100%)}}
