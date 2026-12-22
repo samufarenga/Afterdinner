@@ -187,6 +187,12 @@ h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;line-height:1.05;te
 .teams.big.n3 .teamcol,.teams.big.n4 .teamcol{gap:5px;padding:8px 6px}
 @media (max-height:700px){.teams.big .teamcol .pl{min-height:38px}.teams.big .teamcol .pl.cap{min-height:48px}.tscr{gap:8px}.tscr .big{font-size:1.9rem;margin-top:0!important}.tscr .eyebrow{display:none}.tscr .link{padding:2px 4px}
 .teams.big.n3 .teamcol .pl,.teams.big.n4 .teamcol .pl{min-height:30px}.teams.big.n3 .teamcol .pl.cap,.teams.big.n4 .teamcol .pl.cap{min-height:40px}.teams.big.n3,.teams.big.n4{gap:8px}}
+/* «Le squadre» riempie lo schermo (22/12, ok di Samu): i posti si dividono l'altezza e nomi/foto crescono col posto (cqh/cqw) */
+.tbig .teams.big{flex:1;grid-auto-rows:minmax(0,1fr)}.tbig .teams.big .teamcol > .tnb{flex:none;min-height:34px}.tbig .teams.big.n2 .teamcol > .tnb b,.tbig .teams.big.n2 .teamcol > b{font-size:1.45rem}
+.tbig .teams.big[class] .teamcol .pl{container-type:size;flex:1 1 0;min-height:0;padding:0 6px}.tbig .teams.big[class] .teamcol .pl.cap{flex-grow:1.3;min-height:0}.tbig .teams.big .teamcol .pl.off0{visibility:hidden}
+.tbig .teams.big .pl .fdot{width:20px;height:20px;width:clamp(18px,min(40cqh,20cqw),40px);height:clamp(18px,min(40cqh,20cqw),40px)}.tbig .teams.big .pl .nm{font-size:1rem;font-size:clamp(.9rem,min(32cqh,12.5cqw),1.8rem);line-height:1.2}.ini0{display:none;font-style:normal}
+@container (min-height:84px){.tbig .teams.big .pl .nm{display:flex;flex-direction:column;align-items:center;gap:4cqh}.tbig .teams.big .pl .nm > span{max-width:100%;overflow:hidden;text-overflow:ellipsis}.tbig .teams.big .pl .nm > .ini0{display:grid;place-items:center;width:min(42cqh,46cqw);height:min(42cqh,46cqw);border-radius:50%;background:var(--c);color:#14173f;font:700 min(22cqh,24cqw) var(--display)}.tbig .teams.big .pl .nm > .fdot{width:min(42cqh,46cqw);height:min(42cqh,46cqw);margin:2px 0 0}}
+.tbig .teams.big .pl.cap .nm{font-size:clamp(.9rem,min(28cqh,12.5cqw),1.8rem)}.tbig .teams.big .pl.cap small{font-size:.66rem;font-size:clamp(.6rem,12cqh,.9rem);margin-bottom:3cqh}
 .teamcol.dover{background:color-mix(in srgb,var(--c) 26%,var(--night-2));box-shadow:inset 0 0 0 2px var(--c)}
 
 /* punteggi in gioco */
@@ -453,7 +459,7 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:50;width:100%
 <script src="lib/pin.js?v=1312b"></script>
 <script src="lib/aggiorna.js?v=1312w"></script>
 <script src="lib/stats.js?v=1912a"></script>
-<script src="lib/squadre.js?v=2212"></script>
+<script src="lib/squadre.js?v=2212b"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -1062,8 +1068,9 @@ function scoreBar(){
 const estMin = () => Math.round(G.nq * (20 + askS() * .5) / 60 + 1);
 function teamsHTML(edit, big){
   const ren = amHost() || !G.tnLock;
+  const base = Math.ceil(G.players.length / G.nt); // posti di una squadra pari: chi perde un giocatore tiene gli altri dov'erano
   if(big) return `<div class="teams big n${G.nt} s${Math.min(5, Math.max(3, ...G.split.map(t => t.length)))}">${G.split.map((ids, i) => `<div class="teamcol" ${edit ? `data-tcol="${i}"` : ""} style="--c:${COLS[i]}">${ren ? `<button class="tnb" data-a="tname" data-i="${i}"><b>${esc(sName(i))}</b>${I.pen}</button>` : `<b>${esc(sName(i))}</b>`}
-    ${ids.map((id, k) => { const p = P(id); if(!p) return ""; return `<span class="pl ${k === 0 ? "cap" : ""} ${edit ? "mv" : ""} ${online(p) ? "" : "off"} ${edit && UI.pick === id ? "pk" : ""}" ${edit ? `data-pid="${esc(id)}"` : ""}>${k === 0 ? `<small>${I.crown}Capitano</small>` : ""}<span class="nm">${FOTO.dot(id)}${esc(p.name)}</span></span>`; }).join("") || `<span class="hint">…</span>`}</div>`).join("")}</div>`;
+    ${ids.map((id, k) => { const p = P(id); if(!p) return ""; return `<span class="pl ${k === 0 ? "cap" : ""} ${edit ? "mv" : ""} ${online(p) ? "" : "off"} ${edit && UI.pick === id ? "pk" : ""}" ${edit ? `data-pid="${esc(id)}"` : ""}>${k === 0 ? `<small>${I.crown}Capitano</small>` : ""}<span class="nm">${FOTO.dot(id) || `<i class="ini0">${esc((p.name || "?").trim().charAt(0).toUpperCase() || "?")}</i>`}<span>${esc(p.name)}</span></span></span>`; }).join("")}${`<span class="pl off0" aria-hidden="true"></span>`.repeat(Math.max(0, base - ids.length))}</div>`).join("")}</div>`;
   return `<div class="teams ${G.nt === 2 && G.split.some(t => t.length > 3) ? "many" : ""}">${G.split.map((ids, i) => `<div class="teamcol" ${edit ? `data-tcol="${i}"` : ""} style="--c:${COLS[i]}">${ren ? `<button class="tnb" data-a="tname" data-i="${i}"><b>${esc(sName(i))}</b>${I.pen}</button>` : `<b>${esc(sName(i))}</b>`}
     ${ids.map((id, k) => { const p = P(id); if(!p) return ""; const cr = k === 0 ? `<i class="capi" title="Capitano">${I.crown}</i>` : ""; return edit ? `<span class="pl mv ${online(p) ? "" : "off"} ${UI.pick === id ? "pk" : ""}" data-pid="${esc(id)}">${cr}${FOTO.dot(id)}${esc(p.name)}</span>` : `<span class="pl ${online(p) ? "" : "off"}">${cr}${FOTO.dot(id)}${esc(p.name)}</span>`; }).join("") || `<span class="hint">…</span>`}</div>`).join("")}</div>`;
 }
@@ -1489,9 +1496,7 @@ function render(){
   app.querySelectorAll("input[id]").forEach(el => keep[el.id] = {v:el.value, f:document.activeElement === el});
   app.dataset.fresh = fresh ? "1" : "0";
   app.dataset.deal = dealt && !REDUCED ? "1" : "0";
-  const still = scr === "teams" && !fresh ? ADSquadre.snap(app, [".teams"], ".tbig + .hint") : null;
   app.innerHTML = VIEWS[scr]();
-  if(scr === "teams") ADSquadre.hold(app, still);
   for(const id in keep){ const el = document.getElementById(id); if(el){ if(!fresh) el.value = keep[id].v; if(keep[id].f) el.focus(); } }
   if(scr === "lobby") drawQR();
   if(scr === "intro" && !UI.sceneOn){ UI.sceneOn = true; if(G.again){ UI.introDone = true; const n = $("#scnav"); if(n) n.innerHTML = navHTML(); } else ADOcchio.show({game:"Quizzami", sound:i => sfx("attn", i), onDone:sceneTick}); }

@@ -150,9 +150,6 @@ h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;line-height:1.05;te
 .teamcol .pl.mv{touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;transition:background .2s,opacity .2s}
 .teamcol .pl.pk{background:rgba(255,255,255,.28);box-shadow:inset 0 0 0 2px #fff}
 .dsrc{opacity:.35}
-.teams.many .teamcol{flex-direction:row;flex-wrap:wrap;justify-content:center;align-content:flex-start;gap:2px;padding:10px 6px}
-.teams.many .teamcol > b,.teams.many .teamcol > .tnb{width:100%;margin-bottom:2px}
-.teams.many .teamcol .pl{width:auto;max-width:100%;font-size:.84rem;padding:1px 5px}
 .dghost{position:fixed;z-index:60;pointer-events:none;transform:translate(-50%,-60%) scale(1.06);display:flex;align-items:center;gap:6px;background:var(--c,#333);color:#fff;font:700 1rem var(--display);border-radius:14px;padding:6px 12px;border:2.5px solid var(--ink,#000);box-shadow:0 14px 30px rgba(0,0,0,.35);white-space:nowrap}
 .dghost .ic{width:12px;height:12px}
 .teamcol.dover{outline:3px dashed var(--ink,#000);outline-offset:3px}
@@ -377,7 +374,19 @@ h1,h2,h3,.big{font-family:var(--display);font-weight:800;letter-spacing:-.01em}
 .tset .teamcol .pl{font-size:calc(.98rem + var(--k)*.012)}
 .tset .opt{min-height:calc(40px + var(--k)*.08);font-size:calc(.98rem + var(--k)*.01)}
 .tset .lbl{font-size:calc(.95rem + var(--k)*.01)}
-.tset .sp{margin:-7px 0}
+/* «Le squadre» riempie lo schermo (22/12, ok di Samu): i posti si dividono l'altezza e nomi/foto crescono col posto (cqh/cqw) */
+.tfill{flex:1;min-height:0;display:flex;flex-direction:column}.tfill .teams{flex:1;min-height:0;grid-auto-rows:minmax(0,1fr)}
+.tset .tfill .teamcol{padding:10px 8px;gap:5px;min-height:0}.tfill .teamcol > .tnb,.tfill .teamcol > b{flex:none}
+.tset .tfill .teamcol .pl{container-type:size;flex:1 1 0;min-height:0;padding:0 6px;border-radius:12px;background:rgba(255,255,255,.16);gap:6px}.tset .tfill .teamcol .pl.pk{background:rgba(255,255,255,.34)}.tfill .teamcol .pl.off0{visibility:hidden}
+.tset .tfill .pl .fdot{width:22px;height:22px;width:clamp(20px,min(50cqh,22cqw),44px);height:clamp(20px,min(50cqh,22cqw),44px);margin:0}.tfill .pl span:last-child{font-size:1rem;font-size:clamp(.9rem,min(40cqh,12.5cqw),1.8rem);line-height:1.2}
+.tset .tfill .pl .nm{display:flex;align-items:center;justify-content:center;gap:6px;max-width:100%;min-width:0}.ini0{display:none;font-style:normal}
+@container (min-height:84px){.tset .tfill .teamcol .pl .nm{flex-direction:column;gap:4cqh}.tset .tfill .pl .nm > .ini0{display:grid;place-items:center;width:min(46cqh,46cqw);height:min(46cqh,46cqw);border-radius:50%;background:#fff;color:var(--c);font:800 min(24cqh,24cqw) var(--display)}.tset .tfill .pl .nm > .fdot{width:min(46cqh,46cqw);height:min(46cqh,46cqw)}.tset .tfill .teamcol .pl .nm > .ic{width:min(40cqh,40cqw);height:min(40cqh,40cqw)}}
+/* tanti nomi e telefono basso: i nomi vanno affiancati */
+@media (max-height:660px){.screen.tset{gap:8px}}
+@media (max-height:600px){.tset{gap:6px!important}.tset .eyebrow{display:none}.tset .big{font-size:1.7rem;margin-top:0!important}.tset .opt{min-height:32px}.tset .setcol{gap:4px!important}.tset .row .btn{min-height:44px}.tset .tfill .teamcol{padding:6px;gap:3px}.tset .tfill .teamcol b{font-size:1.2rem}}
+@media (max-height:600px){.tset .tfill .teams.m4 .teamcol{flex-direction:row;flex-wrap:wrap;justify-content:center;align-content:flex-start;gap:2px}.tset .tfill .teams.m4 .teamcol > b,.tset .tfill .teams.m4 .teamcol > .tnb{width:100%}.tset .tfill .teams.m4[class] .teamcol .pl{container-type:normal;flex:none;width:auto;max-width:100%;padding:1px 7px}.tset .tfill .teams.m4 .teamcol .pl.off0{display:none}.tset .tfill .teams.m4[class] .pl span:last-child{font-size:.84rem}}
+@media (max-height:700px){.tset .tfill .teams.m6 .teamcol{flex-direction:row;flex-wrap:wrap;justify-content:center;align-content:flex-start;gap:2px}.tset .tfill .teams.m6 .teamcol > b,.tset .tfill .teams.m6 .teamcol > .tnb{width:100%}.tset .tfill .teams.m6[class] .teamcol .pl{container-type:normal;flex:none;width:auto;max-width:100%;padding:1px 7px}.tset .tfill .teams.m6 .teamcol .pl.off0{display:none}.tset .tfill .teams.m6[class] .pl span:last-child{font-size:.84rem}}
+@media (max-height:860px){.tset .tfill .teams.m7 .teamcol{flex-direction:row;flex-wrap:wrap;justify-content:center;align-content:flex-start;gap:2px}.tset .tfill .teams.m7 .teamcol > b,.tset .tfill .teams.m7 .teamcol > .tnb{width:100%}.tset .tfill .teams.m7[class] .teamcol .pl{container-type:normal;flex:none;width:auto;max-width:100%;padding:1px 7px}.tset .tfill .teams.m7 .teamcol .pl.off0{display:none}.tset .tfill .teams.m7[class] .pl span:last-child{font-size:.84rem}}
 .tset .setcol{gap:calc(8px + var(--k)*.04)!important}
 .opt.on{background:var(--yel);color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
 .lbl{color:var(--ink);font-weight:800}
@@ -543,7 +552,7 @@ body.paused{background-color:#E9B98A;transition:background-color .4s}
 <script src="lib/pin.js?v=1312b"></script>
 <script src="lib/aggiorna.js?v=1312w"></script>
 <script src="lib/stats.js?v=1912a"></script>
-<script src="lib/squadre.js?v=2212"></script>
+<script src="lib/squadre.js?v=2212b"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -691,8 +700,10 @@ function moveDev(id, to, withId){
   const p = P(id), from = teamOf(id); if(!p || from < 0 || to === from || !G.teams[to]) return false;
   const a = devPlayers(p.dev).map(x => x.id);
   const q = withId && G.teams[to].ids.includes(withId) ? P(withId) : null, b = q ? devPlayers(q.dev).map(x => x.id) : [];
-  G.teams[from].ids = G.teams[from].ids.filter(x => !a.includes(x)).concat(b);
-  G.teams[to].ids = G.teams[to].ids.filter(x => !b.includes(x)).concat(a);
+  /* nello scambio ognuno prende il posto dell'altro, così gli altri nomi non si muovono */
+  const put = (ids, out, ins) => { const k = ids.findIndex(x => out.includes(x)), r = ids.filter(x => !out.includes(x)); r.splice(k < 0 ? r.length : k, 0, ...ins); return r; };
+  G.teams[from].ids = put(G.teams[from].ids, a, b);
+  G.teams[to].ids = put(G.teams[to].ids, b, a);
   return true;
 }
 const amHost = () => NET.role !== "guest";
@@ -1084,10 +1095,11 @@ function addRow(){
     : `<p class="hint">Più persone su questo telefono? <button class="link" data-a="addopen">+ Un altro nome</button></p>`;
 }
 function teamsHTML(edit){
-  const ren = G.phase === "teams" && (amHost() || !G.tnLock);
-  return `<div class="teams ${G.teams.some(t => t.ids.length > 3) ? "many" : ""}">${G.teams.map((t, i) => `<div class="teamcol" ${edit ? `data-tcol="${i}"` : ""} style="--c:${TEAMS[i].c}"><span class="bar"></span>${ren ? `<button class="tnb" data-a="tname" data-i="${i}"><b>${esc(tName(i))}</b>${I.pen}</button>` : `<b>${esc(tName(i))}</b>`}
-    ${DUO() ? `<span class="pl">${I.phone}<span>un telefono</span></span>` : t.ids.map(id => { const p = P(id); if(!p) return ""; const shared = devPlayers(p.dev).length > 1;
-      return edit ? `<span class="pl mv ${online(p) ? "" : "off"} ${UI.pick === id ? "pk" : ""}" data-pid="${esc(id)}">${FOTO.dot(id) || (shared ? I.phone : "")}<span>${esc(p.name)}</span></span>` : `<span class="pl ${online(p) ? "" : "off"}">${FOTO.dot(id) || (shared ? I.phone : "")}<span>${esc(p.name)}</span></span>`; }).join("") || `<span class="hint">…</span>`}</div>`).join("")}</div>`;
+  const ren = G.phase === "teams" && (amHost() || !G.tnLock), base = Math.ceil(G.players.length / 2); // chi perde un giocatore tiene gli altri dov'erano
+  const most = Math.max(base, ...G.teams.map(t => t.ids.length));
+  return `<div class="teams ${DUO() ? "" : [4, 6, 7].filter(n => most >= n).map(n => "m" + n).join(" ")}">${G.teams.map((t, i) => `<div class="teamcol" ${edit ? `data-tcol="${i}"` : ""} style="--c:${TEAMS[i].c}"><span class="bar"></span>${ren ? `<button class="tnb" data-a="tname" data-i="${i}"><b>${esc(tName(i))}</b>${I.pen}</button>` : `<b>${esc(tName(i))}</b>`}
+    ${DUO() ? `<span class="pl"><span class="nm">${I.phone}<span>un telefono</span></span></span>` : t.ids.map(id => { const p = P(id); if(!p) return ""; const shared = devPlayers(p.dev).length > 1;
+      return edit ? `<span class="pl mv ${online(p) ? "" : "off"} ${UI.pick === id ? "pk" : ""}" data-pid="${esc(id)}"><span class="nm">${FOTO.dot(id) || (shared ? I.phone : `<i class="ini0">${esc((p.name || "?").trim().charAt(0).toUpperCase() || "?")}</i>`)}<span>${esc(p.name)}</span></span></span>` : `<span class="pl ${online(p) ? "" : "off"}"><span class="nm">${FOTO.dot(id) || (shared ? I.phone : `<i class="ini0">${esc((p.name || "?").trim().charAt(0).toUpperCase() || "?")}</i>`)}<span>${esc(p.name)}</span></span></span>`; }).join("")}${DUO() ? "" : `<span class="pl off0" aria-hidden="true"></span>`.repeat(Math.max(0, base - t.ids.length))}</div>`).join("")}</div>`;
 }
 /* tempo reale: ogni turno = tempo di gioco + circa 60 s tra «Tocca a…», riepilogo, «pronto» di tutti e qualche fischio del vigile; più 1 minuto per «Come si gioca» */
 const estMin = () => Math.round(G.rounds * 2 * (G.dur + 60) / 60 + 1);
@@ -1151,16 +1163,13 @@ const VIEWS = {
     ${topbar()}
     ${h ? "" : `<p class="hostset" role="status"><i class="hsd" aria-hidden="true"></i><span>L'host sta scegliendo le impostazioni<span class="hsx"> della partita</span></span></p>`}
     <div class="in" style="text-align:center"><span class="eyebrow">${G.rematch ? "Rivincita · " : ""}${DUO() ? "Due telefoni · uno per squadra" : `${G.players.length} giocatori`}</span><h1 class="big" style="margin-top:4px">Le squadre</h1></div>
-    <div class="grow sp"></div>
-    <div class="in" style="--d:1">${teamsHTML(h && !DUO())}</div>
-    ${h && !DUO() && !ls.get("ad.sd.dragok", false) ? `<p class="hint in" style="--d:2">Trascina un nome nell'altra squadra.</p>` : ""}
-    <div class="grow sp"></div>
+    <div class="in tfill" style="--d:1">${teamsHTML(h && !DUO())}</div>
+    ${h && !DUO() && UI.dragHint ? `<p class="hint in" style="--d:2">Trascina un nome nell'altra squadra.</p>` : ""}
     <div class="in setcol" style="--d:3;display:flex;flex-direction:column;gap:8px">
       <div class="setrow"><span class="lbl">Turno</span>${seg("dur", DURS.map(d => [d, d + " s"]))}</div>
       <div class="setrow"><span class="lbl">Giri</span>${seg("rounds", ROUNDS.map(r => [r, String(r)]))}</div>
       <div class="setrow"><span class="lbl">Parole</span>${seg("lvl", LVLS)}</div></div>
-    <p class="hint in" style="--d:4">Circa ${estMin()} minuti${ok ? "" : " · servono 2 per squadra"}${h && !DUO() ? ` · <button class="link" data-a="to-lobby">Torna al QR</button>` : ""}</p>
-    <div class="grow"></div>
+    <p class="hint in" style="--d:4">${ok ? `Circa ${estMin()} minuti` : "Servono 2 per squadra"}${h && !DUO() ? ` · <button class="link" data-a="to-lobby">Torna al QR</button>` : ""}</p>
     ${h ? `<div class="row">${DUO() ? `<button class="btn ghost" data-a="to-lobby">Indietro</button>` : `<button class="btn ghost" data-a="shuffle">Mescola</button>`}<button class="btn" data-a="start" ${ok ? "" : "disabled"}>Si comincia ${I.arrow}</button></div>`
       : `<p class="hint">Aspettiamo che ${nm(G.host)} dia il via${WD}</p>`}
   </div>`; },
@@ -1371,9 +1380,8 @@ function render(){
   app.dataset.fresh = fresh ? "1" : "0";
   app.dataset.deal = dealt && !REDUCED ? "1" : "0";
   document.body.classList.toggle("paused", scr === "play" && !!T && T.ph === "stop");
-  const still = scr === "teams" && !fresh ? ADSquadre.snap(app, [".teams", ".setcol", ".setcol + .hint"], ".setcol ~ .grow + *") : null;
+  if(fresh && scr === "teams") UI.dragHint = !ls.get("ad.sd.dragok", false); // resta per tutta la schermata: se sparisse a metà, i riquadri si muoverebbero
   app.innerHTML = VIEWS[scr]();
-  if(scr === "teams") ADSquadre.hold(app, still);
   for(const id in keep){ const el = document.getElementById(id); if(el){ if(!fresh || id === "addn") el.value = keep[id].v; if(keep[id].f) el.focus(); } }
   if(UI.adding && fresh && $("#addn")) $("#addn").focus();
   if(scr === "lobby") drawQR();
