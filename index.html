@@ -279,7 +279,8 @@ html.splashing header.top .logo{visibility:hidden}
 .gicon svg{width:32px;height:32px}
 .locked .gicon{background:color-mix(in srgb,var(--c) 55%,var(--night-3));color:var(--paper)}
 .gtext{display:flex;flex-direction:column;gap:2px;min-width:0}
-.gname{font:600 1.2rem var(--display);line-height:1.15}
+.gp{letter-spacing:.05em;white-space:nowrap}.gp i{color:#ffa41b;font-style:normal}.gname .gp i{color:#fff}h2 .gp{white-space:normal}
+  .gname{font:600 1.2rem var(--display);line-height:1.15}
 .gdesc{font-size:.88rem;opacity:.8}
 .gmeta{font-size:.75rem;font-weight:700;opacity:.6;margin-top:2px}
 .soon{font:700 .62rem var(--body);text-transform:uppercase;letter-spacing:.1em;white-space:nowrap;background:var(--night-3);color:var(--muted);border-radius:999px;padding:2px 7px;vertical-align:middle}
@@ -1140,7 +1141,7 @@ const CATALOG = [
   {id:"intruso", name:"L'Intruso", icon:"mask", color:"#8f63ff", ready:true, players:"4-10", mins:"15-40", phones:"both", desc:"Tutti sanno la parola segreta, tranne uno. Scovatelo prima che la capisca."},
   {id:"catena", name:"Disegno a catena", icon:"chain", color:"#14d494", ready:true, players:"4-8", mins:"25-50", phones:"all", desc:"Disegna, passa, scrivi cosa vedi: scoprite dove si spezza la catena."},
   {id:"fronte", name:"Fronte", icon:"head", color:"#3d8bff", ready:true, players:"3-10", mins:"10-30", phones:"one", desc:"Telefono sulla fronte: gli altri ti aiutano a indovinare."},
-  {id:"racing", name:"Racing", icon:"racetv", color:"#ff3d72", tv:true, ready:true, players:"1-12", mins:"10-20", phones:"all", desc:"La gara è sulla TV, il telefono è il volante. Giralo per sterzare."}, // nome provvisorio: anche in tv.html (NOME) e volante.html
+  {id:"racing", name:"GP DI·VANO", html:'<span class="gp">GP DI<i>·</i>VANO</span>', icon:"racetv", color:"#ff3d72", tv:true, ready:true, players:"1-12", mins:"10-20", phones:"all", desc:"La gara è sulla TV, il telefono è il volante. Giralo per sterzare."}, // nome scelto da Samu (22/12): anche in tv.html (NOME), volante.html e statistiche.html; per esteso GRAN PREMIO DI·VANO
   {id:"lampo", name:"Lampo", icon:"bolt", color:"#ffa41b", ready:false, players:"3-10", mins:"20-40", phones:"one", desc:"Mima, descrivi o disegna la parola prima che scada il tempo."},
   {id:"verofalso", name:"Vero o falso su di me", icon:"truth", color:"#9be21c", players:"4-10", mins:"15-20", phones:"all", desc:"Tre fatti su di te, uno è falso. Chi ci casca?"},
   {id:"chidinoi", name:"Chi di noi?", icon:"people", color:"#ff6fcf", players:"4-12", mins:"15", phones:"both", desc:"Voto segreto su chi del gruppo farebbe cosa."}
@@ -1201,7 +1202,7 @@ const screens = {
 
       ${WHEEL_ON && ST().wheel && list.length ? wheelHTML(list) : `<ul class="ggrid">${list.map(g => `
         <li><button class="gtile ${g.ready?"":"locked"}" style="--c:${g.color}" data-game="${g.id}" aria-label="${g.name}${g.ready?"":", in arrivo"}">
-          <span class="ghead"><span class="gname">${g.name}</span><span class="gppl">${pplLabel(g.players)}</span></span>
+          <span class="ghead"><span class="gname">${g.html || g.name}</span><span class="gppl">${pplLabel(g.players)}</span></span>
           <span class="gicon">${ICONS[g.icon]}</span>
           <span class="gdesc">${g.desc}</span>
           <span class="badges">${g.adult?`<span class="badge adult">18+</span>`:""}${g.beta?`<span class="badge beta">Beta</span>`:""}${g.tv?`<span class="badge tv">${ICONS.tv}Serve la TV</span>`:""}${g.ready?"":`<span class="badge">In arrivo</span>`}</span>
@@ -1806,7 +1807,7 @@ function openTv(g){
   m.addEventListener("click", e => {
     if(e.target === m || e.target.closest("[data-close]")) return m.remove();
     if(e.target.closest("[data-qr]")){ m.remove(); ENTRA.open(goPage); return; }
-    if(e.target.closest("[data-si]")) m.querySelector(".sheet").innerHTML = `<button class="xclose" data-close aria-label="Chiudi">${GLY.x}</button><h2>Accendi ${g.name} sulla TV</h2>
+    if(e.target.closest("[data-si]")) m.querySelector(".sheet").innerHTML = `<button class="xclose" data-close aria-label="Chiudi">${GLY.x}</button><h2>Accendi ${g.html || g.name} sulla TV</h2>
       <ol class="tvpassi"><li>Sulla TV apri il <b>browser</b>, l'app per navigare in internet.</li>
       <li>Scrivi questo indirizzo, con la <b>A maiuscola</b>:<span class="tvurl">samufarenga.github.io<wbr>/Afterdinner/tv</span></li>
       <li>Premi il <b>tasto centrale</b> del telecomando: compare il QR.</li></ol>
@@ -1836,7 +1837,7 @@ function showPreview(g, ro){
   const ph = g.tv ? "TV e telefoni" : g.phones==="one"?"1 telefono":g.phones==="all"?"Tutti i telefoni":"1 o più telefoni";
   const m = document.createElement("div");
   m.id="preview"; m.className="modal preview"; m.setAttribute("role","dialog"); m.setAttribute("aria-modal","true");
-  m.innerHTML = `<div class="sheet"><span class="gicon" style="--c:${g.color}">${ICONS[g.icon]}</span><h2>${g.name}</h2>${g.desc ? `<p class="lead" style="margin:0">${g.desc}</p>` : ""}
+  m.innerHTML = `<div class="sheet"><span class="gicon" style="--c:${g.color}">${ICONS[g.icon]}</span><h2>${g.html ? g.html.replace("GP", "GRAN PREMIO") : g.name}</h2>${g.desc ? `<p class="lead" style="margin:0">${g.desc}</p>` : ""}
     <div class="pmeta"><span>${pplLabel(g.players)}</span><span>${g.mins} min</span><span>${ph}</span></div>
     ${ro ? `<p class="hint" style="margin:0">${g.ready ? "Gioco pronto. Lo avvia solo chi organizza la serata." : "In arrivo: questo gioco è ancora in fase di sviluppo."}</p>` : ""}
     ${RULES[g.id] ? `<button class="linkbtn" data-rules="${g.id}">Leggi le regole</button>` : ""}
@@ -1852,7 +1853,7 @@ function openShowcase(){
     <section class="screen sc-in"><div class="hero"><h1>I giochi di <span>stasera</span></h1></div>
     <p class="lead" style="text-align:center;margin:0">Puoi curiosare tra i giochi. A sceglierli e farli partire è chi organizza.</p>
     <ul class="ggrid">${CATALOG.map(g => `<li><button class="gtile ${g.ready?"":"locked"}" style="--c:${g.color}" data-sgame="${g.id}" aria-label="${g.name}${g.ready?"":", in arrivo"}">
-      <span class="ghead"><span class="gname">${g.name}</span><span class="gppl">${pplLabel(g.players)}</span></span><span class="gicon">${ICONS[g.icon]}</span><span class="gdesc">${g.desc}</span>
+      <span class="ghead"><span class="gname">${g.html || g.name}</span><span class="gppl">${pplLabel(g.players)}</span></span><span class="gicon">${ICONS[g.icon]}</span><span class="gdesc">${g.desc}</span>
       <span class="badges">${g.adult?`<span class="badge adult">18+</span>`:""}${g.beta?`<span class="badge beta">Beta</span>`:""}${g.tv?`<span class="badge tv">${ICONS.tv}Serve la TV</span>`:""}${g.ready?"":`<span class="badge">In arrivo</span>`}</span></button></li>`).join("")}</ul>
     <p class="hint" style="text-align:center">Tocca o tieni premuto un gioco per i dettagli e le regole</p></section>`;
   document.body.appendChild(m); document.documentElement.classList.add("showcasing");
@@ -1953,7 +1954,7 @@ const RULES = {
       <li>L'Intruso scoperto ha un'ultima possibilità: indovinare la parola fra sei.</li>
     </ol>
     <h3>Punti</h3><ul><li><b>1</b> a chi ha votato l'Intruso.</li><li>All'Intruso <b>2</b> se non lo scoprono, <b>1</b> se lo scoprono ma indovina.</li></ul>`,
-  racing: () => `<h2>Racing: le regole</h2>
+  racing: () => `<h2>GP DI·VANO: le regole</h2>
     <p class="hint" style="margin:0">Da 1 a 12 auto, un telefono a testa. Serve una smart TV: la gara si vede lì.</p>
     <h3>Come si guida</h3><ol>
       <li>Tieni il telefono in <b>orizzontale</b> e giralo come un volante. Se preferisci, scegli le frecce.</li>
@@ -2180,7 +2181,7 @@ function copyLink(u){
   return navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(u).catch(old) : old();
 }
 /* versione dell'app: lib/aggiorna.js la confronta con quella online e mostra «Nuova versione · tocca», anche in partita */
-const APP_VERSION = "22.12 · 12:53";
+const APP_VERSION = "22.12 · 12:56";
 function hardReload(){ AGGIORNA.reload({resume:false}); } // «trascina giù» nella home
 /* nella home, senza partita né finestre aperte, si aggiorna da sola; altrimenti la pillola in alto */
 const busyGame = () => !!NET.role || !!(S.game && !S.game.over && ["pass","play","who","result","board"].includes(S.screen));
@@ -3577,7 +3578,7 @@ function wheelInit(){
     const g = list[sel()], hub = $("#whub");
     if(hub.dataset.game !== g.id){
       hub.dataset.game = g.id; hub.style.setProperty("--c", g.color); hub.classList.toggle("locked", !g.ready);
-      hub.innerHTML = `${ICONS[g.icon]}<b>${g.name}</b><small>${g.ready ? "Tocca per giocare" : "In arrivo"}</small>`;
+      hub.innerHTML = `${ICONS[g.icon]}<b>${g.html || g.name}</b><small>${g.ready ? "Tocca per giocare" : "In arrivo"}</small>`;
       $("#wdesc").textContent = g.desc; S.wheelPos = sel();
       const pb = $("#wplay"); pb.dataset.game = g.id; pb.textContent = g.ready ? `Gioca a ${g.name}` : `${g.name}: in arrivo`; pb.classList.toggle("ghost", !g.ready); pb.classList.toggle("pink", g.ready);
     }

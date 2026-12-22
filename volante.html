@@ -91,11 +91,12 @@ p{margin:0;color:#cfc6ff;line-height:1.4}
 .w i:nth-child(2){background:#ff3d72;animation-delay:.15s}.w i:nth-child(3){background:#14d494;animation-delay:.3s}
 .avv .w i{background:#0d0f2e!important}
 @keyframes hop{0%,60%,100%{transform:none}30%{transform:translateY(-8px)}}
+.ing-name{letter-spacing:.03em!important}
 </style>
 </head>
 <body>
 <div id="sonda"></div><div id="app"></div>
-<script src="lib/ingresso.js"></script>
+<script src="lib/ingresso.js?v=7"></script>
 <script src="lib/corse-auto.js?v=1"></script>
 <script src="lib/stats.js?v=2212r"></script>
 <script>
@@ -225,11 +226,11 @@ function vista(){
   raddrizza();
   if(stato === "entra"){
     if(!ROOM){ a.innerHTML = `<div class="screen">${LOGO}<div class="grow"></div><h1>Codice della TV</h1><p>Le 4 lettere scritte sulla televisione</p><input class="field" id="cod" maxlength="4" autocapitalize="characters" autocomplete="off" aria-label="Codice"><div class="grow"></div><button class="btn" data-a="cod">Avanti</button></div>`; return; }
-    a.innerHTML = INGRESSO.view({cls:"screen", color:"#ffa41b", logo:LOGO, emblem:VOL.replace("<svg", '<svg style="color:#ffa41b"'), game:"Racing", tag:"La gara è sulla TV, il telefono è il volante: poi tienilo in orizzontale.", room:ROOM, note:"",
+    a.innerHTML = INGRESSO.view({cls:"screen", color:"#ffa41b", logo:LOGO, emblem:VOL.replace("<svg", '<svg style="color:#ffa41b"'), game:"GRAN PREMIO DI·VANO", tag:"La gara è sulla TV, il telefono è il volante: poi tienilo in orizzontale.", room:ROOM, note:"",
       input:`<input class="field" data-ing="name" id="nome" maxlength="12" value="${esc(INGRESSO.val(nome))}" placeholder="Come ti chiami?" aria-label="Il tuo nome" autocomplete="off" enterkeyhint="go">`, btn:`<button class="btn" data-a="entra">Entro</button>`}); return; }
   const casa = TORNA || APP ? `<button class="btn g" data-a="casa">Vai alla home</button>` : "";
-  if(stato === "torna"){ a.innerHTML = msg("Riprendi Racing", "La tua auto ti aspetta.", `<button class="btn" data-a="torna">Rientra</button>${casa}`); return; }
-  if(stato === "altrove"){ a.innerHTML = msg("Racing è aperto in un'altra scheda", "Puoi giocare da una sola alla volta.", `<button class="btn" data-a="riprova">Gioca qui</button>`); return; }
+  if(stato === "torna"){ a.innerHTML = msg("Riprendi la gara", "La tua auto ti aspetta.", `<button class="btn" data-a="torna">Rientra</button>${casa}`); return; }
+  if(stato === "altrove"){ a.innerHTML = msg("Il gioco è aperto in un'altra scheda", "Puoi giocare da una sola alla volta.", `<button class="btn" data-a="riprova">Gioca qui</button>`); return; }
   if(stato === "collego"){ a.innerHTML = msg("Mi collego alla TV", "Se ci mette tanto, mettiti sullo stesso Wi-Fi della TV."); return; }
   if(stato === "assente"){ a.innerHTML = msg("Stanza non trovata", "Il QR è vecchio: inquadra quello che c'è adesso sulla TV.", `<button class="btn" data-a="riprova">Riprova</button>${casa}`); return; }
   if(stato === "pieno"){ a.innerHTML = msg("Pista piena", "Si gioca al massimo in 12.", `<button class="btn" data-a="riprova">Riprova</button>`); return; }

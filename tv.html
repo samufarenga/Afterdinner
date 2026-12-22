@@ -51,17 +51,16 @@ html,body{height:100%;overflow:hidden;background:#06071a;color:#fff;font-family:
 .dots{display:block;margin-bottom:.35em;font-size:.42em;line-height:1}
 .dots i{display:inline-block;width:1em;height:1em;border-radius:50%;margin:0 .25em;background:#ffa41b}
 .dots i:nth-child(2){background:#ff3d72}.dots i:nth-child(3){background:#14d494}
-/* al centro della pista: logo, classifica, misure della prova */
-#hud{position:absolute;left:33rem;width:34rem;top:21.4rem;padding:1.1rem 0 1.2rem;text-align:center;background:rgba(9,10,38,.6);border-radius:2rem}
-#hud.tanti{left:31rem;width:40rem}
-#hud.tanti #rows{width:38rem}#hud.tanti .row{float:left;width:18.6rem;margin-right:.4rem;font-size:1.25rem;padding:0 .8rem}#hud.tanti .row b{width:2.1rem}#hud.tanti .row i{margin-right:.5rem}#hud.tanti .row span{font-size:1.05rem}#hud.tanti #mis{clear:both;padding-top:.3rem}
-#hud .giro{font-size:1.5rem;margin:.4rem 0 .4rem;color:#cfc6ff}
-#rows{width:27rem;margin:0 auto}
-.row{height:2.3rem;line-height:2.3rem;margin-bottom:.25rem;border-radius:1.25rem;background:rgba(255,255,255,.1);font-size:1.45rem;text-align:left;padding:0 1.1rem;white-space:nowrap;overflow:hidden}
-.row b{display:inline-block;width:2rem;font-weight:700}
-.row i{display:inline-block;width:1.2rem;height:1.2rem;border-radius:50%;vertical-align:-.15rem;margin-right:.8rem}
-.row span{float:right;color:#cfc6ff;font-size:1.25rem}
-#mis{font-size:1.1rem;color:#a99fe0;margin-top:.3rem;font-weight:500}
+/* la torre della classifica, come in TV: una colonna nello spazio libero di ogni pista (posizione in lib/corse-piste.js) */
+#hud{position:absolute;width:17rem;padding:.6rem .6rem .5rem;text-align:center;background:rgba(10,11,42,.86);border-radius:1.2rem;transform:translate(-50%,-50%)}
+#hud .logo{font-size:1.3rem}
+#hud .giro{font-size:1.15rem;line-height:1.4rem;margin:.15rem 0 .35rem;color:#cfc6ff}
+#rows{position:relative}
+.row{position:absolute;left:0;top:0;width:100%;height:1.5rem;line-height:1.5rem;border-radius:.45rem;background:#23265f;font-size:1.12rem;text-align:left;padding:0 .6rem 0 0;white-space:nowrap;overflow:hidden;transition:transform .45s cubic-bezier(.3,.8,.3,1)}
+.row b{display:inline-block;width:1.9rem;text-align:center;font-weight:700}
+.row i{display:inline-block;width:.45rem;height:1.5rem;vertical-align:top;margin-right:.55rem}
+.row span{position:absolute;right:0;top:0;height:100%;padding:0 .55rem;background:#23265f;color:#cfc6ff;font-size:1rem}
+#mis{font-size:.8rem;line-height:1.1rem;color:#a99fe0;margin-top:.15rem;font-weight:500}
 /* pannelli pieni: sala d'attesa, risultati, errori */
 .pan{position:absolute;left:0;top:0;width:100%;height:100%;text-align:center}
 body:not(.corsa) #stage canvas#fondo,body:not(.corsa) #stage canvas#auto{display:none}
@@ -79,6 +78,7 @@ body:not(.corsa) #stage canvas#fondo,body:not(.corsa) #stage canvas#auto{display
 .posto em.ok{color:#14d494}
 .posto.vuoto{background:none;border:.18rem dashed #4a3d92;color:#8d82cc;font-size:1.35rem;padding-left:1.8rem;line-height:3.9rem}
 .pan .giu{margin-top:2.3rem;font-size:1.8rem;color:#fff}
+.gp{letter-spacing:.16em;white-space:nowrap;padding-left:.16em}.gp i{color:#ffa41b;font-style:normal}
 .sala h1{font-size:4rem;margin:1.3rem 0 .7rem}
 .invito{height:3.2rem;line-height:3.2rem;font-size:2.5rem;font-weight:700;margin-bottom:1.8rem;white-space:nowrap;transition:opacity .35s,transform .35s}.invito.via{opacity:0;transform:translateY(.8rem)}
 .pan .cod{color:#a99fe0;font-size:1.35rem;margin-top:.5rem}
@@ -95,11 +95,10 @@ body:not(.corsa) #stage canvas#fondo,body:not(.corsa) #stage canvas#auto{display
 #ferma div{position:absolute;left:30rem;width:40rem;top:15rem;height:26rem;border-radius:3rem;background:#0d0f2e}
 #ferma svg{width:9rem;height:9rem;display:block;margin:2.6rem auto 1rem}#ferma h1{font-size:5rem;line-height:1.1}#ferma p{font-size:2rem;color:#cfc6ff;margin-top:.6rem}#ferma b{font-size:16rem;line-height:26rem}
 #indietro{position:absolute;left:2.2rem;top:2.2rem;width:4.4rem;height:4.4rem;border-radius:50%;border:0;background:rgba(10,6,34,.7);color:#fff;outline:0}#indietro:focus{box-shadow:0 0 0 .25rem #ffa41b}#indietro svg{width:2.3rem;height:2.3rem;display:block;margin:0 auto}
-.corsa #indietro{width:3.6rem;height:3.6rem;left:auto;right:6.6rem}
+.corsa #indietro,.corsa #snd{width:2.6rem;height:2.6rem;right:auto;background:#23265f}.corsa #indietro svg,.corsa #snd svg{width:1.5rem;height:1.5rem} /* in gara stanno ai lati del logo nella torre, così non coprono la strada */
 #snd{position:absolute;right:2.2rem;top:2.2rem;width:4.4rem;height:4.4rem;border-radius:50%;border:0;background:rgba(10,6,34,.7);color:#fff;outline:0}
 #snd:focus{box-shadow:0 0 0 .25rem #ffa41b}
 #snd svg{width:2.4rem;height:2.4rem;display:block;margin:0 auto}
-.corsa #snd{right:2.2rem;top:2.2rem;width:3.6rem;height:3.6rem}
 #nuova{position:absolute;left:32rem;width:36rem;top:2rem;height:4rem;border-radius:2rem;border:0;outline:0;background:#ffa41b;color:#14103a;font:inherit;font-weight:700;font-size:1.6rem;z-index:3}#nuova:focus{box-shadow:0 0 0 .3rem #fff}.corsa #nuova{display:none}
 /* scelta del gioco: le frecce (o il puntatore) spostano, il tasto centrale apre */
 #scelta{position:absolute;left:0;top:0;width:100%;height:100%;text-align:center}
@@ -120,21 +119,23 @@ body:not(.corsa) #stage canvas#fondo,body:not(.corsa) #stage canvas#auto{display
   <div id="ferma" hidden></div>
   <div class="pan" id="pan"></div>
   <button id="titolo" aria-label="AfterDinner. Premi il tasto centrale del telecomando per iniziare"></button>
-  <div id="scelta" hidden><div class="logo"><span class="dots"><i></i><i></i><i></i></span>AfterDinner</div><h1>A cosa giocate?</h1><button data-g="corse"><svg viewBox="0 0 170 130"><g><rect x="37" y="27" width="22" height="13" rx="5" fill="#0d0f2e"/><rect x="37" y="90" width="22" height="13" rx="5" fill="#0d0f2e"/><rect x="108" y="27" width="22" height="13" rx="5" fill="#0d0f2e"/><rect x="108" y="90" width="22" height="13" rx="5" fill="#0d0f2e"/><rect x="24" y="35" width="122" height="60" rx="26" fill="#ff3d72"/><rect x="58" y="43" width="42" height="44" rx="13" fill="#0d0f2e"/><rect x="24" y="60" width="34" height="10" fill="#fff"/><rect x="100" y="60" width="44" height="10" fill="#fff"/></g></svg><b>Racing</b><span class="s">Corse, fino a 12</span></button><button data-g="disegno"><svg viewBox="0 0 170 130" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="28" y="12" width="114" height="106" rx="16" fill="#fff9ec"/><path d="M46 88c10-34 24-34 25-12s13 16 19-4 15-8 12 4" stroke="#3d8bff" stroke-width="8"/><path d="M104 80l5-16 36-36 12 12-36 36z" fill="#ffa41b" stroke="#0d0f2e" stroke-width="5"/></svg><b>Colpo d'occhio</b><span class="s">Disegni da indovinare, da 3 a 8</span></button></div>
+  <div id="scelta" hidden><div class="logo"><span class="dots"><i></i><i></i><i></i></span>AfterDinner</div><h1>A cosa giocate?</h1><button data-g="corse"><svg viewBox="0 0 170 130"><g><rect x="37" y="27" width="22" height="13" rx="5" fill="#0d0f2e"/><rect x="37" y="90" width="22" height="13" rx="5" fill="#0d0f2e"/><rect x="108" y="27" width="22" height="13" rx="5" fill="#0d0f2e"/><rect x="108" y="90" width="22" height="13" rx="5" fill="#0d0f2e"/><rect x="24" y="35" width="122" height="60" rx="26" fill="#ff3d72"/><rect x="58" y="43" width="42" height="44" rx="13" fill="#0d0f2e"/><rect x="24" y="60" width="34" height="10" fill="#fff"/><rect x="100" y="60" width="44" height="10" fill="#fff"/></g></svg><b class="gp">GP DI<i>·</i>VANO</b><span class="s">Corse, fino a 12</span></button><button data-g="disegno"><svg viewBox="0 0 170 130" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="28" y="12" width="114" height="106" rx="16" fill="#fff9ec"/><path d="M46 88c10-34 24-34 25-12s13 16 19-4 15-8 12 4" stroke="#3d8bff" stroke-width="8"/><path d="M104 80l5-16 36-36 12 12-36 36z" fill="#ffa41b" stroke="#0d0f2e" stroke-width="5"/></svg><b>Colpo d'occhio</b><span class="s">Disegni da indovinare, da 3 a 8</span></button></div>
   <button id="nuova" hidden>Nuova versione · premi per aggiornare</button>
   <button id="indietro" aria-label="Indietro" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
   <button id="snd" aria-label="Audio"></button>
 </div>
 <script src="lib/pin.js?v=2212t"></script>
 <script src="lib/corse-auto.js?v=1"></script>
+<script src="lib/corse-piste.js?v=1"></script>
+<script src="lib/corse-scena.js?v=1"></script>
 <script>
 "use strict";
 var $ = function(s){ return document.querySelector(s); };
 var esc = function(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); };
 var LOGO = '<div class="logo"><span class="dots"><i></i><i></i><i></i></span>AfterDinner</div>';
 var LOCAL = /[?&]local\b/.test(location.search);
-var PREFIX = "afterdinner-corse-v1-", NOME = "Racing", MAX = 12, GIRI = 5;
-var COL = AUTO.col, LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = 62, SC = .74, VERS = 12, VOL = 10, // SC = grandezza delle auto
+var PREFIX = "afterdinner-corse-v1-", NOME = '<span class="gp">GRAN PREMIO DI<i>·</i>VANO</span>', MAX = 12, GIRI = 5;
+var COL = AUTO.col, LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = CORSE.MURO, SC = .74, VERS = 13, VOL = 10, // SC = grandezza delle auto
     BOTN = ["Tappo", "Briciola", "Moka", "Grissino", "Oliva", "Zenzero", "Limone", "Nocciola", "Cannella", "Cedro", "Mirtillo"].map(function(n){ return "Bot " + n; });
 
 /* ---------- riquadro 16:9 e disegno ---------- */
@@ -153,49 +154,25 @@ function misuraAuto(){
   ks = au.width / W; ax.setTransform(ks, 0, 0, ks, 0, 0); sporchi = [];
 }
 
-/* ---------- pista: curva chiusa che passa per questi punti ---------- */
-var PT = [[900,830],[1160,830],[1400,824],[1522,740],[1460,652],[1305,640],[1212,558],[1290,470],[1445,448],[1528,362],[1450,278],[1290,275],[1190,200],[1080,95],[930,92],[835,200],[700,255],[590,185],[490,86],[320,72],[140,82],[74,172],[150,258],[325,262],[415,345],[335,428],[175,436],[82,520],[84,680],[150,795],[290,830],[460,830],[680,830]];
-var R = [], N = 0, LARGA = 44;
-(function(){
-  var d = [], n = PT.length, i, t, L = 0;
-  for(i = 0; i < n; i++){
-    var a = PT[(i + n - 1) % n], b = PT[i], c = PT[(i + 1) % n], e = PT[(i + 2) % n];
-    for(t = 0; t < 1; t += .01) d.push([0, 1].map(function(k){ return .5 * (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - e[k]) * t * t + (3 * b[k] - a[k] - 3 * c[k] + e[k]) * t * t * t); }));
-  }
-  for(i = 0; i < d.length; i++){ var q = d[(i + 1) % d.length]; d[i][2] = L; L += Math.hypot(q[0] - d[i][0], q[1] - d[i][1]); }
-  N = Math.round(L / 10); var j = 0;
-  for(i = 0; i < N; i++){ var s = i * L / N; while(j < d.length - 1 && d[j + 1][2] <= s) j++; R.push({x:d[j][0], y:d[j][1]}); }
-  for(i = 0; i < N; i++){ var p = R[(i + N - 2) % N], z = R[(i + 2) % N]; R[i].a = Math.atan2(z.y - p.y, z.x - p.x); }
-  for(i = 0; i < N; i++){ var da = giro(R[(i + 3) % N].a - R[(i + N - 3) % N].a); R[i].c = da / 60; }
-})();
+/* ---------- pista: le forme stanno in lib/corse-piste.js ---------- */
+var R = [], N = 0, LARGA = CORSE.LARGA, PISTE = CORSE.piste, pista = 0;
+function usaPista(k){
+  var g = CORSE.geo(k), i, j; pista = k; R = g.R; N = g.N;
+  if(R[0].v) return; // velocità giusta di ogni punto: quella della curva, poi all'indietro quanto serve per frenare in tempo
+  for(i = 0; i < N; i++) R[i].v = Math.min(480, PRESA / Math.max(R[i].lc, .001));
+  for(j = 0; j < 2; j++) for(i = N - 1; i >= 0; i--) R[i].v = Math.min(R[i].v, Math.sqrt(Math.pow(R[(i + 1) % N].v, 2) + 2 * 430 * 10));
+}
+var PRESA = 2.6, AV = .09;
 function giro(a){ while(a > Math.PI) a -= 2 * Math.PI; while(a < -Math.PI) a += 2 * Math.PI; return a; }
 function mod(a, n){ return ((a % n) + n) % n; }
 
-/* il circuito, minimal e nei blu dell'app: disegnato una volta sola sul fondo, quindi durante la gara non costa nulla */
-function disegnaPista(){
-  var c = fx, k = fondo.width / W, i, j; c.setTransform(k, 0, 0, k, 0, 0);
-  function pt(i, o){ var r = R[mod(i, N)]; return [r.x - Math.sin(r.a) * o, r.y + Math.cos(r.a) * o]; } // o = distanza dal centro
-  function linea(da, a, o){ c.beginPath(); for(var i = da; i <= a; i++){ var q = pt(i, o); i === da ? c.moveTo(q[0], q[1]) : c.lineTo(q[0], q[1]); } }
-  function tratto(col, w){ linea(0, N - 1, 0); c.closePath(); c.strokeStyle = col; c.lineWidth = w; c.stroke(); }
-  function curva(i){ var s = 0; for(var j = -3; j <= 3; j++) s += R[mod(i + j, N)].c; return s / 7; }
-  c.lineJoin = "round"; c.lineCap = "butt";
-  // fondo blu con la luce dall'alto, come lo sfondo dell'app
-  var g = c.createRadialGradient(W / 2, -120, 0, W / 2, -120, 1250); g.addColorStop(0, "#2d3184"); g.addColorStop(.45, "#1c1f5e"); g.addColorStop(1, "#10123c"); c.fillStyle = g; c.fillRect(0, 0, W, H);
-  // muro (una linea chiara), via di fuga, asfalto
-  tratto("rgba(3,4,20,.45)", MURO * 2 + 22); tratto("#aab4ff", MURO * 2 + 7); tratto("#2f3589", MURO * 2);
-  tratto("#0c0d2b", LARGA * 2);
-  // cordoli solo all'interno delle curve strette
-  var da = -1, lato = 0; c.lineWidth = 8;
-  for(i = 0; i <= N; i++){ var q = i < N ? curva(i) : 0, l = Math.abs(q) > .0065 ? (q > 0 ? 1 : -1) : 0;
-    if(l !== lato){ if(lato && i - da > 5){ linea(da, i - 1, lato * (LARGA + 1)); c.strokeStyle = "#fff"; c.stroke(); c.strokeStyle = "#ff3d72"; for(j = da; j < i - 1; j += 4){ linea(j, Math.min(j + 2, i - 1), lato * (LARGA + 1)); c.stroke(); } } da = i; lato = l; } }
-  c.setLineDash([16, 26]); tratto("rgba(170,180,255,.16)", 2.5); c.setLineDash([]);
-  // griglia e traguardo
-  c.strokeStyle = "rgba(255,255,255,.4)"; c.lineWidth = 2;
-  for(i = 0; i < MAX; i++){ var r = R[mod(-3 - i * 4, N)], s = i % 2 ? 20 : -20; c.save(); c.translate(r.x - Math.sin(r.a) * s, r.y + Math.cos(r.a) * s); c.rotate(r.a); c.beginPath(); c.moveTo(16, -13); c.lineTo(26, -13); c.lineTo(26, 13); c.lineTo(16, 13); c.stroke(); c.restore(); }
-  var p = R[1]; c.save(); c.translate(p.x, p.y); c.rotate(p.a);
-  for(i = 0; i < 3; i++) for(j = 0; j < 11; j++){ c.fillStyle = (i + j) % 2 ? "#fff" : "#0c0d2b"; c.fillRect(i * 8 - 8, j * 8 - 44, 8, 8); }
-  c.restore();
+/* la torre della classifica e i due tasti accanto al suo logo, nel posto libero della pista */
+function torre(){
+  var t = CORSE.geo(pista).t, n = inGara().length, alta = 6.3 + n * 1.65, h = $("#hud").style, x = t[0] / 16, y = t[1] / 16, su = y - alta / 2 + .7;
+  h.left = x + "rem"; h.top = y + "rem"; $("#indietro").style.left = x - 8 + "rem"; $("#snd").style.left = x + 5.4 + "rem"; $("#indietro").style.top = $("#snd").style.top = su + "rem";
 }
+function fuoriTorre(){ ["#indietro", "#snd"].forEach(function(q){ $(q).style.left = $(q).style.top = ""; }); }
+function disegnaPista(){ if(N) SCENA(fx, fondo.width, CORSE.geo(pista)); }
 
 /* ---------- giocatori ---------- */
 /* p: {id, name, c (colore), bot, off, seen, ready, wait (entra alla prossima gara), st, gas, br, seq, ms} più lo stato dell'auto */
@@ -234,7 +211,7 @@ function ricevi(id, m){
         if(P.length >= MAX){ manda(id, {t:"full"}); return; }
         p = nuovo(id, pulisci(m.name)); auto(p, m.c, m.m); p.wait = fase === "luci" || fase === "gara"; suono("entra");
       } else if(fase === "attesa" || fase === "fine") p.name = nomeUnico(pulisci(m.name), id);
-      byId(id).pro = grado(m.k); byId(id).seq = 0; // la pagina riaperta riconta i comandi da capo byId(id).mio = !!m.mio || grado(m.k) === 2;
+      byId(id).pro = grado(m.k); byId(id).mio = !!m.mio || grado(m.k) === 2; byId(id).seq = 0; // la pagina riaperta riconta i comandi da capo
       if(titolo && !titoloT) apriSala();
       cambia(); break;
     case "i": // comandi: [numero, sterzo -100..100, gas, freno]; i messaggi arrivati fuori ordine si buttano
@@ -291,10 +268,10 @@ function parti(){
   // chi è uscito da poco corre lo stesso (l'auto va da sola), chi manca da più di 20 s tiene posto e colore per la prossima
   P.forEach(function(p){ p.wait = p.off && Date.now() - p.seen > 20000; p.ready = false; });
   if(!gara && vera() && capo()) gara = {n:Date.now().toString(36), da:capo().id};
-  disegnaPista();
+  disegnaPista(); torre();
   inGara().forEach(function(p, i){ // griglia due a due, dietro la linea
     var k = -3 - i * 4, r = R[mod(k, N)], l = i % 2 ? 20 : -20;
-    p.x = r.x - Math.sin(r.a) * l; p.y = r.y + Math.cos(r.a) * l; p.a = r.a; p.vx = p.vy = 0; p.prog = k; p.fuori = 0; p.fin = 0; p.scint = 0; p.lampo = 0; p.botta = 0; p.muro = 0; p.best = 0; p.lapT = 0; p.giri = 0; p.contro = 0; p.sotto = l > 0; p.skill = .84 + Math.random() * .12; p.linea = (Math.random() - .5) * 34;
+    p.x = r.x - Math.sin(r.a) * l; p.y = r.y + Math.cos(r.a) * l; p.a = r.a; p.vx = p.vy = 0; p.prog = k; p.fuori = 0; p.fin = 0; p.scint = 0; p.lampo = 0; p.botta = 0; p.muro = 0; p.best = 0; p.lapT = 0; p.giri = 0; p.contro = 0; p.sotto = l > 0; p.skill = p.bot ? .82 + Math.random() * .15 : .9; p.linea = p.bot ? (Math.random() - .5) * 10 : 0; p.scarto = 0; p.umore = 0;
   });
   pausa = null; mostraPausa(); fase = "luci"; tempo = 0; fine = 0; via = 3.4; passo = -1; conta = {n:0, t:0, min:999}; $("#pan").hidden = true; $("#luci").hidden = false; document.body.className = "corsa"; righe(true); avvisa();
 }
@@ -314,19 +291,29 @@ function luci(){
 function orario(s){ var m = Math.floor(s / 60), r = (s - m * 60).toFixed(1).replace(".", ","); return m + ":" + (r.length < 4 ? "0" : "") + r; }
 function inGara(){ return P.filter(function(p){ return !p.wait; }); }
 function classifica(){ return inGara().sort(function(a, b){ return a.fin && b.fin ? a.fin - b.fin : a.fin ? -1 : b.fin ? 1 : b.prog - a.prog; }); }
-function finita(){ fase = "fine"; pausa = null; mostraPausa(); document.body.className = ""; P.forEach(function(p){ p.ready = false; }); $("#hud").hidden = true; $("#luci").hidden = true; suono("vince"); cambia(); }
+function finita(){ fase = "fine"; pausa = null; mostraPausa(); document.body.className = ""; fuoriTorre(); P.forEach(function(p){ p.ready = false; }); $("#hud").hidden = true; $("#luci").hidden = true; suono("vince"); cambia(); }
 
 /* velocità massima scelta dall'host: calma, normale, turbo */
+var fantasma = false; // prove e qualifica: le auto non si toccano
+function lato(p, r){ return -(p.x - r.x) * Math.sin(r.a) + (p.y - r.y) * Math.cos(r.a); }
 var VEL = [260, 330, 410], vel = 1, VMAX = VEL[1], misure = true;
 function muovi(p, dt){
   var st = p.st, gas = p.gas, br = p.br, i = mod(Math.round(p.prog), N);
   var solo = !p.bot && (p.off || Date.now() - p.seen > 2000); // chi è uscito: l'auto va avanti da sola, piano, finché non rientra
   if(p.bot || p.fin || solo){ // i bot, e chi ha finito, seguono la strada da soli
-    var v0 = Math.hypot(p.vx, p.vy), av = R[(i + 6 + Math.round(v0 / 26)) % N], tx = av.x - Math.sin(av.a) * (p.linea || 0), ty = av.y + Math.cos(av.a) * (p.linea || 0);
-    st = Math.max(-1, Math.min(1, giro(Math.atan2(ty - p.y, tx - p.x) - p.a) * 2.6));
-    var cu = 0; for(var k = 0; k < 16; k++) cu = Math.max(cu, Math.abs(R[(i + k) % N].c));
-    var lim = Math.min(VMAX, 2.9 / Math.max(cu, .004)) * (p.skill || .8); if(p.fin) lim = 120; else if(solo) lim = Math.min(lim, VMAX * .6);
-    gas = v0 < lim ? 1 : 0; br = v0 > lim + 25 ? 1 : 0;
+    /* seguono la linea ideale alla velocità giusta di ogni punto. Bravi ma battibili: ognuno ha la sua mano (skill), che cambia un po' da un tratto all'altro,
+       e se davanti c'è un'auto più lenta si sposta dal lato libero per superarla */
+    var v0 = Math.hypot(p.vx, p.vy), av = R[(i + 1 + Math.round(v0 * AV / 10)) % N], qui = R[i], sc = 0;
+    if(!p.fin && !fantasma) for(var h = 0; h < P.length; h++){ var z = P[h], dp; if(z === p || z.wait) continue; dp = z.prog - p.prog; dp = mod(dp + N / 2, N) - N / 2;
+      if(dp > 0 && dp < 11){ var lz = lato(z, R[mod(Math.round(z.prog), N)]), lm = lato(p, qui); if(Math.abs(lz - lm) < 30 && Math.hypot(z.vx, z.vy) < v0 + 25) sc = lz > 0 ? lz - 34 - qui.o : lz + 34 - qui.o; } }
+    p.scarto = (p.scarto || 0) + (sc - (p.scarto || 0)) * Math.min(1, 3 * dt);
+    if(mod(i, 40) === 0) p.umore = (p.bot ? Math.random() : .5) * .06 - .03;
+    // volante: la curva della linea in quel punto, più quanto serve per tornarci sopra
+    var o1 = Math.max(14 - LARGA, Math.min(LARGA - 14, qui.o + p.scarto + (p.linea || 0))), va = v0 > 30 ? Math.atan2(p.vy, p.vx) : p.a;
+    var er = giro(av.la - va) * 3.2 + Math.max(-.5, Math.min(.5, (o1 - lato(p, qui)) / 40)) * 3.2, serve = v0 * av.ls + er, rq = R[(i + 2) % N].c;
+    st = Math.max(-1, Math.min(1, serve / Math.max(.5, 3.2 * Math.min(1, v0 / 115) * (1 - .16 * Math.min(1, v0 / 330)) + (serve * rq > 0 ? .25 * v0 * Math.abs(rq) : 0)))); if(v0 < 40) st = Math.max(-1, Math.min(1, giro(qui.a - p.a) * 2));
+    var lim = Math.min(VMAX * (.65 + .35 * (p.skill || .9)), R[(i + 2) % N].v * ((p.skill || .9) + (p.umore || 0))); if(p.fin) lim = 120; else if(solo) lim = Math.min(lim, VMAX * .6);
+    gas = v0 < lim ? 1 : 0; br = v0 > lim + 30 ? 1 : 0;
   }
   var ca = Math.cos(p.a), sa = Math.sin(p.a), v = p.vx * ca + p.vy * sa, l = -p.vx * sa + p.vy * ca; // velocità in avanti e di lato
   var strada = p.dist <= LARGA + 6 || p.dist == null, vm = strada ? VMAX : 210;
@@ -335,7 +322,7 @@ function muovi(p, dt){
   if(v > vm) v -= (v - vm) * Math.min(1, (strada ? 2 : 3) * dt); if(v < -80) v = -80;
   /* a tutto volante ogni curva è percorribile: la strada aiuta chi gira dalla sua parte, e le gomme frenano da sole chi entra troppo forte.
      Chi sterza pulito gira più forte di chi sterza a scatti. Provato con piloti simulati su tutte le velocità */
-  var rc = R[mod(i + 2, N)].c, as = Math.abs(st), stretta = Math.max(0, as - .45) / .55;
+  var rc = R[mod(i + 2, N)].c, as = Math.abs(st), stretta = Math.max(0, as - .6) / .4;
   var tiene = gas ? 130 : 185; if(stretta && v > tiene) v -= (v - tiene) * stretta * (gas ? 4.2 : 1.2) * dt;
   p.a += st * (3.2 * Math.max(-1, Math.min(1, v / 115)) * (1 - .16 * Math.min(1, Math.abs(v) / 330)) + (st * rc > 0 && v > 0 ? .25 * v * Math.abs(rc) : 0)) * dt;
   l *= Math.exp(-5.5 * dt); ca = Math.cos(p.a); sa = Math.sin(p.a); // la velocità vecchia non ruota del tutto: è la derapata
@@ -345,7 +332,7 @@ function muovi(p, dt){
   if(p.x < 18){ p.x = 18; p.vx = Math.abs(p.vx) * .4; } if(p.x > W - 18){ p.x = W - 18; p.vx = -Math.abs(p.vx) * .4; }
   if(p.y < 18){ p.y = 18; p.vy = Math.abs(p.vy) * .4; } if(p.y > H - 18){ p.y = H - 18; p.vy = -Math.abs(p.vy) * .4; }
   // a che punto della pista è: cerco solo vicino a dov'era, così tagliare non fa guadagnare strada
-  var best = 1e9, bi = 0; for(k = -14; k <= 14; k++){ var r = R[mod(i + k, N)], d = (r.x - p.x) * (r.x - p.x) + (r.y - p.y) * (r.y - p.y); if(d < best){ best = d; bi = k; } }
+  var best = 1e9, bi = 0; for(var k = -14; k <= 14; k++){ var r = R[mod(i + k, N)], d = (r.x - p.x) * (r.x - p.x) + (r.y - p.y) * (r.y - p.y); if(d < best){ best = d; bi = k; } }
   p.prog = Math.round(p.prog) + bi; p.dist = Math.sqrt(best);
   var rr = R[mod(p.prog, N)];
   p.contro = v > 40 && Math.cos(p.a - rr.a) < -.4 ? p.contro + dt : 0;
@@ -432,15 +419,25 @@ function ciclo(t){
   resto += dt; var n = 0; while(resto >= 1 / 60 && n < 8){ avanza(1 / 60); resto -= 1 / 60; n++; if(ferma()) return; } if(n === 8) resto = 0;
   disegna(); righeT += dt; if(righeT > .25){ righeT = 0; righe(); }
 }
-var ultime = "";
+var RIGHE = {};
 function ms(){ var u = umani().filter(function(p){ return !p.off && p.ms; }); return u.length ? Math.round(u.reduce(function(s, p){ return s + p.ms; }, 0) / u.length) : 0; }
 function righe(forza){
   var cl = classifica(), capofila = cl[0];
-  var h = cl.map(function(p, i){ return '<div class="row"><b>' + (i + 1) + '</b><i style="background:' + COL[p.c] + '"></i>' + esc(p.name) + "<span>" + (p.fin ? orario(p.fin) : p.off ? "scollegato" : (cl.length > 6 ? "" : "giro ") + Math.min(GIRI, p.giri + 1) + (cl.length > 6 ? "/" + GIRI : "")) + "</span></div>"; }).join("");
-  var k = cl.map(function(p){ return p.id; }).join(); if(forza || h !== ultime){ if(k !== righe.k){ if(fase === "gara" && tempo > 3 && !forza) suono("sorpasso"); righe.k = k; avvisa(); } ultime = h; $("#rows").innerHTML = h; $("#hud").className = cl.length > 6 ? "tanti" : ""; }
+  // ogni riga resta la stessa e scivola al suo posto: i sorpassi si vedono
+  var k = cl.map(function(p){ return p.id; }).join(), box = $("#rows"), vive = {};
+  if(k !== righe.k){ if(fase === "gara" && tempo > 3 && !forza) suono("sorpasso"); righe.k = k; avvisa(); }
+  box.style.height = cl.length * 1.65 + "rem";
+  cl.forEach(function(p, i){ var e = RIGHE[p.id]; vive[p.id] = 1;
+    if(!e){ e = RIGHE[p.id] = document.createElement("div"); e.className = "row"; e.innerHTML = "<b></b><i></i><u style=\"text-decoration:none\"></u><span></span>"; e._t = {}; box.appendChild(e); }
+    function metti(q, n, v){ if(e._t[q] !== v){ e._t[q] = v; n(v); } }
+    metti("y", function(v){ e.style.transform = "translateY(" + v + "rem)"; }, i * 1.65);
+    metti("n", function(v){ e.firstChild.textContent = v; }, i + 1); metti("c", function(v){ e.childNodes[1].style.background = v; }, COL[p.c]);
+    metti("u", function(v){ e.childNodes[2].textContent = v; }, p.name);
+    metti("s", function(v){ e.lastChild.textContent = v; }, p.fin ? orario(p.fin) : p.off ? "fuori" : Math.min(GIRI, p.giri + 1) + "/" + GIRI); });
+  for(var z in RIGHE) if(!vive[z]){ box.removeChild(RIGHE[z]); delete RIGHE[z]; }
   var g = fine ? "Si chiude tra " + Math.max(0, Math.ceil(fine - tempo)) + " secondi" : "Giro " + Math.min(GIRI, (capofila ? capofila.giri : 0) + 1) + " di " + GIRI;
   if($("#giro").textContent !== g) $("#giro").textContent = g;
-  var m = "Prova: " + fps + " immagini al secondo" + (ms() ? " · rete " + ms() + " ms" : ""); if($("#mis").textContent !== m) $("#mis").textContent = m;
+  var m = fps + " immagini/s" + (ms() ? " · rete " + ms() + " ms" : ""); if($("#mis").textContent !== m) $("#mis").textContent = m;
 }
 
 /* ---------- sala d'attesa e risultati ---------- */
@@ -534,7 +531,7 @@ function indietro(){
   if(titolo) return;
   if(quadro){ if(quadro.contentWindow.indietro) quadro.contentWindow.indietro(); else chiudiGioco(); return; }
   if(menu){ tornaTitolo(); return; }
-  if(fase === "gara" || fase === "luci"){ if(!pausa){ pausa = {id:"tv", name:"la TV", t:0}; suono("pausa"); mostraPausa(); avvisa(); } else { fase = "attesa"; pausa = null; mostraPausa(); document.body.className = ""; $("#hud").hidden = $("#luci").hidden = true; cambia(); } }
+  if(fase === "gara" || fase === "luci"){ if(!pausa){ pausa = {id:"tv", name:"la TV", t:0}; suono("pausa"); mostraPausa(); avvisa(); } else { fase = "attesa"; pausa = null; mostraPausa(); document.body.className = ""; fuoriTorre(); $("#hud").hidden = $("#luci").hidden = true; cambia(); } }
   else if(fase === "fine"){ fase = "attesa"; cambia(); }
   else apriMenu();
 }
@@ -629,7 +626,7 @@ function controllaVersione(){
     return fetch(u, {cache:"no-store"}).then(function(y){ return y.text(); }).then(function(t){ firma = e; var m = t.match(/VERS = (\d+)/); if(m && +m[1] > VERS){ nuova = true; banner(); cambia(); } }); }).catch(function(){});
 }
 setInterval(controllaVersione, 30000); setInterval(banner, 1000); setTimeout(controllaVersione, 3000);
-addEventListener("resize", misura); misura(); icona(); sblocca();
+usaPista(0); addEventListener("resize", misura); misura(); icona(); sblocca();
 (function(){ var m = document.createElement("script"); m.src = "lib/musica.js?v=2212tv"; document.head.appendChild(m); })();
 $("#pan").innerHTML = LOGO + '<h1 style="margin-top:12rem">' + NOME + "</h1><p>Apro la stanza…</p>";
 carica("lib/qrcode.js", function(){ LOCAL ? apri(0) : carica("lib/peerjs.tv.js", function(){ apri(0); }); });
