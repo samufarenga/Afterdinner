@@ -138,13 +138,13 @@ if(tondo) tasti = true; // tasti: lo sterzo si tocca sullo schermo (frecce, o vo
    Conta solo quanto pende di lato rispetto a terra (gravità), quindi va bene sia dritto sia un po' sdraiato.
    presa = di quanto è ruotato il telefono in mano: 90 (parte alta a sinistra) o 270 (parte alta a destra); la si capisce
    da soli mentre si aspetta e si blocca durante la gara. ---------- */
-const VERS = 15; // stesso numero di VERS in tv.html: se la TV è più nuova, il telefono si ricarica
+const VERS = 16; // stesso numero di VERS in tv.html: se la TV è più nuova, il telefono si ricarica
 const T = {on:false, v:0, need:typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function"};
 /* sensibilità scelta da ognuno, da 1 a 10: a 10 bastano 28 gradi per sterzare tutto, a 1 ne servono 64 */
 let sens = Math.max(1, Math.min(10, +ls("ad.co.sens") || 10));
 const MORTO = 3, pieno = () => 28 + (10 - sens) * 4; // gradi: zona ferma, tutto sterzo
 /* zero = i gradi che contano come «dritto». Di solito 0 (telefono in piano); ai semafori si prende da solo un piccolo scarto di chi lo tiene fermo un po' storto,
-   e il tasto «Raddrizza sterzo» (in «Sterzo», anche in pausa) fa valere come dritto il modo in cui lo si tiene in quel momento */
+   e il tasto «Raddrizza sterzo» (in «Guida», anche in pausa) fa valere come dritto il modo in cui lo si tiene in quel momento */
 let zero = 0, grezzo = 0, prove = [];
 function sterzoDa(g){ const d = g - zero, a = Math.abs(d), t = Math.min(1, Math.max(0, (a - MORTO) / (pieno() - MORTO))); return Math.sign(d) * t * (.8 + .2 * t); }
 function zeroAlVia(){ if(prove.length > 8){ const mi = Math.min(...prove), ma = Math.max(...prove), m = (mi + ma) / 2; if(ma - mi < 5 && Math.abs(m) < 6) zero = m; } prove = []; }
@@ -285,7 +285,7 @@ function vista(){
   if(foglio === "sterzo"){ molla(); a.innerHTML = sterzoV(); ruota(); return; }
   if(foglio){ molla(); a.innerHTML = foglio === "gara" ? garaV() : host(corsa); return; }
   if(G.f === "griglia"){ molla(); a.innerHTML = avviso(G.pos === 1 ? "Parti in pole!" : `Parti ${G.pos}°`, "La griglia è sulla TV.", G.h ? `<button class="btn" data-a="salta">Salta la presentazione</button>` : "", !G.h); return; }
-  if(corsa && G.pa){ molla(); a.innerHTML = G.pt ? avviso("Si riparte", "Occhi sulla TV") : avviso("Pausa", G.pv ? "Si riparte quando rientra chi correva" : `Chiesta da ${esc(G.pa)}`, (G.pr ? `<button class="btn" data-a="riprendi">Riprendi</button>` : "") + `<button class="btn g" data-a="sterzo">Sterzo</button>` + (G.h ? `<button class="btn g" data-a="host">Comandi host</button>` : `<button class="btn g" data-a="esci">Esci</button>`), !G.pr); return; }
+  if(corsa && G.pa){ molla(); a.innerHTML = G.pt ? avviso("Si riparte", "Occhi sulla TV") : avviso("Pausa", G.pv ? "Si riparte quando rientra chi correva" : `Chiesta da ${esc(G.pa)}`, (G.pr ? `<button class="btn" data-a="riprendi">Riprendi</button>` : "") + `<button class="btn" data-a="sterzo">Cambia guida</button>` + (G.h ? `<button class="btn g" data-a="host">Comandi host</button>` : `<button class="btn g" data-a="esci">Esci</button>`), !G.pr); return; }
   if(corsa && !G.w && !G.fin){
     const q = $("#pos"); if(q){ q.textContent = G.pos + "°"; $("#gi").textContent = giriT(); return; } // i tasti restano gli stessi: chi tiene premuto non perde il comando
     const cen = `<div class="mezzo">${LOGO}<div><b id="pos">${G.pos}°</b><span class="g" id="gi">${giriT()}</span></div><button class="alt" data-a="pausa" aria-label="Pausa">${ALT}</button></div>`;
@@ -299,7 +299,7 @@ function vista(){
   a.innerHTML = `<div class="oriz sala"><div class="mia"><button class="esc" data-a="esci" aria-label="Esci">${FR("M15 5l-7 7 7 7", 2.8)}</button>${LOGO}<canvas id="mia" width="480" height="480"></canvas>${FOTO.btn()}<h2>${ultima && !G.w && G.pos ? ({prove:`${G.pos}° nelle prove`, quali:`Parti ${G.pos}°`}[G.se] || `Sei arrivato ${G.pos}°`) : esc(G.n)}</h2></div>
     <div class="scelte"><div class="cols">${AUTO.col.map((c, i) => `<button data-c="${i}" class="${i === G.ci ? "on" : ""}" style="background:${c}" aria-label="Auto ${AUTO.nomi[i]}" ${G.occ.includes(i) ? "disabled" : ""}></button>`).join("")}</div>
     <div class="mods">${AUTO.modelli.map((n, i) => `<button data-m="${i}" class="${i === G.m ? "on" : ""}" aria-label="${n}"></button>`).join("")}</div>
-    ${G.h ? `<button class="btn g" data-a="sterzo">Sterzo: ${tondo ? "volante" : tasti ? "frecce" : `giro il telefono, sensibilità ${sens}`}</button>` : `<div class="fila"><button class="btn g" data-a="sterzo">Sterzo</button><button class="btn g" data-a="pista">Piste</button></div>`}
+    ${G.h ? `<button class="btn g" data-a="sterzo">Guida: ${tondo ? "volante" : tasti ? "frecce" : `giro il telefono, sensibilità ${sens}`}</button>` : `<div class="fila"><button class="btn g" data-a="sterzo">Guida</button><button class="btn g" data-a="pista">Piste</button></div>`}
     ${G.h ? `<div class="fila quattro"><button class="btn g" data-a="bot" ${G.pieno ? "disabled" : ""}>+ Bot</button><button class="btn g" data-a="pista">Pista</button><button class="btn g" data-a="gara">Gara</button><button class="btn g" data-a="host">Comandi</button></div>${conEsci(`<button class="btn" data-a="go">${G.no.length ? "Parti lo stesso" : ultima && G.se === "gara" ? "Rivincita" : {prove:"Via alle prove libere", quali:"Via alla qualifica", gara:"Via alla gara"}[G.pn]}</button>`)}`
     : `${conEsci(`<button class="btn ${G.r ? "g" : ""}" data-a="pronto">${G.r ? "Pronto. Tocca per annullare" : "Sono pronto"}</button>`)}<p>${G.ch ? `${G.r ? "Aspettiamo il via di" : "Il via lo dà"} ${esc(G.ch)}` : "Il via lo dà chi ospita, dal suo telefono"}</p>`}</div></div>`;
   document.querySelectorAll("[data-m]").forEach(b => { const s = AUTO.fa(+b.dataset.m, G.ci, 3), c = document.createElement("canvas"); c.width = s.width; c.height = s.height; c.getContext("2d").drawImage(s, 0, 0); b.append(c); });
@@ -322,7 +322,7 @@ function host(corsa){
 }
 const vel = () => `<div class="seg">${["Calma", "Normale", "Turbo"].map((t, i) => `<button data-a="vel" data-v="${i}" class="${G.vel === i ? "on" : ""}">${t}</button>`).join("")}</div>`;
 /* pista e tipo di gara: a sinistra la ruota da scorrere col dito, uno scatto per pista; la TV mostra subito quella scelta */
-const RH = 46, FO = ["Solo gara", "Qualifica", "Completa"], FD = ["Si parte a sorte e si corre.", "Due giri cronometrati: il migliore decide la griglia, poi la gara.", "Due giri di prove libere, due di qualifica, poi la gara."];
+const RH = 46, FO = ["Solo gara", "Qualifica", "Completa"], FD = ["Si parte a sorte e si corre.", "Tre giri cronometrati: il migliore decide la griglia, poi la gara.", "Due giri di prove libere, tre di qualifica, poi la gara."];
 const seg = (a, v, T) => `<div class="seg">${T.map((t, i) => `<button data-a="${a}" data-v="${i}" class="${v === i ? "on" : ""}">${t}</button>`).join("")}</div>`;
 const DD = ["Facile: l'auto aiuta a curvare e a frenare, i bot vanno piano.", "Normale: un piccolo aiuto in curva.", "Difficile: nessun aiuto e bot veloci."];
 function garaV(){
