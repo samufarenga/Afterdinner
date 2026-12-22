@@ -307,7 +307,8 @@ function run(){
   go("play"); draw(); put(cur); last = 0; left = S.sec * 1000; end = performance.now() + left; sfx("go"); frame();
 }
 const okT = () => S.mode === "solo" || [0, 1].every(k => side(k).length > 1);
-const mins = () => { const n = S.mode === "solo" ? S.ps.length : 2 * Math.max(side(0).length, side(1).length); return Math.max(1, Math.round(n * S.giri * (S.sec + 30) / 60)); };
+/* tempo vero di una serata: a ogni turno circa un minuto tra passaggio del telefono, riepilogo e chiacchiere */
+const mins = () => { const n = S.mode === "solo" ? S.ps.length : 2 * Math.max(side(0).length, side(1).length); return Math.round(n * S.giri * (S.sec + 60) / 60 + 2); };
 const seg = (k, o) => `<div class="seg">${o.map(([v, t]) => `<button data-a="set" data-k="${k}" data-v="${v}" aria-pressed="${S[k] == v}">${t}</button>`).join("")}</div>`;
 const order = () => ent().map((n, i) => ({n, i, s:S.score[i]})).sort((a, b) => b.s - a.s);
 const rank = f => { const r = order(); return `<div class="rk" style="--n:${r.length}">${r.map((x, j) => `<div class="${f && x.s === r[0].s ? (r[1].s < x.s ? "w one" : "w") : ""} ${f ? "off" : "go"}" ${S.mode === "team" ? `data-team="${x.i}" style="--c:${x.i ? "#5ff0c0" : "#ffb0c4"}` : `style="`};animation-delay:${f ? 0 : j * .06}s"><span>${1 + r.filter(y => y.s > x.s).length}</span>${S.mode === "solo" ? av(x.i) : "<i></i>"}<span>${esc(x.n)}${S.mode === "team" ? `<small>${esc(side(x.i).map(nm).join(", "))}</small>` : ""}</span><b>${x.s}</b></div>`).join("")}</div>`; };
