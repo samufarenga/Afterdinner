@@ -35,7 +35,7 @@ p{margin:0;color:#cfc6ff;line-height:1.4}
 .oriz{width:100%;height:100%;position:relative;overflow:hidden;background:var(--c);color:#0d0f2e;display:grid;padding:var(--sv,12px) var(--sb,12px)} /* margini uguali sui due lati, calcolati da raddrizza() */
 #sonda{position:fixed;left:0;top:0;width:0;height:100vh;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);box-sizing:content-box}
 .oriz .btn{min-height:46px;border-radius:14px;font-size:1.05rem}
-.oriz .logo{font-size:.9rem;color:#fff;background:#0d0f2e;padding:6px 12px 7px;border-radius:13px;justify-self:center} /* sul blu: sul colore dell'auto un puntino sparirebbe */
+.oriz .logo{font-size:.95rem;color:#0d0f2e;justify-self:center}.oriz .logo b{color:inherit}.oriz.host .logo{color:#fff}.oriz.host .logo b{color:#ffa41b} /* senza riquadro dietro (Samu, 22/12): scritta scura, si legge su ogni auto */
 /* gara: due metà da premere coi pollici, in mezzo le cose da guardare */
 .gioco{grid-template-columns:1fr 132px 1fr;gap:10px;touch-action:none}
 .pad{border-radius:30px;font:700 1.7rem var(--display);touch-action:none;display:grid;place-items:center;align-content:center;gap:4px;background:rgba(13,15,46,.2);color:#0d0f2e;min-width:0;min-height:0}
@@ -49,6 +49,7 @@ p{margin:0;color:#cfc6ff;line-height:1.4}
 .mezzo span.g{font-weight:600;font-size:1rem}
 .alt{width:84px;height:66px;border-radius:20px;background:#0d0f2e;color:#ffd21f;display:grid;place-items:center}
 .alt svg{width:40px;height:40px}
+#app .mia .fbtn{color:#0d0f2e}#app .basso .mia .fbtn{width:42px;height:42px}
 /* sala: a sinistra la macchina, a destra le scelte */
 .sala{grid-template-columns:.8fr 1.2fr;gap:12px}
 .mia{display:flex;flex-direction:column;align-items:center;justify-content:space-between;min-height:0;gap:6px;text-align:center}
@@ -103,6 +104,7 @@ p{margin:0;color:#cfc6ff;line-height:1.4}
 <body>
 <div id="sonda"></div><div id="app"></div>
 <script src="lib/ingresso.js?v=8"></script>
+<script src="lib/foto.js?v=7"></script>
 <script src="lib/corse-auto.js?v=1"></script>
 <script src="lib/corse-piste.js?v=1"></script>
 <script src="lib/tv-avviso.js?v=1"></script>
@@ -127,7 +129,7 @@ let nome = ls("ad.co.nome") || ls("ad.od.nome") || "", stato = "entra", G = null
    Conta solo quanto pende di lato rispetto a terra (gravità), quindi va bene sia dritto sia un po' sdraiato.
    presa = di quanto è ruotato il telefono in mano: 90 (parte alta a sinistra) o 270 (parte alta a destra); la si capisce
    da soli mentre si aspetta e si blocca durante la gara. ---------- */
-const VERS = 11; // stesso numero di VERS in tv.html: se la TV è più nuova, il telefono si ricarica
+const VERS = 12; // stesso numero di VERS in tv.html: se la TV è più nuova, il telefono si ricarica
 const T = {on:false, v:0, need:typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function"};
 const PIENO = 28, MORTO = 2; // gradi: tutto sterzo, zona ferma
 let presa = 90;
@@ -165,6 +167,10 @@ function ruota(){ // in sala la propria macchina gira col telefono: si vede subi
 let peer = null, conn = null, bc = null, ritenta = 0, visto = 0, giro = 0;
 let da = 0, manda = () => {}; // da: quando si è perso il collegamento
 const load = src => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+/* foto facoltativa (lib/foto.js): va solo alla TV, in memoria. Il canale può perdere un messaggio: la TV dice quanto è lunga quella che ha (G.hf) e se non torna si rimanda */
+FOTO.me = ME; FOTO.send = () => { foto(); if(stato !== "dentro" || !$(".gioco")) vista(); };
+const foto = () => { if(stato === "dentro") manda({t:"photo", img:FOTO.mine()}); };
+setInterval(() => { const f = FOTO.mine(); if(stato === "dentro" && G && G.hf !== undefined && G.f !== "gara" && G.hf !== (f ? f.length : 0)) foto(); }, 2000);
 const ciao = () => { manda({t:"hello", mio:window.STATS && STATS.mio() ? 1 : 0, pid:ME, name:nome, k:ls("ad.host") || "", c:+(ls("ad.co.col") ?? -1), m:+(ls("ad.co.mod") ?? -1)}); seq = Math.max(seq, 1); };
 async function collega(){
   clearTimeout(ritenta); const mio = ++giro;
@@ -202,6 +208,7 @@ function ricevi(m){
   if(m.t === "fuori"){ scorda(); stato = "tolto"; G = null; giro++; try{ peer && peer.destroy(); }catch(_){} vista(); return; }
   if(m.t === "st" && m.vers > VERS && ss("ad.co.ric") !== String(m.vers)){ ss("ad.co.ric", String(m.vers)); const f = () => location.reload(); fetch(location.href, {cache:"reload"}).then(f, f); return; }
   if(m.t === "chi"){ ciao(); return; }
+  if(m.t === "voce"){ dici(m.x, m.k); return; }
   if(m.t === "tv"){ TVAVVISO.abbina(m.id); return; }
   if(m.t === "full"){ stato = "pieno"; giro++; vista(); return; }
   if(m.t === "st"){ salva(); const k = JSON.stringify(m); if(stato === "dentro" && k === ricevi.k) return; ricevi.k = k; G = m; stato = "dentro"; conta(); da = 0; clearTimeout(ritenta); vista(); }
@@ -215,6 +222,11 @@ if(window.STATS){
   STATS.arbitro(() => !!G && (G.cv || G.ga));
 }
 function conta(){ if(!window.STATS || !G.ga || ss("ad.co.ga") === G.ga) return; ss("ad.co.ga", G.ga); STATS.partita("racing"); }
+
+/* la voce della griglia, se la TV non sa parlare: la fa il telefono di chi ospita (su iPhone serve che sia già stato toccato: lo fa il tasto del via) */
+const VO = window.speechSynthesis || null;
+function dici(x, k){ if(!VO) return; try{ VO.cancel(); if(!x) return; const u = new SpeechSynthesisUtterance(x); u.lang = "it-IT"; const v = VO.getVoices().find(v => /^it/i.test(v.lang)); if(v) u.voice = v; u.rate = 1.05; u.onend = () => manda({t:"detto", k}); VO.speak(u); }catch(_){} }
+const prontaVoce = () => { if(VO && !prontaVoce.ok) try{ prontaVoce.ok = 1; const u = new SpeechSynthesisUtterance(" "); u.volume = 0; VO.speak(u); }catch(_){} };
 
 /* ---------- viste ---------- */
 const LOGO = `<div class="logo" role="img" aria-label="AfterDinner"><span aria-hidden="true"><i></i><i></i><i></i></span><div>After<b>D</b>inner</div></div>`;
@@ -235,7 +247,7 @@ function vista(){
   raddrizza();
   if(stato === "entra"){
     if(!ROOM){ a.innerHTML = `<div class="screen">${LOGO}<div class="grow"></div><h1>Codice della TV</h1><p>Le 4 lettere scritte sulla televisione</p><input class="field" id="cod" maxlength="4" autocapitalize="characters" autocomplete="off" aria-label="Codice"><div class="grow"></div><button class="btn" data-a="cod">Avanti</button></div>`; return; }
-    a.innerHTML = INGRESSO.view({cls:"screen", color:"#ffa41b", logo:LOGO, emblem:VOL.replace("<svg", '<svg style="color:#ffa41b"'), game:"GRAN PREMIO DI·VANO", tag:"La gara è sulla TV, il telefono è il volante: poi tienilo in orizzontale.", room:ROOM, note:"",
+    a.innerHTML = INGRESSO.view({cls:"screen", color:"#ffa41b", logo:LOGO, emblem:VOL.replace("<svg", '<svg style="color:#ffa41b"'), game:"GRAN PREMIO DI·VANO", tag:"La gara è sulla TV, il telefono è il volante: poi tienilo in orizzontale.", room:ROOM, foto:FOTO.btn(),
       input:`<input class="field" data-ing="name" id="nome" maxlength="12" value="${esc(INGRESSO.val(nome))}" placeholder="Come ti chiami?" aria-label="Il tuo nome" autocomplete="off" enterkeyhint="go">`, btn:`<button class="btn" data-a="entra">Entro</button>`}); return; }
   const casa = TORNA || APP ? `<button class="btn g" data-a="casa">Vai alla home</button>` : "";
   if(stato === "torna"){ const pr = !eroQui(); a.innerHTML = msg(pr ? "La gara ti aspetta" : "Riprendi la gara", pr ? "Un tocco e il telefono diventa il volante." : "La tua auto ti aspetta.", `<button class="btn" data-a="torna">${pr ? "Entra" : "Rientra"}</button>${casa}`); return; }
@@ -246,10 +258,11 @@ function vista(){
   if(stato === "tolto"){ a.innerHTML = msg("Sei fuori dalla gara", "Chi ospita ti ha tolto dalla partita.", `<button class="btn" data-a="riprova">Rientra</button>`); return; }
   if(stato === "perso"){ molla(); a.innerHTML = G ? avviso("Mi ricollego", "Se ci mette tanto, mettiti sullo stesso Wi-Fi della TV.", "", true) : msg("Mi ricollego", "Se ci mette tanto, mettiti sullo stesso Wi-Fi della TV."); return; }
   const corsa = G.f === "luci" || G.f === "gara";
-  if(!G.h) foglio = false;
+  if(!G.h || G.f === "griglia") foglio = false;
   if(corsa && foglio === "pista") foglio = false;
   if(foglio === "pista"){ molla(); if($("#ru")) pistaAgg(); else { a.innerHTML = pistaV(); ruotaVai(G.pi); } return; }
   if(foglio){ molla(); a.innerHTML = host(corsa); return; }
+  if(G.f === "griglia"){ molla(); a.innerHTML = avviso(G.pos === 1 ? "Parti in pole!" : `Parti ${G.pos}°`, "La griglia è sulla TV.", G.h ? `<button class="btn" data-a="salta">Salta la presentazione</button>` : "", !G.h); return; }
   if(corsa && G.pa){ molla(); a.innerHTML = G.pt ? avviso("Si riparte", "Occhi sulla TV") : avviso("Pausa", G.pv ? "Si riparte quando rientra chi correva" : `Chiesta da ${esc(G.pa)}`, (G.pr ? `<button class="btn" data-a="riprendi">Riprendi</button>` : "") + (G.h ? `<button class="btn g" data-a="host">Comandi host</button>` : "") , !G.pr); return; }
   if(corsa && !G.w && !G.fin){
     const q = $("#pos"); if(q){ q.textContent = G.pos + "°"; $("#gi").textContent = `giro ${G.g}/${G.gt}`; return; } // i tasti restano gli stessi: chi tiene premuto non perde il comando
@@ -261,7 +274,7 @@ function vista(){
   molla();
   if(corsa){ a.innerHTML = avviso(G.w ? "Gara in corso" : G.se === "gara" ? `Arrivato ${G.pos}°` : "Giri finiti", G.w ? "Entri alla prossima, guarda la TV." : `${G.se === "gara" ? "Tempo" : "Il tuo giro migliore:"} ${G.fin}. Aspettiamo gli altri.`, G.h ? `<button class="btn g" data-a="host">Comandi host</button>` : "", true); return; }
   const ultima = G.f === "fine";
-  a.innerHTML = `<div class="oriz sala"><div class="mia">${LOGO}<canvas id="mia" width="480" height="360"></canvas><h2>${ultima && !G.w && G.pos ? ({prove:`${G.pos}° nelle prove`, quali:`Parti ${G.pos}°`}[G.se] || `Sei arrivato ${G.pos}°`) : esc(G.n)}</h2></div>
+  a.innerHTML = `<div class="oriz sala"><div class="mia">${LOGO}<canvas id="mia" width="480" height="360"></canvas>${FOTO.btn()}<h2>${ultima && !G.w && G.pos ? ({prove:`${G.pos}° nelle prove`, quali:`Parti ${G.pos}°`}[G.se] || `Sei arrivato ${G.pos}°`) : esc(G.n)}</h2></div>
     <div class="scelte"><div class="cols">${AUTO.col.map((c, i) => `<button data-c="${i}" class="${i === G.ci ? "on" : ""}" style="background:${c}" aria-label="Auto ${AUTO.nomi[i]}" ${G.occ.includes(i) ? "disabled" : ""}></button>`).join("")}</div>
     <div class="mods">${AUTO.modelli.map((n, i) => `<button data-m="${i}" class="${i === G.m ? "on" : ""}" aria-label="${n}"></button>`).join("")}</div>
     <div class="seg"><button class="${tasti ? "" : "on"}" data-a="incl">Giro il telefono</button><button class="${tasti ? "on" : ""}" data-a="tasti">Uso le frecce</button></div>
@@ -340,7 +353,8 @@ document.addEventListener("click", e => {
   else if(a === "incl"){ tasti = false; sensori(() => { ls("ad.co.tasti", tasti ? "1" : "0"); vista(); }); }
   else if(a === "tasti"){ tasti = true; ls("ad.co.tasti", "1"); vista(); invia(true); }
   else if(a === "pronto") manda({t:"ready", v:!G.r});
-  else if(a === "go") manda({t:"go"});
+  else if(a === "go"){ prontaVoce(); manda({t:"go"}); }
+  else if(a === "salta") manda({t:"salta"});
   else if(a === "bot") manda({t:"bot", v:1});
   else if(a === "nobot") manda({t:"bot", v:-1});
   else if(a === "pausa" || a === "riprendi") manda({t:a});
