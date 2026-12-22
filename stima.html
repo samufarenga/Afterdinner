@@ -1021,7 +1021,7 @@ function aimBody(){
   const Q = G.Q, R = RULES[Q.r], cat = STIMA_CAT[Q.c] || {n:""};
   return `<div class="ann"><div><span class="eyebrow">${G.i ? "Prossima domanda" : "Prima domanda"} · ${cat.n}</span><h1 class="big" style="margin-top:6px">Bersaglio ${R.n}</h1></div>
     <div class="annb">${mini(R.w)}</div>
-    <p class="annp">Fai punti se sbagli al massimo di <b>${maxGap(Q)}</b></p>
+    <p class="annp">Fai punti se ti avvicini entro ${maxGap(Q).includes("%") ? "il " : ""}<b>${maxGap(Q)}</b></p>
     <div class="gaps">${RING.map((x, k) => `<div style="--c:${x.c};--t:${x.p === 1 ? "#fff" : "#071a3d"}"><b>${x.p}</b><span>${gap(Q, k)}</span></div>`).join("")}</div></div>
     <div id="okf">${aimFoot()}</div>`;
 }
