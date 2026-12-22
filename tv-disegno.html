@@ -113,13 +113,13 @@ var $ = function(s){ return document.querySelector(s); };
 var esc = function(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); };
 var LOGO = '<div class="logo"><span class="dots"><i></i><i></i><i></i></span>AfterDinner</div>', PUNTINI = '<span class="w"><i></i><i></i><i></i></span>';
 var LOCAL = false; try{ LOCAL = /[?&]local\b/.test(parent.location.search); }catch(e){}
-var PREFIX = "afterdinner-od-v1-", NOME = "Colpo d'occhio", MIN = 3, MAX = 8, VERS = 4; // VERS: alzarlo qui e in disegna.html a ogni modifica
+var PREFIX = "afterdinner-od-v1-", NOME = "Colpo d'occhio", MIN = 3, MAX = 8, VERS = 5; // VERS: alzarlo qui e in disegna.html a ogni modifica
 var COL = TELA.gente, BOTN = ["Tappo", "Briciola", "Moka", "Grissino", "Oliva", "Zenzero", "Limone", "Nocciola"];
 function mem(k, v){ try{ if(v === undefined) return JSON.parse(localStorage.getItem(k) || "null"); localStorage.setItem(k, JSON.stringify(v)); }catch(e){ return null; } }
 function sess(k, v){ try{ if(v === undefined) return JSON.parse(sessionStorage.getItem(k) || "null"); sessionStorage.setItem(k, JSON.stringify(v)); }catch(e){ return null; } }
 
 /* ---------- impostazioni e giocatori ---------- */
-var SET = {giri:2, tempo:60, liv:"misto"}, LIV = {facili:["beginner"], medie:["medium"], misto:["beginner", "medium"]};
+var SET = {giri:2, tempo:60, liv:"medium"}, TEMPI = [30, 60, 120], LIV = ["beginner", "medium", "extreme"]; // tempi e difficoltà come Scarabocchi (GROUP_SECS e LEVELS in index.html)
 /* p: {id, name, c, bot, off, seen, ready, pt (punti), fatti (disegni fatti)}. Fasi: attesa, scelta (chi disegna vede la parola), disegno, scopri, fine */
 var P = [], fase = "avvio", CODE = "", QRS = "", FO = {}; // FO: foto, solo in memoria
 var T = null; // turno: {q: numero unico, d: id di chi disegna, w: parola, cambiata, resta (s), tent: tentativi, esito}
@@ -146,7 +146,7 @@ function durata(){ var n = Math.max(P.length, MIN) * SET.giri; return Math.max(5
 
 /* ---------- parole: nessuna torna finché non è uscito tutto il mazzo (ricordate su questa TV) ---------- */
 var VISTE = mem("ad.od.seen") || [];
-function mazzo(){ var a = []; LIV[SET.liv].forEach(function(l){ a = a.concat(DRAW_WORDS[l]); }); return a; }
+function mazzo(){ return DRAW_WORDS[SET.liv].slice(); }
 function parola(bot){
   var m = bot ? Object.keys(FIG) : mazzo(), l = m.filter(function(w){ return VISTE.indexOf(w) < 0; });
   if(!l.length){ var ult = VISTE.slice(-10); VISTE = VISTE.filter(function(w){ return m.indexOf(w) < 0 || ult.indexOf(w) >= 0; }); l = m.filter(function(w){ return VISTE.indexOf(w) < 0; }); if(!l.length) l = m; }
@@ -187,7 +187,7 @@ function ricevi(id, m){
     case "g": if(p && fase === "disegno" && T.d !== id && m.n === T.q && !pausa && !T.fermo) tenta(p, m.x); break;
     /* solo il telefono che comanda */
     case "bot": if(h && ferma()){ if(m.v > 0 && P.length < MAX) nuovo("bot" + Date.now(), "Bot " + (BOTN.filter(function(n){ return !P.some(function(q){ return q.name === "Bot " + n; }); })[0] || ""), true); else if(m.v < 0) P = P.filter(function(q){ return !q.bot; }); cambia(); } break;
-    case "set": if(h && fase === "attesa"){ if(m.k === "giri" && [1, 2, 3].indexOf(m.v) >= 0) SET.giri = m.v; if(m.k === "tempo" && [40, 60, 90].indexOf(m.v) >= 0) SET.tempo = m.v; if(m.k === "liv" && LIV[m.v]) SET.liv = m.v; cambia(); } break;
+    case "set": if(h && fase === "attesa"){ if(m.k === "giri" && [1, 2, 3].indexOf(m.v) >= 0) SET.giri = m.v; if(m.k === "tempo" && TEMPI.indexOf(m.v) >= 0) SET.tempo = m.v; if(m.k === "liv" && LIV.indexOf(m.v) >= 0) SET.liv = m.v; cambia(); } break;
     case "go": if(h){ if(fase === "attesa") inizia(); else if(fase === "scopri") avanti(); else if(fase === "fine") rivincita(); } break;
     case "pausa": if(h && !ferma()){ pausa = m.v ? p.name : ""; mostraPausa(); avvisa(); } break;
     case "salta": if(h && (fase === "scelta" || fase === "disegno")){ pausa = ""; chiudi(null, "salta"); } break;
@@ -251,7 +251,7 @@ function rivincita(){ P.forEach(function(p){ p.ready = false; }); vai("attesa");
 /* se il browser della TV si ricarica, si riprende dallo stesso disegnatore con i punti di prima */
 function salva(){ sess("ad.od.salva", ferma() ? null : {c:CODE, set:SET, p:P.map(function(p){ return {id:p.id, n:p.n, name:p.name, c:p.c, bot:p.bot, pro:p.pro, pt:p.pt, fatti:p.fatti}; })}); }
 function riprendi(){
-  var s = sess("ad.od.salva"); if(!s || s.c !== CODE) return false; SET = s.set;
+  var s = sess("ad.od.salva"); if(!s || s.c !== CODE) return false; SET = s.set; if(TEMPI.indexOf(SET.tempo) < 0) SET.tempo = 60; if(LIV.indexOf(SET.liv) < 0) SET.liv = "medium"; // partite salvate con le scelte di prima
   P = s.p.map(function(p){ p.off = false; p.ready = false; p.seen = Date.now() + 6000; return p; }); prossimo(); return true;
 }
 

@@ -32,6 +32,8 @@ p{margin:0;color:#cfc6ff;line-height:1.4}
 .riga{display:grid;grid-template-columns:76px 1fr;gap:10px;align-items:center;font:600 1rem var(--display);text-align:left}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:rgba(255,255,255,.1);border-radius:13px;padding:3px}
 .seg button{min-height:40px;border-radius:10px;font:600 .95rem var(--display);color:#cfc6ff}.seg .on{background:#fff;color:#14103a}
+@media(max-width:374px){.riga{grid-template-columns:70px minmax(0,1fr);gap:8px;font-size:.92rem}.opz{padding:10px}.seg button{font-size:.86rem;padding:0}}
+@media(max-width:340px){.riga{grid-template-columns:64px minmax(0,1fr);gap:6px;font-size:.86rem}.opz{padding:8px}.seg button{font-size:.78rem}.opz + p{font-size:.88rem}}
 .fila{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px;width:100%;flex:none}
 .puntini{position:absolute;right:12px;top:calc(10px + env(safe-area-inset-top));width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.1);display:grid;place-items:center}
 .puntini svg{width:24px;height:24px}
@@ -87,7 +89,7 @@ html.corta,html.corta body{overflow:visible} /* iPhone: con overflow:hidden il f
 "use strict";
 const $ = s => document.querySelector(s), esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const QS = new URLSearchParams(location.search), LOCAL = QS.has("local"), PREFIX = "afterdinner-od-v1-";
-const VERS = 4; // stesso numero di VERS in tv-disegno.html: se la TV è più nuova, il telefono si ricarica
+const VERS = 5; // stesso numero di VERS in tv-disegno.html: se la TV è più nuova, il telefono si ricarica
 let ROOM = (QS.get("room") || "").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 4);
 const ss = (k, v) => { try{ return v === undefined ? sessionStorage.getItem(k) : sessionStorage.setItem(k, v); }catch(_){ return null; } };
 const ls = (k, v) => { try{ return v === undefined ? localStorage.getItem(k) : localStorage.setItem(k, v); }catch(_){ return null; } };
@@ -220,7 +222,7 @@ function vista(forza){
   const seg = (k, l) => `<div class="seg">${l.map(([v, t]) => `<button data-a="set" data-k="${k}" data-v="${v}" class="${String(G.set[k]) === String(v) ? "on" : ""}">${t}</button>`).join("")}</div>`;
   if(G.f === "attesa"){
     const pochi = G.num < G.min, m = G.min - G.num;
-    a.innerHTML = `<div class="screen">${TESTA()}<div class="mid">${G.h ? "" : `<h1>Colpo d'occhio</h1>`}${FOTO.big(true)}${G.h ? `<div class="opz"><div class="riga">Giri${seg("giri", [[1, "1"], [2, "2"], [3, "3"]])}</div><div class="riga">Tempo${seg("tempo", [[40, "40 s"], [60, "60 s"], [90, "90 s"]])}</div><div class="riga">Parole${seg("liv", [["facili", "Facili"], ["medie", "Medie"], ["misto", "Miste"]])}</div></div><p>Ognuno disegna ${G.set.giri === 1 ? "una volta" : G.set.giri + " volte"}: circa ${G.dur} minuti</p>` : `<p>${G.r ? (G.ch ? "Pronto! Il via lo dà " + esc(G.ch) + "." : "Pronto! Aspettiamo chi ospita.") : (G.ch ? esc(G.ch) + " sta scegliendo le impostazioni." : "Per dare il via serve il telefono di chi ospita.") + "<br>Le regole sono sulla TV."}</p>`}</div>
+    a.innerHTML = `<div class="screen">${TESTA()}<div class="mid">${G.h ? "" : `<h1>Colpo d'occhio</h1>`}${FOTO.big(true)}${G.h ? `<div class="opz"><div class="riga">Giri${seg("giri", [[1, "1"], [2, "2"], [3, "3"]])}</div><div class="riga">Tempo${seg("tempo", [[30, "30 s"], [60, "1 min"], [120, "2 min"]])}</div><div class="riga">Difficoltà${seg("liv", [["beginner", "Beginner"], ["medium", "Medium"], ["extreme", "Extreme"]])}</div></div><p>Ognuno disegna ${G.set.giri === 1 ? "una volta" : G.set.giri + " volte"}: circa ${G.dur} minuti</p>` : `<p>${G.r ? (G.ch ? "Pronto! Il via lo dà " + esc(G.ch) + "." : "Pronto! Aspettiamo chi ospita.") : (G.ch ? esc(G.ch) + " sta scegliendo le impostazioni." : "Per dare il via serve il telefono di chi ospita.") + "<br>Le regole sono sulla TV."}</p>`}</div>
       ${G.h ? `<p>${pochi ? `Manc${m === 1 ? "a ancora una persona" : "ano ancora " + m + " persone"}` : G.no.length ? "Mancano: " + esc(G.no.join(", ")) : "Ci siete tutti"}</p><button class="btn g" data-a="bot" ${G.pieno ? "disabled" : ""}>+ Bot</button><button class="btn" data-a="go" ${pochi ? "disabled" : ""}>${G.no.length && !pochi ? "Parti lo stesso" : "Si comincia"}</button>` : `<button class="btn ${G.r ? "g" : ""}" data-a="pronto">${G.r ? "Pronto. Tocca per annullare" : "Sono pronto"}</button>`}</div>`; return; }
   if(G.f === "scelta"){
     a.innerHTML = G.io ? `<div class="screen">${TESTA()}<div class="mid"><p>Tocca a te: disegna</p><div class="parola">${esc(G.w)}</div><p>Non farla vedere.<br>Niente lettere o numeri.</p></div>${G.cam ? "" : `<button class="btn g" data-a="cambia">Cambia parola (una volta sola)</button>`}<button class="btn" data-a="via">Comincio a disegnare</button></div>`
