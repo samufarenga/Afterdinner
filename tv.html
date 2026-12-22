@@ -191,7 +191,7 @@ var LOGO = '<div class="logo"><span class="dots"><i></i><i></i><i></i></span>Aft
 var V3D = 3; // versione di lib/corse-3d.js, la stessa di volante.html
 var LOCAL = /[?&]local\b/.test(location.search);
 var PREFIX = "afterdinner-corse-v1-", NOME = '<span class="gp">GRAN PREMIO DI<i>·</i>VANO</span>', MAX = 12, GIRI = 5;
-var COL = AUTO.col, LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = CORSE.MURO, SC = .74, VERS = 58, VOL = 38, // SC = grandezza delle auto
+var COL = AUTO.col, LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = CORSE.MURO, SC = .74, VERS = 59, VOL = 38, // SC = grandezza delle auto
     BOTN = ["Tappo", "Briciola", "Moka", "Grissino", "Oliva", "Zenzero", "Limone", "Nocciola", "Cannella", "Cedro", "Mirtillo", "Pistacchio"]; // nomi dei bot, senza «Bot» davanti (Samu, 22/12): un bot si riconosce solo da p.bot. Sono 12 = MAX, così ne resta sempre uno libero
 
 /* ---------- riquadro 16:9 e disegno ---------- */
@@ -564,21 +564,19 @@ function avanza(dt){
 
 /* si ripulisce solo dov'erano le auto, non tutto lo schermo: è quello che tiene fluide le TV lente */
 var sporchi = [], VESTITE = {};
-/* auto vestita: ombra, fari accesi, luci rosse e auto in un disegno solo, fatto una volta per modello e colore. Così i fari non costano quasi nulla. Se la TV fatica (leggero) restano spenti */
-function vestita(p){ var k = [p.m, p.c, KA, leggero].join(), t = VESTITE[k], x, g, z = KA / SC; if(t) return t;
-  t = VESTITE[k] = document.createElement("canvas"); t.width = Math.ceil((leggero ? 52 : 120) * z); t.height = Math.ceil((leggero ? 34 : 54) * z); x = t.getContext("2d"); x.setTransform(z, 0, 0, z, (leggero ? 26 : 34) * z, (leggero ? 17 : 27) * z); // senza fari basta un riquadro piccolo
-  if(!leggero){ [-1, 1].forEach(function(s){ for(var i = 0; i < 7; i++){ var a = 3 + i * 2, y = s * 8; g = x.createLinearGradient(16, 0, 86, 0); g.addColorStop(0, "rgba(206,220,255,.17)"); g.addColorStop(.45, "rgba(180,200,255,.07)"); g.addColorStop(1, "rgba(150,175,255,0)"); x.fillStyle = g; x.beginPath(); x.moveTo(16, y - 1.5); x.lineTo(86, y + s * 3 - a); x.lineTo(86, y + s * 3 + a); x.lineTo(16, y + 1.5); x.fill(); } });
-    g = x.createRadialGradient(-21, 0, 0, -21, 0, 13); g.addColorStop(0, "rgba(255,46,66,.75)"); g.addColorStop(1, "rgba(255,30,60,0)"); x.fillStyle = g; x.fillRect(-34, -13, 26, 26); }
+/* auto vestita: ombra e auto in un disegno solo, fatto una volta per modello e colore. Niente fari accesi né aloni (Samu, 22/12: troppi riflessi) */
+function vestita(p){ var k = [p.m, p.c, KA].join(), t = VESTITE[k], x, z = KA / SC; if(t) return t;
+  t = VESTITE[k] = document.createElement("canvas"); t.width = Math.ceil(52 * z); t.height = Math.ceil(34 * z); x = t.getContext("2d"); x.setTransform(z, 0, 0, z, 26 * z, 17 * z);
   x.fillStyle = "rgba(2,3,18,.32)"; x.beginPath(); x.ellipse(0, 0, 25, 15.5, 0, 0, 7); x.fill();
   x.drawImage(AUTO.fa(p.m, p.c, KA), -32 * SC, -22 * SC, 64 * SC, 44 * SC); return t; }
 function disegna(){
   sporchi.forEach(function(s){ ax.clearRect(s[0], s[1], s[2], s[3]); }); sporchi = [];
   ax.textAlign = "center"; ax.textBaseline = "middle";
   function una(p){
-    var x = p.x, y = p.y, co = Math.cos(p.a), si = Math.sin(p.a), lx = Math.abs(co) * 60 + Math.abs(si) * 27 + 2, ly = Math.abs(si) * 60 + Math.abs(co) * 27 + 2;
-    if(leggero){ lx = Math.abs(co) * 26 + Math.abs(si) * 17 + 2; ly = Math.abs(si) * 26 + Math.abs(co) * 17 + 2; sporchi.push([x - lx, y - ly, lx * 2, ly * 2]); } else sporchi.push([x + co * 26 - lx, y + si * 26 - ly, lx * 2, ly * 2]); if(p.scint > 0 || p.contro > .8) sporchi.push([x - 80, y - 46, 160, 92]);
+    var x = p.x, y = p.y, co = Math.cos(p.a), si = Math.sin(p.a), lx = Math.abs(co) * 26 + Math.abs(si) * 17 + 2, ly = Math.abs(si) * 26 + Math.abs(co) * 17 + 2;
+    sporchi.push([x - lx, y - ly, lx * 2, ly * 2]); if(p.scint > 0 || p.contro > .8) sporchi.push([x - 80, y - 46, 160, 92]);
     ax.globalAlpha = p.off || (p.lampo > 0 && Math.floor(p.lampo * 8) % 2) ? .4 : 1;
-    ax.save(); ax.translate(x, y); ax.rotate(p.a); leggero ? ax.drawImage(vestita(p), -26, -17, 52, 34) : ax.drawImage(vestita(p), -34, -27, 120, 54); ax.restore();
+    ax.save(); ax.translate(x, y); ax.rotate(p.a); ax.drawImage(vestita(p), -26, -17, 52, 34); ax.restore();
     ax.fillStyle = "#120d2b"; ax.font = "700 13px Fredoka,sans-serif"; ax.fillText((p.name.charAt(0) || "?").toUpperCase(), x - Math.cos(p.a) * 3, y - Math.sin(p.a) * 3 + 1);
     if(p.scint > 0) for(var j = 0; j < 7; j++){ var f = (.3 - p.scint) * 130 + 4, w = (j - 3) * .42, dx = p.sx * Math.cos(w) - p.sy * Math.sin(w), dy = p.sx * Math.sin(w) + p.sy * Math.cos(w); ax.fillStyle = j % 2 ? "#fff6c2" : "#ffa41b"; ax.fillRect(x + p.sx * 14 - dx * f * .7 - 2, y + p.sy * 14 - dy * f * .7 - 2, 4, 4); }
     var t = p.contro > .8 ? "contromano" : "";
@@ -597,7 +595,7 @@ function ciclo(t){
   requestAnimationFrame(ciclo);
   var dt = Math.min(.1, (t - prima) / 1000 || 0); prima = t;
   fN++; fT += dt; if(fT >= 1){ fps = Math.round(fN / fT); fN = fT = 0; if(fase === "gara"){ conta.n++; conta.t += fps; conta.min = Math.min(conta.min, fps); }
-    /* TV lenta: si passa alla versione leggera (auto senza fari, tela più piccola). Si misura già ai semafori, così di solito la gara parte leggera; vale anche se va a scatti alterni */
+    /* TV lenta: si passa alla versione leggera (tela più piccola). Si misura già ai semafori, così di solito la gara parte leggera; vale anche se va a scatti alterni */
     if((fase === "gara" || fase === "luci") && !pausa && !leggero){ lenti = fps < 48 ? lenti + 1 : Math.max(0, lenti - .5); if(lenti >= 2){ leggero = true; misuraAuto(); } } }
   if(fase === "attesa" || fase === "fine"){ if(ferma()) volanti(); return; }
   if(fase !== "luci" && fase !== "gara") return;
