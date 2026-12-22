@@ -1116,19 +1116,19 @@ const ICONS = (() => {
 const CATALOG = [
   {id:"scarabocchi", name:"Scarabocchi di gruppo", icon:"scribble", color:"#22c4ff", ready:true, players:"3-8", mins:"20-40", phones:"all", desc:"Indovina la parola dai disegni dei tuoi amici."},
   {id:"coppia", name:"Scarabocchi di coppia", icon:"duo", color:"#ff3d72", ready:true, players:"2", mins:"10-25", phones:"all", desc:"Uno contro uno: disegni in diretta, l'altro indovina contro il tempo."},
-  {id:"edil", name:"Edil", icon:"bricks", color:"#2ee6c8", ready:true, players:"1", mins:"5-15", phones:"one", desc:"Sgancia i piani dalla gru e tira su il palazzo più alto, senza farlo crollare."},
-  {id:"lampo", name:"Lampo", icon:"bolt", color:"#ffa41b", ready:false, players:"3-10", mins:"20-40", phones:"one", desc:"Mima, descrivi o disegna la parola prima che scada il tempo."},
-  {id:"senzadire", name:"Senza dire", icon:"nosay", color:"#B8916A", ready:true, players:"4-12", mins:"10-40", phones:"all", desc:"A squadre: fai indovinare la parola senza dire le cinque vietate. Il vigile controlla."},
-  {id:"intruso", name:"L'Intruso", icon:"mask", color:"#8f63ff", ready:true, players:"4-10", mins:"15-40", phones:"both", desc:"Tutti sanno la parola segreta, tranne uno. Scovatelo prima che la capisca."},
-  {id:"catena", name:"Disegno a catena", icon:"chain", color:"#14d494", ready:true, players:"4-8", mins:"25-50", phones:"all", desc:"Disegna, passa, scrivi cosa vedi: scoprite dove si spezza la catena."},
-  {id:"bomba", name:"Miccia", icon:"bomb", color:"#ff7a2e", ready:true, players:"3-12", mins:"10-25", phones:"all", desc:"Una sillaba, una parola detta al volo, un tocco: la bomba passa al prossimo prima che esploda."},
-  {id:"fronte", name:"Fronte", icon:"head", color:"#3d8bff", ready:true, players:"3-10", mins:"10-30", phones:"one", desc:"Telefono sulla fronte: gli altri ti aiutano a indovinare."},
   {id:"termometro", name:"Termometro", icon:"gauge", color:"#ffd21f", ready:true, players:"2-4", mins:"10-25", phones:"both", desc:"Una frase, una scala, una raggiera: piazza la lancetta dove l'ha messa il tuo compagno."},
-  {id:"verofalso", name:"Vero o falso su di me", icon:"truth", color:"#9be21c", players:"4-10", mins:"15-20", phones:"all", desc:"Tre fatti su di te, uno è falso. Chi ci casca?"},
-  {id:"chidinoi", name:"Chi di noi?", icon:"people", color:"#ff6fcf", players:"4-12", mins:"15", phones:"both", desc:"Voto segreto su chi del gruppo farebbe cosa."},
   {id:"stima", name:"Stima", icon:"target", color:"#22c4ff", ready:true, players:"2-6", mins:"15-35", phones:"both", desc:"Una domanda, un numero a testa. Più ti avvicini, più la tua freccetta va verso il centro."},
   {id:"porcellino", name:"Porcellino", icon:"pig", color:"#e8233f", adult:true, ready:true, players:"2-12", mins:"10-40", phones:"both", desc:""},
-  {id:"quiz", name:"Quizzami", icon:"trophy", color:"#ffa41b", ready:true, players:"2-12", mins:"10-20", phones:"all", desc:"Cultura generale a squadre o ognuno per sé: scegli argomenti e livello. Quattro risposte, una giusta."}
+  {id:"senzadire", name:"Senza dire", icon:"nosay", color:"#B8916A", ready:true, players:"4-12", mins:"10-40", phones:"all", desc:"A squadre: fai indovinare la parola senza dire le cinque vietate. Il vigile controlla."},
+  {id:"bomba", name:"Miccia", icon:"bomb", color:"#ff7a2e", ready:true, players:"3-12", mins:"10-25", phones:"all", desc:"Una sillaba, una parola detta al volo, un tocco: la bomba passa al prossimo prima che esploda."},
+  {id:"quiz", name:"Quizzami", icon:"trophy", color:"#ffa41b", ready:true, players:"2-12", mins:"10-20", phones:"all", desc:"Cultura generale a squadre o ognuno per sé: scegli argomenti e livello. Quattro risposte, una giusta."},
+  {id:"edil", name:"Edil", icon:"bricks", color:"#2ee6c8", ready:true, players:"1", mins:"5-15", phones:"one", desc:"Sgancia i piani dalla gru e tira su il palazzo più alto, senza farlo crollare."},
+  {id:"intruso", name:"L'Intruso", icon:"mask", color:"#8f63ff", ready:true, players:"4-10", mins:"15-40", phones:"both", desc:"Tutti sanno la parola segreta, tranne uno. Scovatelo prima che la capisca."},
+  {id:"catena", name:"Disegno a catena", icon:"chain", color:"#14d494", ready:true, players:"4-8", mins:"25-50", phones:"all", desc:"Disegna, passa, scrivi cosa vedi: scoprite dove si spezza la catena."},
+  {id:"fronte", name:"Fronte", icon:"head", color:"#3d8bff", ready:true, players:"3-10", mins:"10-30", phones:"one", desc:"Telefono sulla fronte: gli altri ti aiutano a indovinare."},
+  {id:"lampo", name:"Lampo", icon:"bolt", color:"#ffa41b", ready:false, players:"3-10", mins:"20-40", phones:"one", desc:"Mima, descrivi o disegna la parola prima che scada il tempo."},
+  {id:"verofalso", name:"Vero o falso su di me", icon:"truth", color:"#9be21c", players:"4-10", mins:"15-20", phones:"all", desc:"Tre fatti su di te, uno è falso. Chi ci casca?"},
+  {id:"chidinoi", name:"Chi di noi?", icon:"people", color:"#ff6fcf", players:"4-12", mins:"15", phones:"both", desc:"Voto segreto su chi del gruppo farebbe cosa."}
 ];
 CATALOG.sort((a, b) => (b.ready ? 1 : 0) - (a.ready ? 1 : 0)); // prima i giochi pronti, poi quelli in arrivo (stesso ordine all'interno)
 const WHEEL_ON = false; // vista a ruota messa da parte: true per riattivarla
@@ -2136,7 +2136,7 @@ function copyLink(u){
   return navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(u).catch(old) : old();
 }
 /* versione dell'app: lib/aggiorna.js la confronta con quella online e mostra «Nuova versione · tocca», anche in partita */
-const APP_VERSION = "22.12 · 11:29";
+const APP_VERSION = "22.12 · 11:33";
 function hardReload(){ AGGIORNA.reload({resume:false}); } // «trascina giù» nella home
 /* nella home, senza partita né finestre aperte, si aggiorna da sola; altrimenti la pillola in alto */
 const busyGame = () => !!NET.role || !!(S.game && !S.game.over && ["pass","play","who","result","board"].includes(S.screen));
