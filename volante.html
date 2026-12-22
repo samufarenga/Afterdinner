@@ -115,7 +115,7 @@ html.corta,html.corta body{overflow:visible} /* iPhone: con overflow:hidden il f
 <script src="lib/ingresso.js?v=9"></script>
 <script src="lib/foto.js?v=7"></script>
 <script src="lib/corse-auto.js?v=1"></script>
-<script src="lib/corse-piste.js?v=3"></script>
+<script src="lib/corse-piste.js?v=4"></script>
 <script src="lib/tv-avviso.js?v=1"></script>
 <script src="lib/stats.js?v=2212v"></script>
 <script>
@@ -139,7 +139,7 @@ if(tondo) tasti = true; // tasti: lo sterzo si tocca sullo schermo (frecce, o vo
    Conta solo quanto pende di lato rispetto a terra (gravità), quindi va bene sia dritto sia un po' sdraiato.
    presa = di quanto è ruotato il telefono in mano: 90 (parte alta a sinistra) o 270 (parte alta a destra); la si capisce
    da soli mentre si aspetta e si blocca durante la gara. ---------- */
-const VERS = 18; // stesso numero di VERS in tv.html: se la TV è più nuova, il telefono si ricarica
+const VERS = 19; // stesso numero di VERS in tv.html: se la TV è più nuova, il telefono si ricarica
 const T = {on:false, v:0, need:typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function"};
 /* sensibilità scelta da ognuno, da 1 a 10: a 10 bastano 28 gradi per sterzare tutto, a 1 ne servono 64 */
 let sens = Math.max(1, Math.min(10, +ls("ad.co.sens") || 10));
@@ -339,12 +339,14 @@ function pistaV(){
   return `<div class="oriz host pista"><div class="ru" id="ru"><ul>${CORSE.piste.map(p => `<li>${p.n}</li>`).join("")}</ul></div>
     <div class="dx">${LOGO}<canvas id="mapp" width="800" height="590"></canvas><p id="dfo"></p><button class="btn fine" data-a="chiudi">Fatto</button></div></div>`;
 }
-function pistaAgg(){
+let pistaT = 0;
+function pistaAgg(subito){
   const c = $("#mapp"), k = Math.max(0, rk); if(!c) return; const p = CORSE.piste[k];
-  $("#dfo").innerHTML = `<b>${p.d}</b><br>${G.h ? "La vedi anche sulla TV" : k === G.pi ? "È quella scelta sulla TV" : `Ti piace? Chiedila a ${esc(G.ch || "chi ospita")}`}`;
-  if(c._k === k) return; c._k = k; const x = c.getContext("2d"), g = CORSE.geo(k), via = () => { x.beginPath(); g.R.forEach((r, i) => i ? x.lineTo(r.x, r.y) : x.moveTo(r.x, r.y)); x.closePath(); };
-  x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, 800, 590); x.scale(800 / (CORSE.W - CORSE.SX), 800 / (CORSE.W - CORSE.SX)); x.translate(-CORSE.SX, 0); x.lineJoin = "round"; const strati = traccia => [["#5661d0", CORSE.MURO * 2], ["#f6f7ff", CORSE.LARGA * 2 + 6], ["#191c49", CORSE.LARGA * 2 - 6]].forEach(q => { traccia(); x.strokeStyle = q[0]; x.lineWidth = q[1]; x.stroke(); });
-  strati(via); if(g.ponte) strati(() => { x.beginPath(); for(let i = -10; i <= 10; i++){ const r = g.R[(g.ponte.su + i + g.N) % g.N]; i > -10 ? x.lineTo(r.x, r.y) : x.moveTo(r.x, r.y); } });
+  $("#dfo").innerHTML = `<b>${p.d}</b><br>${k + 1} di ${CORSE.piste.length}${p.ponti ? `, ${p.ponti.length === 1 ? "un ponte" : p.ponti.length + " ponti"}` : ""}. ${G.h ? "La vedi anche sulla TV" : k === G.pi ? "È quella scelta sulla TV" : `Ti piace? Chiedila a ${esc(G.ch || "chi ospita")}`}`;
+  if(c._k === k) return; clearTimeout(pistaT); if(rraf && c._k != null && Math.abs(ry - k) > .02 && !subito){ pistaT = setTimeout(() => pistaAgg(true), 90); return; } // mentre la ruota corre non si disegna ogni pista che passa
+  c._k = k; const x = c.getContext("2d"), g = CORSE.geo(k), via = () => { x.beginPath(); g.R.forEach((r, i) => i ? x.lineTo(r.x, r.y) : x.moveTo(r.x, r.y)); x.closePath(); };
+  x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, 800, 590); x.scale(800 / (CORSE.W - CORSE.SX), 800 / (CORSE.W - CORSE.SX)); x.translate(-CORSE.SX, 0); x.lineJoin = "round"; const strati = traccia => [["#5661d0", CORSE.MURO * 2], ["#f6f7ff", CORSE.LARGA * 2 + 6], ["#191c49", CORSE.LARGA * 2 - 6]].forEach(q => { traccia(); x.strokeStyle = q[0]; x.lineWidth = q[1]; x.lineCap = q[0] === "#191c49" ? "square" : "butt"; x.stroke(); });
+  strati(via); g.ponti.forEach(b => strati(() => { x.beginPath(); for(let i = b.da; i <= b.a; i++){ const r = g.R[(i + g.N) % g.N]; i > b.da ? x.lineTo(r.x, r.y) : x.moveTo(r.x, r.y); } }));
   const t = g.R[1]; x.translate(t.x, t.y); x.rotate(t.a); x.fillStyle = "#ffa41b"; x.fillRect(-10, -CORSE.LARGA, 20, CORSE.LARGA * 2);
 }
 let ry = 0, rv = 0, rk = -1, rgiu = null, rraf = 0, rinvio = 0, giroG = 0; // ry: posizione in piste, rv: velocità
@@ -355,7 +357,7 @@ function ruotaDis(){
   if(k !== rk){ const primo = rk < 0; rk = k; pistaAgg(); if(!primo){ scatto(); if(G.h){ clearTimeout(rinvio); rinvio = setTimeout(() => manda({t:"set", k:"pista", v:rk}), 40); } } }
 }
 function ruotaVai(k){ ry = k; rv = 0; rk = -1; ruotaDis(); pistaAgg(); }
-function ruotaMoto(){ cancelAnimationFrame(rraf); const n = CORSE.piste.length - 1; let meta = Math.max(0, Math.min(n, Math.round(ry + rv * 9))); const passo = () => { if(rgiu || !$("#ru")) return; ry += (meta - ry) * .16; if(Math.abs(meta - ry) < .004){ ry = meta; ruotaDis(); return; } ruotaDis(); rraf = requestAnimationFrame(passo); }; passo(); }
+function ruotaMoto(){ cancelAnimationFrame(rraf); const n = CORSE.piste.length - 1; let meta = Math.max(0, Math.min(n, Math.round(ry + rv * (9 + Math.min(24, Math.abs(rv) * 40))))); const passo = () => { if(rgiu || !$("#ru")) return; ry += (meta - ry) * .16; if(Math.abs(meta - ry) < .004){ ry = meta; ruotaDis(); return; } ruotaDis(); rraf = requestAnimationFrame(passo); }; passo(); }
 const lungo = e => giroG === 90 ? -e.clientX : giroG === 270 ? e.clientX : giroG === 180 ? -e.clientY : e.clientY; // la pagina può essere girata: conta il verso in cui si vede la ruota
 document.addEventListener("pointerdown", e => { const r = e.target.closest("#ru"); if(!r) return; e.preventDefault(); cancelAnimationFrame(rraf); rgiu = {id:e.pointerId, y:lungo(e), da:lungo(e), ry}; rv = 0; });
 document.addEventListener("pointermove", e => { if(!rgiu || e.pointerId !== rgiu.id) return; const y = lungo(e), v = -(y - rgiu.y) / RH; rgiu.y = y; rv = rv * .6 + v * .4; ry = Math.max(-.4, Math.min(CORSE.piste.length - .6, ry + v)); ruotaDis(); });

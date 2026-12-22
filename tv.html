@@ -161,8 +161,8 @@ body:not(.corsa) #stage canvas#fondo,body:not(.corsa) #stage canvas#auto{display
 </div>
 <script src="lib/pin.js?v=2212t"></script>
 <script src="lib/corse-auto.js?v=1"></script>
-<script src="lib/corse-piste.js?v=3"></script>
-<script src="lib/corse-scena.js?v=3"></script>
+<script src="lib/corse-piste.js?v=4"></script>
+<script src="lib/corse-scena.js?v=4"></script>
 <script src="lib/corse-voci.js?v=2"></script>
 <script src="lib/corse-cerimonie.js?v=6"></script>
 <script src="lib/corse-cronaca.js?v=1"></script>
@@ -174,7 +174,7 @@ var esc = function(s){ return String(s).replace(/[&<>"']/g, function(c){ return 
 var LOGO = '<div class="logo"><span class="dots"><i></i><i></i><i></i></span>AfterDinner</div>';
 var LOCAL = /[?&]local\b/.test(location.search);
 var PREFIX = "afterdinner-corse-v1-", NOME = '<span class="gp">GRAN PREMIO DI<i>·</i>VANO</span>', MAX = 12, GIRI = 5;
-var COL = AUTO.col, LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = CORSE.MURO, SC = .74, VERS = 29, VOL = 18, // SC = grandezza delle auto
+var COL = AUTO.col, LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = CORSE.MURO, SC = .74, VERS = 30, VOL = 19, // SC = grandezza delle auto
     BOTN = ["Tappo", "Briciola", "Moka", "Grissino", "Oliva", "Zenzero", "Limone", "Nocciola", "Cannella", "Cedro", "Mirtillo"].map(function(n){ return "Bot " + n; });
 
 /* ---------- riquadro 16:9 e disegno ---------- */
@@ -438,8 +438,10 @@ function muovi(p, dt){
     if(g >= giriS()){ p.fin = tempo; if(sess === "gara"){ bandiera(p, classifica().indexOf(p) + 1); lampeggia(p, "arrivo"); CRONACA.arrivo(p); } if(!fine) fine = tempo + 25; suono("traguardo"); } else if(!p.bot) suono("giro"); avvisa(); }
   if(!leggero && strada && Math.abs(-p.vx * sa + p.vy * ca) > 70 && ++traccia % 2){ segno(p, ca, sa); if(!p.bot) suono("frena"); }
 }
-/* 1 = sta passando sotto il ponte, 2 = ci sta passando sopra, 0 = altrove */
-function piano(p){ var o = CORSE.geo(pista).ponte; if(!o) return 0; function vic(q){ var d = mod(p.prog - q + N / 2, N) - N / 2; return Math.abs(d) < 15; } return vic(o.giu) ? 1 : vic(o.su) ? 2 : 0; }
+/* 1 = sta passando sotto un ponte, 2 = ci sta passando sopra, 0 = altrove; po = quel ponte */
+function piano(p){ var B = CORSE.geo(pista).ponti, i, j; p.po = null; function dist(q){ return Math.abs(mod(p.prog - q + N / 2, N) - N / 2); }
+  for(i = 0; i < B.length; i++) for(j = 0; j < B[i].giu.length; j++) if(dist(B[i].giu[j]) < 15){ p.po = B[i]; return 1; }
+  for(i = 0; i < B.length; i++) if(dist((B[i].da + B[i].a) / 2) < (B[i].a - B[i].da) / 2 + 5){ p.po = B[i]; return 2; } return 0; }
 /* strisciate disegnate sulla pista: restano lì e non costano nulla dopo */
 function segno(p, ca, sa){ if(piano(p) === 1) return; // sotto il ponte finirebbero disegnate sopra
   fx.fillStyle = "rgba(0,0,8,.4)"; [-9, 9].forEach(function(o){ fx.beginPath(); fx.arc(p.x - ca * 12 - sa * o * SC, p.y - sa * 12 + ca * o * SC, 2.4, 0, 7); fx.fill(); }); }
@@ -488,10 +490,10 @@ function disegna(){
     if(t){ ax.font = "600 17px Fredoka,sans-serif"; ax.lineWidth = 5; ax.strokeStyle = "#120d2b"; var ty = p.sotto ? y + 29 : y - 27; ax.strokeText(t, x, ty); ax.fillStyle = "#fff"; ax.fillText(t, x, ty); }
     ax.globalAlpha = 1;
   }
-  var po = CORSE.geo(pista).ponte; if(!po){ inGara().forEach(una); return; }
-  // col ponte: prima chi è sotto, poi il ponte che lo copre, poi tutti gli altri
-  var sotto = inGara().filter(function(p){ return piano(p) === 1; }); sotto.forEach(una);
-  if(sotto.length){ /* il ponte lascia intravedere chi passa sotto */ var kf = fondo.width / W, l = 125; ax.save(); SCENA.ponte(ax, CORSE.geo(pista)); ax.clip(); ax.globalAlpha = .68; ax.drawImage(fondo, (po.x - l) * kf, (po.y - l) * kf, 2 * l * kf, 2 * l * kf, po.x - l, po.y - l, 2 * l, 2 * l); ax.restore(); sporchi.push([po.x - l, po.y - l, 2 * l, 2 * l]); }
+  var geo = CORSE.geo(pista); if(!geo.ponti.length){ inGara().forEach(una); return; }
+  // coi ponti: prima chi è sotto, poi i ponti che li coprono, poi tutti gli altri
+  var sotto = inGara().filter(function(p){ return piano(p) === 1; }), kf = fondo.width / W; sotto.forEach(una);
+  geo.ponti.forEach(function(b){ if(!sotto.some(function(p){ return p.po === b; })) return; /* il ponte lascia intravedere chi passa sotto */ ax.save(); SCENA.ponte(ax, geo, b); ax.clip(); ax.globalAlpha = .68; ax.drawImage(fondo, b.x * kf, b.y * kf, b.w * kf, b.h * kf, b.x, b.y, b.w, b.h); ax.restore(); sporchi.push([b.x, b.y, b.w, b.h]); });
   inGara().forEach(function(p){ if(sotto.indexOf(p) < 0) una(p); });
 }
 /* ---------- ciclo: gara a passi fissi di 1/60 s, qualunque sia la velocità della TV ---------- */
@@ -581,7 +583,7 @@ function vetrina(){
   if(!$("#ruota")){ for(i = 0; i < PISTE.length; i++) L += "<li>" + PISTE[i].n + "</li>"; pan.innerHTML = LOGO + '<div class="vet"><div class="ru"><ul id="ruota">' + L + '</ul></div><div class="ma"><canvas id="mappa" width="900" height="666"></canvas></div><h2 id="vn"></h2><p id="vd"></p></div>'; vetrina.p = -1; }
   if(vetrina.p !== pista){ vetrina.p = pista; $("#ruota").style.transform = "translateY(" + (14 - pista * 5) + "rem)"; var li = document.querySelectorAll("#ruota li"); for(i = 0; i < li.length; i++){ var d = Math.abs(i - pista); li[i].className = d ? "l" + Math.min(4, d) : "su"; }
     var m = $("#mappa"); m.className = "cambia"; clearTimeout(vetT); vetT = setTimeout(function(){ var q = $("#mappa"); if(!q) return; SCENA(q.getContext("2d"), q.width, CORSE.geo(pista), {solo:true}); q.className = ""; }, 170); }
-  $("#vn").innerHTML = esc(PISTE[pista].d); $("#vd").innerHTML = (GIRI === 1 ? "Un giro" : GIRI + " giri") + " · " + FNOME[formato] + " · " + DNOME[diff] + " · circa " + durata() + " minuti con le pause";
+  $("#vn").innerHTML = esc(PISTE[pista].d); var np = (PISTE[pista].ponti || "").length; $("#vd").innerHTML = (np ? (np === 1 ? "Un ponte" : np + " ponti") + " · " : "") + (GIRI === 1 ? "Un giro" : GIRI + " giri") + " · " + FNOME[formato] + " · " + DNOME[diff] + " · circa " + durata() + " minuti con le pause";
 }
 /* le macchinine della sala girano col telefono: si vede subito se i comandi rispondono */
 function volanti(forza){
