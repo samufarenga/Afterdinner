@@ -378,6 +378,18 @@ body[data-s=reveal]{overflow:clip}
 .tman.sel,.tman.over{box-shadow:0 0 0 2px var(--gold)}.tman.drag{position:fixed;z-index:60;pointer-events:none;opacity:.95;box-shadow:0 14px 30px rgba(0,0,0,.5)}
 @media (max-height:700px){.cur{font-size:.8rem;line-height:1.25;min-height:3.1em;padding:4px 14px}.okt > div{padding:3px 2px}.res.bt{grid-auto-flow:row;grid-template-rows:none}.oks small{font-size:.7rem}.tman{min-height:42px}}
 @media (max-height:600px){.oks small{display:none}}
+/* in 7 o 8: due file da quattro */
+.oks.o8{flex-wrap:wrap;gap:6px 0}.oks.o8 > div{width:25%;padding:0 3px}
+.res.r8{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.r8 .rr{width:calc(25% - 4.5px);min-height:0;grid-template-columns:auto 1fr;gap:3px 4px;padding:6px 6px 7px}.r8 .rr .av{grid-area:1/1}.r8 .rr .pt{grid-area:1/2;text-align:center;font-size:1.4rem}.r8 .rr .nm{grid-area:2/1/3/3;text-align:center}.r8 .rr .nm b{font-size:.84rem}.r8 .rr .nm small{font-size:.74rem!important;letter-spacing:-.01em}
+.duo2.q4{grid-template-rows:repeat(2,minmax(0,1fr));gap:10px}.q4 .tcol{padding:8px 10px 10px;gap:6px;min-height:0}
+.okt.o1{grid-template-columns:1fr;gap:8px}.okt .oks > div{padding:0 3px}.r8 .rr{padding-inline:4px}.r8 .rr .nm small.lg{font-size:.66rem!important}
+.seg.s3 .opt{padding:6px 4px}.seg.s3 .opt b{font-size:.96rem}
+.fs-stage .avs{flex-wrap:wrap}.f8 .fbody{gap:9px}.f8 .podium-list,.f8 .mid-list{gap:6px}.f8 .podium-list li{padding:10px 14px}.f8 .mid-list li{padding:6px 14px}.f8 .podium-list .pname{font-size:1.1rem}.f8 .pod-oro .pname{font-size:1.3rem!important}
+@media (max-height:700px){.f8 .fbody{gap:5px}.f8 .podium-list,.f8 .mid-list{gap:4px}.f8 .podium-list li{padding:4px 12px}.f8 .mid-list li{padding:2px 12px}.f8 li .av,.f8 .lastrow .av{width:26px;height:26px}.f8 .podium-list .pname{font-size:1rem}.f8 .pod-oro .pname{font-size:1.1rem!important}.f8 .last{padding:5px 12px;gap:2px}.f8 .last .eyebrow{display:none}.r8 .rr .nm small.lg{font-size:.6rem!important}}
+@media (max-width:350px){.f8 li{grid-template-columns:30px 26px 1fr auto!important;gap:8px!important}.r8 .rr .nm small.lg{letter-spacing:-.04em}}
+@media (max-height:600px){.screen:has(.w8) .qr{width:20dvh}.w8{gap:3px}.w8 .wt{font-size:.72rem;padding:1px 7px 1px 2px;gap:4px}.w8 .wt .av{width:17px;height:17px;font-size:.6rem}}
+@media (max-height:700px){.r8 .rr{padding:3px 4px 4px;gap:1px 4px}.r8 .rr .av{width:20px;height:20px;font-size:.7rem}.r8 .rr .pt{font-size:1.15rem}.r8 .rr .nm b{font-size:.78rem}.r8 .rr .nm small{font-size:.7rem!important}.oks.o8{gap:3px 0}}
 </style>
 </head>
 <body>
@@ -399,7 +411,7 @@ body[data-s=reveal]{overflow:clip}
 <script>
 "use strict";
 /* =====================================================================
-   STIMA: da 2 a 6. Un telefono a testa (stanza col QR) o uno solo che gira; ognuno per sé o due squadre.
+   STIMA: da 2 a 8. Un telefono a testa (stanza col QR) o uno solo che gira; ognuno per sé o a squadre (in 8 due da 4 o quattro da 2).
    Prima di ogni domanda si annuncia il bersaglio (stretto, normale, largo) e quanto si può sbagliare; tutti danno l'ok.
    Poi ognuno scrive un numero e consegna: chi non consegna in tempo fa 0. Volano le freccette: 5 punti al centro, 0 fuori.
    L'host tiene lo stato vero (G) e lo manda agli altri (PeerJS; ?local per provare in più schede).
@@ -418,7 +430,7 @@ const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const app = $("#app");
 
 /* ---------- regole ---------- */
-const MIN_PLAYERS = 2, MAX_PLAYERS = 6, MAX_DIGITS = 9;
+const MIN_PLAYERS = 2, MAX_PLAYERS = 8, MAX_DIGITS = 9;
 const QNS = [8, 10, 15], DURS = [20, 30, 45], LAST_S = 15;
 /* bersagli. t: «pct» scarto in percentuale della risposta, «u» in unità · b: limiti per 5, 4, 3, 2, 1 punti (oltre: 0)
    w: larghezza del bersaglio disegnato. Il campo r di ogni domanda sceglie la riga */
@@ -431,7 +443,7 @@ const RULES = {
 };
 /* cerchi: raggio su 100, dal centro (5 punti) al bordo (1 punto) */
 const RING = [{p:5, r:15, c:"#ffd21f"}, {p:4, r:35, c:"#ff4f9a"}, {p:3, r:56, c:"#f4f8ff"}, {p:2, r:78, c:"#22c4ff"}, {p:1, r:100, c:"#2459c4"}];
-const TCOL = ["#ffa41b", "#14d494"], TNAME = ["Arancio", "Menta"], ANG = [128, 52, 165, 15, 90, -28];
+const TCOL = ["#ffa41b", "#14d494", "#ff6fb0", "#a98bff"], TNAME = ["Arancio", "Menta", "Rosa", "Viola"], ANG = [128, 52, 165, 15, 90, -28, -152, -90];
 /* punti e distanza dal centro (r, su 100) di una stima; null = tempo scaduto senza consegnare */
 function score(v, q){
   if(v == null) return {p:0, r:0};
@@ -575,7 +587,9 @@ const onIds = () => G.players.filter(p => online(p) || ADSVEGLIO.aspetta(p.id)).
 function ricontrolla(){ return !!G && step(); }
 const teamOf = id => G && G.teams ? G.teams.findIndex(t => t.includes(id)) : -1;
 const tName = i => (G.tn && G.tn[i]) || TNAME[i];
-const canTeam = () => G.players.length === 4 || G.players.length === 6;
+/* in quante squadre ci si può dividere; G.team è il numero di squadre scelto (0 = ognuno per sé) */
+const FORMS = {4:[2], 6:[2], 8:[2, 4]}, forms = () => FORMS[G.players.length] || [], canTeam = () => forms().includes(G.team);
+const formName = (k, n = G.players.length) => k === 2 ? `${n / 2} contro ${n / 2}` : `${k} squadre da ${n / k}`;
 const colorOf = id => { const t = teamOf(id); if(t >= 0) return TCOL[t]; const p = P(id); return AVC[(p ? p.c : 0) % AVC.length]; };
 const initial = n => esc((String(n || "?").trim()[0] || "?").toUpperCase());
 const av = id => FOTO.av(`<span class="av" style="--c:${colorOf(id)}">${initial(P(id) ? P(id).name : "?")}</span>`, id);
@@ -642,12 +656,12 @@ function step(){
 /* un telefono che gira: tocca al prossimo, dopo l'ultimo si va al bersaglio */
 function passOn(){ const Q = G.Q; Q.turn++; Q.pass = true; Q.endAt = 0; if(Q.turn >= G.players.length) reveal(); else commit(); }
 const locals = names => names.map((n, i) => ({...newPlayer("loc-" + i, n), c:i}));
-function makeTeams(){ const l = ids(); G.teams = [l.filter((_, i) => i % 2 === 0), l.filter((_, i) => i % 2)]; }
+function makeTeams(){ const l = ids(); G.teams = Array.from({length:G.team}, (_, t) => l.filter((_, i) => i % G.team === t)); }
 
 function hostAct(dev, a, v){
   if(!G) return;
   const isHost = dev === NET.me, Q = G.Q;
-  if(a === "tname"){ if(!G.teams || !["teams","play","intro"].includes(G.phase) || (G.tnLock && !isHost) || !v || !(v.i === 0 || v.i === 1)) return; G.tn = G.tn || ["", ""]; G.tn[v.i] = cleanName(v.n); commit(); return; }
+  if(a === "tname"){ if(!G.teams || !["teams","play","intro"].includes(G.phase) || (G.tnLock && !isHost) || !v || !G.teams[v.i]) return; G.tn = G.tn || ["", ""]; G.tn[v.i] = cleanName(v.n); commit(); return; }
   if(a === "tnlock"){ if(isHost){ G.tnLock = !G.tnLock; commit(); } return; }
   if(["lobby","setup","teams"].includes(G.phase)){
     if(!isHost) return;
@@ -662,13 +676,13 @@ function hostAct(dev, a, v){
         cfg(); commit(); return; }
       case "loc-add": if(G.one && G.players.length < MAX_PLAYERS){ G.players = locals([...G.players.map(p => p.name), "Giocatore " + (G.players.length + 1)]); commit(); } return;
       case "loc-del": if(G.one && G.players.length > MIN_PLAYERS){ G.players = G.players.slice(0, -1); commit(); } return;
-      case "set": { const [k, x] = String(v).split(":"); if(k === "qn" && QNS.includes(+x)) G.qn = +x; if(k === "dur" && DURS.includes(+x)) G.dur = +x; if(k === "fast") G.fast = x === "1"; if(k === "team") G.team = x === "1" && canTeam(); cfg(); commit(); return; }
-      case "to-setup": if(G.players.length >= MIN_PLAYERS){ if(!canTeam()) G.team = false; G.phase = "setup"; commit(); } return;
+      case "set": { const [k, x] = String(v).split(":"); if(k === "qn" && QNS.includes(+x)) G.qn = +x; if(k === "dur" && DURS.includes(+x)) G.dur = +x; if(k === "fast") G.fast = x === "1"; if(k === "team") G.team = forms().includes(+x) ? +x : 0; cfg(); commit(); return; }
+      case "to-setup": if(G.players.length >= MIN_PLAYERS){ if(!canTeam()) G.team = 0; G.phase = "setup"; commit(); } return;
       case "to-lobby": if(G.phase === "teams"){ G.phase = "setup"; commit(); return; } G.teams = null; if(G.rematch){ G.rematch = false; G.phase = "end"; G.teams = G.oldTeams || null; commit(); return; } G.phase = "lobby"; commit(); return;
       case "swap": if(G.phase === "teams" && G.teams && v){ const [x, y] = v, tx = teamOf(x), ty = teamOf(y); if(tx < 0 || ty < 0 || tx === ty) return; G.teams[tx][G.teams[tx].indexOf(x)] = y; G.teams[ty][G.teams[ty].lastIndexOf(y)] = x; commit(); } return;
       case "start": {
         if(G.players.length < MIN_PLAYERS) return;
-        if(G.phase === "setup" && G.team && canTeam()){ const all = ids(); if(!G.teams || G.teams.flat().length !== all.length || !all.every(id => teamOf(id) >= 0)) makeTeams(); G.phase = "teams"; commit(); return; }
+        if(G.phase === "setup" && canTeam()){ const all = ids(); if(!G.teams || G.teams.length !== G.team || G.teams.flat().length !== all.length || !all.every(id => teamOf(id) >= 0)) makeTeams(); G.phase = "teams"; commit(); return; }
         if(G.phase === "setup") G.teams = null;
         const re = !!G.rematch; G.rematch = false; startIntro(re); return; }
     }
@@ -914,7 +928,7 @@ function topbar(){
   return `<header class="top"><div class="tools tl"><button class="ib" data-a="rules" aria-label="Regole">i</button>${mid}</div>${MLOGO}
     <div class="tools"><button class="ib" data-a="snd" aria-label="${sndOn() ? "Spegni musica ed effetti" : "Accendi musica ed effetti"}">${sndOn() ? SPK_ON : SPK_OFF}</button>${host ? `<button class="ib" data-a="menu" aria-label="Menu dell'host">${I.more}</button>` : ""}</div></header>`;
 }
-const chips = (cls = id => "") => `<div class="waits">${G.players.map(p => `<span class="wt ${online(p) ? "" : "off"} ${cls(p.id)}">${av(p.id)}${p.id === NET.me ? "Tu" : esc(p.name)}</span>`).join("")}</div>`;
+const chips = (cls = id => "") => `<div class="waits ${G.players.length > 6 ? "w8" : ""}">${G.players.map(p => `<span class="wt ${online(p) ? "" : "off"} ${cls(p.id)}">${av(p.id)}${p.id === NET.me ? "Tu" : esc(p.name)}</span>`).join("")}</div>`;
 /* stima della durata con persone vere (Samu, 21/12: si chiacchiera, qualcuno si scorda di premere ok). Per ogni domanda, in secondi:
    annuncio e ok 20, risposta, freccette circa 1 a testa, commenti e ok 30 più 3 a testa; in più 3 minuti per entrare e leggere le regole. Da tarare con una partita vera */
 const estMin = () => { const n = G.players.length; return Math.round(G.qn * (50 + n * 4 + (G.one ? n * (G.dur * .5 + 10) : G.dur * (G.fast ? .8 : .95))) / 60 + 3); };
@@ -934,7 +948,7 @@ const VIEWS = {
   lobby: () => { const me = P(NET.me), n = G.players.length, ok = n >= MIN_PLAYERS, one = G.one;
     return `<div class="screen">
     ${topbar()}
-    <div class="in" style="text-align:center"><span class="eyebrow">Stima · da 2 a 6</span><h1 class="big" style="margin-top:6px">${one ? "Chi gioca?" : "Inquadrate il QR"}</h1></div>
+    <div class="in" style="text-align:center"><span class="eyebrow">Stima · da 2 a 8</span><h1 class="big" style="margin-top:6px">${one ? "Chi gioca?" : "Inquadrate il QR"}</h1></div>
     <div class="seg s2 in">${[[0, "Più telefoni", "uno a testa, col QR"], [1, "Un telefono", "gira di mano in mano"]].map(([x, t, d]) => `<button class="opt tx ${!!one === !!x ? "on" : ""}" data-a="one" data-v="${x}"><b>${t}</b><small>${d}</small></button>`).join("")}</div>
     ${one ? `<div class="grow"></div>
     <div class="names in" style="--d:1">${G.players.map((p, i) => `<input class="field" id="ln${i}" data-ln="${i}" maxlength="14" value="${esc(p.name)}" aria-label="Nome del giocatore ${i + 1}" autocomplete="off">`).join("")}</div>
@@ -949,12 +963,12 @@ const VIEWS = {
     <div class="row"><button class="btn ghost" data-a="exit-ask">Indietro</button><button class="btn" data-a="to-setup" ${ok ? "" : "disabled"}>Avanti ${I.arrow}</button></div>
   </div>`; },
   setup: () => {
-    const seg = (k, list, sub) => `<div class="seg">${list.map(v => `<button class="opt ${G[k] === v ? "on" : ""}" data-a="set" data-v="${k}:${v}"><b>${v}</b><small>${sub}</small></button>`).join("")}</div>`, n = G.players.length, can = canTeam();
+    const seg = (k, list, sub) => `<div class="seg">${list.map(v => `<button class="opt ${G[k] === v ? "on" : ""}" data-a="set" data-v="${k}:${v}"><b>${v}</b><small>${sub}</small></button>`).join("")}</div>`, n = G.players.length, F = forms();
     return `<div class="screen">
     ${topbar()}
     <div class="in" style="text-align:center"><span class="eyebrow">${G.rematch ? "Rivincita · " : ""}${n} giocatori</span><h1 class="big" style="margin-top:6px">${G.rematch ? "Cambiamo qualcosa?" : "Com'è la partita?"}</h1></div>
     <div class="grow"></div>
-    <div class="setblock in" style="--d:1"><p class="lbl">Come giocate</p><div class="seg s2">${[[0, "Ognuno per sé", "vince uno solo"], [1, "A squadre", can ? `${n / 2} contro ${n / 2}` : "in 4 o in 6"]].map(([x, t, d]) => `<button class="opt tx ${!!G.team === !!x ? "on" : ""}" data-a="set" data-v="team:${x}" ${x && !can ? 'disabled style="opacity:.4"' : ""}><b>${t}</b><small>${d}</small></button>`).join("")}</div></div>
+    <div class="setblock in" style="--d:1"><p class="lbl">Come giocate</p><div class="seg ${F.length > 1 ? "s3" : "s2"}">${[[0, "Ognuno per sé", "vince uno"], ...(F.length > 1 ? [[2, "4 contro 4", "due squadre"], [4, "4 squadre da 2", "a coppie"]] : [[2, "A squadre", F.length ? formName(2) : "in 4, 6 o 8"]])].map(([x, t, d]) => `<button class="opt tx ${(G.team || 0) === x ? "on" : ""}" data-a="set" data-v="team:${x}" ${x && !F.length ? 'disabled style="opacity:.4"' : ""}><b>${t}</b><small>${d}</small></button>`).join("")}</div></div>
     <div class="setblock in" style="--d:2"><p class="lbl">Domande</p>${seg("qn", QNS, "domande")}</div>
     <div class="setblock in" style="--d:3"><p class="lbl">Tempo per rispondere</p>${seg("dur", DURS, "secondi")}</div>
     ${G.one ? "" : `<div class="yn in" style="--d:4"><span>Quando il primo consegna, agli altri restano 15 secondi</span><div>${[[1, "Sì"], [0, "No"]].map(([x, t]) => `<button class="opt ${!!G.fast === !!x ? "on" : ""}" data-a="set" data-v="fast:${x}"><b>${t}</b></button>`).join("")}</div></div>`}
@@ -962,11 +976,11 @@ const VIEWS = {
     <p class="hint">Circa ${estMin()} minuti</p>
     <div class="row"><button class="btn ghost" data-a="to-lobby">Indietro</button><button class="btn" data-a="start">${G.team ? "Le squadre" : "Si comincia"} ${I.arrow}</button></div>
   </div>`; },
-  /* due squadre: l'host scambia i giocatori, il nome lo cambia chiunque (se l'host non lo blocca) */
+  /* le squadre: l'host scambia i giocatori, il nome lo cambia chiunque (se l'host non lo blocca) */
   teams: () => { const h = amHost(), ren = h || !G.tnLock;
     return `<div class="screen">${topbar()}${h ? "" : `<p class="hostset" role="status"><i class="hsd" aria-hidden="true"></i><span>L'host sta scegliendo le squadre</span></p>`}
-    <div class="in" style="text-align:center"><span class="eyebrow">${G.teams[0].length} contro ${G.teams[1].length}</span><h1 class="big" style="margin-top:6px">Le squadre</h1></div>
-    <div class="duo2 fill in" style="--d:1">${G.teams.map((t, i) => `<div class="tcol" style="--c:${TCOL[i]}">${ren ? `<button class="tnb" data-a="tname-ask" data-i="${i}"><span>${esc(tName(i))}</span>${I.pen}</button>` : `<div class="tnb">${esc(tName(i))}</div>`}${t.map(id => `<${h ? "button" : "div"} class="tman ${UI.sel === id ? "sel" : ""}" data-man="${id}">${av(id)}<span>${id === NET.me ? "Tu" : nm(id)}</span></${h ? "button" : "div"}>`).join("")}</div>`).join("")}</div>
+    <div class="in" style="text-align:center"><span class="eyebrow">${formName(G.teams.length)}</span><h1 class="big" style="margin-top:6px">Le squadre</h1></div>
+    <div class="duo2 fill ${G.teams.length > 2 ? "q4" : ""} in" style="--d:1">${G.teams.map((t, i) => `<div class="tcol" style="--c:${TCOL[i]}">${ren ? `<button class="tnb" data-a="tname-ask" data-i="${i}"><span>${esc(tName(i))}</span>${I.pen}</button>` : `<div class="tnb">${esc(tName(i))}</div>`}${t.map(id => `<${h ? "button" : "div"} class="tman ${UI.sel === id ? "sel" : ""}" data-man="${id}">${av(id)}<span>${id === NET.me ? "Tu" : nm(id)}</span></${h ? "button" : "div"}>`).join("")}</div>`).join("")}</div>
     <p class="hint in" style="--d:2">${h ? "Trascina un nome sull'altro per scambiarli" : ren ? "Tocca il nome della squadra per cambiarlo" : "Si somma il punteggio dei compagni"}</p>
     ${h && !G.one ? `<button class="link" data-a="tnlock" style="align-self:center">${G.tnLock ? "Sblocca i nomi delle squadre" : "Blocca i nomi delle squadre"}</button>` : ""}
     ${h ? `<div class="row"><button class="btn ghost" data-a="to-lobby">Indietro</button><button class="btn" data-a="start">Si comincia ${I.arrow}</button></div>` : `<p class="hint">Aspettiamo che ${nm(G.host)} dia il via${WD}</p>`}</div>`; },
@@ -1014,7 +1028,7 @@ const teamPts = i => G.teams[i].reduce((n, id) => n + (G.pts[id] || 0), 0);
 function okRow(){
   const Q = G.Q, one = id => `<div class="${G.one || Q.ok[id] ? "y" : ""}">${av(id)}${id === NET.me ? "Tu" : nm(id)}${G.i && !G.teams ? `<small>${G.pts[id] || 0} pt</small>` : ""}</div>`;
   const on = l => l.filter(id => online(P(id) || {on:false}));
-  return G.teams ? `<div class="okt">${G.teams.map((t, i) => `<div style="--c:${TCOL[i]}"><b>${esc(tName(i))}${G.i ? ` · ${teamPts(i)} pt` : ""}</b><div class="oks">${on(t).map(one).join("")}</div></div>`).join("")}</div>` : `<div class="oks">${on(ids()).map(one).join("")}</div>`;
+  return G.teams ? `<div class="okt ${G.teams[0].length > 3 ? "o1" : ""}">${G.teams.map((t, i) => `<div style="--c:${TCOL[i]}"><b>${esc(tName(i))}${G.i ? ` · ${teamPts(i)} pt` : ""}</b><div class="oks">${on(t).map(one).join("")}</div></div>`).join("")}</div>` : `<div class="oks ${G.players.length > 6 ? "o8" : ""}">${on(ids()).map(one).join("")}</div>`;
 }
 /* riquadro in fondo quando si aspetta l'ok di tutti: chi manca, e l'host può partire lo stesso */
 function waitBox(R, label, a, go){
@@ -1102,12 +1116,12 @@ const landed = i => { const id = G.players[i].id, v = valOf(id); if(v == null) r
 const allLanded = () => G.players.map((_, i) => landed(i)).join("");
 const isDone = () => UI.thrown === G.Q.key;
 function revealBody(){
-  const Q = G.Q, done = isDone(), n = G.players.length, list = G.teams ? G.teams.flat() : ids();
-  const rows = list.map(id => { const v = valOf(id), s = score(v, Q); return `<div class="rr" id="rr-${id}" style="--rc:${done ? rc(s.p) : "var(--line)"}">${av(id)}<span class="nm"><b>${id === NET.me ? "Tu" : nm(id)}</b><small>${v == null ? "tempo scaduto" : fmt(v, Q.r)}</small></span><span class="pt" id="pt-${id}">${done ? s.p : ""}</span></div>`; }).join("");
+  const Q = G.Q, done = isDone(), n = G.players.length, list = !G.teams ? ids() : G.teams.length > 2 ? G.teams[0].flatMap((_, k) => G.teams.map(t => t[k])) : G.teams.flat(); // in 4 squadre: una colonna a squadra
+  const rows = list.map(id => { const v = valOf(id), s = score(v, Q); return `<div class="rr" id="rr-${id}" style="--rc:${done ? rc(s.p) : "var(--line)"}">${av(id)}<span class="nm"><b>${id === NET.me ? "Tu" : nm(id)}</b><small class="${n > 6 && v > 9999999 ? "lg" : ""}">${v == null ? n > 6 ? "scaduto" : "tempo scaduto" : fmt(v, Q.r)}</small></span><span class="pt" id="pt-${id}">${done ? s.p : ""}</span></div>`; }).join("");
   return `${qcard(Q, true)}
     <div class="ans ${done ? "" : "hid"}" id="ans"><small>La risposta</small><b><em style="font-style:normal">${done ? fmt(Q.a, Q.r) : "?"}</em>${done && Q.u ? `<span>${esc(Q.u)}</span>` : ""}</b></div>
     <div class="dwrap">${board(done ? allLanded() : "", RULES[Q.r].w)}</div>
-    <div class="res two ${n > 4 ? "six" : ""} ${G.teams ? "bt" : ""}" style="--n:${Math.ceil(n / 2)}">${rows}</div>
+    <div class="res ${n > 6 ? "r8" : `two ${n > 4 ? "six" : ""} ${G.teams ? "bt" : ""}`}" style="--n:${Math.ceil(n / 2)}">${rows}</div>
     <p class="cur ${done && Q.k ? "" : "off0"}">${esc(Q.k)}</p>
     <div id="nxf">${nxFoot()}</div>`;
 }
@@ -1165,14 +1179,14 @@ const LINES = ["Le freccette cercano ancora il bersaglio.", "Stimava a occhio. C
 const LINES_PL = ["Avete colpito tutto, tranne il bersaglio.", "Tante freccette, poca mira.", "Il muro intorno al bersaglio ringrazia."];
 let FIN = {id:"", tok:0};
 function endView(){
-  const T = G.teams ? [0, 1].map(i => ({n:tName(i), p:teamPts(i), c:TCOL[i], id:null})) : G.players.map(p => ({n:p.name, p:G.pts[p.id] || 0, c:colorOf(p.id), id:p.id}));
+  const T = G.teams ? G.teams.map((_, i) => ({n:tName(i), p:teamPts(i), c:TCOL[i], id:null})) : G.players.map(p => ({n:p.name, p:G.pts[p.id] || 0, c:colorOf(p.id), id:p.id}));
   const pos = x => 1 + T.filter(y => y.p > x.p).length, R = T.slice().sort((a, b) => b.p - a.p), worst = pos(R[R.length - 1]);
   const last = worst > 1 ? R.filter(x => pos(x) === worst) : [], rest = R.filter(x => !last.includes(x)), top = R.filter(x => pos(x) === 1), mid = rest.filter(x => pos(x) > 3);
   const a = x => FOTO.av(`<span class="av" style="background:${x.c}">${initial(x.n)}</span>`, x.id), name = x => esc(x.n) + (x.id && x.id === NET.me ? " (tu)" : "");
   const li = x => `<li data-pos="${pos(x)}" class="${pos(x) < 4 ? "pod-" + ["oro", "argento", "bronzo"][pos(x) - 1] : ""}"><span class="pnum">${pos(x)}°</span>${a(x)}<span class="pname">${name(x)}</span><span class="ppts">${x.p} pt</span></li>`;
   const L = last.length > 1 || G.teams ? LINES_PL : LINES, seed = [...String(G.gid)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
   const fresh = FIN.id !== G.gid && !REDUCED; if(fresh) FIN.id = G.gid;
-  return `<section class="screen finale ${fresh ? "fseq" : "fdone"}">${topbar()}<div class="fbody">
+  return `<section class="screen finale ${T.length > 6 ? "f8" : ""} ${fresh ? "fseq" : "fdone"}">${topbar()}<div class="fbody">
     <div style="text-align:center"><span class="eyebrow">Fine della partita</span><h1>${top.length > 1 ? `Pareggio tra ${top.map(x => esc(x.n)).join(" e ")}!` : `Vince ${esc(top[0].n)}!`}</h1></div>
     <ol class="podium-list ol-swing">${rest.filter(x => pos(x) < 4).map(li).join("")}</ol>
     ${mid.length ? `<ol class="mid-list">${mid.map(li).join("")}</ol>` : ""}
@@ -1302,7 +1316,7 @@ const ALL_SCENES = [
   {t:"Volano le freccette", dd:() => "Più ti avvicini, più vai verso il centro: 5 punti, poi 4, 3, 2, 1. Fuori dal bersaglio 0.",
    v:() => `<div style="width:min(210px,56vw);aspect-ratio:1;position:relative">${board("").replace("<svg ", '<svg style="width:100%;height:100%;overflow:visible" ')}</div>`},
   {t:"A squadre", team:true, dd:() => "Ognuno tira la sua freccetta: si sommano i punti di tutti i compagni.",
-   v:() => `<div style="display:flex;gap:14px">${[0, 1].map(i => `<span style="font:700 1.25rem var(--display);padding:12px 18px;border-radius:16px;box-shadow:inset 0 0 0 2px ${TCOL[i]};color:${TCOL[i]}">${esc(tName(i))}</span>`).join("")}</div>`}
+   v:() => `<div style="display:grid;grid-template-columns:repeat(2,auto);gap:14px">${G.teams.map((_, i) => `<span style="font:700 1.25rem var(--display);padding:12px 18px;border-radius:16px;box-shadow:inset 0 0 0 2px ${TCOL[i]};color:${TCOL[i]}">${esc(tName(i))}</span>`).join("")}</div>`}
 ];
 let SCENES = ALL_SCENES;
 function introView(){
@@ -1421,13 +1435,13 @@ function showSheet(kind){
   const bg = document.createElement("div"); bg.className = "sheetbg";
   let h = "";
   if(kind === "rules") h = `<h2>Stima: le regole</h2>
-    <p style="margin:0;color:var(--muted)">Da 2 a 6, un telefono a testa o uno che gira.</p>
+    <p style="margin:0;color:var(--muted)">Da 2 a 8, un telefono a testa o uno che gira.</p>
     <ol>
       <li>Prima di ogni domanda vedi il bersaglio e quanto puoi sbagliare. Le domande facili hanno un bersaglio stretto, quelle impossibili uno largo.</li>
       <li>Esce la domanda: la risposta è sempre un numero. Ognuno scrive il suo e consegna.</li>
       <li>Se il tempo scade prima di consegnare, 0 punti.${G && !G.one && G.fast ? " Quando il primo consegna, agli altri restano 15 secondi." : ""}</li>
       <li>Volano le freccette: centro 5 punti, poi 4, 3, 2, 1. Fuori dal bersaglio 0.</li>
-      <li>Vince chi ha più punti. A squadre si sommano quelli dei compagni.</li>
+      <li>Vince chi ha più punti. In 4, 6 o 8 si gioca anche a squadre: si sommano i punti dei compagni.</li>
     </ol>
     <div class="aims">${[["Stretto", .66], ["Normale", .83], ["Largo", 1]].map(([n, w]) => `<div>${mini(w)}<b>${n}</b></div>`).join("")}</div>
     <button class="btn" data-close>Ho capito</button>`;
@@ -1447,7 +1461,7 @@ function showSheet(kind){
 /* ---------- tocchi ---------- */
 function newGame(){
   const cfg = ls.get("ad.st.cfg", {});
-  G = {phase:"lobby", host:NET.me, players:[], qn:QNS.includes(cfg.qn) ? cfg.qn : 10, dur:DURS.includes(cfg.dur) ? cfg.dur : 30, fast:cfg.fast !== false, one:false, team:false, teams:null, tn:["", ""], i:0, Q:null, pts:{}};
+  G = {phase:"lobby", host:NET.me, players:[], qn:QNS.includes(cfg.qn) ? cfg.qn : 10, dur:DURS.includes(cfg.dur) ? cfg.dur : 30, fast:cfg.fast !== false, one:false, team:0, teams:null, tn:["", ""], i:0, Q:null, pts:{}};
   G.players.push(newPlayer(NET.me, cleanName(rawName()) || "Host"));
 }
 function typeKey(k){
@@ -1488,7 +1502,7 @@ document.addEventListener("click", async e => {
     case "newgame": ls.del(SAVE_KEY); await hostRoom(); break;
     case "resume": {
       const s = ls.get(SAVE_KEY, null); if(!s){ await hostRoom(); break; }
-      G = s.G; NET.code = s.code;
+      G = s.G; NET.code = s.code; if(G.team === true) G.team = 2; // partite salvate prima delle 4 squadre
       G.players.forEach(p => { if(p.id !== NET.me && !isBot(p.id)) p.on = false; });
       if(G.Q && G.Q.ph === "ask") G.Q.endAt = G.one && G.Q.pass ? 0 : Date.now() + G.dur * 1000; // la domanda in corso riparte col tempo pieno
       if(!(await openRoom(true))){ G = null; break; }

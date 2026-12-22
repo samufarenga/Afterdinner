@@ -1117,7 +1117,7 @@ const CATALOG = [
   {id:"scarabocchi", name:"Scarabocchi di gruppo", icon:"scribble", color:"#22c4ff", ready:true, players:"3-8", mins:"20-40", phones:"all", desc:"Indovina la parola dai disegni dei tuoi amici."},
   {id:"coppia", name:"Scarabocchi di coppia", icon:"duo", color:"#ff3d72", ready:true, players:"2", mins:"10-25", phones:"all", desc:"Uno contro uno: disegni in diretta, l'altro indovina contro il tempo."},
   {id:"termometro", name:"Termometro", icon:"gauge", color:"#ffd21f", ready:true, players:"2-4", mins:"10-25", phones:"both", desc:"Una frase, una scala, una raggiera: piazza la lancetta dove l'ha messa il tuo compagno."},
-  {id:"stima", name:"Stima", icon:"target", color:"#22c4ff", ready:true, players:"2-6", mins:"15-35", phones:"both", desc:"Una domanda, un numero a testa. Più ti avvicini, più la tua freccetta va verso il centro."},
+  {id:"stima", name:"Stima", icon:"target", color:"#22c4ff", ready:true, players:"2-8", mins:"15-50", phones:"both", desc:"Una domanda, un numero a testa. Più ti avvicini, più la tua freccetta va verso il centro."},
   {id:"porcellino", name:"Porcellino", icon:"pig", color:"#e8233f", adult:true, ready:true, players:"2-12", mins:"10-40", phones:"both", desc:""},
   {id:"senzadire", name:"Senza dire", icon:"nosay", color:"#B8916A", ready:true, players:"4-12", mins:"10-40", phones:"all", desc:"A squadre: fai indovinare la parola senza dire le cinque vietate. Il vigile controlla."},
   {id:"bomba", name:"Miccia", icon:"bomb", color:"#ff7a2e", ready:true, players:"3-12", mins:"10-25", phones:"all", desc:"Una sillaba, una parola detta al volo, un tocco: la bomba passa al prossimo prima che esploda."},
@@ -1920,7 +1920,7 @@ const RULES = {
     </ol>
     <h3>Punti</h3><ul><li><b>1</b> a chi ha votato l'Intruso.</li><li>All'Intruso <b>2</b> se non lo scoprono, <b>1</b> se lo scoprono ma indovina.</li></ul>`,
   stima: () => `<h2>Stima: le regole</h2>
-    <p class="hint" style="margin:0">Da 2 a 6, un telefono a testa o uno che gira. Ognuno per sé, o a squadre in 4 o in 6.</p>
+    <p class="hint" style="margin:0">Da 2 a 8, un telefono a testa o uno che gira. Ognuno per sé, o a squadre in 4, in 6 o in 8 (4 contro 4, oppure 4 squadre da 2).</p>
     <h3>La domanda</h3><ol>
       <li>Prima di ogni domanda si vede il <b>bersaglio</b>: stretto per le domande facili, largo per quelle impossibili. C'è scritto quanto si può sbagliare.</li>
       <li>La risposta è sempre un <b>numero</b>. Ognuno scrive il suo e consegna: se il tempo scade prima, 0 punti.</li>
@@ -2136,7 +2136,7 @@ function copyLink(u){
   return navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(u).catch(old) : old();
 }
 /* versione dell'app: lib/aggiorna.js la confronta con quella online e mostra «Nuova versione · tocca», anche in partita */
-const APP_VERSION = "22.12 · 11:36";
+const APP_VERSION = "22.12 · 11:44";
 function hardReload(){ AGGIORNA.reload({resume:false}); } // «trascina giù» nella home
 /* nella home, senza partita né finestre aperte, si aggiorna da sola; altrimenti la pillola in alto */
 const busyGame = () => !!NET.role || !!(S.game && !S.game.over && ["pass","play","who","result","board"].includes(S.screen));
