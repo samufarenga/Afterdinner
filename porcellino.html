@@ -154,7 +154,10 @@ h2 .wdots i{width:10px;height:10px}
 .rank em{display:block;font-style:normal;font-size:.82rem;color:var(--gold)}
 .rank li.lo em{color:var(--pink)}
 .sheetbg{position:fixed;inset:0;z-index:20;background:rgba(10,0,5,.72);display:grid;place-items:end center}
-.sheet{width:min(460px,100%);background:#2a0612;border-radius:26px 26px 0 0;padding:22px 20px calc(env(safe-area-inset-bottom,0px) + 22px);display:grid;gap:12px;box-shadow:0 -10px 40px rgba(0,0,0,.5)}
+/* iPhone, app installata: lo strato fisso può fermarsi prima del bordo fisico. 100vh lo porta in fondo, ::after riempie quel che resta col colore del pannello */
+.sheetbg::after{content:"";position:absolute;left:50%;top:calc(100% - 1px);width:100%;max-width:460px;height:140px;transform:translateX(-50%);background:#2a0612;pointer-events:none}
+@media (display-mode:standalone){.sheetbg,#bg{bottom:auto;height:100vh}}
+.sheet{width:min(460px,100%);max-height:88vh;overflow:auto;background:#2a0612;border-radius:26px 26px 0 0;padding:22px 20px calc(env(safe-area-inset-bottom,0px) + 22px);display:grid;gap:12px;box-shadow:0 -10px 40px rgba(0,0,0,.5)}
 .sheet ul{margin:0;padding-left:20px;display:grid;gap:8px}
 .sheet p{margin:0;color:var(--muted)}
 @media (max-height:700px){.choice{aspect-ratio:1/.85}.av.big2{width:68px;height:68px;font-size:1.9rem}.scr{gap:12px}}

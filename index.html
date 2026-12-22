@@ -271,8 +271,8 @@ html.splashing header.top .logo{visibility:hidden}
 .gmeta{font-size:.75rem;font-weight:700;opacity:.6;margin-top:2px}
 .soon{font:700 .62rem var(--body);text-transform:uppercase;letter-spacing:.1em;white-space:nowrap;background:var(--night-3);color:var(--muted);border-radius:999px;padding:2px 7px;vertical-align:middle}
 .chev{font:700 1.6rem var(--display);opacity:.5}
-.modal{position:fixed;inset:0;z-index:80;background:rgba(10,12,28,.7);display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:calc(16px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));animation:in .2s ease-out}
-.modal .sheet{width:100%;max-width:480px;background:var(--night-2);border:2px solid var(--night-3);border-radius:24px;padding:22px 18px;display:flex;flex-direction:column;gap:12px}
+.modal{position:fixed;inset:0;z-index:80;background:rgba(10,12,28,.7);display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:calc(16px + env(safe-area-inset-top,0px)) 0 0;animation:in .2s ease-out}
+.modal .sheet{width:100%;max-width:520px;box-sizing:border-box;background:var(--night-2);border:0;border-top:2px solid var(--night-3);border-radius:26px 26px 0 0;padding:22px 18px max(22px,calc(12px + env(safe-area-inset-bottom,0px)));display:flex;flex-direction:column;gap:12px}
 .viewsw{display:flex;align-self:center;flex:none;background:radial-gradient(120% 160% at 50% 50%,var(--night) 55%,color-mix(in srgb,var(--night-3) 55%,var(--night)) 100%);border:2px solid color-mix(in srgb,var(--paper) 38%,var(--night-3));border-radius:999px;padding:3px;gap:2px;margin-top:-6px}
 .viewsw button{font:600 .85rem var(--body);padding:7px 16px;border-radius:999px;border:0;background:transparent;color:var(--muted);cursor:pointer}
 .viewsw button[aria-pressed="true"]{background:color-mix(in srgb,var(--paper) 14%,transparent);color:var(--paper)}
@@ -337,6 +337,9 @@ input,select,textarea{font-size:max(16px,1em)}
 html:has(.modal),html:has(.modal) body{overflow:hidden}
 .modal{overscroll-behavior:contain}
 .modal .sheet{position:relative;max-height:100%;min-height:0;flex:0 1 auto;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+/* iPhone, app installata: lo strato fisso può fermarsi prima del bordo fisico. 100vh lo porta in fondo, ::after riempie quel che resta col colore del pannello */
+.modal::after{content:"";position:absolute;left:50%;top:calc(100% - 1px);width:100%;max-width:520px;height:140px;transform:translateX(-50%);background:var(--night-2);pointer-events:none}
+@media (display-mode:standalone){.modal,#showcase,.outcome,.fs-dim{bottom:auto;height:100vh}}
 .modal .sheet>h2:first-of-type{padding-right:44px}
 .xclose{position:sticky;top:0;align-self:flex-end;flex:none;margin:0 -4px -40px 0;box-shadow:0 4px 14px rgba(0,0,0,.35);width:40px;height:40px;border-radius:50%;border:0;background:var(--night-3);color:var(--paper);display:grid;place-items:center;cursor:pointer;z-index:2}
 .xclose svg{width:20px;height:20px}
@@ -556,6 +559,7 @@ img.mine.small{width:auto;max-width:40%;max-height:24vh;opacity:.9;box-shadow:0 
 .finact{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:520px;box-sizing:border-box;padding:22px 16px max(14px,env(safe-area-inset-bottom,0px));background:linear-gradient(to top,var(--night) 72%,transparent);z-index:5}
 .finale{padding-bottom:96px}
 @media (max-width:370px){.finale{padding-bottom:160px}}
+.finact::after{content:"";position:absolute;left:0;right:0;top:calc(100% - 1px);height:140px;background:var(--night);pointer-events:none}
 .finact .hint{margin:0}
 .finact.rv{animation-name:finfade}
 @keyframes finfade{from{opacity:0}to{opacity:1}} /* fisso in basso: compare senza scivolare fuori dallo schermo */
@@ -2108,7 +2112,7 @@ function copyLink(u){
   return navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(u).catch(old) : old();
 }
 /* versione dell'app: lib/aggiorna.js la confronta con quella online e mostra «Nuova versione · tocca», anche in partita */
-const APP_VERSION = "22.12 · 01:20";
+const APP_VERSION = "22.12 · 01:21";
 function hardReload(){ AGGIORNA.reload({resume:false}); } // «trascina giù» nella home
 /* nella home, senza partita né finestre aperte, si aggiorna da sola; altrimenti la pillola in alto */
 const busyGame = () => !!NET.role || !!(S.game && !S.game.over && ["pass","play","who","result","board"].includes(S.screen));
