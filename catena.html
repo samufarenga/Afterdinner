@@ -849,9 +849,9 @@ function topbar(){
     <div class="tools"><button class="ib" data-a="snd" aria-label="${sndOn() ? "Spegni musica ed effetti" : "Accendi musica ed effetti"}">${sndOn() ? SPK_ON : SPK_OFF}</button>${host ? `<button class="ib" data-a="menu" aria-label="Menu dell'host">${I.more}</button>` : ""}</div></header>`;
 }
 const chips = (cls = id => "") => `<div class="waits">${G.players.map(p => `<span class="wt ${online(p) ? "" : "off"} ${cls(p.id)}">${av(p.id)}${p.id === NET.me ? "Tu" : esc(p.name)}</span>`).join("")}</div>`;
-/* stima della durata con persone vere, in secondi per giro: ogni passo col suo tempo più il passaggio, poi ogni catena da scoprire e votare;
-   in più 2 minuti per entrare e leggere le regole. Da tarare con una partita vera */
-const estMin = () => { const n = G.players.length, h = stepsFor(n) / 2; return Math.round(G.rn * (h * (G.secs + 8) + h * 38 + n * (h > 2 ? 60 : 45)) / 60 + 2); };
+/* stima della durata con persone vere: ogni passo col suo tempo più chi si scorda di premere «pronto», ogni catena con risate e commenti (90 s, 2 minuti se ha 6 passi),
+   e 5 minuti per entrare e leggere le regole. Da tarare con una partita vera */
+const estMin = () => { const n = G.players.length, h = stepsFor(n) / 2; return Math.round(G.rn * (h * (G.secs + 25) + h * (WRITE_S + 20) + n * (h > 2 ? 120 : 90)) / 60 + 5); };
 const VIEWS = {
   boot: () => `<div class="screen"></div>`,
   opening: () => `<div class="screen center"><div class="in">${LOGO}</div><h2 class="in" style="--d:1">Apro la stanza${WD}</h2></div>`,
