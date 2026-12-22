@@ -34,7 +34,6 @@ html,body{height:100%;overflow:hidden;background:#06071a;color:#fff;font-family:
 #titolo .nn{position:absolute;left:0;width:100%;top:22.2rem;font-size:9rem;line-height:1.15;font-weight:700}
 #titolo .nn span{display:inline-block;opacity:0;transform:translateY(3rem);animation:lettera .52s ease-out forwards}
 #titolo .nn .d{color:#ffa41b}
-#titolo .ok{position:absolute;left:0;width:100%;top:43.6rem;font-size:1.5rem;color:#fff6e6;opacity:0;animation:lettera .8s ease-out 3.6s forwards}
 /* ogni tanto i puntini rimbalzano e, toccata terra, per qualche secondo hanno la faccia di Pepe, Lola e Mimmo */
 /* firma, come nell'apertura dell'app (#splash .sign in index.html) */
 #titolo .sign{position:absolute;left:0;width:100%;top:48rem;opacity:0;animation:lettera .8s ease-out 3.03s forwards}
@@ -174,7 +173,7 @@ var esc = function(s){ return String(s).replace(/[&<>"']/g, function(c){ return 
 var LOGO = '<div class="logo"><span class="dots"><i></i><i></i><i></i></span>AfterDinner</div>';
 var LOCAL = /[?&]local\b/.test(location.search);
 var PREFIX = "afterdinner-corse-v1-", NOME = '<span class="gp">GRAN PREMIO DI<i>·</i>VANO</span>', MAX = 12, GIRI = 5;
-var COL = AUTO.col, LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = CORSE.MURO, SC = .74, VERS = 33, VOL = 21, // SC = grandezza delle auto
+var COL = AUTO.col, LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = CORSE.MURO, SC = .74, VERS = 34, VOL = 21, // SC = grandezza delle auto
     BOTN = ["Tappo", "Briciola", "Moka", "Grissino", "Oliva", "Zenzero", "Limone", "Nocciola", "Cannella", "Cedro", "Mirtillo"].map(function(n){ return "Bot " + n; });
 
 /* ---------- riquadro 16:9 e disegno ---------- */
@@ -649,7 +648,7 @@ setInterval(musica, 500);
 function pieno(){ var d = document.documentElement, f = d.requestFullscreen || d.webkitRequestFullscreen; if(f && !document.fullscreenElement && !document.webkitFullscreenElement) try{ var r = f.call(d); if(r && r.catch) r.catch(function(){}); }catch(x){} }
 /* schermata iniziale: il primo OK del telecomando accende audio e schermo intero e apre il QR; dopo, OK accende o spegne l'audio */
 var titolo = true, titoloT = 0;
-$("#titolo").innerHTML = '<span class="pp"><i></i><i></i><i></i></span><span class="nn">' + "AfterDinner".split("").map(function(l, i){ return '<span class="' + (i === 5 ? "d" : "") + '" style="animation-delay:' + (2.1 + i * .09).toFixed(2) + 's">' + l + "</span>"; }).join("") + '</span><span class="ok">Premi il tasto centrale del telecomando</span><span class="sign"><b>Farenga Games</b><small>production</small></span>';
+$("#titolo").innerHTML = '<span class="pp"><i></i><i></i><i></i></span><span class="nn">' + "AfterDinner".split("").map(function(l, i){ return '<span class="' + (i === 5 ? "d" : "") + '" style="animation-delay:' + (2.1 + i * .09).toFixed(2) + 's">' + l + "</span>"; }).join("") + '</span><span class="sign"><b>Farenga Games</b><small>production</small></span>';
 $("#pan").style.visibility = "hidden"; $("#snd").hidden = true;
 function apriSala(){ if(!titolo) return; titolo = false; titoloT = Date.now(); $("#cielo").className = "sala"; $("#titolo").hidden = true; $("#pan").style.visibility = ""; $("#snd").hidden = $("#indietro").hidden = false; $("#snd").focus(); storia(); suono("entra"); }
 /* scelta del gioco: iniziale -> scelta -> sala delle corse, oppure l'altro gioco in un riquadro a tutto schermo
