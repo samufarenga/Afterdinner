@@ -123,7 +123,7 @@ var esc = function(s){ return String(s).replace(/[&<>"']/g, function(c){ return 
 var LOGO = '<div class="logo"><span class="dots"><i></i><i></i><i></i></span>AfterDinner</div>';
 var LOCAL = /[?&]local\b/.test(location.search);
 var PREFIX = "afterdinner-corse-v1-", NOME = "Giro di tavola", MAX = 12, GIRI = 5;
-var COL = AUTO.col, LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = 62, SC = .74, VERS = 6, // SC = grandezza delle auto
+var COL = AUTO.col, LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = 62, SC = .74, VERS = 7, VOL = 6, // SC = grandezza delle auto
     BOTN = ["Tappo", "Briciola", "Moka", "Grissino", "Oliva", "Zenzero", "Limone", "Nocciola", "Cannella", "Cedro", "Mirtillo"].map(function(n){ return "Bot " + n; });
 
 /* ---------- riquadro 16:9 e disegno ---------- */
@@ -246,7 +246,7 @@ function avvisa(){
   umani().forEach(function(p){
     manda(p.id, {t:"st", f:fase, n:p.name, c:COL[p.c], h:p === h, ch:h ? h.name : "", r:p.ready, w:p.wait, bots:P.filter(function(q){ return q.bot; }).length, pieno:P.length >= MAX,
       no:umani().filter(function(q){ return q !== h && !q.ready && !q.off; }).map(function(q){ return q.name; }), pos:cl.indexOf(p) + 1, tot:cl.length, g:Math.min(GIRI, p.giri + 1), gt:GIRI, fin:p.fin ? orario(p.fin) : "", ci:p.c, m:p.m, occ:umani().filter(function(q){ return q !== p; }).map(function(q){ return q.c; }),
-      pa:pausa ? pausa.name : "", pr:!!pausa && (pausa.id === p.id || p === h), pt:pausa ? pausa.t > 0 : false, vel:vel, mis:misure, gt0:GIRI, vers:VERS, agg:nuova, altri:p === h ? P.filter(function(q){ return q !== p; }).map(function(q){ return [q.id, q.name]; }) : []});
+      pa:pausa ? pausa.name : "", pr:!!pausa && (pausa.id === p.id || p === h), pt:pausa ? pausa.t > 0 : false, vel:vel, mis:misure, gt0:GIRI, vers:VOL, agg:nuova, altri:p === h ? P.filter(function(q){ return q !== p; }).map(function(q){ return [q.id, q.name]; }) : []});
   });
 }
 
@@ -535,7 +535,8 @@ setInterval(function(){
 }, 1000);
 
 /* nuova versione online: in alto compare «Nuova versione · premi per aggiornare», già pronta sotto il tasto centrale; mai durante la gara.
-   Conta solo VERS di questa pagina: va alzato (qui e in volante.html) a ogni modifica del gioco, altrimenti l'avviso non esce */
+   VERS va alzato a ogni modifica di questa pagina, altrimenti l'avviso non esce. VOL è la versione di volante.html che serve: va alzato insieme al VERS di là solo
+   quando cambia il telefono, perché ricaricandosi il telefono richiede il permesso dei sensori (iPhone non lo ricorda tra una pagina e l'altra) */
 var firma = null, nuova = false;
 function ricarica(){ $("#nuova").textContent = "Aggiorno…"; var f = function(){ location.reload(); }; fetch(location.href, {cache:"reload"}).then(f, f); }
 function banner(){ var b = $("#nuova"), v = nuova && fase !== "gara" && fase !== "luci"; if(b.hidden === !v) return; b.hidden = !v; if(v) b.focus(); }
