@@ -82,6 +82,9 @@ h2{font-size:1.6rem}
 .joinbtn{align-self:center;display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;margin:0 auto;padding:0 20px;border:0;border-radius:999px;background:var(--mint);color:var(--ink);font:600 1rem var(--display)}
 .joinbtn svg{width:20px;height:20px}
 .joinbtn:active{transform:scale(.97)}
+.joinbtn.soft{position:relative;gap:7px;min-height:32px;padding:0 13px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);color:rgba(255,255,255,.8);font-size:.82rem;font-weight:500}
+.joinbtn.soft svg{width:15px;height:15px}
+.joinbtn.soft::after{content:"";position:absolute;inset:-6px 0} /* si vede piccolo, ma si tocca su 44px */
 .hero{padding:0;margin-top:-6px;text-align:center}
 .hero h1{margin:0}
 .hero h1 span{color:var(--mango)}
@@ -235,7 +238,6 @@ html.splashing header.top .logo{visibility:hidden}
 @keyframes splashOut{to{opacity:0;visibility:hidden}}
 @media (prefers-reduced-motion:reduce){#splash{animation:splashOut .3s ease-in 1s forwards!important}#splash .wrap *,#splash .sign{opacity:1!important;transform:none!important}}
 /* home: elenco giochi */
-.tester-tag.dev{background:#ffd21f}
 .tester-tag{align-self:center;width:fit-content;margin:0 auto;font:700 .72rem var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--ink);background:var(--mint);border-radius:999px;padding:5px 12px}
 .chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .people{display:flex;flex-direction:column;align-items:center;gap:8px}
@@ -1170,11 +1172,11 @@ const screens = {
     const chip = (k,l) => `<button data-filter="${k}" aria-pressed="${f===k}">${l}</button>`;
     return `
     <section class="screen">
-      ${window.adIsTester && adIsTester() ? `<p class="tester-tag">Tester dell'applicazione</p>` : isDev() ? `<p class="tester-tag dev">Modalità sviluppatore</p>` : ""}
+      ${window.adIsTester && adIsTester() ? `<p class="tester-tag">Tester dell'applicazione</p>` : ""}
       <div class="hero">
         <h1>A cosa <span>giochiamo?</span></h1>
       </div>
-      ${JOIN_BTN}
+      ${JOIN_BTN.replace("joinbtn", "joinbtn soft")}
       ${S.game && !S.game.over ? `<button class="btn mint" id="resume">Riprendi la partita di Lampo</button>` : ""}
       <div class="people" role="group" aria-label="Quanti siete stasera">
         <span class="plabel">Quanti siete stasera?</span>
@@ -2134,7 +2136,7 @@ function copyLink(u){
   return navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(u).catch(old) : old();
 }
 /* versione dell'app: lib/aggiorna.js la confronta con quella online e mostra «Nuova versione · tocca», anche in partita */
-const APP_VERSION = "22.12 · 11:02";
+const APP_VERSION = "22.12 · 11:32";
 function hardReload(){ AGGIORNA.reload({resume:false}); } // «trascina giù» nella home
 /* nella home, senza partita né finestre aperte, si aggiorna da sola; altrimenti la pillola in alto */
 const busyGame = () => !!NET.role || !!(S.game && !S.game.over && ["pass","play","who","result","board"].includes(S.screen));
@@ -3978,7 +3980,6 @@ screens.mp = mpView;
 /* ---------- lucchetto da host: senza invito l'app pubblicata chiede il PIN ---------- */
 const PIN_HASH = "318aee3fed8c9d040d35a7fc1fa776fb31303833aa2de885354ddf3d44d8fb69"; // SHA-256 del PIN dell'host; vuoto = nessun lucchetto
 const LOCK_ON = !!PIN_HASH && /github\.io$/.test(location.hostname);
-function isDev(){ try{ return localStorage.getItem("ad.host") === PIN_HASH; }catch(e){ return false; } } // Samu: modalità sviluppatore (22/12); «host» resta solo chi conduce una partita
 function isUnlocked(){ try{ return (window.adPinOk || ((h, p) => h === p))(localStorage.getItem("ad.host"), PIN_HASH); }catch(e){ return false; } }
 async function sha256(t){
   if(window.crypto && crypto.subtle){ const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2,"0")).join(""); }
