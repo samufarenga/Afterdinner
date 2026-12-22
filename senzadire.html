@@ -171,7 +171,7 @@ h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;line-height:1.05;te
 .timer{display:flex;align-items:center;gap:12px}
 .timer .tt{font-size:.9rem;font-weight:600;color:var(--tc);white-space:nowrap}
 .timer .tb{flex:1;height:6px;border-radius:3px;background:#DED4CA;overflow:hidden}
-.timer .tb i{display:block;height:100%;background:var(--ink);transition:width .25s linear}
+.timer .tb i{display:block;height:100%;background:var(--ink);transform:translateX(calc(var(--p,100%) - 100%));transition:transform .25s linear}
 .timer .tb i.hot{background:var(--red)}
 .timer .tn{font:700 1.7rem var(--display);width:44px;text-align:right}
 
@@ -304,7 +304,7 @@ body{background:radial-gradient(120% 70% at 50% -10%,#F6EEE5,var(--bg) 60%) fixe
 .timer .tb{height:12px;border-radius:6px;background:var(--soft)}
 .timer .tb i{background:var(--tc)}
 .timer .tb i.hot{background:var(--red);animation:hotb .5s ease-in-out infinite alternate}
-@keyframes hotb{to{filter:brightness(1.25)}}
+@keyframes hotb{to{opacity:.65}}
 .timer .tn{font-size:2rem}
 .card{border:2px solid var(--ink);box-shadow:0 8px 0 -2px var(--ink),0 18px 30px -12px rgba(34,26,21,.35);border-radius:24px}
 .card .slot{background:var(--c,var(--ink));border-bottom:2px solid var(--ink);color:#fff}
@@ -1178,7 +1178,7 @@ function role(){
 const leftMs = () => { const T = G.turn; if(T.ph !== "go") return T.left; return Math.max(0, amHost() ? T.endAt - Date.now() : UI.endLocal - Date.now()); };
 function timerHTML(){
   const T = G.turn, s = Math.ceil(leftMs() / 1000), pct = leftMs() / (turnDur() * 1000) * 100, pts = T.log.reduce((a, l) => a + RES[l.r].p, 0);
-  return `<div class="timer" style="--tc:${TEAMS[T.team].t}"><div class="tb"><i id="tbar" class="${s <= 10 ? "hot" : ""}" style="width:${pct}%"></i></div><span class="tn" id="tleft">${s}</span></div>`;
+  return `<div class="timer" style="--tc:${TEAMS[T.team].t}"><div class="tb"><i id="tbar" class="${s <= 10 ? "hot" : ""}" style="--p:${pct}%"></i></div><span class="tn" id="tleft">${s}</span></div>`;
 }
 /* lunghezza «di stampa» della parola: le parole lunghe e quelle di più parole (finché stanno su una riga) rimpiccioliscono */
 const wordLen = w => { const p = String(w).split(/\s+/); return Math.max(8, ...p.map(x => x.length), Math.min(String(w).length, 13)); };
@@ -1390,8 +1390,8 @@ let lastSec = -1;
 setInterval(() => {
   if(!G || G.phase !== "play" || !G.turn || G.turn.ph !== "go") return;
   const ms = leftMs(), s = Math.ceil(ms / 1000), el = $("#tleft"), bar = $("#tbar");
-  if(el) el.textContent = s;
-  if(bar){ bar.style.width = (ms / (turnDur() * 1000) * 100) + "%"; bar.classList.toggle("hot", s <= 10); }
+  if(el && el.textContent !== String(s)) el.textContent = s;
+  if(bar){ bar.style.setProperty("--p", (ms / (turnDur() * 1000) * 100).toFixed(2) + "%"); bar.classList.toggle("hot", s <= 10); }
   if(s !== lastSec){ if(s <= 10 && s > 0) sfx("tick"); lastSec = s; }
 }, 200);
 function drawQR(){

@@ -223,9 +223,9 @@ html.splashing header.top .logo{visibility:hidden}
 #splash .sign{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 134px);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;opacity:0;animation:signIn .89s ease-out 3.03s forwards}
 #splash .sign small{font:500 .6rem var(--display);letter-spacing:.22em;text-transform:uppercase;color:rgba(255,246,230,.5);padding-left:.22em}
 #splash .sign b{font:600 .95rem var(--display);letter-spacing:.08em;color:var(--paper);position:relative;padding-bottom:6px}
-#splash .sign b::after{content:"";position:absolute;left:50%;bottom:0;height:2px;width:0;transform:translateX(-50%);border-radius:2px;background:linear-gradient(90deg,var(--mango),var(--pink),var(--mint));animation:signLine .9s ease-out 3.2s forwards}
+#splash .sign b::after{content:"";position:absolute;left:50%;bottom:0;height:2px;width:100%;transform:translateX(-50%) scaleX(0);border-radius:2px;background:linear-gradient(90deg,var(--mango),var(--pink),var(--mint));animation:signLine .9s ease-out 3.2s forwards}
 @keyframes signIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-@keyframes signLine{to{width:100%}}
+@keyframes signLine{to{transform:translateX(-50%)}}
 @keyframes drop{to{transform:none}}
 @keyframes hop{50%{transform:translateY(-14px)}}
 @keyframes letter{to{opacity:1;transform:none}}
@@ -314,8 +314,8 @@ html.wheelmode #view>.screen{flex:1;min-height:0;gap:12px}
 html.homebg body,html:has(#splash) body{background:#06071a}
 html.homebg body::before{background-image:var(--luce)}
 html.homebg body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--faro)}
-/* palline: ferme nella parte alta, sparse, fluttuano piano; scorrendo verso i giochi sfumano (--via) */
-.balls{display:none;opacity:var(--via,1);position:fixed;left:0;right:0;top:env(safe-area-inset-top,0px);height:262px;z-index:-1;overflow:hidden;pointer-events:none}
+/* palline: ferme nella parte alta, sparse, fluttuano piano; scorrendo verso i giochi sfumano */
+.balls{display:none;position:fixed;left:0;right:0;top:env(safe-area-inset-top,0px);height:262px;z-index:-1;overflow:hidden;pointer-events:none}
 html.homebg .balls{display:block}
 .balls i{position:absolute;left:var(--x);top:var(--y);width:var(--d);height:var(--d);margin:calc(var(--d)/-2) 0 0 calc(var(--d)/-2);border-radius:50%;background:radial-gradient(closest-side,var(--b) 78%,transparent);opacity:var(--o);animation:ballx calc(var(--t)*1.15) cubic-bezier(.45,.05,.55,.95) var(--w) infinite alternate,bally calc(var(--t)*.85) cubic-bezier(.45,.05,.55,.95) var(--w) infinite alternate;will-change:transform,translate}
 /* orizzontale e verticale con tempi diversi: una curva morbida che non si ripete mai uguale */
@@ -738,7 +738,7 @@ img.mine.small{width:auto;max-width:40%;max-height:24vh;opacity:.9;box-shadow:0 
 .pcount{text-align:center;margin:-4px 0 0}
 /* avvisi di rete: piccole pillole in alto, sopra tutto ma senza coprire i tasti; quelle solo da leggere lasciano passare i tocchi */
 #mpnote{box-sizing:border-box;position:fixed;left:0;right:0;top:calc(4px + env(safe-area-inset-top,0px));z-index:70;display:flex;flex-direction:column;gap:5px;padding:0 10px;pointer-events:none;align-items:center}
-#mpnote .note{box-sizing:border-box;pointer-events:none;max-width:min(94vw,440px);background:rgba(20,22,44,.92);border:1.5px solid var(--mango);border-radius:999px;padding:5px 12px;display:flex;align-items:center;gap:8px;box-shadow:0 6px 18px rgba(0,0,0,.4);animation:in .25s ease-out;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#mpnote .note{box-sizing:border-box;pointer-events:none;max-width:min(94vw,440px);background:rgba(20,22,44,.92);border:1.5px solid var(--mango);border-radius:999px;padding:5px 12px;display:flex;align-items:center;gap:8px;box-shadow:0 6px 18px rgba(0,0,0,.4);animation:in .25s ease-out}
 #mpnote .note.act{pointer-events:auto;padding:4px 5px 4px 12px}
 #mpnote .note>span{flex:1 1 auto;font-size:.78rem;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #mpnote .nbtns{display:flex;gap:5px;flex:none}
@@ -813,7 +813,7 @@ html.drawmode{padding:0} /* lo spazio della barra di stato lo lascia già .app: 
 .boardwrap .toolbar .tsep{display:none}
 .dtw .eyebrow{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .boardwrap .boardcv{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;max-height:none;border-radius:20px}
-.boardwrap .toolbar{position:absolute;left:0;right:0;margin:0 auto;width:calc(100% - 16px);bottom:10px;max-width:460px;gap:6px;padding:6px 10px;box-sizing:border-box;background:rgba(27,30,58,.92);box-shadow:0 8px 24px rgba(0,0,0,.35);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.boardwrap .toolbar{position:absolute;left:0;right:0;margin:0 auto;width:calc(100% - 16px);bottom:10px;max-width:460px;gap:6px;padding:6px 10px;box-sizing:border-box;background:rgba(27,30,58,.95);box-shadow:0 8px 24px rgba(0,0,0,.35)}
 .drawhead{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .drawhead>div:first-child{min-width:0}
 .dword{font:700 1.8rem var(--display);line-height:1.1;overflow-wrap:anywhere}
@@ -968,8 +968,10 @@ html.mpmode .resultview>.rdynext,html.mpmode .resultview>:last-child{margin-top:
 .rnx{margin:0;text-align:center;font:600 1rem var(--display);color:var(--paper)}
 .rnx b{color:var(--mango)}
 /* chi indovina aspetta: schermo acceso, scritta grande */
-html.gwaitmode body::before{background-image:radial-gradient(circle at 20% 12%,rgba(255,164,27,.55),transparent 45%),radial-gradient(circle at 85% 88%,rgba(20,212,148,.45),transparent 50%),linear-gradient(160deg,#ff3d72 0%,#8f63ff 55%,#3d8bff 100%);animation:gwbg 6s ease-in-out infinite alternate}
-@keyframes gwbg{to{filter:hue-rotate(-25deg) saturate(1.15)}}
+html.gwaitmode body::before{background-image:radial-gradient(circle at 20% 12%,rgba(255,164,27,.55),transparent 45%),radial-gradient(circle at 85% 88%,rgba(20,212,148,.45),transparent 50%),linear-gradient(160deg,#ff3d72 0%,#8f63ff 55%,#3d8bff 100%)}
+/* la tinta cambia dissolvendo un secondo strato: un filtro a tutto schermo rallentava i telefoni */
+html.gwaitmode body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:radial-gradient(circle at 20% 12%,rgba(255,140,62,.55),transparent 45%),radial-gradient(circle at 85% 88%,rgba(23,218,76,.45),transparent 50%),linear-gradient(160deg,#ff35bb 0%,#4e75ff 55%,#00a1e2 100%);opacity:0;animation:gwbg 6s ease-in-out infinite alternate}
+@keyframes gwbg{to{opacity:1}}
 html.gwaitmode .iconbtn{background:rgba(20,23,63,.35);border-color:rgba(255,255,255,.25)}
 .gwait .mebar{background:rgba(20,23,63,.45);border-color:rgba(255,255,255,.2)}
 .gwtitle{font:700 clamp(2.3rem,11vw,3.3rem)/1.02 var(--display);color:#fff;text-shadow:0 4px 24px rgba(20,23,63,.35);margin:0}
@@ -1033,7 +1035,7 @@ const WORDS = {
   "Oggetti strani":["Monociclo","Boomerang","Cannocchiale","Clessidra","Fisarmonica","Mongolfiera","Bussola","Metronomo","Palla di vetro","Scafandro"]
 };
 /* scorrendo la home le palline sfumano e, una volta sparite, si fermano */
-addEventListener("scroll", () => { const b = document.querySelector("body > .balls"), v = Math.max(0, 1 - Math.max(0, scrollY) / 170); if(!b) return; b.style.setProperty("--via", v.toFixed(2)); b.style.visibility = v ? "" : "hidden"; }, {passive:true});
+addEventListener("scroll", () => { const b = document.querySelector("body > .balls"), v = Math.max(0, 1 - Math.max(0, scrollY) / 170); if(!b) return; const o = v.toFixed(2); if(b.style.opacity === o) return; b.style.opacity = o; b.style.visibility = v ? "" : "hidden"; }, {passive:true});
 /* uscita: puntini e scritta salgono e si rimpiccioliscono fino al logo in alto, poi lo sfondo sfuma e compare la pagina */
 function splashExit(sp, logo, done){
   const nm = sp.querySelector(".name"), ds = sp.querySelector(".dots"), bg = sp.querySelector(".sfondo"), box = e => e.getBoundingClientRect();
@@ -2095,7 +2097,7 @@ function copyLink(u){
   return navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(u).catch(old) : old();
 }
 /* versione dell'app: lib/aggiorna.js la confronta con quella online e mostra «Nuova versione · tocca», anche in partita */
-const APP_VERSION = "22.12 · 01:28";
+const APP_VERSION = "22.12 · 01:37";
 function hardReload(){ AGGIORNA.reload({resume:false}); } // «trascina giù» nella home
 /* nella home, senza partita né finestre aperte, si aggiorna da sola; altrimenti la pillola in alto */
 const busyGame = () => !!NET.role || !!(S.game && !S.game.over && ["pass","play","who","result","board"].includes(S.screen));
