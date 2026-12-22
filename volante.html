@@ -51,6 +51,7 @@ p{margin:0;color:#cfc6ff;line-height:1.4}
 .mezzo{display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;min-height:0;font-family:var(--display)}
 #pos{font-size:clamp(2.4rem,15vmin,4rem);line-height:1;display:block}
 .mezzo span.g{font-weight:600;font-size:1rem}
+.kmh{font-weight:600;font-size:.85rem;line-height:1}.kmh b{display:block;font-size:clamp(2rem,12vmin,3.1rem);line-height:1;font-variant-numeric:tabular-nums}
 .alt{width:84px;height:66px;border-radius:20px;background:#0d0f2e;color:#ffd21f;display:grid;place-items:center}
 .alt svg{width:40px;height:40px}
 #app .mia .fbtn{color:#0d0f2e}#app .basso .mia .fbtn{width:42px;height:42px}
@@ -151,7 +152,7 @@ if(tondo) tasti = true; // tasti: lo sterzo si tocca sullo schermo (frecce, o vo
    Conta solo quanto pende di lato rispetto a terra (gravità), quindi va bene sia dritto sia un po' sdraiato.
    presa = di quanto è ruotato il telefono in mano: 90 (parte alta a sinistra) o 270 (parte alta a destra); la si capisce
    da soli mentre si aspetta e si blocca durante la gara. ---------- */
-const VERS = 33; // stesso numero di VERS in tv.html: se la TV è più nuova, il telefono si ricarica
+const VERS = 34; // stesso numero di VERS in tv.html: se la TV è più nuova, il telefono si ricarica
 const T = {on:false, v:0, need:typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function"};
 /* sensibilità scelta da ognuno, da 1 a 10: a 10 bastano 28 gradi per sterzare tutto, a 1 ne servono 64 */
 let sens = Math.max(1, Math.min(10, +ls("ad.co.sens") || 10));
@@ -237,6 +238,7 @@ function ritorno(){
 function ricevi(m){
   visto = Date.now();
   if(m.t === "po"){ salva(); const d = performance.now() - m.k; rtt = rtt ? rtt * .7 + d * .3 : d; return; }
+  if(m.t === "v"){ kmh = m.v | 0; const e = $("#km"); if(e) e.textContent = kmh; return; } // velocità vera dell'auto, calcolata dalla TV
   if(m.t === "altrove"){ stato = "altrove"; G = null; giro++; clearTimeout(ritenta); try{ peer && peer.destroy(); }catch(_){} vista(); return; } // stesso telefono, altra scheda
   if(m.t === "fuori"){ scorda(); stato = "tolto"; G = null; giro++; try{ peer && peer.destroy(); }catch(_){} vista(); return; }
   if(m.t === "st" && m.vers > VERS && ss("ad.co.ric") !== String(m.vers)){ ss("ad.co.ric", String(m.vers)); const f = () => location.reload(); fetch(location.href, {cache:"reload"}).then(f, f); return; }
@@ -246,7 +248,7 @@ function ricevi(m){
   if(m.t === "tv"){ TVAVVISO.abbina(m.id); return; }
   if(m.t === "full"){ stato = "pieno"; giro++; vista(); return; }
   if(m.t === "st" && m.nq){ if(m.nq < ricevi.nq) return; ricevi.nq = m.nq; delete m.nq; } // il canale non tiene l'ordine: una schermata vecchia arrivata in ritardo non deve coprire quella giusta
-  if(m.t === "st"){ salva(); const k = JSON.stringify(m); if(stato === "dentro" && k === ricevi.k) return; ricevi.k = k; if(G && G.f === "luci" && m.f === "gara") zeroAlVia(); G = m; stato = "dentro"; conta(); da = 0; clearTimeout(ritenta); ridisegna(); }
+  if(m.t === "st"){ salva(); const k = JSON.stringify(m); if(stato === "dentro" && k === ricevi.k) return; ricevi.k = k; if(G && G.f === "luci" && m.f === "gara") zeroAlVia(); if(m.f !== "gara") kmh = 0; G = m; stato = "dentro"; conta(); da = 0; clearTimeout(ritenta); ridisegna(); }
 }
 
 /* ---------- statistiche: la TV calcola la gara ma non è un telefono e non manda nulla di suo. Dice lei se la partita conta
@@ -286,6 +288,7 @@ const ALT = FR("M12 3.4 21.6 20H2.4zM12 10v4.4M12 17.2v.1", 2.2);
 const msg = (h, p, b) => `<div class="screen">${LOGO}<div class="grow"></div><h2>${h}</h2><p>${p}</p>${b ? "" : W3}<div class="grow"></div>${b || ""}</div>`;
 const avviso = (h, p, b, att) => `<div class="oriz avv">${LOGO}<h2>${h}</h2><p>${p}</p>${att ? W3 : ""}${b ? `<div class="fila">${b}</div>` : ""}</div>`;
 const due = (a, t) => `<button class="btn g" data-a="${a}" data-due>${t}</button>`; // serve un secondo tocco
+let kmh = 0; // ultima velocità arrivata dalla TV
 let foglio = false; // comandi dell'host aperti
 const giriT = () => G.g === G.gt && G.gt > 1 && G.se === "gara" ? "ultimo giro" : `giro ${G.g}/${G.gt}`;
 const FRENO = "<span>FRENO</span><small>retro</small>";
@@ -321,7 +324,7 @@ function vista(){
   if(corsa && G.pa){ molla(); a.innerHTML = G.pt ? avviso("Si riparte", "Occhi sulla TV") : avviso("Pausa", G.pv ? "Si riparte quando rientra chi correva" : `Chiesta da ${esc(G.pa)}`, (G.pr ? `<button class="btn" data-a="riprendi">Riprendi</button>` : "") + `<button class="btn" data-a="sterzo">Cambia guida</button>` + (G.h ? `<button class="btn g" data-a="host">Comandi host</button>` : `<button class="btn g" data-a="esci">Esci</button>`), !G.pr); return; }
   if(corsa && !G.w && !G.fin){
     const q = $("#pos"); if(q){ q.textContent = G.pos + "°"; $("#gi").textContent = giriT(); return; } // i tasti restano gli stessi: chi tiene premuto non perde il comando
-    const cen = `<div class="mezzo">${LOGO}<div><b id="pos">${G.pos}°</b><span class="g" id="gi">${giriT()}</span></div><button class="alt" data-a="pausa" aria-label="Pausa">${ALT}</button></div>`;
+    const cen = `<div class="mezzo">${LOGO}<div><b id="pos">${G.pos}°</b><span class="g" id="gi">${giriT()}</span></div><div class="kmh"><b id="km">${kmh}</b>km/h</div><button class="alt" data-a="pausa" aria-label="Pausa">${ALT}</button></div>`;
     const P = (k, t, c) => `<button class="pad ${c || ""}" data-k="${k}">${t}</button>`;
     a.innerHTML = tasti ? `<div class="oriz gioco">${tondo ? `<div class="tondo" id="tondo">${RUOTAV}</div>` : `<div class="lat f">${P("l", FR("M15 5l-7 7 7 7"))}${P("r", FR("M9 5l7 7-7 7"))}</div>`}${cen}<div class="lat gf">${P("br", FRENO)}${P("gas", "GAS", "gas")}</div></div>`
       : `<div class="oriz gioco">${P("br", FRENO)}${cen}${P("gas", "GAS", "gas")}</div>`; grandi(); return;

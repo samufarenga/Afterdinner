@@ -109,7 +109,7 @@ body:not(.corsa) #stage canvas#fondo,body:not(.corsa) #stage canvas#auto{display
 .sala h1{font-size:4rem;margin:1.3rem 0 .7rem}
 .invito{height:3.2rem;line-height:3.2rem;font-size:2.5rem;font-weight:700;margin-bottom:1.8rem;white-space:nowrap;transition:opacity .35s,transform .35s}.invito.via{opacity:0;transform:translateY(.8rem)}
 .pan .cod{color:#a99fe0;font-size:1.55rem;margin-top:.5rem}
-.pan #esito h1{font-size:3.8rem;margin:.7rem 0 .4rem}#esito + .giu{position:absolute;left:0;width:100%;top:52.4rem;margin:0}#esito ~ .cod{position:absolute;left:0;width:100%;top:50rem;margin:0}
+.pan #esito h1{font-size:3.8rem;margin:.7rem 0 .4rem}#esito + .giu{position:absolute;left:0;width:100%;top:53rem;margin:0}#esito ~ .cod{position:absolute;left:0;width:100%;top:50.8rem;margin:0}
 .fin{width:67.8rem;height:30rem;margin:2rem auto 0}
 .fin .posto{padding-left:12.6rem;width:33rem;height:4.4rem;line-height:4.4rem;font-size:1.5rem}
 #stage .fin .posto canvas{left:4.4rem;top:.7rem;width:4rem;height:3rem}.fin .posto .av{left:9.2rem;top:.8rem}
@@ -177,7 +177,7 @@ body:not(.corsa) #stage canvas#fondo,body:not(.corsa) #stage canvas#auto{display
 <script src="lib/corse-piste.js?v=8"></script>
 <script src="lib/corse-scena.js?v=5"></script>
 <script src="lib/corse-voci.js?v=4"></script>
-<script src="lib/corse-cerimonie.js?v=9"></script>
+<script src="lib/corse-cerimonie.js?v=10"></script>
 <script src="lib/corse-cronaca.js?v=3"></script>
 <script src="lib/tv-annuncio.js?v=1"></script>
 <script>
@@ -187,7 +187,7 @@ var esc = function(s){ return String(s).replace(/[&<>"']/g, function(c){ return 
 var LOGO = '<div class="logo"><span class="dots"><i></i><i></i><i></i></span>AfterDinner</div>';
 var LOCAL = /[?&]local\b/.test(location.search);
 var PREFIX = "afterdinner-corse-v1-", NOME = '<span class="gp">GRAN PREMIO DI<i>·</i>VANO</span>', MAX = 12, GIRI = 5;
-var COL = AUTO.col, LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = CORSE.MURO, SC = .74, VERS = 50, VOL = 33, // SC = grandezza delle auto
+var COL = AUTO.col, LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = CORSE.MURO, SC = .74, VERS = 51, VOL = 34, // SC = grandezza delle auto
     BOTN = ["Tappo", "Briciola", "Moka", "Grissino", "Oliva", "Zenzero", "Limone", "Nocciola", "Cannella", "Cedro", "Mirtillo", "Pistacchio"]; // nomi dei bot, senza «Bot» davanti (Samu, 22/12): un bot si riconosce solo da p.bot. Sono 12 = MAX, così ne resta sempre uno libero
 
 /* ---------- riquadro 16:9 e disegno ---------- */
@@ -381,7 +381,7 @@ function parti(){
   disegnaPista();
   inGara().sort(function(a, b){ return ordine.indexOf(a.id) - ordine.indexOf(b.id); }).forEach(function(p, i){ // griglia due a due, dietro la linea
     var k = -3 - i * 4, r = R[mod(k, N)], l = i % 2 ? 20 : -20;
-    p.x = r.x - Math.sin(r.a) * l; p.y = r.y + Math.cos(r.a) * l; p.a = r.a; p.vx = p.vy = 0; p.prog = k; p.fuori = 0; p.fin = 0; p.scint = 0; p.lampo = 0; p.botta = 0; p.muro = 0; p.best = 0; p.lapT = 0; p.giri = 0; p.contro = 0; p.sotto = l > 0; p.skill = p.bot ? bravo() : .9; p.linea = p.bot ? (Math.random() - .5) * 10 : 0; p.scarto = 0; p.umore = 0; p.lanciato = false; p.auto = p.tirato = false; p.scia = 0;
+    p.x = r.x - Math.sin(r.a) * l; p.y = r.y + Math.cos(r.a) * l; p.a = r.a; p.vx = p.vy = 0; p.prog = k; p.fuori = 0; p.fin = 0; p.scint = 0; p.lampo = 0; p.botta = 0; p.muro = 0; p.best = 0; p.lapT = 0; p.giri = 0; p.contro = 0; p.sotto = l > 0; p.skill = p.bot ? bravo() : .9; p.linea = p.bot ? (Math.random() - .5) * 10 : 0; p.scarto = 0; p.umore = 0; p.lanciato = false; p.auto = p.tirato = false; p.scia = 0; p.kmh = p.punta = 0;
   });
   pausa = null; mostraPausa(); ultimoG = false; CRONACA.zero(); fase = "luci"; tempo = 0; fine = 0; via = 5 * .75 + .6 + Math.random() * 1.1; passo = -1; conta = {n:0, t:0, min:999}; $("#pan").hidden = true; $("#luci").hidden = false; $("#hud").hidden = false; document.body.className = "corsa"; righe(true); avvisa();
 }
@@ -525,12 +525,24 @@ function vuota(dt){
   if(pausa.t > 0) return;
   pausa.da += dt; if(pausa.da > (umani().some(function(p){ return !p.off; }) ? 20 : 180)) finita();
 }
+/* velocità vere, le stesse con cui si muove l'auto: 1 pixel al secondo = 1 km/h (calma 260, normale 330, turbo 410 di motore;
+   una spinta da dietro o la scia fanno andare un po' sopra). La punta si conta fino al traguardo; ai telefoni va la velocità 7 volte al secondo */
+function tachimetro(p){ p.kmh = Math.abs(p.vx * Math.cos(p.a) + p.vy * Math.sin(p.a)); if(!p.fin && p.kmh > p.punta) p.punta = p.kmh; }
+var daVel = 0;
+function mandaVel(dt){ daVel += dt; if(daVel < .14) return; daVel = 0; umani().forEach(function(p){ if(!p.wait && !p.off && !p.fin) manda(p.id, {t:"v", v:Math.round(p.kmh)}); }); }
+/* chi ha toccato la velocità più alta. La massima è uguale per tutte le auto, quindi si guarda anche il decimo; se è pari anche quello, vale per tutti quelli alla pari */
+function punta1(p){ return Math.round((p.punta || 0) * 10); }
+function kmh1(d){ return (d / 10).toFixed(1).replace(".", ","); }
+function piuVeloci(cl){ var m = 0; cl.forEach(function(p){ m = Math.max(m, punta1(p)); }); return {v:m, chi:m ? cl.filter(function(p){ return punta1(p) === m; }) : []}; }
+function puntaFine(cl){ var r = piuVeloci(cl), n = r.chi.length; if(!n) return ""; var q = r.chi.map(function(p){ return p.name; });
+  return "Velocità di punta più alta: " + (n > 3 ? n + " alla pari" : n > 1 ? q.slice(0, -1).join(", ") + " e " + q[n - 1] : q[0]) + ", " + kmh1(r.v) + " km/h"; }
 function avanza(dt){
   tempo += dt;
   if(fase === "luci"){ luci(); if(tempo >= via){ fase = "gara"; tempo = 0; $("#luci").innerHTML = '<div class="vvv">VIA!</div>'; setTimeout(function(){ $("#luci").hidden = true; }, 950); suono("via"); avvisa(); } return; }
   var ora = Date.now();
   inGara().forEach(function(p){ if(!p.bot && ora - p.seen > 600) p.gas = p.br = p.st = 0; muovi(p, dt); });
   if(!fantasma) urti();
+  inGara().forEach(tachimetro); mandaVel(dt);
   CRONACA.guarda(dt);
   var u = inGara().filter(function(p){ return !p.bot && !p.off; });
   if((fine && tempo > fine) || (u.length ? u.every(function(p){ return p.fin; }) && tempo > Math.max.apply(null, u.map(function(p){ return p.fin; })) + 2 : tempo > 5 && !P.some(function(p){ return p.bot; }))) finita();
@@ -622,7 +634,7 @@ function pannello(){
       if(!gar) cl.forEach(function(p, n){ h2 += '<div class="posto" style="animation-delay:' + (.15 + n * .09).toFixed(2) + 's"><b>' + (n + 1) + '</b><canvas data-p="' + esc(p.id) + '" width="128" height="88"></canvas>' + bollo(p, 2.8) + esc(p.name) + "<em>" + (p.best ? crono(p.best) : "senza tempo") + "</em></div>"; });
       pan.innerHTML = LOGO + '<div id="esito"' + (gia ? ' class="gia"' : "") + "><h1" + (gar && c && !gia ? ' id="vinc" class="no"' : "") + ">" + (!c ? NOME : gar ? "Vince " + esc(c.name) : sess === "quali" ? "Pole position: " + esc(c.name) : "Prove libere") + "</h1>" + (gar ? podio(cl) : '<div class="fin">' + h2 + "</div>") + '</div><p class="giu"></p><p class="cod"></p>'; autoSu(pan.querySelectorAll("canvas[data-p]")); if(gar && c && !gia) suonaPodio(); }
     pan.querySelector(".giu").textContent = giu.replace(/&amp;/g, "&").replace(/&#39;/g, "'");
-    pan.querySelector(".cod").textContent = !gar ? "Adesso tocca " + (prossima === "quali" ? "alla qualifica: il giro migliore decide la griglia" : "alla gara: si parte in quest'ordine") + (recFine() ? " · " + recFine() : "") : recFine();
+    pan.querySelector(".cod").textContent = !gar ? "Adesso tocca " + (prossima === "quali" ? "alla qualifica: il giro migliore decide la griglia" : "alla gara: si parte in quest'ordine") + (recFine() ? " · " + recFine() : "") : [puntaFine(cl), recFine()].filter(Boolean).join(" · ");
   }
   volanti(true);
 }
