@@ -214,6 +214,8 @@ h2 .wdots i{width:10px;height:10px}
 .dsrc{opacity:.35}
 .dghost{position:fixed;z-index:60;pointer-events:none;transform:translate(-50%,-60%) scale(1.06);display:flex;align-items:center;gap:6px;background:var(--bg1);color:#fff;font:600 .95rem var(--display);border-radius:14px;padding:6px 12px;box-shadow:0 0 0 2px var(--c,#fff),0 14px 30px rgba(0,0,0,.5);white-space:nowrap}
 .teamcol.dover{box-shadow:inset 0 0 0 3px var(--c);background:color-mix(in srgb,var(--c) 26%,transparent)}
+/* sui telefoni alti le squadre nella stanza crescono e prendono il vuoto in basso (22/12) */
+.teamcol{--k:clamp(0px,calc(100dvh - 720px),200px)}.teamcol > span[data-pid]{min-height:calc(24px + var(--k)*.17);font-size:calc(.9rem + var(--k)*.025)!important}
 .nrow.dover{outline:2px dashed var(--c,#fff);outline-offset:3px;border-radius:14px}
 .grip{touch-action:none;cursor:grab;display:grid;place-items:center;width:26px;height:44px;color:var(--muted);flex:none;margin-right:-4px}
 .grip .ic{width:20px;height:20px}
@@ -428,7 +430,7 @@ h2 .wdots i{width:10px;height:10px}
 <script src="lib/pin.js?v=1312b"></script>
 <script src="lib/aggiorna.js?v=1312w"></script>
 <script src="lib/stats.js?v=1912a"></script>
-<script src="lib/squadre.js?v=2212"></script>
+<script src="lib/squadre.js?v=2212b"></script>
 <script>
 "use strict";
 /* =====================================================================
