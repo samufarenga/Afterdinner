@@ -32,7 +32,7 @@ p{margin:0;color:#cfc6ff;line-height:1.4}
 .grow{flex:1}
 .link{font-size:.92rem;color:#cfc6ff;text-decoration:underline;text-underline-offset:3px;min-height:40px;padding:0 4px}
 /* ---- da qui il telefono sta in orizzontale: .oriz riempie #app, che viene girato da raddrizza() ---- */
-.oriz{width:100%;height:100%;position:relative;overflow:hidden;background:var(--c);color:#0d0f2e;display:grid;padding:var(--sv,12px) var(--sb,12px)} /* margini uguali sui due lati, calcolati da raddrizza() */
+.oriz{touch-action:none;width:100%;height:100%;position:relative;overflow:hidden;background:var(--c);color:#0d0f2e;display:grid;padding:var(--sv,12px) var(--sb,12px)} /* margini uguali sui due lati, calcolati da raddrizza() */
 #sonda{position:fixed;left:0;top:0;width:0;height:100vh;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);box-sizing:content-box}
 .oriz .btn{min-height:46px;border-radius:14px;font-size:1.05rem}
 .oriz .logo{font-size:.95rem;color:#0d0f2e;justify-self:center}.oriz .logo b{color:inherit}.oriz.host .logo{color:#fff}.oriz.host .logo b{color:#ffa41b} /* senza riquadro dietro (Samu, 22/12): scritta scura, si legge su ogni auto */
@@ -139,7 +139,7 @@ if(tondo) tasti = true; // tasti: lo sterzo si tocca sullo schermo (frecce, o vo
    Conta solo quanto pende di lato rispetto a terra (gravità), quindi va bene sia dritto sia un po' sdraiato.
    presa = di quanto è ruotato il telefono in mano: 90 (parte alta a sinistra) o 270 (parte alta a destra); la si capisce
    da soli mentre si aspetta e si blocca durante la gara. ---------- */
-const VERS = 18; // stesso numero di VERS in tv.html: se la TV è più nuova, il telefono si ricarica
+const VERS = 19; // stesso numero di VERS in tv.html: se la TV è più nuova, il telefono si ricarica
 const T = {on:false, v:0, need:typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function"};
 /* sensibilità scelta da ognuno, da 1 a 10: a 10 bastano 28 gradi per sterzare tutto, a 1 ne servono 64 */
 let sens = Math.max(1, Math.min(10, +ls("ad.co.sens") || 10));
@@ -191,7 +191,7 @@ const foto = () => { if(stato === "dentro") manda({t:"photo", img:FOTO.mine()});
 setInterval(() => { const f = FOTO.mine(); if(stato === "dentro" && G && G.hf !== undefined && G.f !== "gara" && G.hf !== (f ? f.length : 0)) foto(); }, 2000);
 const ciao = () => { manda({t:"hello", mio:window.STATS && STATS.mio() ? 1 : 0, pid:ME, name:nome, k:ls("ad.host") || "", c:+(ls("ad.co.col") ?? -1), m:+(ls("ad.co.mod") ?? -1)}); seq = Math.max(seq, 1); };
 async function collega(){
-  clearTimeout(ritenta); const mio = ++giro;
+  clearTimeout(ritenta); ricevi.nq = 0; const mio = ++giro;
   if(LOCAL){ if(!bc){ bc = new BroadcastChannel("adcorse-" + ROOM); bc.onmessage = e => { if(e.data.to === ME) ricevi(e.data.m); }; manda = m => bc.postMessage({to:"tv", from:ME, m}); } ciao(); return; }
   try{ if(!window.Peer) await load("lib/peerjs.min.js"); }catch(_){ return perso(mio); }
   if(mio !== giro) return;
@@ -229,7 +229,8 @@ function ricevi(m){
   if(m.t === "voce"){ dici(m.x, m.k); return; }
   if(m.t === "tv"){ TVAVVISO.abbina(m.id); return; }
   if(m.t === "full"){ stato = "pieno"; giro++; vista(); return; }
-  if(m.t === "st"){ salva(); const k = JSON.stringify(m); if(stato === "dentro" && k === ricevi.k) return; ricevi.k = k; if(G && G.f === "luci" && m.f === "gara") zeroAlVia(); G = m; stato = "dentro"; conta(); da = 0; clearTimeout(ritenta); vista(); }
+  if(m.t === "st" && m.nq){ if(m.nq < ricevi.nq) return; ricevi.nq = m.nq; delete m.nq; } // il canale non tiene l'ordine: una schermata vecchia arrivata in ritardo non deve coprire quella giusta
+  if(m.t === "st"){ salva(); const k = JSON.stringify(m); if(stato === "dentro" && k === ricevi.k) return; ricevi.k = k; if(G && G.f === "luci" && m.f === "gara") zeroAlVia(); G = m; stato = "dentro"; conta(); da = 0; clearTimeout(ritenta); ridisegna(); }
 }
 
 /* ---------- statistiche: la TV calcola la gara ma non è un telefono e non manda nulla di suo. Dice lei se la partita conta
@@ -280,7 +281,7 @@ function vista(){
   if(stato === "tolto"){ a.innerHTML = msg("Sei fuori dalla gara", "Chi ospita ti ha tolto dalla partita.", `<button class="btn" data-a="riprova">Rientra</button>`); return; }
   if(stato === "perso"){ molla(); a.innerHTML = G ? avviso("Mi ricollego", "Se ci mette tanto, mettiti sullo stesso Wi-Fi della TV.", "", true) : msg("Mi ricollego", "Se ci mette tanto, mettiti sullo stesso Wi-Fi della TV."); return; }
   const corsa = G.f === "luci" || G.f === "gara";
-  if(G.f === "griglia" || (!G.h && !["pista", "esci", "sterzo"].includes(foglio)) || (corsa && !G.pa && foglio === "sterzo") || (corsa && (foglio === "pista" || foglio === "gara"))) foglio = false; // le piste le può sfogliare chiunque, sul suo telefono
+  if(G.f === "griglia" || (corsa && !G.pa && !G.w && !G.fin) || (!G.h && !["pista", "esci", "sterzo"].includes(foglio)) || (corsa && (foglio === "pista" || foglio === "gara"))) foglio = false; // le piste le può sfogliare chiunque, sul suo telefono
   if(foglio === "pista"){ molla(); if($("#ru")) pistaAgg(); else { a.innerHTML = pistaV(); ruotaVai(G.pi); } return; }
   if(foglio === "esci"){ molla(); a.innerHTML = avviso("Esci dalla partita?", G.h ? "Senza di te nessuno può dare il via." : "Il tuo posto torna libero.", `<button class="btn" data-a="fuori">Esci</button><button class="btn g" data-a="chiudi">Resta</button>`); return; }
   if(foglio === "sterzo"){ molla(); a.innerHTML = sterzoV(); ruota(); return; }
@@ -371,7 +372,16 @@ document.addEventListener("pointermove", e => { if(!presoV || e.pointerId !== pr
 ["pointerup", "pointercancel"].forEach(n => document.addEventListener(n, e => { if(!presoV || e.pointerId !== presoV.id) return; presoV = null; const giu = () => { if(presoV) return; giraV *= .72; if(Math.abs(giraV) < 2) giraV = 0; giraDis(); if(giraV) tornaV = requestAnimationFrame(giu); }; giu(); }));
 function molla(){ presoV = null; giraV = 0; K.l = K.r = K.gas = K.br = false; }
 
-/* ---------- tocchi ---------- */
+/* ---------- tocchi ----------
+   Un tocco vale solo se il dito è sceso sullo stesso tasto: chi lascia il GAS mentre la schermata cambia (pausa, arrivo) non deve premere il tasto comparso lì sotto.
+   E finché il dito è giù su un tasto la schermata non si rifà (al massimo mezzo secondo), così il tocco non si perde se intanto la TV manda un aggiornamento. */
+const chiave = e => { const b = e.target.closest && e.target.closest("button,input"); return b ? [b.tagName, b.dataset.k, b.dataset.a, b.dataset.v, b.dataset.id, b.dataset.c, b.dataset.m, b.dataset.a ? "" : b.className.replace(/ ?\b(on|giu)\b/g, "")].join() : ""; };
+let sceso = null, tenuto = 0, rimandata = false; // sceso: tasto su cui è sceso l'ultimo dito; tenuto: fino a quando aspettare a ridisegnare
+function ridisegna(){ if(performance.now() < tenuto && !$(".gioco")){ rimandata = true; return; } rimandata = false; vista(); }
+const libera = () => { tenuto = 0; if(rimandata) ridisegna(); };
+document.addEventListener("pointerdown", e => { sceso = chiave(e); if(sceso && e.target.closest(".oriz")){ tenuto = performance.now() + 500; setTimeout(() => { if(performance.now() >= tenuto) libera(); }, 520); } }, true);
+["pointerup", "pointercancel"].forEach(n => document.addEventListener(n, () => setTimeout(libera, 60), true));
+document.addEventListener("click", e => { if(e.isTrusted && e.detail && sceso !== null && e.target.closest(".oriz") && chiave(e) !== sceso){ e.preventDefault(); e.stopImmediatePropagation(); } }, true);
 const dita = new Map();
 const vicino = e => { if(!e.target.closest(".gioco") || e.target.closest(".mezzo,.tondo")) return null; let m = null, d0 = 1e9; // il margine accanto a un tasto vale come il tasto
   document.querySelectorAll(".pad").forEach(p => { const b = p.getBoundingClientRect(), d = Math.hypot(Math.max(b.left - e.clientX, 0, e.clientX - b.right), Math.max(b.top - e.clientY, 0, e.clientY - b.bottom)); if(d < d0){ d0 = d; m = p; } }); return m; };
@@ -379,7 +389,8 @@ const premi = (el, on) => { K[el.dataset.k] = on; el.classList.toggle("giu", on)
 document.addEventListener("pointerdown", e => { const p = e.target.closest(".pad") || vicino(e); if(!p) return; e.preventDefault(); dita.set(e.pointerId, p); premi(p, true); });
 ["pointerup", "pointercancel"].forEach(n => document.addEventListener(n, e => { const p = dita.get(e.pointerId); if(!p) return; dita.delete(e.pointerId); if(![...dita.values()].includes(p)) premi(p, false); }));
 document.addEventListener("contextmenu", e => e.preventDefault());
-document.addEventListener("touchmove", e => { if($(".gioco") || $("#ru")) e.preventDefault(); }, {passive:false});
+document.addEventListener("touchmove", e => { if($(".oriz")) e.preventDefault(); }, {passive:false}); // la pagina non deve scorrere né ingrandirsi: i tasti non sarebbero più dove si vedono
+document.addEventListener("gesturestart", e => e.preventDefault());
 /* iPhone: il permesso per i sensori si può chiedere solo da un tocco */
 function sensori(poi){ if(!T.need || T.on || tasti) return poi(); DeviceOrientationEvent.requestPermission().then(r => { if(r !== "granted") tasti = true; }).catch(() => { tasti = true; }).then(poi); }
 function entra(){
@@ -438,10 +449,13 @@ function raddrizza(){
   s.width = (sc ? h : w) + "px"; s.height = (sc ? w : h) + "px"; s.transformOrigin = "0 0";
   s.transform = g === 90 ? `translateX(${w}px) rotate(90deg)` : g === 270 ? `translateY(${h}px) rotate(-90deg)` : g === 180 ? `translate(${w}px,${h}px) rotate(180deg)` : "none";
 }
-addEventListener("resize", () => { raddrizza(); grandi(); }); addEventListener("orientationchange", () => setTimeout(raddrizza, 150));
+addEventListener("resize", () => { raddrizza(); grandi(); });
+/* dopo una rotazione o un ritorno all'app l'iPhone può dare le misure giuste solo dopo un po': si ricontrolla, e si toglie un eventuale scorrimento rimasto */
+const rimetti = () => [0, 150, 500, 1000].forEach(t => setTimeout(() => { if($(".oriz") && (scrollX || scrollY)) scrollTo(0, 0); raddrizza(); grandi(); }, t));
+addEventListener("orientationchange", rimetti); addEventListener("pageshow", rimetti);
 /* schermo acceso, e al ritorno da un'altra app ci si ricollega subito */
 let lock = null; async function sveglio(){ try{ if(!lock || lock.released) lock = await navigator.wakeLock.request("screen"); }catch(_){} }
-document.addEventListener("visibilitychange", () => { if(document.hidden){ molla(); if(stato === "dentro") manda({t:"via"}); } else ritorno(); });
+document.addEventListener("visibilitychange", () => { if(document.hidden){ molla(); if(stato === "dentro") manda({t:"via"}); } else { ritorno(); rimetti(); } });
 addEventListener("pagehide", () => { if(stato === "dentro") manda({t:"via"}); });
 addEventListener("online", () => { if(stato === "perso" && !document.hidden) riaggancia(); });
 /* il gesto indietro in gara non deve buttare fuori */
