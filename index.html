@@ -1107,12 +1107,12 @@ const CATALOG = [
   {id:"intruso", name:"L'Intruso", icon:"mask", color:"#8f63ff", ready:true, players:"4-10", mins:"15-40", phones:"both", desc:"Tutti sanno la parola segreta, tranne uno. Scovatelo prima che la capisca."},
   {id:"catena", name:"Disegno a catena", icon:"chain", color:"#14d494", ready:true, players:"4-8", mins:"15-30", phones:"all", desc:"Disegna, passa, scrivi cosa vedi: scoprite dove si spezza la catena."},
   {id:"bomba", name:"Miccia", icon:"bomb", color:"#ff7a2e", ready:true, players:"3-12", mins:"10-25", phones:"all", desc:"Una sillaba, una parola detta al volo, un tocco: la bomba passa al prossimo prima che esploda."},
-  {id:"fronte", name:"Fronte", icon:"head", color:"#3d8bff", players:"3-10", mins:"10-15", phones:"one", desc:"Telefono sulla fronte: gli altri ti aiutano a indovinare."},
+  {id:"fronte", name:"Fronte", icon:"head", color:"#3d8bff", ready:true, players:"3-10", mins:"5-20", phones:"one", desc:"Telefono sulla fronte: gli altri ti aiutano a indovinare."},
   {id:"termometro", name:"Termometro", icon:"gauge", color:"#ffd21f", ready:true, players:"2-4", mins:"10-25", phones:"both", desc:"Una frase, una scala, una raggiera: piazza la lancetta dove l'ha messa il tuo compagno."},
   {id:"verofalso", name:"Vero o falso su di me", icon:"truth", color:"#9be21c", players:"4-10", mins:"15-20", phones:"all", desc:"Tre fatti su di te, uno è falso. Chi ci casca?"},
   {id:"chidinoi", name:"Chi di noi?", icon:"people", color:"#ff6fcf", players:"4-12", mins:"15", phones:"both", desc:"Voto segreto su chi del gruppo farebbe cosa."},
   {id:"stima", name:"Stima", icon:"target", color:"#22c4ff", ready:true, players:"2-6", mins:"15-35", phones:"both", desc:"Una domanda, un numero a testa. Più ti avvicini, più la tua freccetta va verso il centro."},
-  {id:"porcellino", name:"Porcellino", icon:"pig", color:"#e8233f", adult:true, ready:true, players:"2-12", mins:"15-30", phones:"both", desc:""},
+  {id:"porcellino", name:"Porcellino", icon:"pig", color:"#e8233f", adult:true, ready:true, players:"2-12", mins:"10-40", phones:"both", desc:""},
   {id:"quiz", name:"Quizzami", icon:"trophy", color:"#ffa41b", ready:true, players:"2-12", mins:"10-20", phones:"all", desc:"Cultura generale a squadre o ognuno per sé: scegli argomenti e livello. Quattro risposte, una giusta."}
 ];
 CATALOG.sort((a, b) => (b.ready ? 1 : 0) - (a.ready ? 1 : 0)); // prima i giochi pronti, poi quelli in arrivo (stesso ordine all'interno)
@@ -1764,7 +1764,11 @@ function goPage(f){ ADMusica.chiudi(.1); try{ sessionStorage.setItem("ad.fromHom
 function openGame(id){
   document.getElementById("preview")?.remove();
   const g = CATALOG.find(x=>x.id===id), tile = document.querySelector(`.gtile[data-game="${id}"]`);
+<<<<<<< HEAD
   const dest = () => { if(id==="lampo") go("players"); else if(id==="porcellino") goPage("porcellino.html"); else if(id==="bomba") goPage("miccia.html"); else if(id==="edil") goPage("edil.html"); else if(id==="termometro") goPage("termometro.html"); else if(id==="senzadire") goPage("senzadire.html"); else if(id==="stima") goPage("stima.html"); else if(id==="intruso") goPage("intruso.html"); else if(id==="catena") goPage("catena.html"); else if(id==="quiz") goPage("quiz.html"); else if(id==="scarabocchi" || id==="coppia"){ const sv = roomLoad(); sv && (sv.M.game || "scarabocchi") === id ? mpResumeAsk(sv, true) : mpHostStart(id); } };
+=======
+  const dest = () => { if(id==="lampo") go("players"); else if(id==="porcellino") goPage("porcellino.html"); else if(id==="bomba") goPage("miccia.html"); else if(id==="edil") goPage("edil.html"); else if(id==="termometro") goPage("termometro.html"); else if(id==="senzadire") goPage("senzadire.html"); else if(id==="stima") goPage("stima.html"); else if(id==="intruso") goPage("intruso.html"); else if(id==="fronte") goPage("fronte.html"); else if(id==="quiz") goPage("quiz.html"); else if(id==="scarabocchi" || id==="coppia"){ const sv = roomLoad(); sv && (sv.M.game || "scarabocchi") === id ? mpResumeAsk(sv, true) : mpHostStart(id); } };
+>>>>>>> origin/main
   if(!tile || matchMedia("(prefers-reduced-motion: reduce)").matches){ dest(); return; }
   const r = tile.getBoundingClientRect();
   const z = document.createElement("div");
@@ -1871,6 +1875,7 @@ const RULES = {
       <li>A chi esplode in mano prende <b>una bomba</b> e riaccende la prossima. Nessuno viene eliminato.</li>
       <li>Dopo l'ultima bomba <b>chi ha più bombe perde</b>, chi ne ha meno vince.</li>
     </ol>`,
+<<<<<<< HEAD
   catena: () => `<h2>Disegno a catena: le regole</h2>
     <p class="hint" style="margin:0">Da 4 a 8, un telefono a testa. Si gioca tutti insieme.</p>
     <h3>La catena</h3><ol>
@@ -1879,6 +1884,17 @@ const RULES = {
       <li>Alla fine si scoprono le catene, un foglio alla volta.</li>
     </ol>
     <h3>Punti</h3><ul><li>Se chi scrive indovina, <b>+1</b> a lui e <b>+1</b> a chi ha disegnato. Conta la parola che aveva ricevuto chi ha disegnato.</li><li>Si vota il disegno più divertente di ogni catena, mai il proprio: <b>+1</b> al più votato, a testa se è pari.</li></ul>`,
+=======
+  fronte: () => `<h2>Fronte: le regole</h2>
+    <p class="hint" style="margin:0">Da 3 a 10 con un solo telefono. Ognuno per sé, o a squadre da 4 in su.</p>
+    <h3>Il turno</h3><ol>
+      <li>Chi è di turno tiene il <b>telefono sulla fronte</b>, con lo schermo verso gli altri: tutti vedono la parola tranne lui.</li>
+      <li>Gli altri lo aiutano parlando e mimando. A squadre aiutano solo i compagni.</li>
+      <li>Vietato dire la parola, anche solo un pezzo o in un'altra lingua.</li>
+      <li>Indovinata: telefono <b>giù</b>. Per passare: telefono <b>su</b>. Poi si torna dritti per la parola dopo.</li>
+    </ol>
+    <h3>Punti</h3><ul><li><b>1</b> per ogni parola giusta. Passare non costa niente.</li><li>A fine turno si può correggere l'elenco.</li></ul>`,
+>>>>>>> origin/main
   intruso: () => `<h2>L'Intruso: le regole</h2>
     <p class="hint" style="margin:0">Da 4 a 10, un telefono a testa o uno che gira.</p>
     <h3>La parola</h3><ol>
@@ -2107,7 +2123,7 @@ function copyLink(u){
   return navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(u).catch(old) : old();
 }
 /* versione dell'app: lib/aggiorna.js la confronta con quella online e mostra «Nuova versione · tocca», anche in partita */
-const APP_VERSION = "22.12 · 01:39";
+const APP_VERSION = "22.12 · 02:01";
 function hardReload(){ AGGIORNA.reload({resume:false}); } // «trascina giù» nella home
 /* nella home, senza partita né finestre aperte, si aggiorna da sola; altrimenti la pillola in alto */
 const busyGame = () => !!NET.role || !!(S.game && !S.game.over && ["pass","play","who","result","board"].includes(S.screen));
