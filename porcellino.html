@@ -125,6 +125,8 @@ h2 .wdots i{width:10px;height:10px}
 .av{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:.7rem;color:#2a0612;background:var(--c);flex:none}
 .av.big2{width:86px;height:86px;margin:0 auto;font-size:2.4rem;box-shadow:0 0 40px var(--c)}
 .pick{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.hot{display:flex;justify-content:center;gap:4px;font-size:1.7rem;color:#e8233f}.hot i{display:block;line-height:0;opacity:.18}.hot i.on{opacity:1}.card .hot{margin-bottom:12px}
+.sc-hot{display:flex;flex-direction:column;gap:10px}.sc-hot>div{display:flex;align-items:center;gap:18px}.sc-hot b{font:700 1.3rem var(--display);min-width:4.2em;text-align:left}.sc-hot .hot{color:var(--red2)}
 .choice{aspect-ratio:1/1.1;border:0;border-radius:26px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-family:var(--display);transition:transform .12s}
 .choice:active{transform:scale(.96)}
 .choice b{font-size:1.9rem}.choice span{font-size:1rem;opacity:.9}
@@ -165,6 +167,16 @@ h2 .wdots i{width:10px;height:10px}
 @media (max-height:700px){.choice{aspect-ratio:1/.85}.av.big2{width:68px;height:68px;font-size:1.9rem}.scr{gap:12px}}
 @media (max-width:350px){.title{font-size:40px}}
 .setup{gap:clamp(8px,calc((100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 800px) / 4),16px)}.setup .title{font-size:clamp(40px,min(14vw,calc((100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)) * .062)),60px)}.setup .sw{padding-block:clamp(3px,calc((100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 800px) / 4),8px)} /* impostazioni in una schermata anche con notch */
+/* telefoni bassi: «Come si gioca» e impostazioni stanno in uno schermo */
+@media (max-height:740px){
+.intro{gap:8px}.intro .big{font-size:1.6rem}.intro .scene{min-height:0;padding:10px 14px;gap:6px}.scene h2{font-size:1.25rem}.scene .lead{font-size:.92rem;line-height:1.3}
+.intro .sc-vis{min-height:0}.intro .emblem{width:64px;height:64px}.sc-hot{gap:4px}.sc-hot .hot{font-size:1.35rem}.sc-hot b{font-size:1.1rem}.sc-pill{padding:12px 16px}
+.intro .ib.nav{width:36px;height:36px}.intro #scnav .note{display:none}.intro #readybox{gap:4px}.intro #readybox .note{margin:2px 0!important}.intro .btn{min-height:50px}.intro .wt{font-size:.76rem;padding:2px 8px 2px 3px}
+.setup{gap:7px}.setup .tag{margin-top:2px;padding:2px 10px;font-size:.76rem}.setup .rules{padding:8px 14px;gap:3px;font-size:.88rem;line-height:1.3}.setup .sw{flex-wrap:nowrap;padding:4px 5px 4px 12px;font-size:.88rem}
+.setup .seg{padding:3px}.setup .seg button{height:36px;min-width:52px;padding:0 9px;font-size:.88rem;white-space:nowrap}.setup .note{font-size:.76rem;line-height:1.25}.setup .names{gap:5px}.setup .nm{font-size:.85rem;padding-block:2px}.setup .nm button{width:26px;height:26px}
+.setup .add input,.setup .add .btn{height:44px;min-height:44px}.setup>.btn{min-height:50px}}
+@media (max-height:900px){.setup:has(.nm) .rules{display:none}} /* si leggono all'apertura, poi lasciano posto ai nomi */
+@media (max-height:600px){.setup{gap:5px}.setup .title{font-size:32px}.setup .sw{padding-block:2px}.setup .sw+.note{display:none}.setup .add input,.setup .add .btn{height:40px;min-height:40px}.setup>.btn{min-height:46px;font-size:1rem}.setup .rules{font-size:.82rem;padding:6px 12px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .hostset{align-self:center;display:inline-flex;align-items:center;gap:8px;max-width:100%;margin:0 auto;padding:5px 12px;border-radius:999px;background:var(--glass);border:1.5px solid var(--line);color:var(--paper);font:700 .8rem var(--body);line-height:1.2;text-align:center}.hostset .hsd{flex:none;width:8px;height:8px;border-radius:50%;background:var(--red2);animation:hsd 1.4s ease-in-out infinite}@keyframes hsd{50%{opacity:.25;transform:scale(.7)}}@media (max-width:370px){.hostset .hsx{display:none}}
 </style>
@@ -172,7 +184,7 @@ h2 .wdots i{width:10px;height:10px}
 <body>
 <div id="bg" aria-hidden="true"><div class="blob"></div><div class="blob"></div></div>
 <main id="app"></main>
-<script src="porcellino-domande.js"></script>
+<script src="porcellino-domande.js?v=2212"></script>
 <script src="lib/occhio.js"></script>
 <script src="lib/musica.js?v=2212b"></script>
 <script src="lib/foto.js?v=7"></script>
@@ -185,7 +197,8 @@ h2 .wdots i{width:10px;height:10px}
 <script>
 "use strict";
 /* =====================================================================
-   PORCELLINO (11/12): Verità (+1) o Sfida (+2), penalità facoltative.
+   PORCELLINO (11/12): Verità o Sfida, penalità facoltative. Dal 22/12 ogni carta ha 1, 2 o 3
+   peperoncini: Verità +1/+2/+3, Sfida +2/+3/+4. In 4 giri ognuno riceve lo stesso mix (MIX), in ordine casuale.
    Telefoni: «Un telefono» che passa di mano, oppure «Ognuno il suo» (stanza PeerJS con QR,
    come Termometro; ?local per provare con più schede sullo stesso computer).
    L'host tiene lo stato vero (G) e lo manda agli altri. Tutte le azioni passano da hostAct.
@@ -206,6 +219,7 @@ const ls = {
 };
 const Q = window.PORC_Q;
 const ROUNDS = 4, PASSES = 3, MAXP = 12;
+const MIX = [1, 2, 2, 3]; // peperoncini che toccano a ogni giocatore in una partita: uno per giro, uguali per tutti (lungo quanto ROUNDS)
 const COLORS = ["#ffa41b","#ff7aa2","#14d494","#9be7ff","#ffc94d","#d9a3ff","#ff7a5c","#7affc8","#ffd28a","#ff9ecf","#b8f06a","#ffadc6"];
 const BACK = `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5M10.5 6.5 5 12l5.5 5.5"/></svg>`;
 const LOGO = `<div class="adlogo" role="img" aria-label="AfterDinner"><span class="ldots" aria-hidden="true"><i></i><i></i><i></i></span><span class="lname">After<span class="ld">D</span>inner</span></div>`;
@@ -331,7 +345,7 @@ const SPK_OFF = `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="current
 function sndToggle(){ const on = !sndOn(); asSave("sfx", on); if(on && !AS().volume) asSave("volume", 70); musSync(); if(on) sfx("ready"); render(); }
 /* ---------- logica (solo sull'host) ---------- */
 const pool = {
-  V: () => Q.V, S: () => Q.S,
+  V1: () => Q.V1, V2: () => Q.V2, V3: () => Q.V3, S1: () => Q.S1, S2: () => Q.S2, S3: () => Q.S3,
   P: () => [...Q.PP, ...(G.mode === "pf" ? Q.PF : [])]
 };
 /* niente carte ripetute: si ricordano le carte delle ultime 5 partite (più quella in corso), su questo telefono (host) */
@@ -355,7 +369,7 @@ function startPlay(){
   if(window.STATS) STATS.partita(); // statistiche: una partita iniziata
   G.gid = rid(); G.decks = {}; // ogni partita (anche la rivincita) è una partita nuova per la memoria delle carte
   Object.assign(G, {cur:0, round:1, scr:"turn", rd:{}, k:null, q:"", peg:"", delta:0});
-  G.pl.forEach(p => { p.pts = 0; p.used = 0; });
+  G.pl.forEach(p => { p.pts = 0; p.used = 0; p.mix = shuffle(MIX); });
   if(!UI.seen){ UI.seen = true; ls.set("ad.porc.seen", true); }
 }
 function uniqueName(name, selfId){
@@ -374,6 +388,7 @@ function advance(){
   if(G.round > ROUNDS){ G.round = ROUNDS; G.scr = "end"; G.rd = {}; G.fxs = "fanfare"; return; }
   G.scr = "turn"; G.fxs = "deal";
 }
+const cardPts = () => (G.lv || 1) + (G.k === "v" ? 0 : 1); // verità = peperoncini, sfida = peperoncini + 1
 const everyoneReady = () => G.pl.filter(p => online(p)).every(p => G.rd[p.id]);
 function hostAct(pid, a, v){
   if(!G) return;
@@ -389,8 +404,8 @@ function hostAct(pid, a, v){
       if(!isHost || !["intro","rready"].includes(G.scr)) return;
       if(G.scr === "rready") G.again = true; startPlay(); G.fxs = "go";
       break;
-    case "pick": if(G.scr !== "turn" || !mine) return; G.k = v === "s" && G.mode === "pf" ? "s" : "v"; G.q = draw(G.k === "v" ? "V" : "S"); G.scr = "card"; G.fxs = "flip"; break;
-    case "done": if(G.scr !== "card" || !mine) return; G.delta = G.k === "v" ? 1 : 2; who().pts += G.delta; G.scr = "pts"; G.fxs = "pts"; break;
+    case "pick": if(G.scr !== "turn" || !mine) return; G.k = v === "s" && G.mode === "pf" ? "s" : "v"; G.lv = (who().mix || [])[G.round - 1] || 2; G.q = draw((G.k === "v" ? "V" : "S") + G.lv); G.scr = "card"; G.fxs = "flip"; break;
+    case "done": if(G.scr !== "card" || !mine) return; G.delta = cardPts(); who().pts += G.delta; G.scr = "pts"; G.fxs = "pts"; break;
     case "refuse":
       if(G.scr !== "card" || !mine) return; G.fxs = "pass";
       if(G.pen){ G.q = draw("P"); G.scr = "pen"; break; }
@@ -596,8 +611,10 @@ const SCENE_MS = 5000;
 const SCENES = () => [
   {t:"Tocca a te", d:"A turno il gioco sceglie chi gioca: lo vedono tutti, sul proprio telefono.",
    v:() => `<div class="av big2" style="--c:#ff7aa2">M</div>`},
-  {t:G && G.mode === "p" ? "Solo parole" : "Verità o sfida", d:G && G.mode === "p" ? "Peschi una verità: rispondi ad alta voce e prendi +1 porcellino." : "Verità vale +1 porcellino, sfida +2. Chi è scelto per una sfida può sempre dire no.",
-   v:() => G && G.mode === "p" ? `<div class="sc-pill v">Verità +1</div>` : `<div class="sc-two"><div class="sc-pill v">Verità +1</div><div class="sc-pill s">Sfida +2</div></div>`},
+  {t:G && G.mode === "p" ? "Solo parole" : "Verità o sfida", d:G && G.mode === "p" ? "Peschi una verità e rispondi ad alta voce per prendere porcellini." : "Scegli tu a ogni turno. Chi è scelto per una sfida può sempre dire no.",
+   v:() => G && G.mode === "p" ? `<div class="sc-pill v">Verità</div>` : `<div class="sc-two"><div class="sc-pill v">Verità</div><div class="sc-pill s">Sfida</div></div>`},
+  {t:"Più piccante, più punti", d:G && G.mode === "p" ? "Ogni peperoncino vale +1. A fine partita ne avrete avuti tutti lo stesso numero." : "Ogni peperoncino vale +1, la sfida +1 in più. A fine partita ne avrete avuti tutti lo stesso numero.",
+   v:() => `<div class="sc-hot">${[1,2,3].map(n => `<div>${hot(n)}<b>${G && G.mode === "p" ? "+" + n : `+${n} · +${n + 1}`}</b></div>`).join("")}</div>${G && G.mode === "p" ? "" : `<p class="note">verità · sfida</p>`}`},
   {t:G && G.pen ? "Non la fai? Penalità" : "3 passo a testa", d:G && G.pen ? "Chi non fa la carta fa una penalità e non prende porcellini." : "Finiti i passo, ogni rifiuto toglie un porcellino.",
    v:() => `<div class="sc-pill p">${G && G.pen ? "Penalità" : "Passo · −1"}</div>`},
   {t:"Vince chi ha più porcellini", d:`${ROUNDS} giri. Chi ne ha di meno ha perso.`,
@@ -645,7 +662,8 @@ function topbar(sub){
 }
 const giro = () => `Giro ${G.round} di ${ROUNDS}`;
 const pigs = () => `<div class="pigs">${G.pl.map((p, i) => `<span class="pg ${i === G.cur ? "on" : ""} ${online(p) ? "" : "off"}">${FOTO.av(`<i style="--c:${p.c}">${esc(initial(p.n))}</i>`, p.id)}${p.id === NET.me && multi() ? "Tu" : esc(p.n)} ${p.pts}</span>`).join("")}</div>`;
-const rulesTxt = m => m === "p" ? `A turno peschi una <b>Verità</b>: rispondi e prendi <b>+1</b> porcellino.` : `A turno scegli <b>Verità</b> (+1 porcellino) o <b>Sfida</b> (+2).`;
+const rulesTxt = m => m === "p" ? `A turno peschi una <b>Verità</b>: più è piccante, più vale (1-3 punti).` : `<b>Verità</b> (1-3 punti) o <b>Sfida</b> (2-4): più è piccante, più vale.`;
+const hot = n => `<span class="hot" role="img" aria-label="Piccantezza ${n} su 3">${[1,2,3].map(i => `<i class="${i <= n ? "on" : ""}">${I.chili}</i>`).join("")}</span>`;
 const penTxt = p => p ? `Non la fai? Fai una <b>penalità</b>.` : `Hai <b>${PASSES} passo</b>, poi ogni rifiuto costa <b>−1</b> porcellino.`;
 const iCan = () => !multi() || amHost() || (who() && who().id === NET.me);
 const myTurn = () => !multi() || (who() && who().id === NET.me);
@@ -669,7 +687,7 @@ const VIEWS = {
   setup: () => { const ok = UI.names.map(cleanName).filter(Boolean).length, all = UI.net === "all";
     return `${topbar()}<div class="scr c setup">
     <div><h1 class="title">Porcellino</h1><span class="tag">18+ · senza filtri</span></div>
-    ${UI.seen ? "" : `<ul class="rules"><li>${rulesTxt(UI.mode)}</li><li>${penTxt(UI.pen)}</li><li>Vince chi ha più porcellini, perde chi ne ha meno.</li></ul>`}
+    ${UI.seen ? "" : `<ul class="rules"><li>${rulesTxt(UI.mode)}</li><li>${penTxt(UI.pen)}</li><li>4 giri, gli stessi peperoncini per tutti. Vince chi ha più porcellini, perde chi ne ha meno.</li></ul>`}
     <div class="sw"><span>Telefoni</span><div class="seg"><button class="${all ? "" : "on"}" data-a="net" data-v="one">Uno solo</button><button class="${all ? "on" : ""}" data-a="net" data-v="all">Ognuno il suo</button></div></div>
     <div class="sw"><span>Modalità</span><div class="seg"><button class="${UI.mode === "p" ? "on" : ""}" data-a="mode" data-v="p">Solo parole</button><button class="${UI.mode === "pf" ? "on" : ""}" data-a="mode" data-v="pf">Parole e fatti</button></div></div>
     <div class="sw"><span>Penalità</span><div class="seg"><button class="${UI.pen ? "on" : ""}" data-a="pen" data-v="1">Sì</button><button class="${UI.pen ? "" : "on"}" data-a="pen" data-v="0">No</button></div></div>
@@ -715,16 +733,16 @@ const VIEWS = {
     return `${topbar(giro())}<div class="scr c">${pigs()}<div class="grow"></div>
     ${FOTO.av(`<div class="av big2" style="--c:${w.c}">${esc(initial(w.n))}</div>`, w.id)}
     <div><p class="lead">${multi() ? (mine ? "Tocca a te" : "Tocca a") : "Passa il telefono a"}</p><h1 class="who">${esc(w.n)}</h1></div><div class="grow"></div>
-    ${iCan() ? (G.mode === "p" ? `<button class="btn tall" data-a="pick" data-v="v">Pesca la verità · +1</button>`
-      : `<div class="pick"><button class="choice v" data-a="pick" data-v="v"><b>Verità</b><span>+1 porcellino</span></button><button class="choice s" data-a="pick" data-v="s"><b>Sfida</b><span>+2 porcellini</span></button></div>`)
+    ${iCan() ? (G.mode === "p" ? `<button class="btn tall" data-a="pick" data-v="v">Pesca la verità · da 1 a 3</button>`
+      : `<div class="pick"><button class="choice v" data-a="pick" data-v="v"><b>Verità</b><span>da 1 a 3 punti</span></button><button class="choice s" data-a="pick" data-v="s"><b>Sfida</b><span>da 2 a 4 punti</span></button></div>`)
       : waitLine(`${esc(w.n)} sta scegliendo`)}
     ${multi() && amHost() && !mine ? `<p class="note">Puoi scegliere anche tu al suo posto.</p>` : ""}${skipLink()}</div>`; },
   card: () => { const w = who(), left = PASSES - w.used;
     return `${topbar(giro())}<div class="scr c"><div class="grow"></div>
-    <div class="card"><span class="k" style="background:${G.k === "v" ? "#d81b60" : "#c4001f"}">${G.k === "v" ? "Verità" : "Sfida"} per ${myTurn() && multi() ? "te" : esc(w.n)}</span><p>${esc(G.q)}</p></div>
+    <div class="card"><span class="k" style="background:${G.k === "v" ? "#d81b60" : "#c4001f"}">${G.k === "v" ? "Verità" : "Sfida"} per ${myTurn() && multi() ? "te" : esc(w.n)}</span>${hot(G.lv || 1)}<p>${esc(G.q)}</p></div>
     <div class="grow"></div>
     ${iCan() ? `<div class="row"><button class="btn ghost" data-a="refuse">${G.pen ? "Penalità" : left > 0 ? `Passo · ${left === 1 ? "ultimo" : `${left} rimasti`}` : "Passo · −1"}</button>
-    <button class="btn" data-a="done">Fatto · +${G.k === "v" ? 1 : 2}</button></div>` : waitLine(`Tocca a ${esc(w.n)}`)}${skipLink()}</div>`; },
+    <button class="btn" data-a="done">Fatto · +${cardPts()}</button></div>` : waitLine(`Tocca a ${esc(w.n)}`)}${skipLink()}</div>`; },
   pen: () => `${topbar(giro())}<div class="scr c"><div class="grow"></div>
     <div class="card"><span class="k" style="background:#3a0618">Penalità per ${myTurn() && multi() ? "te" : esc(who().n)}</span><p>${esc(G.q)}</p><small>Niente porcellini questo turno.</small></div>
     <div class="grow"></div>${iCan() ? `<button class="btn" data-a="next">Fatta ${I.arrow}</button>` : waitLine(`Aspettiamo ${esc(who().n)}`)}${skipLink()}</div>`,
