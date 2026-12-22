@@ -430,6 +430,7 @@ button.sylpad:active{transform:scale(.97);background:rgba(255,255,255,.18)}
 <main id="app"></main>
 <div id="fx" aria-hidden="true"></div>
 <script src="lib/occhio.js"></script>
+<script src="lib/musica.js?v=2212a"></script>
 <script src="lib/foto.js?v=7"></script>
 <script src="lib/ingresso.js?v=3"></script>
 <script src="lib/apertura.js?v=2212a"></script>
@@ -1182,7 +1183,7 @@ function wheelInit(){
   const w = $("#wheel"); if(!w) return;
   const i = Math.max(0, G.players.findIndex(p => p.id === UI.wheel));
   w.scrollLeft = i * WH; wheelMark();
-  w.onscroll = () => { const k = Math.round(w.scrollLeft / WH); const p = G.players[Math.max(0, Math.min(G.players.length - 1, k))]; if(p && p.id !== UI.wheel){ UI.wheel = p.id; } wheelMark(); };
+  w.onscroll = () => { const k = Math.round(w.scrollLeft / WH); const p = G.players[Math.max(0, Math.min(G.players.length - 1, k))]; if(p && p.id !== UI.wheel){ UI.wheel = p.id; SND.play("wheel"); } wheelMark(); };
 }
 function wheelMark(){ const w = $("#wheel"); if(!w) return; w.querySelectorAll(".wi").forEach(el => el.classList.toggle("on", el.dataset.w === UI.wheel)); }
 
@@ -1252,7 +1253,7 @@ function showScene(back){
   const k = Math.min(UI.scene || 0, SCENES.length - 1), sc = SCENES[k], box = $("#scene");
   if(!box){ render(); return; }
   box.classList.remove("swap", "back"); void box.offsetWidth; box.classList.add("swap"); if(back) box.classList.add("back");
-  $("#scvis").innerHTML = sc.v(); $("#sct").textContent = sc.t; $("#scd").textContent = sc.d;
+  SND.play("page"); $("#scvis").innerHTML = sc.v(); $("#sct").textContent = sc.t; $("#scd").textContent = sc.d;
   app.querySelectorAll(".dots5 i").forEach((d, i) => d.className = i === k ? "on" : i < k ? "done" : "");
   app.querySelectorAll(".nav").forEach(b => { b.hidden = !UI.introDone; });
   const rv = $("#rivedi"); if(rv) rv.hidden = !UI.introDone;
@@ -1289,6 +1290,9 @@ function render(){
   app.innerHTML = VIEWS[scr]();
   for(const id in keep){ const el = document.getElementById(id); if(el && !fresh){ el.value = keep[id].v; if(keep[id].f) el.focus(); } }
   setMode(); heat();
+  if(sylNew && scr === "play") SND.play("syl");
+  if(fresh && (scr === "recap" || scr === "end")){ const rows = app.querySelectorAll(".rank li").length; for(let i = 0; i < Math.min(rows, 12); i++) setTimeout(() => SND.play("row"), 380 + i * 110);
+    if(app.querySelector(".bombs .ic.new")) setTimeout(() => SND.play("newb"), 1150); }
   if(scr === "lobby") drawQR();
   if(scr === "intro" && !UI.sceneOn && G.again){ UI.sceneOn = true; UI.introDone = true; UI.scene = SCENES.length - 1; render(); return; } // rivincita: niente trailer, si preme solo «pronto»
   if(scr === "intro" && !UI.sceneOn){ UI.sceneOn = true; ADOcchio.show({game:"Miccia", sound:i => SND.play(i ? "attn" + i : "attn"), onDone:sceneTick}); }
@@ -1352,7 +1356,7 @@ const SND = (() => {
   const session = () => { try{ if(navigator.audioSession) navigator.audioSession.type = gst().silentOk ? "playback" : "ambient"; }catch(e){} };
   function unlock(){ if(unlocked || !on()) return; session(); try{ const a = ctx(), b = a.createBuffer(1, 1, 22050), src = a.createBufferSource(); src.buffer = b; src.connect(a.destination); src.start(0); unlocked = true; }catch(e){} }
   ["pointerdown","touchend","keydown"].forEach(ev => document.addEventListener(ev, unlock, {passive:true, capture:true}));
-  function idle(ms){ clearTimeout(idleT); idleT = setTimeout(() => { if(!tickT && !mus && ac && ac.state === "running") ac.suspend().catch(() => {}); }, ms); }
+  function idle(ms){ clearTimeout(idleT); idleT = setTimeout(() => { if(!tickT && !mus && !ADMusica.on && ac && ac.state === "running") ac.suspend().catch(() => {}); }, ms); }
   function tone(f, at, dur, o = {}){
     const a = ac, t = a.currentTime + at, osc = a.createOscillator(), g = a.createGain();
     osc.type = o.type || "triangle"; osc.frequency.setValueAtTime(f, t); if(o.to) osc.frequency.exponentialRampToValueAtTime(o.to, t + dur);
@@ -1364,7 +1368,7 @@ const SND = (() => {
     const a = ac, t = a.currentTime + at, n = Math.floor(a.sampleRate * dur), buf = a.createBuffer(1, n, a.sampleRate), d = buf.getChannelData(0);
     for(let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
     const src = a.createBufferSource(), fl = a.createBiquadFilter(), g = a.createGain();
-    src.buffer = buf; fl.type = o.type || "bandpass"; fl.frequency.setValueAtTime(o.from || 800, t); if(o.to) fl.frequency.exponentialRampToValueAtTime(o.to, t + dur); fl.Q.value = o.q || 1;
+    g.gain.value = 0; src.buffer = buf; fl.type = o.type || "bandpass"; fl.frequency.setValueAtTime(o.from || 800, t); if(o.to) fl.frequency.exponentialRampToValueAtTime(o.to, t + dur); fl.Q.value = o.q || 1;
     g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime((o.gain || .12) * vol() + .0001, t + (o.attack || .005)); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
     src.connect(fl).connect(g).connect(a.destination); src.start(t); src.stop(t + dur);
   }
@@ -1384,7 +1388,19 @@ const SND = (() => {
     attn1(){ tone(523, 0, .12, {type:"sine", gain:.08}); }, attn2(){ tone(659, 0, .12, {type:"sine", gain:.08}); }, attn3(){ tone(784, 0, .12, {type:"sine", gain:.08}); },
     end(){ [[392,0],[523,.13],[659,.26],[784,.39]].forEach(([f, t]) => tone(f, t, .16, {type:"square", gain:.05, lp:2200})); }
   };
-  function play(name, ms){ if(!on() || document.hidden) return; try{ ctx(); FX[name](); idle(ms || 1500); }catch(e){} }
+  Object.assign(FX, {
+    syl(){ tone(392, 0, .1, {gain:.12}); tone(587, .09, .2, {gain:.12}); },              // la sillaba nuova entra
+    newb(){ tone(300, 0, .1, {gain:.14, to:180}); noise(.02, .25, {from:2600, to:3600, gain:.07}); },   // una bomba in più accanto al nome
+    row(){ tone(330, 0, .09, {gain:.1, to:260}); },                                      // cade una riga della classifica
+    swap(){ tone(520, 0, .08, {type:"sine", gain:.12, to:700}); tone(700, .08, .12, {type:"sine", gain:.1, to:520}); },
+    wheel(){ tone(1300, 0, .025, {type:"square", gain:.03, lp:3000}); }
+  });
+  ADMusica.suoni(FX, tone, noise);
+  /* a bomba spenta la base è un'altra (lib/musica.js); a bomba accesa resta musicSync */
+  function attesa(want){ const y = want && unlocked && on() && gst().gameMusic !== false && !document.hidden; const was = ADMusica.on; ADMusica.sync(y ? "miccia_attesa" : null, {ac:ctx, vol:vol()}); if(was && !y) idle(1200); }
+  document.addEventListener("pointerdown", () => setTimeout(() => { try{ soundSync(); }catch(e){} }, 60), {passive:true});
+  document.addEventListener("visibilitychange", () => { if(!document.hidden) setTimeout(() => { try{ soundSync(); }catch(e){} }, 100); });
+  function play(name, ms){ if(!on() || document.hidden) return; ADMusica.segna(name); try{ ctx(); FX[name](); idle(ms || 1500); }catch(e){} }
   /* ticchettio: tic-tac a ritmo fisso (2 colpi al secondo) solo sul telefono di chi ha la bomba */
   function tickSync(want){
     if(want && on() && !document.hidden){ if(tickT) return; tickN = 0; try{ ctx(); }catch(e){} tickT = setInterval(() => { try{ ctx(); FX[tickN++ % 2 ? "tock" : "tick"](); }catch(e){} }, 500); }
@@ -1425,8 +1441,9 @@ const SND = (() => {
     }
   }
   document.addEventListener("visibilitychange", () => { if(document.hidden){ tickSync(false); musicSync(false); try{ ac && ac.suspend(); }catch(e){} } });
-  return { play, tickSync, musicSync, on, set(v){ ls.set("ad.bomba.sound", !!v); if(v){ unlocked = false; unlock(); play("ok"); } else { tickSync(false); musicSync(false); } } };
+  return { play, tickSync, musicSync, attesa, on, set(v){ ls.set("ad.bomba.sound", !!v); if(v){ unlocked = false; unlock(); play("ok"); } else { tickSync(false); musicSync(false); attesa(false); } } };
 })();
+ADMusica.tocchi(() => SND.play("tap"));
 /* suoni legati ai cambi di fase */
 let sndPhase = null;
 function soundSync(){
@@ -1434,6 +1451,7 @@ function soundSync(){
   const ph = G.phase;
   SND.tickSync(ph === "play" && G.holder === NET.me && UI.passed !== G.turn);
   SND.musicSync(ph === "play");                 // la base gira finché la bomba è accesa, uguale per tutti
+  SND.attesa(!["play","boom","pause","count"].includes(ph));
   if(ph === sndPhase) return;
   const prev = sndPhase; sndPhase = ph;
   if(prev == null) return;
