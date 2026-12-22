@@ -468,17 +468,6 @@ html.showcasing,html.showcasing body{overflow:hidden}
 .seg button.est small{font:600 .68rem var(--body);opacity:.75;white-space:nowrap}
 .seg button.est small.rec{opacity:1;color:var(--mango);text-transform:uppercase;letter-spacing:.06em;font-size:.6rem}
 .seg button.est[aria-pressed="true"] small.rec{color:var(--ink)}
-.toolbar{display:flex;align-items:center;gap:4px;background:var(--night-2);border-radius:999px;padding:5px 6px;align-self:center;max-width:100%;flex-wrap:nowrap;justify-content:center}
-.inks{display:flex;gap:5px}
-.ink{width:25px;height:25px;flex:none;border-radius:50%;border:0;background:var(--ink);cursor:pointer;padding:0;box-shadow:0 0 0 2px var(--night-2),0 0 0 2px transparent;transition:box-shadow .15s,transform .15s}
-.ink[aria-pressed="true"]{box-shadow:0 0 0 2px var(--night-2),0 0 0 4px var(--paper);transform:scale(1.05)}
-.tsep{width:1px;height:22px;background:var(--night-3);margin:0 2px}
-.tbtn{width:34px;height:34px;flex:none;border-radius:50%;border:0;background:transparent;color:var(--paper);display:grid;place-items:center;cursor:pointer;padding:0}
-.tbtn svg{width:20px;height:20px}
-.tbtn:hover{background:var(--night-3)}
-.tbtn[aria-pressed="true"]{background:var(--paper);color:var(--ink)}
-.sz{width:8px;height:8px;border-radius:50%;background:currentColor;transition:all .15s}
-.sz.thick{width:16px;height:16px}
 .finale{gap:14px}
 .rv{opacity:0;animation:rise .55s cubic-bezier(.2,1.4,.4,1) forwards}
 @keyframes rise{from{opacity:0;transform:translateY(24px) scale(.96)}to{opacity:1;transform:none}}
@@ -819,33 +808,28 @@ html.drawmode{padding:0} /* lo spazio della barra di stato lo lascia già .app: 
 .btn.dsend{width:auto;flex:none;padding:11px 20px;margin:0}
 .btn.dsend.held{opacity:.55;font-variant-numeric:tabular-nums}
 .boardwrap{flex:1;position:relative;min-height:0}
-@media (max-width:370px){.dtop{gap:6px}.dtop .mptime{font-size:1.05rem;padding:5px 7px}.btn.dsend{padding:10px 14px}.dhost{width:34px!important;height:34px!important}.boardwrap .toolbar{gap:3px;padding:5px 9px}.boardwrap .toolbar .inks{gap:3px}.boardwrap .toolbar .ink{width:21px;height:21px}.boardwrap .toolbar .tbtn{width:28px;height:28px}.boardwrap .toolbar .tbtn svg{width:17px;height:17px}.boardwrap .toolbar .tsep{margin:0}}
+@media (max-width:370px){.dtop{gap:6px}.dtop .mptime{font-size:1.05rem;padding:5px 7px}.btn.dsend{padding:10px 14px}.dhost{width:34px!important;height:34px!important}}
 .bfit{position:absolute;top:10px;right:10px;display:flex;align-items:center;gap:6px;border:0;border-radius:999px;padding:8px 12px;background:rgba(27,30,58,.92);color:var(--paper);font:600 .85rem var(--body);box-shadow:0 6px 18px rgba(0,0,0,.3);cursor:pointer;animation:popin .3s}
 .bfit[hidden]{display:none}
 .bfit svg{width:18px;height:18px}
-.boardwrap .toolbar .ink{width:26px;height:26px;border:0;transform:none}
-.boardwrap .toolbar .ink[aria-pressed="true"]{transform:none}
-@media (max-width:370px){.boardwrap .toolbar .ink{width:21px;height:21px}}
-/* 15 colori in una fila che scorre col dito; i bordi sfumati fanno capire che ce ne sono altri */
-.boardwrap .toolbar .inks{flex:1 1 auto;min-width:0;overflow-x:auto;overflow-y:hidden;gap:7px;padding:4px 16px;margin:-4px 0;scroll-snap-type:x proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x;overscroll-behavior-x:contain;-webkit-mask-image:linear-gradient(90deg,transparent,#000 10px,#000 calc(100% - 18px),transparent);mask-image:linear-gradient(90deg,transparent,#000 10px,#000 calc(100% - 18px),transparent)}
-.boardwrap .toolbar .inks::-webkit-scrollbar{display:none}
-.boardwrap .toolbar .ink{scroll-snap-align:start}
-.boardwrap .toolbar .ink[data-ink="#1d1b2e"]{box-shadow:0 0 0 2px var(--night-2),0 0 0 3px rgba(255,255,255,.25)}
-.boardwrap .toolbar .ink[data-ink="#1d1b2e"][aria-pressed="true"],.boardwrap .toolbar .ink[aria-pressed="true"]{box-shadow:0 0 0 2px var(--night-2),0 0 0 4px var(--paper)}
-.boardwrap .toolbar .tsep,.boardwrap .toolbar .tbtn{flex:none}
-.boardwrap .toolbar{flex-wrap:wrap;justify-content:space-evenly;row-gap:2px;border-radius:22px;padding:6px 8px}
-.boardwrap .toolbar .inks{flex:1 1 100%;order:-1}
-.boardwrap .toolbar .tsep{display:none}
+/* colori e strumenti come in Colpo d'occhio (disegna.html), sotto la lavagna: 15 colori e gomma sempre in vista, tre punte, annulla, cancella */
+.pal{display:grid;gap:8px;flex:none;width:100%;max-width:440px;margin:0 auto}
+.pal .inks{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;justify-items:center}
+.pal button{border:0;padding:0;cursor:pointer;color:var(--paper);display:grid;place-items:center;touch-action:manipulation}
+.pal .ink{width:100%;max-width:46px;height:clamp(28px,4.8vh,38px);border-radius:11px;background:var(--ink);transform:none;transition:none;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.25)}
+.pal .ink.gm{background:rgba(255,255,255,.14)}.pal svg{width:22px;height:22px}
+.pal .ink[aria-pressed="true"]{transform:none;box-shadow:0 0 0 2px var(--night),0 0 0 4.5px var(--paper)}
+.pal .att{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.pal .att button{min-height:clamp(38px,6vh,44px);border-radius:14px;background:rgba(255,255,255,.12)}
+.pal .att [aria-pressed="true"]{background:var(--paper);color:var(--ink)}
+.pal u{display:block;border-radius:50%;background:currentColor}
 .dtw .eyebrow{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .boardwrap .boardcv{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;max-height:none;border-radius:20px}
-.boardwrap .toolbar{position:absolute;left:0;right:0;margin:0 auto;width:calc(100% - 16px);bottom:10px;max-width:460px;gap:6px;padding:6px 10px;box-sizing:border-box;background:rgba(27,30,58,.95);box-shadow:0 8px 24px rgba(0,0,0,.35)}
 .drawhead{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .drawhead>div:first-child{min-width:0}
 .dword{font:700 1.8rem var(--display);line-height:1.1;overflow-wrap:anywhere}
 .boardcv{width:100%;aspect-ratio:1/1.1;max-height:62vh;background:var(--board);box-shadow:0 0 0 3px var(--night-3);border-radius:22px;touch-action:none;display:block;cursor:crosshair}
 .tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.ink{width:36px;height:36px;border-radius:50%;border:3px solid var(--night-3);cursor:pointer;padding:0}
-.ink[aria-pressed="true"]{border-color:var(--paper);transform:scale(1.12)}
 .tools .iconbtn{margin-left:auto}
 .tools .iconbtn+.iconbtn{margin-left:0}
 .gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
@@ -2182,7 +2166,7 @@ function copyLink(u){
   return navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(u).catch(old) : old();
 }
 /* versione dell'app: lib/aggiorna.js la confronta con quella online e mostra «Nuova versione · tocca», anche in partita */
-const APP_VERSION = "22.12 · 13:03";
+const APP_VERSION = "22.12 · 13:04";
 function hardReload(){ AGGIORNA.reload({resume:false}); } // «trascina giù» nella home
 /* nella home, senza partita né finestre aperte, si aggiorna da sola; altrimenti la pillola in alto */
 const busyGame = () => !!NET.role || !!(S.game && !S.game.over && ["pass","play","who","result","board"].includes(S.screen));
@@ -3001,7 +2985,8 @@ function mpNotes(){
 setInterval(() => { if(NET.role === "host") mpNotes(); }, 4000);
 
 /* lavagna */
-const INKS = ["#1d1b2e","#9aa0a6","#8d5a35","#f2c79b","#e53935","#ff3d72","#ff9ecb","#ffa41b","#ffd600","#14b886","#0b6e4f","#26c6da","#3d8bff","#1a3fa0","#8e44ef"]; // 15 colori: la fila scorre in orizzontale
+const PUNTE = [5, 10, 18]; // fine, media, grossa
+const INKS = ["#1d1b2e","#9aa0a6","#8d5a35","#f2c79b","#e53935","#ff3d72","#ff9ecb","#ffa41b","#ffd600","#14b886","#0b6e4f","#26c6da","#3d8bff","#1a3fa0","#8e44ef"]; // 15 colori, due file sotto la lavagna
 const PAPER = "#e9ebf7"; /* lavagna: lavanda chiarissimo, non falsa i colori */
 const TICONS = (() => { const w = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   return { undo: w('<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>'),
@@ -3016,7 +3001,7 @@ function boardInit(){
   const g = cv.getContext("2d"); g.scale(dpr, dpr); g.lineCap = "round"; g.lineJoin = "round";
   const bkey = NET.code + "|" + mpKey; let saved = null;
   if(!BOARD || BOARD.key !== mpKey){ try{ const o = JSON.parse(sessionStorage.getItem("ad.board") || "null"); if(o && o.k === bkey) saved = o.s; }catch(_){} }
-  BOARD = {cv, g, w:r.width, h:r.height, strokes:(BOARD && BOARD.key === mpKey) ? BOARD.strokes : (saved || []), cur:null, ink:(BOARD && BOARD.ink) || INKS[0], size:(BOARD && BOARD.size) || 5, eraser:!!(BOARD && BOARD.eraser), key:mpKey};
+  BOARD = {cv, g, w:r.width, h:r.height, strokes:(BOARD && BOARD.key === mpKey) ? BOARD.strokes : (saved || []), cur:null, ink:(BOARD && BOARD.ink) || INKS[0], size:(BOARD && BOARD.size) || PUNTE[0], eraser:!!(BOARD && BOARD.eraser), key:mpKey};
   BOARD.view = {z:1, x:0, y:0}; BOARD.pts = new Map(); BOARD.pinch = null; BOARD.noDraw = false;
   boardRedraw(); boardZoomUI();
   /* un dito disegna, due dita zoomano e spostano la lavagna (solo la lavagna, mai la pagina) */
@@ -3772,14 +3757,11 @@ function mpView(){
             return `<div class="logo dlogo" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span class="lname">After<span class="ld">D</span>inner</span></div><div class="dtop wide">${`<span class="dlab">${lab}</span>`}<div class="dtw"><div class="dword bigword ${long ? "long" : ""}">${esc(M.word)}</div></div>`; })()}${NET.role === "host" ? `<button class="iconbtn dhost" data-hostmenu="1" aria-label="Comandi dell'host">${GLY.more}</button>` : ""}${timerHTML()}${isDuo() ? "" : `<button class="btn pink dsend ${holdLeft() ? "held" : ""}" id="b-send" ${holdLeft() ? "disabled" : ""}>${holdLeft() ? `Invia tra ${holdLeft()}` : "Invia"}</button>`}</div>
           <div class="boardwrap"><canvas id="board" class="boardcv" aria-label="Lavagna"></canvas>
           <button class="bfit" id="b-fit" hidden aria-label="Torna alla lavagna intera">${TICONS.fit}</button>
-          <div class="toolbar" role="toolbar" aria-label="Strumenti">
-            <div class="inks">${INKS.map(c => `<button class="ink" data-ink="${c}" style="--ink:${c}" aria-label="Colore" aria-pressed="${(!BOARD && c===INKS[0]) || (BOARD && !BOARD.eraser && BOARD.ink===c)}"></button>`).join("")}</div>
-            <span class="tsep"></span>
-            <button class="tbtn" id="b-size" aria-label="Spessore" title="Spessore"><span class="sz ${BOARD && BOARD.size > 6 ? "thick" : ""}"></span></button>
-            <button class="tbtn" id="b-eraser" aria-label="Gomma" title="Gomma" aria-pressed="${!!(BOARD && BOARD.eraser)}">${TICONS.eraser}</button>
-            <button class="tbtn" id="b-undo" aria-label="Annulla l'ultimo tratto" title="Annulla">${TICONS.undo}</button>
-            <button class="tbtn" id="b-clear" aria-label="Cancella tutto" title="Cancella tutto">${TICONS.trash}</button>
-          </div></div>
+          </div>
+          <div class="pal" role="toolbar" aria-label="Strumenti">
+            <div class="inks">${INKS.map((c, i) => `<button class="ink" data-ink="${c}" style="--ink:${c}" aria-label="Colore ${i + 1}" aria-pressed="${(!BOARD && c===INKS[0]) || (BOARD && !BOARD.eraser && BOARD.ink===c)}"></button>`).join("")}<button class="ink gm" id="b-eraser" aria-label="Gomma" aria-pressed="${!!(BOARD && BOARD.eraser)}">${TICONS.eraser}</button></div>
+            <div class="att">${PUNTE.map((p, i) => `<button data-punta="${p}" aria-label="Punta ${["fine", "media", "grossa"][i]}" aria-pressed="${!(BOARD && BOARD.eraser) && p === (BOARD ? BOARD.size : PUNTE[0])}"><u style="width:${7 + i * 7}px;height:${7 + i * 7}px"></u></button>`).join("")}<button id="b-undo" aria-label="Annulla l'ultimo tratto">${TICONS.undo}</button><button id="b-clear" aria-label="Cancella tutto">${TICONS.trash}</button></div>
+          </div>
         </section>`;
     }
     case "reveal": {
@@ -3978,9 +3960,11 @@ view.addEventListener("click", e => {
   else if(id === "mp-back"){ $("#home-btn").click(); }
   else if(id === "share-link" && !navigator.share){ const u = joinUrl(); copyLink(u).then(() => { b.textContent = "Link copiato"; }, () => { b.textContent = u; }); }
   else if(id === "copy-link"){ const u = joinUrl(); copyLink(u).then(() => { b.textContent = "Link copiato"; }, () => { b.textContent = u; }); }
-  else if(d.ink){ BOARD.ink = d.ink; BOARD.eraser = false; $("#b-eraser").setAttribute("aria-pressed", false); view.querySelectorAll(".ink").forEach(x => x.setAttribute("aria-pressed", x === b)); }
-  else if(id === "b-eraser"){ BOARD.eraser = !BOARD.eraser; b.setAttribute("aria-pressed", BOARD.eraser); view.querySelectorAll(".ink").forEach(x => x.setAttribute("aria-pressed", !BOARD.eraser && x.dataset.ink === BOARD.ink)); }
-  else if(id === "b-size"){ BOARD.size = BOARD.size > 6 ? 5 : 11; b.querySelector(".sz").classList.toggle("thick", BOARD.size > 6); }
+  else if(d.ink || d.punta || id === "b-eraser"){ // il colore o la punta tolgono la gomma
+    if(d.ink) BOARD.ink = d.ink; if(d.punta) BOARD.size = +d.punta; BOARD.eraser = id === "b-eraser" && !BOARD.eraser;
+    view.querySelectorAll("[data-ink]").forEach(x => x.setAttribute("aria-pressed", !BOARD.eraser && x.dataset.ink === BOARD.ink));
+    view.querySelectorAll("[data-punta]").forEach(x => x.setAttribute("aria-pressed", !BOARD.eraser && +x.dataset.punta === BOARD.size));
+    $("#b-eraser").setAttribute("aria-pressed", BOARD.eraser); }
   else if(id === "b-fit"){ boardFit(); }
   else if(id === "b-undo"){ if(BOARD){ BOARD.strokes.pop(); boardRedraw(); boardSave(); } }
   else if(id === "b-clear"){ if(BOARD){ BOARD.strokes = []; boardRedraw(); boardSave(); } }
