@@ -1096,7 +1096,7 @@ const CATALOG = [
   {id:"edil", name:"Edil", icon:"bricks", color:"#2ee6c8", ready:true, players:"1", mins:"5-15", phones:"one", desc:"Sgancia i piani dalla gru e tira su il palazzo più alto, senza farlo crollare."},
   {id:"lampo", name:"Lampo", icon:"bolt", color:"#ffa41b", ready:false, players:"3-10", mins:"20-40", phones:"one", desc:"Mima, descrivi o disegna la parola prima che scada il tempo."},
   {id:"senzadire", name:"Senza dire", icon:"nosay", color:"#B8916A", ready:true, players:"4-12", mins:"10-40", phones:"all", desc:"A squadre: fai indovinare la parola senza dire le cinque vietate. Il vigile controlla."},
-  {id:"intruso", name:"L'Intruso", icon:"mask", color:"#8f63ff", players:"4-10", mins:"10-15", phones:"both", desc:"Tutti conoscono il luogo segreto, tranne uno. Scovalo."},
+  {id:"intruso", name:"L'Intruso", icon:"mask", color:"#8f63ff", ready:true, players:"4-10", mins:"10-30", phones:"both", desc:"Tutti sanno la parola segreta, tranne uno. Scovatelo prima che la capisca."},
   {id:"catena", name:"Disegno a catena", icon:"pencil", color:"#14d494", players:"4-10", mins:"15-20", phones:"all", desc:"Frase, disegno, frase: guarda come si deforma il messaggio."},
   {id:"bomba", name:"Miccia", icon:"bomb", color:"#ff7a2e", ready:true, players:"3-12", mins:"10-25", phones:"all", desc:"Una sillaba, una parola detta al volo, un tocco: la bomba passa al prossimo prima che esploda."},
   {id:"fronte", name:"Fronte", icon:"head", color:"#3d8bff", players:"3-10", mins:"10-15", phones:"one", desc:"Telefono sulla fronte: gli altri ti aiutano a indovinare."},
@@ -1773,7 +1773,7 @@ function goPage(f){ try{ sessionStorage.setItem("ad.fromHome", f); sessionStorag
 function openGame(id){
   document.getElementById("preview")?.remove();
   const g = CATALOG.find(x=>x.id===id), tile = document.querySelector(`.gtile[data-game="${id}"]`);
-  const dest = () => { if(id==="lampo") go("players"); else if(id==="porcellino") goPage("porcellino.html"); else if(id==="bomba") goPage("miccia.html"); else if(id==="edil") goPage("edil.html"); else if(id==="termometro") goPage("termometro.html"); else if(id==="senzadire") goPage("senzadire.html"); else if(id==="stima") goPage("stima.html"); else if(id==="quiz") goPage("quiz.html"); else if(id==="scarabocchi" || id==="coppia"){ const sv = roomLoad(); sv && (sv.M.game || "scarabocchi") === id ? mpResumeAsk(sv, true) : mpHostStart(id); } };
+  const dest = () => { if(id==="lampo") go("players"); else if(id==="porcellino") goPage("porcellino.html"); else if(id==="bomba") goPage("miccia.html"); else if(id==="edil") goPage("edil.html"); else if(id==="termometro") goPage("termometro.html"); else if(id==="senzadire") goPage("senzadire.html"); else if(id==="stima") goPage("stima.html"); else if(id==="intruso") goPage("intruso.html"); else if(id==="quiz") goPage("quiz.html"); else if(id==="scarabocchi" || id==="coppia"){ const sv = roomLoad(); sv && (sv.M.game || "scarabocchi") === id ? mpResumeAsk(sv, true) : mpHostStart(id); } };
   if(!tile || matchMedia("(prefers-reduced-motion: reduce)").matches){ dest(); return; }
   const r = tile.getBoundingClientRect();
   const z = document.createElement("div");
@@ -1880,6 +1880,17 @@ const RULES = {
       <li>A chi esplode in mano prende <b>una bomba</b> e riaccende la prossima. Nessuno viene eliminato.</li>
       <li>Dopo l'ultima bomba <b>chi ha più bombe perde</b>, chi ne ha meno vince.</li>
     </ol>`,
+  intruso: () => `<h2>L'Intruso: le regole</h2>
+    <p class="hint" style="margin:0">Da 4 a 10, un telefono a testa o uno che gira.</p>
+    <h3>La parola</h3><ol>
+      <li>Tutti leggono la <b>stessa parola segreta</b>, tranne l'Intruso. Lui vede solo il tema oppure niente: lo sceglie l'host.</li>
+      <li>Un solo giro di indizi a voce, <b>una parola a testa</b>. Vietato dire la parola segreta o ripetere un indizio. Poi si discute.</li>
+    </ol>
+    <h3>Il voto</h3><ol>
+      <li>Ognuno vota in segreto chi è l'Intruso. Se è il <b>più votato</b>, è scoperto. Con la parità si salva.</li>
+      <li>L'Intruso scoperto ha un'ultima possibilità: indovinare la parola fra sei.</li>
+    </ol>
+    <h3>Punti</h3><ul><li><b>1</b> a chi ha votato l'Intruso.</li><li>All'Intruso <b>2</b> se non lo scoprono, <b>1</b> se lo scoprono ma indovina.</li></ul>`,
   stima: () => `<h2>Stima: le regole</h2>
     <p class="hint" style="margin:0">Da 2 a 6, un telefono a testa o uno che gira. Ognuno per sé, o a squadre in 4 o in 6.</p>
     <h3>La domanda</h3><ol>
@@ -2097,7 +2108,7 @@ function copyLink(u){
   return navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(u).catch(old) : old();
 }
 /* versione dell'app: lib/aggiorna.js la confronta con quella online e mostra «Nuova versione · tocca», anche in partita */
-const APP_VERSION = "22.12 · 01:17";
+const APP_VERSION = "22.12 · 01:18";
 function hardReload(){ AGGIORNA.reload({resume:false}); } // «trascina giù» nella home
 /* nella home, senza partita né finestre aperte, si aggiorna da sola; altrimenti la pillola in alto */
 const busyGame = () => !!NET.role || !!(S.game && !S.game.over && ["pass","play","who","result","board"].includes(S.screen));
