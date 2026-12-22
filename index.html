@@ -43,7 +43,7 @@ html,body{height:100%}
 body{background:var(--night);color:var(--paper);font-family:var(--body);font-size:16px;line-height:1.45;
 }
 /* sfondo su un livello fisso: background-attachment:fixed su iPhone lasciava riquadri chiari dopo le transizioni */
-body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+body::before{content:"";position:fixed;inset:0 0 auto;height:100vh;z-index:-1;pointer-events:none;
   background-image:radial-gradient(circle at 15% 10%,rgba(255,181,71,.10),transparent 40%),radial-gradient(circle at 90% 85%,rgba(255,111,145,.10),transparent 45%)}
 .app{max-width:520px;margin:0 auto;min-height:100%;box-sizing:border-box;display:flex;flex-direction:column;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:12px 28px}
@@ -313,10 +313,15 @@ html.wheelmode #view>.screen{flex:1;min-height:0;gap:12px}
 /* fondo pieno dello stesso colore con cui finisce --luce: su iPhone i livelli fissi possono non arrivare al bordo in basso e si vedeva una banda */
 html.homebg body,html:has(#splash) body{background:#06071a}
 html.homebg body::before{background-image:var(--luce)}
-html.homebg body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--faro)}
+html.homebg body::after{content:"";position:fixed;inset:0 0 auto;height:100vh;z-index:-1;pointer-events:none;background:var(--faro)}
 /* palline: ferme nella parte alta, sparse, fluttuano piano; scorrendo verso i giochi sfumano */
 .balls{display:none;position:fixed;left:0;right:0;top:env(safe-area-inset-top,0px);height:262px;z-index:-1;overflow:hidden;pointer-events:none}
 html.homebg .balls{display:block}
+/* dal 22/12 è lo sfondo di tutte le schermate di questa pagina (anche i due Scarabocchi): le fasce che nascondono ciò che scorre sotto i tasti prendono lo stesso colore */
+html.homebg :is(.rdynext,.finact,.stickybtn){--night:#06071a}
+/* impostazioni: ciò che scorre non spunta sotto il tasto fermo in basso */
+.btn.pink.stickybtn{box-shadow:0 5px 0 #b8204c,0 46px 0 16px #06071a}
+html.drawmode .balls i{animation-play-state:paused} /* mentre si disegna restano ferme: tutta la fluidità va al tratto */
 .balls i{position:absolute;left:var(--x);top:var(--y);width:var(--d);height:var(--d);margin:calc(var(--d)/-2) 0 0 calc(var(--d)/-2);border-radius:50%;background:radial-gradient(closest-side,var(--b) 78%,transparent);opacity:var(--o);animation:ballx calc(var(--t)*1.15) cubic-bezier(.45,.05,.55,.95) var(--w) infinite alternate,bally calc(var(--t)*.85) cubic-bezier(.45,.05,.55,.95) var(--w) infinite alternate;will-change:transform,translate}
 /* orizzontale e verticale con tempi diversi: una curva morbida che non si ripete mai uguale */
 @keyframes ballx{from{transform:translateX(calc(var(--mx)*-1))}to{transform:translateX(var(--mx))}}
@@ -964,13 +969,14 @@ html.mpmode .resultview>.rdynext,html.mpmode .resultview>:last-child{margin-top:
 .rdybox .btn .gly{width:18px;height:18px;vertical-align:-3px}
 .rdywho{margin:0;text-align:center}
 .rdywho .linkbtn{padding:0 2px;color:var(--mango)}
-.rdynext{position:sticky;bottom:0;z-index:3;margin-inline:-16px;padding:12px 16px max(12px,env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,rgba(20,23,63,0),var(--night) 22%);display:flex;flex-direction:column;gap:8px}
+.rdynext{position:sticky;bottom:0;z-index:3;margin-inline:-16px;padding:12px 16px max(12px,env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,transparent,var(--night) 22%);display:flex;flex-direction:column;gap:8px}
 .rnx{margin:0;text-align:center;font:600 1rem var(--display);color:var(--paper)}
 .rnx b{color:var(--mango)}
 /* chi indovina aspetta: schermo acceso, scritta grande */
 html.gwaitmode body::before{background-image:radial-gradient(circle at 20% 12%,rgba(255,164,27,.55),transparent 45%),radial-gradient(circle at 85% 88%,rgba(20,212,148,.45),transparent 50%),linear-gradient(160deg,#ff3d72 0%,#8f63ff 55%,#3d8bff 100%)}
 /* la tinta cambia dissolvendo un secondo strato: un filtro a tutto schermo rallentava i telefoni */
-html.gwaitmode body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:radial-gradient(circle at 20% 12%,rgba(255,140,62,.55),transparent 45%),radial-gradient(circle at 85% 88%,rgba(23,218,76,.45),transparent 50%),linear-gradient(160deg,#ff35bb 0%,#4e75ff 55%,#00a1e2 100%);opacity:0;animation:gwbg 6s ease-in-out infinite alternate}
+html.gwaitmode body{background:#3d8bff}
+html.gwaitmode body::after{content:"";position:fixed;inset:0 0 auto;height:100vh;z-index:-1;pointer-events:none;background-image:radial-gradient(circle at 20% 12%,rgba(255,140,62,.55),transparent 45%),radial-gradient(circle at 85% 88%,rgba(23,218,76,.45),transparent 50%),linear-gradient(160deg,#ff35bb 0%,#4e75ff 55%,#00a1e2 100%);opacity:0;animation:gwbg 6s ease-in-out infinite alternate}
 @keyframes gwbg{to{opacity:1}}
 html.gwaitmode .iconbtn{background:rgba(20,23,63,.35);border-color:rgba(255,255,255,.25)}
 .gwait .mebar{background:rgba(20,23,63,.45);border-color:rgba(255,255,255,.2)}
@@ -1632,7 +1638,7 @@ function render(){
     if(same && view.firstElementChild) view.firstElementChild.classList.add("still");
   }
   document.documentElement.classList.toggle("wheelmode", !!$("#wheel"));
-  document.documentElement.classList.toggle("homebg", S.screen === "home" || !!$(".ing-sc")); // anche dove gli ospiti di Scarabocchi scrivono il nome
+  document.documentElement.classList.toggle("homebg", !$(".gwait")); // ovunque, tranne la schermata accesa di chi indovina
   document.documentElement.classList.toggle("drawmode", !!$(".drawscreen, .duoguess"));
   document.documentElement.classList.toggle("gwaitmode", !!$(".gwait"));
   document.documentElement.classList.toggle("mpmode", S.screen === "mp" && !!M && M.phase !== "lobby");
@@ -2116,7 +2122,7 @@ function copyLink(u){
   return navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(u).catch(old) : old();
 }
 /* versione dell'app: lib/aggiorna.js la confronta con quella online e mostra «Nuova versione · tocca», anche in partita */
-const APP_VERSION = "22.12 · 02:05";
+const APP_VERSION = "22.12 · 02:06";
 function hardReload(){ AGGIORNA.reload({resume:false}); } // «trascina giù» nella home
 /* nella home, senza partita né finestre aperte, si aggiorna da sola; altrimenti la pillola in alto */
 const busyGame = () => !!NET.role || !!(S.game && !S.game.over && ["pass","play","who","result","board"].includes(S.screen));
