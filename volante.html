@@ -97,6 +97,7 @@ p{margin:0;color:#cfc6ff;line-height:1.4}
 <div id="sonda"></div><div id="app"></div>
 <script src="lib/ingresso.js"></script>
 <script src="lib/corse-auto.js?v=1"></script>
+<script src="lib/stats.js?v=2212r"></script>
 <script>
 "use strict";
 const $ = s => document.querySelector(s), esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -111,7 +112,7 @@ let nome = ls("ad.co.nome") || "", stato = "entra", G = null, tasti = ls("ad.co.
    Conta solo quanto pende di lato rispetto a terra (gravità), quindi va bene sia dritto sia un po' sdraiato.
    presa = di quanto è ruotato il telefono in mano: 90 (parte alta a sinistra) o 270 (parte alta a destra); la si capisce
    da soli mentre si aspetta e si blocca durante la gara. ---------- */
-const VERS = 8; // stesso numero di VERS in tv.html: se la TV è più nuova, il telefono si ricarica
+const VERS = 9; // stesso numero di VERS in tv.html: se la TV è più nuova, il telefono si ricarica
 const T = {on:false, v:0, need:typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function"};
 const PIENO = 38, MORTO = 3; // gradi: tutto sterzo, zona ferma
 let presa = 90;
@@ -147,7 +148,7 @@ function ruota(){ // in sala la propria macchina gira col telefono: si vede subi
 let peer = null, conn = null, bc = null, ritenta = 0, visto = 0, giro = 0;
 let da = 0, manda = () => {}; // da: quando si è perso il collegamento
 const load = src => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
-const ciao = () => { manda({t:"hello", pid:ME, name:nome, k:ls("ad.host") || "", c:+(ls("ad.co.col") ?? -1), m:+(ls("ad.co.mod") ?? -1)}); seq = Math.max(seq, 1); };
+const ciao = () => { manda({t:"hello", mio:window.STATS && STATS.mio() ? 1 : 0, pid:ME, name:nome, k:ls("ad.host") || "", c:+(ls("ad.co.col") ?? -1), m:+(ls("ad.co.mod") ?? -1)}); seq = Math.max(seq, 1); };
 async function collega(){
   clearTimeout(ritenta); const mio = ++giro;
   if(LOCAL){ if(!bc){ bc = new BroadcastChannel("adcorse-" + ROOM); bc.onmessage = e => { if(e.data.to === ME) ricevi(e.data.m); }; manda = m => bc.postMessage({to:"tv", from:ME, m}); } ciao(); return; }
@@ -173,8 +174,17 @@ function ricevi(m){
   if(m.t === "st" && m.vers > VERS && ss("ad.co.ric") !== String(m.vers)){ ss("ad.co.ric", String(m.vers)); const f = () => location.reload(); fetch(location.href, {cache:"reload"}).then(f, f); return; }
   if(m.t === "chi"){ ciao(); return; }
   if(m.t === "full"){ stato = "pieno"; giro++; vista(); return; }
-  if(m.t === "st"){ const k = JSON.stringify(m); if(stato === "dentro" && k === ricevi.k) return; ricevi.k = k; G = m; stato = "dentro"; da = 0; clearTimeout(ritenta); vista(); }
+  if(m.t === "st"){ const k = JSON.stringify(m); if(stato === "dentro" && k === ricevi.k) return; ricevi.k = k; G = m; stato = "dentro"; conta(); da = 0; clearTimeout(ritenta); vista(); }
 }
+
+/* ---------- statistiche: la TV calcola la gara ma non è un telefono e non manda nulla di suo. Dice lei se la partita conta
+   (G.cv: adesso, per i minuti; G.ga: numero della gara, solo al telefono che ha dato il via e solo se conta) ---------- */
+if(window.STATS){
+  STATS.gioco(() => stato === "dentro" ? "racing" : null);
+  STATS.rete(() => stato === "dentro" ? {role:"guest", conn, bc, toHost:m => manda(m)} : null); // se GoatCounter è bloccato passa dalla TV
+  STATS.arbitro(() => !!G && (G.cv || G.ga));
+}
+function conta(){ if(!window.STATS || !G.ga || ss("ad.co.ga") === G.ga) return; ss("ad.co.ga", G.ga); STATS.partita("racing"); }
 
 /* ---------- viste ---------- */
 const LOGO = `<div class="logo" role="img" aria-label="AfterDinner"><span aria-hidden="true"><i></i><i></i><i></i></span><div>After<b>D</b>inner</div></div>`;
