@@ -190,7 +190,7 @@ var COL = AUTO.col, LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO =
     BOTN = ["Tappo", "Briciola", "Moka", "Grissino", "Oliva", "Zenzero", "Limone", "Nocciola", "Cannella", "Cedro", "Mirtillo", "Pistacchio"]; // nomi dei bot, senza «Bot» davanti (Samu, 22/12): un bot si riconosce solo da p.bot. Sono 12 = MAX, così ne resta sempre uno libero
 
 /* ---------- riquadro 16:9 e disegno ---------- */
-var W = 1600, H = 900, fondo = $("#fondo"), au = $("#auto"), fx = fondo.getContext("2d"), ax = au.getContext("2d"), ks = 1, leggero = false;
+var W = 1600, H = 900, fondo = $("#fondo"), au = $("#auto"), fx = fondo.getContext("2d"), ax = au.getContext("2d"), ks = 1, KA = 3, leggero = false;
 function misura(){
   var w = innerWidth, h = innerHeight, sw = Math.min(w, h * 16 / 9), sh = sw * 9 / 16, st = $("#stage").style;
   st.width = sw + "px"; st.height = sh + "px"; st.left = (w - sw) / 2 + "px"; st.top = (h - sh) / 2 + "px";
@@ -202,7 +202,7 @@ function misura(){
 function misuraAuto(){
   var px = leggero ? Math.min(960, fondo.width) : fondo.width;
   if(au.width !== px){ au.width = px; au.height = Math.round(px * 9 / 16); }
-  ks = au.width / W; ax.setTransform(ks, 0, 0, ks, 0, 0); sporchi = [];
+  ks = au.width / W; KA = Math.max(1, Math.min(3, Math.ceil(ks * SC * 1.6 * 4) / 4)); /* auto disegnate a misura dello schermo: rimpicciolire quelle grandi mangiava i dettagli */ ax.setTransform(ks, 0, 0, ks, 0, 0); sporchi = [];
 }
 
 /* ---------- pista: le forme stanno in lib/corse-piste.js ---------- */
@@ -533,7 +533,7 @@ function disegna(){
     var x = p.x, y = p.y;
     sporchi.push([x - 80, y - 46, 160, 92]);
     ax.globalAlpha = p.off || (p.lampo > 0 && Math.floor(p.lampo * 8) % 2) ? .4 : 1;
-    ax.save(); ax.translate(x, y); ax.rotate(p.a); ax.drawImage(AUTO.fa(p.m, p.c, 3), -32 * SC, -22 * SC, 64 * SC, 44 * SC); ax.restore();
+    ax.save(); ax.translate(x, y); ax.rotate(p.a); ax.drawImage(AUTO.fa(p.m, p.c, KA), -32 * SC, -22 * SC, 64 * SC, 44 * SC); ax.restore();
     ax.fillStyle = "#120d2b"; ax.font = "700 13px Fredoka,sans-serif"; ax.fillText((p.name.charAt(0) || "?").toUpperCase(), x - Math.cos(p.a) * 3, y - Math.sin(p.a) * 3 + 1);
     if(p.scint > 0) for(var j = 0; j < 7; j++){ var f = (.3 - p.scint) * 130 + 4, w = (j - 3) * .42, dx = p.sx * Math.cos(w) - p.sy * Math.sin(w), dy = p.sx * Math.sin(w) + p.sy * Math.cos(w); ax.fillStyle = j % 2 ? "#fff6c2" : "#ffa41b"; ax.fillRect(x + p.sx * 14 - dx * f * .7 - 2, y + p.sy * 14 - dy * f * .7 - 2, 4, 4); }
     var t = p.contro > .8 ? "contromano" : "";
