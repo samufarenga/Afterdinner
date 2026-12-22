@@ -191,19 +191,19 @@ h2{font-size:1.6rem}
 .confirm{background:var(--night-2);border:2px solid var(--pink);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px}
 .spacer{flex:1}
 /* splash di apertura */
-#splash{position:fixed;inset:0;z-index:100;overflow:hidden;display:grid;place-items:center;cursor:pointer;animation:splashOut .67s ease-in 7.2s forwards}
+#splash{position:fixed;inset:0;z-index:100;display:grid;place-items:center;cursor:pointer;animation:splashOut .67s ease-in 7.2s forwards}
 /* sfondo «Riflettore», uguale in apertura e in home: --luce è il chiarore, --faro la luce dall'alto; sono curve gaussiane, si dissolvono senza bordi (22/12) */
 :root{--luce:radial-gradient(75% 52% at 8% -8%,rgba(143,99,255,0.1200) 0%,rgba(143,99,255,0.1163) 8%,rgba(143,99,255,0.1057) 17%,rgba(143,99,255,0.0903) 25%,rgba(143,99,255,0.0723) 33%,rgba(143,99,255,0.0542) 42%,rgba(143,99,255,0.0380) 50%,rgba(143,99,255,0.0249) 58%,rgba(143,99,255,0.0151) 67%,rgba(143,99,255,0.0083) 75%,rgba(143,99,255,0.0040) 83%,rgba(143,99,255,0.0014) 92%,rgba(143,99,255,0.0000) 100%),
   radial-gradient(75% 52% at 92% -8%,rgba(143,99,255,0.1200) 0%,rgba(143,99,255,0.1163) 8%,rgba(143,99,255,0.1057) 17%,rgba(143,99,255,0.0903) 25%,rgba(143,99,255,0.0723) 33%,rgba(143,99,255,0.0542) 42%,rgba(143,99,255,0.0380) 50%,rgba(143,99,255,0.0249) 58%,rgba(143,99,255,0.0151) 67%,rgba(143,99,255,0.0083) 75%,rgba(143,99,255,0.0040) 83%,rgba(143,99,255,0.0014) 92%,rgba(143,99,255,0.0000) 100%),
-  radial-gradient(100% 36% at 50% 108%,rgba(255,61,114,0.2400) 0%,rgba(255,61,114,0.2325) 8%,rgba(255,61,114,0.2115) 17%,rgba(255,61,114,0.1805) 25%,rgba(255,61,114,0.1445) 33%,rgba(255,61,114,0.1084) 42%,rgba(255,61,114,0.0761) 50%,rgba(255,61,114,0.0498) 58%,rgba(255,61,114,0.0301) 67%,rgba(255,61,114,0.0166) 75%,rgba(255,61,114,0.0080) 83%,rgba(255,61,114,0.0028) 92%,rgba(255,61,114,0.0000) 100%),
   radial-gradient(150% 95% at 50% -10%,#23266c 0%,#22256a 8%,#202363 17%,#1c1f5a 25%,#181b4e 33%,#141642 42%,#101237 50%,#0d0f2e 58%,#0a0c27 67%,#090a21 75%,#07081e 83%,#06081b 92%,#06071a 100%);
   --faro:radial-gradient(48% 78% at 50% -12%,rgba(255,240,205,0.1050) 0%,rgba(255,240,205,0.1017) 8%,rgba(255,240,205,0.0925) 17%,rgba(255,240,205,0.0790) 25%,rgba(255,240,205,0.0632) 33%,rgba(255,240,205,0.0474) 42%,rgba(255,240,205,0.0333) 50%,rgba(255,240,205,0.0218) 58%,rgba(255,240,205,0.0132) 67%,rgba(255,240,205,0.0073) 75%,rgba(255,240,205,0.0035) 83%,rgba(255,240,205,0.0012) 92%,rgba(255,240,205,0.0000) 100%),radial-gradient(100% 92% at 50% -14%,rgba(255,240,205,0.0600) 0%,rgba(255,240,205,0.0581) 8%,rgba(255,240,205,0.0529) 17%,rgba(255,240,205,0.0451) 25%,rgba(255,240,205,0.0361) 33%,rgba(255,240,205,0.0271) 42%,rgba(255,240,205,0.0190) 50%,rgba(255,240,205,0.0124) 58%,rgba(255,240,205,0.0075) 67%,rgba(255,240,205,0.0042) 75%,rgba(255,240,205,0.0020) 83%,rgba(255,240,205,0.0007) 92%,rgba(255,240,205,0.0000) 100%)}
 /* all'apertura si parte dal buio: prima si completa lo sfondo (entro 1,4 s), poi si disegna il logo */
+/* .sfondo sborda di 100px sotto lo schermo, così copre anche la zona della barra home di iPhone */
 /* lo sfondo sta in .sfondo: alla fine sfuma lui, mentre il logo sale al suo posto */
-#splash .sfondo{position:absolute;inset:0;z-index:-1;overflow:hidden;background:#06071a}
+#splash .sfondo{position:absolute;inset:0 0 -100px;z-index:-1;overflow:hidden;background:#06071a}
 html.splashing header.top .logo{visibility:hidden}
-#splash .balls.giu{position:absolute;inset:0;height:auto}
-#splash .sfondo::before,#splash .sfondo::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none}
+#splash .balls.giu{position:absolute;inset:0 0 100px;height:auto}
+#splash .sfondo::before,#splash .sfondo::after{content:"";position:absolute;inset:0 0 100px;z-index:-1;pointer-events:none}
 #splash .sfondo::before{background:var(--luce);animation:luceSu 1.2s cubic-bezier(.4,0,.3,1) 0s backwards}
 #splash .sfondo::after{background:var(--faro);transform-origin:50% 0;animation:faroSu 1.2s cubic-bezier(.3,0,.2,1) .2s backwards}
 #splash .balls{animation:luceSu 1s ease-out .4s backwards}
@@ -220,7 +220,7 @@ html.splashing header.top .logo{visibility:hidden}
 #splash .name{font:700 clamp(2.4rem,12vw,3.4rem)/1 var(--display);margin:.105em 0;color:var(--paper);display:flex;letter-spacing:.01em}
 #splash .name span{display:inline-block;opacity:0;transform:translateY(14px);animation:letter .52s ease-out forwards}
 #splash .name span.d{color:var(--mango)}
-#splash .sign{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 34px);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;opacity:0;animation:signIn .89s ease-out 3.03s forwards}
+#splash .sign{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 134px);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;opacity:0;animation:signIn .89s ease-out 3.03s forwards}
 #splash .sign small{font:500 .6rem var(--display);letter-spacing:.22em;text-transform:uppercase;color:rgba(255,246,230,.5);padding-left:.22em}
 #splash .sign b{font:600 .95rem var(--display);letter-spacing:.08em;color:var(--paper);position:relative;padding-bottom:6px}
 #splash .sign b::after{content:"";position:absolute;left:50%;bottom:0;height:2px;width:0;transform:translateX(-50%);border-radius:2px;background:linear-gradient(90deg,var(--mango),var(--pink),var(--mint));animation:signLine .9s ease-out 3.2s forwards}
@@ -310,6 +310,8 @@ html.wheelmode #view>.screen{flex:1;min-height:0;gap:12px}
 .badges{display:flex;gap:6px;justify-content:center}
 .gtile .badge.adult{background:var(--paper);color:#b0102a}
 /* «Riflettore» (scelto da Samu il 21/12): luce dall'alto sullo sfondo della home, tessere bombate con alone del loro colore; più scuro dal 22/12 */
+/* fondo pieno dello stesso colore con cui finisce --luce: su iPhone i livelli fissi possono non arrivare al bordo in basso e si vedeva una banda */
+html.homebg body,html:has(#splash) body{background:#06071a}
 html.homebg body::before{background-image:var(--luce)}
 html.homebg body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--faro)}
 /* palline: ferme nella parte alta, sparse, fluttuano piano; scorrendo verso i giochi sfumano (--via) */
