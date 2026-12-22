@@ -379,6 +379,7 @@ body[data-s=reveal]{overflow:clip}
 <div id="fx" aria-hidden="true"></div>
 <script src="stima-domande.js"></script>
 <script src="lib/occhio.js"></script>
+<script src="lib/musica.js?v=2212a"></script>
 <script src="lib/foto.js?v=7"></script>
 <script src="lib/ingresso.js?v=3"></script>
 <script src="lib/apertura.js?v=2212a"></script>
@@ -485,7 +486,7 @@ FOTO.send = img => { if(amHost()) fotoToAll(NET.me, img); else if(NET.toHost) NE
 const AS = () => { try{ const v = JSON.parse(localStorage.getItem("dopocena.v1") || "null"); return Object.assign({sfx:true, gameMusic:true, volume:70, silentOk:false}, v && v.settings); }catch(e){ return {sfx:true, gameMusic:true, volume:70, silentOk:false}; } };
 function asSave(k, val){ try{ const v = JSON.parse(localStorage.getItem("dopocena.v1") || "null"); if(v && v.settings){ v.settings[k] = val; localStorage.setItem("dopocena.v1", JSON.stringify(v)); } else localStorage.setItem("ad.st.snd", JSON.stringify({[k]:val})); }catch(e){} }
 const sndOn = () => { const a = AS(); let own = {}; try{ own = JSON.parse(localStorage.getItem("ad.st.snd") || "{}"); }catch(e){} return (own.sfx ?? a.sfx) !== false && a.volume > 0; };
-let AU = null, auOk = false, musT = null, musStep = 0;
+let AU = null, auOk = false;
 const vol = () => AS().volume / 100;
 function actx(){ AU = AU || new (window.AudioContext || window.webkitAudioContext)(); if(AU.state !== "running") AU.resume().catch(() => {}); return AU; }
 function auUnlock(){
@@ -506,7 +507,7 @@ function noise(at, dur, o = {}){
   const a = AU, t = a.currentTime + at, n = Math.max(1, Math.floor(a.sampleRate * dur)), buf = a.createBuffer(1, n, a.sampleRate), d = buf.getChannelData(0);
   for(let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
   const src = a.createBufferSource(), fl = a.createBiquadFilter(), g = a.createGain();
-  src.buffer = buf; fl.type = o.type || "bandpass"; fl.frequency.setValueAtTime(o.from || 800, t); if(o.to) fl.frequency.exponentialRampToValueAtTime(o.to, t + dur); fl.Q.value = o.q || 1;
+  g.gain.value = 0; src.buffer = buf; fl.type = o.type || "bandpass"; fl.frequency.setValueAtTime(o.from || 800, t); if(o.to) fl.frequency.exponentialRampToValueAtTime(o.to, t + dur); fl.Q.value = o.q || 1;
   g.gain.setValueAtTime((o.gain || .1) * vol() + .0001, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
   src.connect(fl).connect(g).connect(a.destination); src.start(t); src.stop(t + dur);
 }
@@ -517,11 +518,13 @@ const SFX = {
   tick(){ tone(1500, 0, .035, {type:"square", gain:.03, lp:2600}); },
   card(){ noise(0, .16, {from:900, to:2600, gain:.06}); },
   send(){ tone(660, 0, .08, {type:"sine", gain:.1}); tone(990, .07, .18, {type:"sine", gain:.1}); },
-  aim(){ noise(0, .3, {from:500, to:1100, gain:.03}); },
-  whoosh(){ noise(0, .4, {from:700, to:2600, gain:.09}); },
-  thud(){ tone(150, 0, .16, {type:"square", gain:.13, to:55, lp:900}); noise(0, .07, {from:1800, gain:.09}); },
-  ring(p){ tone(340 + p * 110, 0, .1, {gain:.1}); },
-  bull(){ tone(880, 0, .3, {gain:.12}); tone(1320, .11, .4, {gain:.12}); },
+  /* freccetta: presa della mira, sibilo lungo quanto il volo, colpo nel sughero con l'asta che vibra */
+  aim(){ noise(0, .3, {from:500, to:1300, gain:.09}); tone(300, .05, .3, {type:"sine", gain:.05, to:440}); },
+  whoosh(d = .5){ noise(0, d, {from:600, to:3400, q:1.6, gain:.05}); noise(d * .45, d * .55, {from:1500, to:4200, q:1.4, gain:.32}); },
+  thud(){ noise(0, .05, {type:"highpass", from:1800, gain:.2}); noise(0, .1, {from:900, to:350, gain:.45}); tone(420, 0, .13, {gain:.26, to:140}); for(let i = 0; i < 7; i++) tone(i % 2 ? 236 : 262, .05 + i * .045, .05, {type:"triangle", gain:.075 - i * .009}); },
+  ring(p){ tone([0, 392, 494, 587, 740, 880][p] || 392, 0, .16, {gain:.14}); },
+  bull(){ [880, 1109, 1319, 1760].forEach((f, i) => tone(f, i * .08, .35, {gain:.12})); },
+  board(){ noise(0, .3, {from:400, to:1600, gain:.08}); tone(294, .18, .16, {gain:.13, to:220}); tone(587, .3, .25, {type:"sine", gain:.09}); },
   pop(){ tone(520, 0, .1, {type:"sine", gain:.1, to:780}); },
   step(i){ tone(392 * 2 ** ((i || 0) / 4), 0, .25, {gain:.12}); },
   flip(){ noise(0, .35, {from:900, to:3000, gain:.08}); },
@@ -537,23 +540,13 @@ const SFX = {
   go(){ [440, 554, 659, 880].forEach((f, i) => tone(f, i * .07, .16, {type:"sine", gain:.1})); },
   fanfare(){ [[392,0],[494,.14],[587,.28],[784,.42]].forEach(([f,t]) => tone(f, t, .3, {type:"triangle", gain:.08})); [587,740,880].forEach(f => tone(f, .62, 1, {type:"sine", gain:.06})); }
 };
-function sfx(n, v){ if(!sndOn() || !auOk) return; try{ actx(); SFX[n](v); }catch(e){} }
-/* musica: base da quiz, pizzicati leggeri su quattro accordi e un basso morbido; bassa per parlarci sopra */
-const MCH = [[261.6,329.6,392,523.3],[220,261.6,329.6,440],[174.6,220,261.6,349.2],[196,246.9,293.7,392]];
-function musTick(){
-  if(!AU || AU.state !== "running") return;
-  const ch = MCH[Math.floor(musStep / 8) % 4], k = musStep % 8, t = .04, v = .02;
-  if(k % 2 === 0) tone(ch[0] / 2, t, .3, {type:"sine", gain:v * 2.2});
-  tone(ch[[0, 2, 1, 3, 2, 1, 3, 2][k]] * 2, t, .16, {type:"triangle", gain:v * .9, lp:2400});
-  if(k === 2 || k === 6) noise(t, .04, {type:"highpass", from:7000, gain:.008});
-  musStep++;
-}
-function musWants(){ return auOk && sndOn() && AS().gameMusic !== false && document.visibilityState === "visible" && !!G && ["intro","play","end"].includes(G.phase); }
-function musSync(){
-  const want = musWants();
-  if(want && !musT){ try{ actx(); musT = setInterval(musTick, 250); }catch(e){} }
-  else if(!want && musT){ clearInterval(musT); musT = null; }
-}
+ADMusica.suoni(SFX, tone, noise);
+function sfx(n, v){ if(!sndOn() || !auOk) return; ADMusica.segna(n, v); try{ actx(); SFX[n](v); }catch(e){} }
+ADMusica.tocchi(() => sfx("tap"));
+/* musica: i brani stanno in lib/musica.js */
+const brano = () => { const Q = G.phase === "play" && G.Q; return !Q || Q.ph === "aim" ? "stima" : Q.ph === "ask" ? "stima_pensa" : isDone() ? "stima" : "stima_lancio"; };
+function musWants(){ return auOk && sndOn() && AS().gameMusic !== false && document.visibilityState === "visible" && !!G; }
+function musSync(){ ADMusica.sync(musWants() ? brano() : null, {ac:actx, vol:vol()}); }
 document.addEventListener("visibilitychange", () => { musSync(); if(document.visibilityState === "hidden"){ try{ AU && AU.suspend(); }catch(e){} } });
 function sndToggle(){ const on = !sndOn(); asSave("sfx", on); if(on && !AS().volume) asSave("volume", 70); musSync(); if(on) sfx("ready"); render(); }
 
@@ -1115,7 +1108,7 @@ function nxFoot(){
    La freccetta dopo parte mentre la prima conta ancora i punti; solo l'ultima, la migliore, aspetta e se la prende comoda */
 let flyTok = 0;
 async function throwDarts(){
-  const Q = G.Q, key = Q.key, me = ++flyTok, ok = () => flyTok === me && G && G.Q && G.Q.key === key && $("#darts"); UI.fly = 1;
+  const Q = G.Q, key = Q.key, me = ++flyTok, ok = () => flyTok === me && G && G.Q && G.Q.key === key && $("#darts"); UI.fly = 1; musSync();
   const nf = $("#nxf"); if(nf) nf.innerHTML = nxFoot();
   const wait = ms => new Promise(r => setTimeout(r, ms));
   const L = G.players.map((p, i) => ({i, id:p.id, v:valOf(p.id)})).filter(x => x.v != null).map(x => ({...x, s:score(x.v, Q)})).sort((a, b) => b.s.r - a.s.r);
@@ -1131,7 +1124,7 @@ async function throwDarts(){
     const g = document.createElementNS("http://www.w3.org/2000/svg", "g"), draw = h => { g.innerHTML = h; }; $("#darts").appendChild(g);
     const d0 = dirAt([tx, ty], 0); sfx("aim");
     await anim(520 * slow, t => { const inn = Math.min(1, t / .45), up = (1 - inn) ** 2 * 90, back = t < .5 ? 0 : Math.sin((t - .5) * 2 * Math.PI) * 26; draw(dart3(id, [FROM[0], FROM[1] + up, FROM[2] + back], d0, .3, Math.min(1, t * 5))); });
-    sfx("whoosh");
+    sfx("whoosh", .56 * slow);
     await anim(560 * slow, t => draw(dart3(id, posAt([tx, ty], t), dirAt([tx, ty], t), .3 + (Math.PI * 2.25 - .3) * t)));
     if(!ok()) return;
     sfx("thud"); glow(0, 1); let last = -1;
@@ -1141,7 +1134,7 @@ async function throwDarts(){
   }
   await Promise.all(land); await wait(REDUCED || !L.length ? 0 : 180);
   if(!ok()) return;
-  UI.thrown = key; UI.fly = 0; lastKey = ""; render(); $("#ans")?.classList.add("bump"); sfx("hit");
+  UI.thrown = key; UI.fly = 0; lastKey = ""; render(); musSync(); $("#ans")?.classList.add("bump"); sfx("hit");
 }
 function glow(p, hit){
   if(REDUCED) return;
@@ -1176,6 +1169,7 @@ function endView(){
 }
 let SPARK = null;
 function sparkles(x, y, n = 110){
+  setTimeout(() => sfx("shimmer"), 500);
   if(matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const cv = $("#confetti"), c = cv.getContext("2d"), dpr = devicePixelRatio || 1, W = innerWidth, H = innerHeight;
   cv.width = W * dpr; cv.height = H * dpr;
@@ -1208,7 +1202,7 @@ function finSeq(){
     [...face.children].forEach(k => k.animate([{opacity:1}, {opacity:0}], {duration:ms * .3, easing:"ease-out", fill:"forwards"}));
     el.animate([{left:a.left + "px", top:a.top + "px", width:a.width + "px", height:a.height + "px"}, {left:b.left + "px", top:b.top + "px", width:b.width + "px", height:b.height + "px"}], {duration:ms, easing:"cubic-bezier(.6,0,.25,1)", fill:"forwards"});
     face.animate([{borderRadius:getComputedStyle(face).borderRadius}, {borderRadius:r}], {duration:ms, easing:"cubic-bezier(.6,0,.25,1)", fill:"forwards"});
-    at(ms * .6, () => { show(slot, [{opacity:0}, {opacity:1}], {d:ms * .4, e:"ease-out"}); sfx("pop"); });
+    sfx("shrink"); at(ms * .6, () => { show(slot, [{opacity:0}, {opacity:1}], {d:ms * .4, e:"ease-out"}); sfx("land"); });
     at(ms, () => el.animate([{opacity:1}, {opacity:0}], {duration:180, fill:"forwards"}));
     at(ms + 220, () => el.remove()); };
   const title = sec.querySelector("h1"), finact = sec.querySelector(".finact");
@@ -1221,10 +1215,10 @@ function finSeq(){
   const reveal = (t, cards, sp, onOpen) => {
     const rays = add("fs-rays"); rays.style.top = (parseFloat(cards[0].style.top) + parseFloat(cards[0].style.height) / 2 - 300) + "px";
     at(t, () => { dim.classList.add("on"); sp.animate([{opacity:0, transform:"translateY(8px)"}, {opacity:1, transform:"none"}], {duration:400, fill:"forwards"}); });
-    at(t + 700, () => { cards.forEach(c => c.animate([{opacity:0, transform:"translateY(40px) scale(.85)"}, {opacity:1, transform:"none"}], {duration:500, easing:"cubic-bezier(.3,1.4,.5,1)", fill:"forwards"})); rays.classList.add("on"); sfx("drumroll", 2.6); });
+    at(t + 700, () => { cards.forEach(c => c.animate([{opacity:0, transform:"translateY(40px) scale(.85)"}, {opacity:1, transform:"none"}], {duration:500, easing:"cubic-bezier(.3,1.4,.5,1)", fill:"forwards"})); rays.classList.add("on"); sfx("land"); sfx("drumroll", 2.6); });
     at(t + 1300, () => cards.forEach(c => c.classList.add("tr1")));
     at(t + 2500, () => cards.forEach(c => { c.classList.remove("tr1"); c.classList.add("tr2"); }));
-    at(t + 3300, () => { sp.animate([{opacity:1}, {opacity:0}], {duration:250, fill:"forwards"}); sfx("flip");
+    at(t + 3300, () => { sp.animate([{opacity:1}, {opacity:0}], {duration:250, fill:"forwards"}); sfx("spin");
       cards.forEach(c => { c.classList.remove("tr2"); c.querySelector(".in").animate([{transform:"rotateY(0) scale(1)"}, {transform:"rotateY(300deg) scale(1.1)", offset:.6}, {transform:"rotateY(540deg) scale(1)"}], {duration:1300, easing:"cubic-bezier(.3,.1,.2,1)", fill:"forwards"}); }); });
     at(t + 4300, onOpen);
     at(t + 6300, () => { dim.classList.remove("on"); rays.classList.remove("on"); });
@@ -1241,7 +1235,7 @@ function finSeq(){
       show(title, [{opacity:0, transform:"scale(.7)"}, {opacity:1, transform:"none"}]);
       if(rec){ sfx("fanfare"); const r = cards[0].getBoundingClientRect(); sparkles(r.left + r.width / 2, r.top + r.height / 2, 130); } else sfx("correct"); });
     at(end, () => { const b = big.querySelector("b"); b.style.opacity = 0; show(big, null); fly(cards[0], b); });
-    at(end + 900, () => show(finact, [{opacity:0, transform:"translateY(20px)"}, {opacity:1, transform:"none"}]));
+    at(end + 900, () => { sfx("foot"); show(finact, [{opacity:0, transform:"translateY(20px)"}, {opacity:1, transform:"none"}]); });
     return;
   }
   const lastBox = sec.querySelector(".last"), lis = [...sec.querySelectorAll("li[data-pos]")], byPos = k => lis.filter(l => +l.dataset.pos === k);
@@ -1254,7 +1248,7 @@ function finSeq(){
     at(t, () => { dim.classList.add("on"); sfx("drumroll", .9); });
     at(t + 950, () => { show(st, [{opacity:0, transform:"scale(.75)"}, {opacity:1, transform:"none"}], {d:550}); sfx("sad"); });
     const ws = [...st.querySelectorAll(".quip .w")];
-    ws.forEach((w, i) => at(t + 2500 + i * 120, () => w.classList.add("on")));
+    ws.forEach((w, i) => at(t + 2500 + i * 120, () => { w.classList.add("on"); sfx("word"); }));
     t += 2500 + ws.length * 120 + 1800;
     at(t, () => { dim.classList.remove("on"); fly(st, lastBox, 750); });
     t += 950;
@@ -1265,7 +1259,7 @@ function finSeq(){
   if(mids.length) t += mids.length * 160 + 600;
   const winners = byPos(1);
   // 3 · il terzo cade dall'alto con un riflesso
-  if(byPos(3).length){ at(t, () => byPos(3).forEach(l => { l.style.opacity = 1; l.classList.add("drop3", "shine"); })); at(t + 450, () => sfx("step", 0)); t += 1500; }
+  if(byPos(3).length){ at(t, () => { byPos(3).forEach(l => { l.style.opacity = 1; l.classList.add("drop3", "shine"); }); sfx("fall"); }); at(t + 450, () => sfx("step", 0)); t += 1500; }
   // 4 · il secondo entra girando come una porta
   if(byPos(2).length){ at(t, () => { byPos(2).forEach(l => { l.style.opacity = 1; l.classList.add("swing2", "shine"); }); sfx("whoosh"); }); at(t + 500, () => sfx("step", 1)); t += 1700; }
   // 5 · il primo: buio, rullo, la carta coperta trema e si gira
@@ -1281,7 +1275,7 @@ function finSeq(){
     at(t, () => { winners.forEach(l => { l.style.opacity = 1; l.classList.add("drop3", "shine"); }); show(title, [{opacity:0, transform:"scale(.7)"}, {opacity:1, transform:"none"}]); sfx("fanfare"); sparkles(innerWidth / 2, H / 3, 120); });
     t += 1600;
   }
-  at(t, () => show(finact, [{opacity:0, transform:"translateY(20px)"}, {opacity:1, transform:"none"}]));
+  at(t, () => { sfx("foot"); show(finact, [{opacity:0, transform:"translateY(20px)"}, {opacity:1, transform:"none"}]); });
 }
 
 /* ---------- come si gioca: 5 s per scena, un tocco va avanti, col dito si scorre ---------- */
@@ -1334,7 +1328,7 @@ function showScene(back){
   const k = Math.min(UI.scene || 0, SCENES.length - 1), sc = SCENES[k], box = $("#scene");
   if(!box){ render(); return; }
   box.classList.remove("swap", "back"); void box.offsetWidth; box.classList.add(back ? "back" : "swap");
-  $("#scvis").innerHTML = sc.v(); $("#sct").textContent = sc.t; $("#scd").textContent = sc.d;
+  sfx("page"); $("#scvis").innerHTML = sc.v(); $("#sct").textContent = sc.t; $("#scd").textContent = sc.d;
   $("#scnav").innerHTML = navHTML(); const rb = $("#readybox"); if(rb) rb.innerHTML = readyBox();
 }
 let swX = null, swY = 0;
@@ -1373,7 +1367,9 @@ function render(){
   for(const id in keep){ const el = document.getElementById(id); if(el){ if(!fresh) el.value = keep[id].v; if(keep[id].f) el.focus(); } }
   if(scr === "lobby" && !G.one) drawQR();
   if(scr === "intro" && !UI.sceneOn){ UI.sceneOn = true; if(G.again){ UI.introDone = true; const n = $("#scnav"); if(n) n.innerHTML = navHTML(); } else ADOcchio.show({game:"Stima", sound:i => sfx("attn", i), onDone:sceneTick}); }
+  if(phNew && Q.ph === "aim") sfx("board");
   if(phNew && Q.ph === "ask") sfx("card");
+  if(phNew && Q.ph === "reveal" && ids().some(id => valOf(id) == null)) sfx("timeUp");
   if(scr === "play" && Q.ph === "reveal" && !isDone() && !UI.fly && !G.one) throwDarts();
   if(scr === "end" && $(".finale.fseq")) finSeq();
   if(UI.sheet) showSheet(UI.sheet);
