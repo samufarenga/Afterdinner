@@ -125,7 +125,7 @@ body:not(.corsa) #stage canvas#fondo,body:not(.corsa) #stage canvas#auto{display
 #posti .av{position:absolute;left:2.95em;top:.6em}#posti b{position:absolute;left:4.85em;top:.24em;line-height:1.2em;font-weight:700}#posti em{position:absolute;left:6.5em;top:1.98em;font-size:.75em;line-height:1.2em;font-style:normal;color:#cfc6ff}#posti em.ok{color:#14d494}
 #posti .altri{position:absolute;left:0;width:100%;text-align:center;font-size:1.35rem;line-height:2rem;color:#a99fe0;font-weight:500;transition:transform .4s}
 #posti .altri.sola{font-size:2.6rem;line-height:3.6rem;color:#fff}
-#esito.gia .bl,#esito.gia .pil,#esito.gia .n,#esito.gia .luce,#esito.gia .posto{animation:none!important}
+#esito.gia .bl,#esito.gia .n,#esito.gia .luce,#esito.gia .posto{animation:none!important}
 /* scelta della pista */
 .vet{position:absolute;left:0;top:0;width:100%;height:100%}
 .vet .ru{position:absolute;left:9rem;top:9rem;width:33rem;height:33.2rem;overflow:hidden}
@@ -180,7 +180,8 @@ body:not(.corsa) #stage canvas#fondo,body:not(.corsa) #stage canvas#auto{display
 <script src="lib/corse-piste.js?v=9"></script>
 <script src="lib/corse-scena.js?v=6"></script>
 <script src="lib/corse-voci.js?v=4"></script>
-<script src="lib/corse-cerimonie.js?v=12"></script>
+<script src="lib/corse-piloti.js?v=1"></script>
+<script src="lib/corse-cerimonie.js?v=13"></script>
 <script src="lib/corse-cronaca.js?v=3"></script>
 <script src="lib/tv-annuncio.js?v=1"></script>
 <script>
@@ -305,7 +306,7 @@ function ricevi(id, m){
 /* riparte chi ha chiesto la pausa o chi comanda; se chi l'ha chiesta è uscito, chiunque */
 function puoRipartire(p){ var c = pausa && byId(pausa.id); return !!pausa && pausa.id !== "vuota" && (pausa.id === p.id || p === capo() || (pausa.id !== "tv" && (!c || c.off))); }
 function ferma(){ return fase === "attesa" || fase === "fine"; }
-function cambia(){ preparaVoci(); avvisa(); if(ferma()) pannello(); }
+function cambia(){ preparaVoci(); avvisa(); if(ferma()){ pannello(); if(!titolo && P.length) PILOTI.prepara(P.filter(function(p){ return !p.wait; }).sort(function(a, b){ return a.bot - b.bot; }).map(function(p){ return p.c; }), ferma); } }
 /* a ogni telefono solo quello che deve mostrare */
 var numSt = Date.now(); // numero crescente anche se la TV si ricarica: il telefono scarta gli aggiornamenti arrivati fuori ordine
 function avvisa(){
