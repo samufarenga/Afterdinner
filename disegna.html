@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>AfterDinner · Colpo d'occhio</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0d0f2e">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Figtree:wght@400;500;700&display=swap" media="print" onload="this.media='all'">
+<!-- PROVA (22/12): il telefono di chi gioca a Colpo d'occhio, il gioco di disegno sulla TV (tv-disegno.html) -->
+<style>
+:root{--display:"Fredoka",system-ui,sans-serif;--body:"Figtree",system-ui,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(150% 95% at 50% -10%,#23266c,#101237 50%,#06071a) #06071a;color:#fff;font-family:var(--body);overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input{-webkit-user-select:text;user-select:text}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+#app{position:fixed;left:0;top:0;width:100%;height:100%;display:flex;justify-content:center}
+.screen{width:100%;max-width:560px;height:100%;min-height:0;display:flex;flex-direction:column;gap:clamp(8px,1.8vh,16px);padding:calc(12px + env(safe-area-inset-top)) 18px calc(16px + env(safe-area-inset-bottom));text-align:center;position:relative}
+.logo{display:grid;justify-items:center;align-content:center;gap:3px;font:700 1.05rem/1 var(--display);min-height:40px;flex:none}
+.logo span{display:flex;gap:4px}.logo i{width:7px;height:7px;border-radius:50%;background:#ffa41b}.logo i:nth-child(2){background:#ff3d72}.logo i:nth-child(3){background:#14d494}
+h1,h2{font-family:var(--display);margin:0;line-height:1.1}h1{font-size:clamp(2rem,9vw,2.8rem)}h2{font-size:1.5rem}
+p{margin:0;color:#cfc6ff;line-height:1.4}
+.eyebrow{font-family:var(--display)}
+.mid{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,2vh,18px)}
+.field{width:100%;min-height:54px;border-radius:16px;border:0;outline:0;padding:0 16px;font:600 1.15rem var(--body);color:#fff;background:rgba(255,255,255,.12);text-align:center}
+.field::placeholder{color:#a99fe0}.field:focus{box-shadow:0 0 0 2px #ffa41b}
+.btn{display:flex;align-items:center;justify-content:center;min-height:56px;border-radius:18px;font:700 1.15rem var(--display);background:#ffa41b;color:#14103a;width:100%;flex:none}
+.btn.g{background:rgba(255,255,255,.12);color:#fff}.btn:active{transform:scale(.97)}.btn[disabled]{opacity:.4;pointer-events:none}
+.btn.ok{background:#ff3d72;color:#fff}
+.opz{width:100%;display:grid;gap:10px;background:rgba(255,255,255,.06);border-radius:20px;padding:12px}
+.riga{display:grid;grid-template-columns:76px 1fr;gap:10px;align-items:center;font:600 1rem var(--display);text-align:left}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:rgba(255,255,255,.1);border-radius:13px;padding:3px}
+.seg button{min-height:40px;border-radius:10px;font:600 .95rem var(--display);color:#cfc6ff}.seg .on{background:#fff;color:#14103a}
+.fila{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px;width:100%;flex:none}
+.puntini{position:absolute;right:12px;top:calc(10px + env(safe-area-inset-top));width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.1);display:grid;place-items:center}
+.puntini svg{width:24px;height:24px}
+.parola{font:700 clamp(2.4rem,13vw,4rem)/1.05 var(--display);color:#ffa41b;overflow-wrap:anywhere}
+.tondo{width:92px;height:92px;border-radius:50%;display:grid;place-items:center;font:700 2.8rem var(--display);color:#14103a;background-size:cover;background-position:center}
+.punti{font:700 4.4rem/1 var(--display);color:#ffa41b}
+.chi{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chi button{background:rgba(255,255,255,.12);border-radius:13px;min-height:44px;padding:0 14px;font:600 .95rem var(--display)}.chi .ok{background:#ff3d72}
+/* barra del tempo: come sulla TV, si svuota da destra e la metà destra è quella da 2 punti */
+.barra{position:relative;height:26px;border-radius:13px;overflow:hidden;background:rgba(255,255,255,.12);flex:none;width:100%}
+.barra i{position:absolute;inset:0;background:#ffa41b;transform-origin:0 0}
+.barra b{position:absolute;left:0;top:0;width:50%;font:700 .85rem/26px var(--display);color:#14103a}.barra b:last-child{left:50%}
+.barra.uno i{background:#ff3d72}.barra.uno b{color:#fff}.barra.uno b:last-child{color:#8d82cc}
+/* chi disegna */
+.dis{gap:8px;padding-left:8px;padding-right:8px}
+.dis .cosa{font:700 1.55rem/1.1 var(--display);color:#ffa41b;flex:none}
+.wrap{flex:1;min-height:0;display:grid;place-items:center}
+#tela{display:block;border-radius:18px;background:#fff9ec;touch-action:none}
+.inks{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;flex:none;justify-items:center;max-width:420px;width:100%;margin:0 auto}
+.inks button{width:100%;max-width:44px;height:clamp(30px,5.2vh,40px);border-radius:11px;background:var(--k);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.25)}
+.inks .on{box-shadow:0 0 0 2px #14173f,0 0 0 4.5px #fff}
+.inks .gm{display:grid;place-items:center;background:rgba(255,255,255,.14)}.inks svg,.att svg{width:22px;height:22px}
+.att{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;flex:none;max-width:420px;width:100%;margin:0 auto}
+.att button{min-height:44px;border-radius:14px;background:rgba(255,255,255,.12);display:grid;place-items:center}
+.att .on{background:#fff;color:#14103a}.att .ok{background:#ff3d72}
+.att u{display:block;border-radius:50%;background:currentColor}
+/* chi indovina: tutto in alto, sotto c'è la tastiera */
+.indo{gap:10px}
+.indo form{display:grid;grid-template-columns:1fr 92px;gap:8px;flex:none}
+.indo .btn{min-height:54px;border-radius:16px}
+.indo .field{text-align:left}
+.eco{min-height:0;overflow:hidden;display:grid;gap:6px;align-content:start;flex:1}
+.eco div{border-radius:13px;background:rgba(255,255,255,.08);padding:8px 14px;color:#cfc6ff;font-weight:500}
+.eco .v{background:#ffa41b;color:#14103a;font-weight:700}
+.trema{animation:tr .3s}@keyframes tr{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.w{display:inline-flex;gap:8px;justify-content:center}.w i{width:11px;height:11px;border-radius:50%;background:#ffa41b;animation:hop 1.1s ease-in-out infinite}
+.w i:nth-child(2){background:#ff3d72;animation-delay:.15s}.w i:nth-child(3){background:#14d494;animation-delay:.3s}
+@keyframes hop{0%,60%,100%{transform:none}30%{transform:translateY(-8px)}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="lib/foto.js"></script>
+<script src="lib/ingresso.js"></script>
+<script src="lib/disegno-tv.js?v=1"></script>
+<script>
+"use strict";
+const $ = s => document.querySelector(s), esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const QS = new URLSearchParams(location.search), LOCAL = QS.has("local"), PREFIX = "afterdinner-od-v1-";
+const VERS = 1; // stesso numero di VERS in tv-disegno.html: se la TV è più nuova, il telefono si ricarica
+let ROOM = (QS.get("room") || "").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 4);
+const ss = (k, v) => { try{ return v === undefined ? sessionStorage.getItem(k) : sessionStorage.setItem(k, v); }catch(_){ return null; } };
+const ls = (k, v) => { try{ return v === undefined ? localStorage.getItem(k) : localStorage.setItem(k, v); }catch(_){ return null; } };
+const ME = ss("ad.od.id") || Math.random().toString(36).slice(2, 12); ss("ad.od.id", ME); // per scheda: chi ricarica riprende il suo posto
+let nome = ls("ad.od.nome") || ls("ad.co.nome") || "", stato = "entra", G = null, foglio = false, eco = [], fine = 0;
+
+/* ---------- rete: come volante.html, ma con messaggi in ordine ---------- */
+let peer = null, conn = null, bc = null, ritenta = 0, visto = 0, giro = 0, da = 0, manda = () => {};
+const load = src => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+const ciao = () => { manda({t:"hello", pid:ME, name:nome, k:ls("ad.host") || ""}); foto(FOTO.mine()); };
+function foto(img){ if(!img){ if(foto.c) manda({t:"ph", n:0}); foto.c = 0; return; } const n = Math.ceil(img.length / 9000); foto.c = 1; for(let i = 0; i < n; i++) manda({t:"ph", i, n, s:img.slice(i * 9000, (i + 1) * 9000)}); }
+FOTO.me = ME; FOTO.send = img => { if(stato === "dentro") foto(img); vista(true); };
+async function collega(){
+  clearTimeout(ritenta); const mio = ++giro;
+  if(LOCAL){ if(!bc){ bc = new BroadcastChannel("adod-" + ROOM); bc.onmessage = e => { if(e.data.to === ME) ricevi(e.data.m); }; manda = m => bc.postMessage({to:"tv", from:ME, m}); } ciao(); return; }
+  try{ if(!window.Peer) await load("lib/peerjs.min.js"); }catch(_){ return perso(mio); }
+  if(mio !== giro) return;
+  try{ peer && peer.destroy(); }catch(_){}
+  peer = new Peer(); conn = null;
+  peer.on("open", () => { if(mio !== giro) return;
+    const c = conn = peer.connect(PREFIX + ROOM, {reliable:true, serialization:"json"});
+    c.on("open", () => { if(mio === giro){ visto = Date.now(); ciao(); } });
+    c.on("data", m => { if(mio === giro) ricevi(m); });
+    c.on("close", () => perso(mio)); });
+  peer.on("error", e => { if(mio !== giro || (conn && conn.open)) return; if(e.type === "peer-unavailable" && !G){ stato = "assente"; giro++; vista(true); } else perso(mio); });
+  manda = m => { if(conn && conn.open) try{ conn.send(m); }catch(_){} };
+  ritenta = setTimeout(() => { if(mio === giro && !(conn && conn.open)) perso(mio); }, 9000);
+}
+function perso(mio){ if(mio !== giro || ["assente", "pieno", "entra", "tolto"].includes(stato)) return; giro++; da = da || Date.now(); if(Date.now() - da > 90000){ stato = "assente"; G = null; da = 0; vista(true); return; } if(stato !== "perso"){ stato = "perso"; vista(true); } clearTimeout(ritenta); ritenta = setTimeout(collega, 1200); }
+setInterval(() => { if(stato !== "dentro") return; manda({t:"pg"}); if(Date.now() - visto > 6000) perso(giro); }, 1500);
+function ricevi(m){
+  visto = Date.now();
+  if(m.t === "chi") return ciao();
+  if(m.t === "fuori"){ stato = "tolto"; G = null; giro++; try{ peer && peer.destroy(); }catch(_){} return vista(true); }
+  if(m.t === "full"){ stato = "pieno"; giro++; return vista(true); }
+  if(m.t === "dx"){ inviati = {i:0, o:0}; manda({t:"du", n:G && G.q, k:0}); return; }
+  if(m.t === "no"){ eco.unshift(m.v ? [m.x + ": quasi! Controlla come è scritto", 1] : [m.x, 0]); eco.length = Math.min(eco.length, 6); mostraEco(); const f = $("#ris"); if(f){ f.classList.remove("trema"); void f.offsetWidth; f.classList.add("trema"); } return; }
+  if(m.t !== "st") return;
+  if(m.vers > VERS && ss("ad.od.ric") !== String(m.vers)){ ss("ad.od.ric", String(m.vers)); const f = () => location.reload(); fetch(location.href, {cache:"reload"}).then(f, f); return; }
+  const prima = stato, vq = G && G.q; G = m; if(m.l != null) fine = Date.now() + m.l;
+  if(m.q !== vq){ eco = []; }
+  stato = "dentro"; da = 0; clearTimeout(ritenta);
+  if(m.f === "disegno" && m.io){ if(!F || F.q !== m.q) nuovoFoglio(m.q); if(prima !== "dentro"){ inviati = {i:0, o:0}; manda({t:"du", n:m.q, k:0}); } }
+  const k = JSON.stringify(Object.assign({}, m, {l:0, no:m.h || m.f === "attesa" ? m.no : 0})); if(prima === "dentro" && k === ricevi.k) return; ricevi.k = k; vista(prima !== "dentro");
+}
+
+/* ---------- foglio di chi disegna ---------- */
+let F = null, inviati = {i:0, o:0}, penna = {c:TELA.inks[0], s:0, g:false}; // F: {q: turno, t: tratti}
+function nuovoFoglio(q){ let t = []; try{ const o = JSON.parse(ss("ad.od.foglio") || "null"); if(o && o.q === q) t = o.t; }catch(_){} F = {q, t, cur:null}; inviati = {i:0, o:0}; penna = {c:TELA.inks[0], s:0, g:false}; }
+const salvaFoglio = () => ss("ad.od.foglio", JSON.stringify({q:F.q, t:F.t}));
+const fermo = () => !G || G.f !== "disegno" || !!G.pa || fine <= Date.now();
+function tela(){
+  const c = $("#tela"), w = $(".wrap"); if(!c || !F) return;
+  const lato = Math.floor(Math.min(w.clientWidth, w.clientHeight)), d = Math.min(devicePixelRatio || 1, 2.5); if(lato < 20) return;
+  c.style.width = c.style.height = lato + "px"; if(c.width !== Math.round(lato * d)) c.width = c.height = Math.round(lato * d);
+  TELA.foglio(c.getContext("2d"), c.width, F.t);
+}
+function attaccaTela(){
+  const c = $("#tela"); let r = null, dito = null;
+  const pt = e => [Math.round((e.clientX - r.left) / r.width * 1000), Math.round((e.clientY - r.top) / r.height * 1000)];
+  c.onpointerdown = e => { e.preventDefault(); if((dito != null && !e.isPrimary) || fermo()) return; dito = e.pointerId; r = c.getBoundingClientRect(); try{ c.setPointerCapture(dito); }catch(_){}
+    F.cur = {c:penna.g ? TELA.carta : penna.c, s:penna.g ? TELA.gomma : TELA.spessori[penna.s], p:pt(e)}; F.t.push(F.cur); TELA.tratto(c.getContext("2d"), c.width / 1000, F.cur, 0, 1); };
+  c.onpointermove = e => { if(e.pointerId !== dito || !F.cur) return; const p = F.cur.p, da = p.length / 2;
+    const l = e.getCoalescedEvents ? e.getCoalescedEvents() : []; (l.length ? l : [e]).forEach(x => { const q = pt(x), n = p.length; if(Math.hypot(q[0] - p[n - 2], q[1] - p[n - 1]) >= 3) p.push(q[0], q[1]); });
+    if(p.length / 2 > da) TELA.tratto(c.getContext("2d"), c.width / 1000, F.cur, da, p.length / 2); };
+  c.onpointerup = c.onpointercancel = c.onlostpointercapture = e => { if(e.pointerId !== dito) return; dito = null; F.cur = null; salvaFoglio(); };
+}
+/* ogni 45 ms i punti nuovi vanno alla TV; se la rete è intasata si aspetta il giro dopo */
+setInterval(() => {
+  if(stato !== "dentro" || !F || !G || G.f !== "disegno" || !G.io || G.q !== F.q) return;
+  if(conn && conn.dataChannel && conn.dataChannel.bufferedAmount > 48000) return;
+  for(let giri = 0; giri < 12 && inviati.i < F.t.length; giri++){
+    const st = F.t[inviati.i], tot = st.p.length / 2;
+    if(inviati.o < tot){ const a = Math.min(tot, inviati.o + 300); manda({t:"d", n:F.q, i:inviati.i, o:inviati.o, c:st.c, s:st.s, p:st.p.slice(inviati.o * 2, a * 2)}); inviati.o = a; }
+    if(inviati.o >= tot && inviati.i < F.t.length - 1) inviati = {i:inviati.i + 1, o:0}; else if(inviati.o >= tot) break;
+  }
+}, 45);
+function togliDa(k){ if(!F || F.cur || fermo()) return; F.t.length = k; if(inviati.i >= k) inviati = {i:k, o:0}; manda({t:"du", n:F.q, k}); salvaFoglio(); tela(); }
+
+/* ---------- viste ---------- */
+const LOGO = `<div class="logo" role="img" aria-label="AfterDinner"><span aria-hidden="true"><i></i><i></i><i></i></span>AfterDinner</div>`;
+const W3 = `<span class="w" aria-hidden="true"><i></i><i></i><i></i></span>`;
+const sv = (d, w) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w || 2.2}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const IC = {gomma:sv('<path d="m7 21-4-4a2 2 0 0 1 0-3L13 4a2 2 0 0 1 3 0l5 5a2 2 0 0 1 0 3l-9 9"/><path d="M7 21h14M9 10l6 6"/>'), indietro:sv('<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>'), cestino:sv('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>'), altro:sv('<circle cx="5" cy="12" r="1.7" fill="currentColor"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/><circle cx="19" cy="12" r="1.7" fill="currentColor"/>', 1)};
+const msg = (h, p, b) => `<div class="screen">${LOGO}<div class="mid"><h2>${h}</h2><p>${p}</p>${b ? "" : W3}</div>${b || ""}</div>`;
+const TESTA = () => LOGO + (G.h ? `<button class="puntini" data-a="host" aria-label="Comandi host">${IC.altro}</button>` : "");
+const due = (a, t, x) => `<button class="btn g" data-a="${a}" data-due ${x || ""}>${t}</button>`; // serve un secondo tocco
+const faccia = () => { const f = FOTO.mine(); return `<div class="tondo" style="background-color:${G.c}${f ? `;background-image:url(${f})` : ""}">${f ? "" : esc(G.n.charAt(0).toUpperCase())}</div>`; };
+const BARRA = `<div class="barra"><i></i><b>1 punto</b><b>2 punti</b></div>`;
+let chiave = "";
+function vista(forza){
+  const a = $("#app"); if(!G || !G.h) foglio = false;
+  const k = stato + (G ? "|" + G.f + "|" + G.q + "|" + G.io + "|" + foglio + "|" + !!G.pa : "");
+  // mentre si disegna o si scrive non si ricostruisce niente: il dito e la tastiera restano dove sono
+  if(!forza && k === chiave && stato === "dentro" && G.f === "disegno" && !foglio && !G.pa){ const h = $(".puntini"); if(!!h === !!G.h) return; }
+  const scritto = $("#ris") ? $("#ris").value : "", fuoco = document.activeElement && document.activeElement.id === "ris"; chiave = k;
+  if(stato === "entra"){
+    if(!ROOM){ a.innerHTML = `<div class="screen">${LOGO}<div class="mid"><h1>Codice della TV</h1><p>Le 4 lettere scritte sulla televisione</p><input class="field" id="cod" maxlength="4" autocapitalize="characters" autocomplete="off" aria-label="Codice"></div><button class="btn" data-a="cod">Avanti</button></div>`; return; }
+    a.innerHTML = INGRESSO.view({cls:"screen", color:"#ffa41b", logo:LOGO, emblem:INGRESSO.disc("scribble"), game:"Colpo d'occhio", tag:"Uno disegna, il disegno nasce sulla TV: vince chi lo indovina per primo.", room:ROOM, foto:FOTO.btn(),
+      input:`<input class="field" data-ing="name" id="nome" maxlength="12" value="${esc(INGRESSO.val(nome))}" placeholder="Come ti chiami?" aria-label="Il tuo nome" autocomplete="off" enterkeyhint="go">`, btn:`<button class="btn" data-a="entra">Entro</button>`}); return; }
+  if(stato === "collego"){ a.innerHTML = msg("Mi collego alla TV", "Se ci mette tanto, mettiti sullo stesso Wi-Fi della TV."); return; }
+  if(stato === "perso"){ a.innerHTML = msg("Mi ricollego", "Se ci mette tanto, mettiti sullo stesso Wi-Fi della TV."); return; }
+  if(stato === "assente"){ a.innerHTML = msg("Stanza non trovata", "Il QR è vecchio: inquadra quello che c'è adesso sulla TV.", `<button class="btn" data-a="riprova">Riprova</button>`); return; }
+  if(stato === "pieno"){ a.innerHTML = msg("Stanza piena", "Si gioca al massimo in 8.", `<button class="btn" data-a="riprova">Riprova</button>`); return; }
+  if(stato === "tolto"){ a.innerHTML = msg("Sei fuori dalla partita", "Chi ospita ti ha tolto.", `<button class="btn" data-a="riprova">Rientra</button>`); return; }
+  if(foglio){ a.innerHTML = host(); return; }
+  if(G.pa){ a.innerHTML = `<div class="screen">${LOGO}<div class="mid"><h1>Pausa</h1><p>${G.h ? "Si riparte quando vuoi tu" : G.ch ? "Si riparte quando vuole " + esc(G.ch) : "Si riparte col telecomando"}</p></div>${G.h ? `<button class="btn" data-a="riprendi">Riprendi</button><button class="btn g" data-a="host">Comandi host</button>` : ""}</div>`; return; }
+  const seg = (k, l) => `<div class="seg">${l.map(([v, t]) => `<button data-a="set" data-k="${k}" data-v="${v}" class="${String(G.set[k]) === String(v) ? "on" : ""}">${t}</button>`).join("")}</div>`;
+  if(G.f === "attesa"){
+    const pochi = G.num < G.min, m = G.min - G.num;
+    a.innerHTML = `<div class="screen">${TESTA()}<div class="mid">${G.h ? "" : `<h1>Colpo d'occhio</h1>`}${FOTO.big(true)}${G.h ? `<div class="opz"><div class="riga">Giri${seg("giri", [[1, "1"], [2, "2"], [3, "3"]])}</div><div class="riga">Tempo${seg("tempo", [[40, "40 s"], [60, "60 s"], [90, "90 s"]])}</div><div class="riga">Parole${seg("liv", [["facili", "Facili"], ["medie", "Medie"], ["misto", "Miste"]])}</div></div><p>Ognuno disegna ${G.set.giri === 1 ? "una volta" : G.set.giri + " volte"}: circa ${G.dur} minuti</p>` : `<p>${G.r ? (G.ch ? "Pronto! Il via lo dà " + esc(G.ch) + "." : "Pronto! Aspettiamo chi ospita.") : (G.ch ? esc(G.ch) + " sta scegliendo le impostazioni." : "Per dare il via serve il telefono di chi ospita.") + "<br>Le regole sono sulla TV."}</p>`}</div>
+      ${G.h ? `<p>${pochi ? `Manc${m === 1 ? "a ancora una persona" : "ano ancora " + m + " persone"}` : G.no.length ? "Mancano: " + esc(G.no.join(", ")) : "Ci siete tutti"}</p><button class="btn g" data-a="bot" ${G.pieno ? "disabled" : ""}>+ Bot</button><button class="btn" data-a="go" ${pochi ? "disabled" : ""}>${G.no.length && !pochi ? "Parti lo stesso" : "Si comincia"}</button>` : `<button class="btn ${G.r ? "g" : ""}" data-a="pronto">${G.r ? "Pronto. Tocca per annullare" : "Sono pronto"}</button>`}</div>`; return; }
+  if(G.f === "scelta"){
+    a.innerHTML = G.io ? `<div class="screen">${TESTA()}<div class="mid"><p>Tocca a te: disegna</p><div class="parola">${esc(G.w)}</div><p>Non farla vedere.<br>Niente lettere o numeri.</p></div>${G.cam ? "" : `<button class="btn g" data-a="cambia">Cambia parola (una volta sola)</button>`}<button class="btn" data-a="via">Comincio a disegnare</button></div>`
+      : `<div class="screen">${TESTA()}<div class="mid"><h1>Disegna ${esc(G.d)}</h1><p>Guarda la TV e preparati a scrivere.</p>${W3}</div></div>`; return; }
+  if(G.f === "disegno"){
+    if(G.io){
+      a.innerHTML = `<div class="screen dis">${TESTA()}<div class="cosa">${esc(G.w)}</div>${BARRA}<div class="wrap"><canvas id="tela" aria-label="Foglio"></canvas></div><div class="inks">${TELA.inks.map((c, i) => `<button data-ink="${c}" style="--k:${c}" aria-label="Colore ${i + 1}"></button>`).join("")}<button class="gm" data-a="gomma" aria-label="Gomma">${IC.gomma}</button></div>
+        <div class="att">${[7, 13, 21].map((d, i) => `<button data-sp="${i}" aria-label="Punta ${["fine", "media", "grossa"][i]}"><u style="width:${d}px;height:${d}px"></u></button>`).join("")}<button data-a="annulla" aria-label="Annulla l'ultimo tratto">${IC.indietro}</button><button data-a="pulisci" data-due="i" aria-label="Cancella tutto">${IC.cestino}</button></div></div>`;
+      attaccaTela(); tela(); attrezzi();
+    } else {
+      a.innerHTML = `<div class="screen indo">${TESTA()}<h2>Cosa disegna ${esc(G.d)}?</h2>${BARRA}<form autocomplete="off"><input class="field" id="ris" maxlength="30" placeholder="Scrivi qui" aria-label="La tua risposta" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="send"><button class="btn" type="submit">Invia</button></form><div class="eco"></div></div>`;
+      const i = $("#ris"); i.value = scritto; mostraEco(); if(!forza || fuoco) i.focus();
+      $("form button").addEventListener("pointerdown", e => e.preventDefault()); // la tastiera resta aperta
+      $("form").addEventListener("submit", e => { e.preventDefault(); const v = i.value.trim(); if(!v) return; manda({t:"g", n:G.q, x:v}); i.value = ""; i.focus(); });
+    }
+    orologio(); return;
+  }
+  if(G.f === "scopri"){
+    const e = G.es, mio = e.id === G.id ? e.pt : G.io && e.pt ? 1 : 0;
+    a.innerHTML = `<div class="screen">${TESTA()}<div class="mid"><p>La parola era</p><div class="parola">${esc(G.w)}</div>${mio ? `<div class="punti" style="color:#14d494">+${mio}</div>` : ""}<p>${e.id === G.id ? "L'hai indovinata per primo tu!" : e.chi ? esc(e.chi) + " ha indovinato" : e.p === "tempo" ? "Nessuno l'ha indovinata" : "Turno saltato"}</p><p>Hai ${G.pt} ${G.pt === 1 ? "punto" : "punti"}, sei ${G.pos}°</p></div>
+      ${G.h ? `<p>${G.no.length ? "Mancano: " + esc(G.no.join(", ")) : "Sono tutti pronti"}</p><button class="btn" data-a="go">${G.no.length ? "Avanti lo stesso" : G.k >= G.tot ? "Vai alla classifica" : "Avanti"}</button>` : `<button class="btn ${G.r ? "g" : ""}" data-a="pronto">${G.r ? "Pronto. Aspettiamo gli altri" : "Sono pronto"}</button>`}</div>`; return; }
+  const vince = G.pos === 1 && G.pt;
+  a.innerHTML = `<div class="screen">${TESTA()}<div class="mid">${faccia()}<h1>${vince ? "Hai vinto!" : "Sei " + G.pos + "°"}</h1><div class="punti">${G.pt}</div><p>${G.pt === 1 ? "punto" : "punti"}</p></div>${G.h ? `<button class="btn" data-a="go">Rivincita</button>` : `<p>${G.ch ? "La rivincita la fa partire " + esc(G.ch) : "Per la rivincita usate il telecomando"}</p>`}</div>`;
+}
+function host(){
+  const g = !["attesa", "fine"].includes(G.f);
+  return `<div class="screen">${LOGO}<h2>Comandi host</h2><div class="mid">${g ? `<div class="fila"><button class="btn g" data-a="${G.pa ? "riprendi" : "pausa"}">${G.pa ? "Riprendi" : "Pausa"}</button>${G.f === "scopri" ? "" : due("salta", "Salta turno")}</div><div class="fila">${due("stop", "Chiudi partita")}${due("agg", G.agg ? "Aggiorna la TV" : "Ricarica la TV")}</div>` : `<div class="fila"><button class="btn g" data-a="nobot" ${G.bots ? "" : "disabled"}>Togli i bot</button>${due("agg", G.agg ? "Aggiorna la TV" : "Ricarica la TV")}</div>`}
+    ${G.altri.length ? `<p>Togli un giocatore</p><div class="chi">${G.altri.map(x => `<button data-a="togli" data-id="${esc(x[0])}" data-due>${esc(x[1])}</button>`).join("")}</div>` : ""}</div><button class="btn" data-a="chiudi">Fatto</button></div>`;
+}
+function mostraEco(){ const e = $(".eco"); if(e) e.innerHTML = eco.map(x => `<div class="${x[1] ? "v" : ""}">${esc(x[0])}</div>`).join(""); }
+function attrezzi(){ document.querySelectorAll("[data-ink]").forEach(b => b.classList.toggle("on", !penna.g && b.dataset.ink === penna.c)); document.querySelectorAll("[data-sp]").forEach(b => b.classList.toggle("on", !penna.g && +b.dataset.sp === penna.s)); const g = $("[data-a=gomma]"); if(g) g.classList.toggle("on", penna.g); }
+function orologio(){ const b = $(".barra"); if(!b || !G || G.pa || G.fe) return; const t = Math.max(0, fine - Date.now()) / (G.set.tempo * 1000); b.firstChild.style.transform = `scaleX(${t.toFixed(4)})`; b.classList.toggle("uno", t <= .5); }
+setInterval(orologio, 100);
+
+/* ---------- tocchi ---------- */
+function entra(){ nome = ($("#nome").value || "").trim(); if(!nome){ $("#nome").focus(); return; } ls("ad.od.nome", nome); $("#nome").blur(); stato = "collego"; vista(true); collega(); sveglio(); }
+document.addEventListener("click", e => {
+  const k = e.target.closest("[data-ink],[data-sp]");
+  if(k){ if(k.dataset.ink) penna.c = k.dataset.ink; else penna.s = +k.dataset.sp; penna.g = false; attrezzi(); return; }
+  const b = e.target.closest("[data-a]"); if(!b) return; const a = b.dataset.a;
+  if(b.dataset.due != null && !b.dataset.ok){ b.dataset.ok = 1; b.classList.add("ok"); const t = b.innerHTML; if(b.dataset.due !== "i") b.textContent = "Sicuro?"; setTimeout(() => { if(b.isConnected){ delete b.dataset.ok; b.innerHTML = t; b.classList.remove("ok"); } }, 2500); return; }
+  if(a === "entra") entra();
+  else if(a === "cod"){ ROOM = $("#cod").value.toUpperCase().replace(/[^A-Z]/g, ""); if(ROOM.length === 4) vista(true); else ROOM = ""; }
+  else if(a === "riprova"){ G = null; stato = "collego"; vista(true); collega(); }
+  else if(a === "pronto") manda({t:"ready", v:!G.r});
+  else if(a === "go" || a === "cambia" || a === "via") manda({t:a});
+  else if(a === "bot") manda({t:"bot", v:1});
+  else if(a === "nobot") manda({t:"bot", v:-1});
+  else if(a === "set") manda({t:"set", k:b.dataset.k, v:b.dataset.k === "liv" ? b.dataset.v : +b.dataset.v});
+  else if(a === "gomma"){ penna.g = !penna.g; attrezzi(); }
+  else if(a === "annulla"){ if(F && F.t.length) togliDa(F.t.length - 1); }
+  else if(a === "pulisci") togliDa(0);
+  else if(a === "host" || a === "chiudi"){ foglio = a === "host"; vista(true); }
+  else if(a === "pausa" || a === "riprendi"){ foglio = false; manda({t:"pausa", v:a === "pausa"}); vista(true); }
+  else if(a === "salta" || a === "stop"){ foglio = false; manda({t:a}); vista(true); }
+  else if(a === "togli") manda({t:"togli", id:b.dataset.id});
+  else if(a === "agg"){ foglio = false; manda({t:"agg"}); vista(true); }
+});
+document.addEventListener("keydown", e => { if(e.key === "Enter" && e.target.id === "nome") entra(); });
+document.addEventListener("contextmenu", e => { if(e.target.tagName !== "INPUT") e.preventDefault(); });
+/* con la tastiera aperta la pagina occupa solo lo spazio che resta sopra */
+const VV = window.visualViewport;
+function spazio(){ const s = $("#app").style; if(VV){ s.height = VV.height + "px"; s.top = VV.offsetTop + "px"; } if($("#tela") && !(F && F.cur)) tela(); }
+if(VV){ VV.addEventListener("resize", spazio); VV.addEventListener("scroll", spazio); } addEventListener("resize", spazio); spazio();
+/* schermo acceso, e al ritorno da un'altra app ci si ricollega subito */
+let lock = null; async function sveglio(){ try{ if(!lock || lock.released) lock = await navigator.wakeLock.request("screen"); }catch(_){} }
+document.addEventListener("visibilitychange", () => { if(!document.hidden && (stato === "dentro" || stato === "perso")){ sveglio(); if(Date.now() - visto > 3000 || !LOCAL && !(conn && conn.open)) perso(giro); } });
+/* il gesto indietro in partita non deve buttare fuori */
+history.pushState({c:1}, ""); addEventListener("popstate", () => { if(stato === "dentro") history.pushState({c:1}, ""); else history.back(); });
+vista(true);
+</script>
+</body>
+</html>

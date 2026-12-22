@@ -101,6 +101,13 @@ body:not(.corsa) #stage canvas#fondo,body:not(.corsa) #stage canvas#auto{display
 #snd svg{width:2.4rem;height:2.4rem;display:block;margin:0 auto}
 .corsa #snd{right:2.2rem;top:2.2rem;width:3.6rem;height:3.6rem}
 #nuova{position:absolute;left:32rem;width:36rem;top:2rem;height:4rem;border-radius:2rem;border:0;outline:0;background:#ffa41b;color:#14103a;font:inherit;font-weight:700;font-size:1.6rem;z-index:3}#nuova:focus{box-shadow:0 0 0 .3rem #fff}.corsa #nuova{display:none}
+/* scelta del gioco: le frecce (o il puntatore) spostano, il tasto centrale apre */
+#scelta{position:absolute;left:0;top:0;width:100%;height:100%;text-align:center}
+#scelta .logo{padding-top:2.8rem}#scelta h1{font-size:4rem;line-height:1;margin:3.2rem 0 3.4rem;font-weight:700}
+#scelta button{display:inline-block;vertical-align:top;width:33rem;height:29rem;margin:0 1.5rem;border-radius:3rem;border:0;outline:0;background:rgba(120,130,255,.16);color:#fff;font:inherit;text-align:center}
+#scelta button.on{background:rgba(120,130,255,.3);box-shadow:0 0 0 .4rem #ffa41b}
+#scelta svg{display:block;width:17rem;height:13rem;margin:0 auto 1.4rem}#scelta b{display:block;font-size:3rem;font-weight:700;line-height:1.2}#scelta span.s{display:block;font-size:1.6rem;color:#cfc6ff;font-weight:500;margin-top:.4rem}
+#quadro{position:fixed;left:0;top:0;width:100%;height:100%;border:0;background:transparent}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -113,6 +120,7 @@ body:not(.corsa) #stage canvas#fondo,body:not(.corsa) #stage canvas#auto{display
   <div id="ferma" hidden></div>
   <div class="pan" id="pan"></div>
   <button id="titolo" aria-label="AfterDinner. Premi il tasto centrale del telecomando per iniziare"></button>
+  <div id="scelta" hidden><div class="logo"><span class="dots"><i></i><i></i><i></i></span>AfterDinner</div><h1>A cosa giocate?</h1><button data-g="corse"><svg viewBox="0 0 170 130"><g><rect x="37" y="27" width="22" height="13" rx="5" fill="#0d0f2e"/><rect x="37" y="90" width="22" height="13" rx="5" fill="#0d0f2e"/><rect x="108" y="27" width="22" height="13" rx="5" fill="#0d0f2e"/><rect x="108" y="90" width="22" height="13" rx="5" fill="#0d0f2e"/><rect x="24" y="35" width="122" height="60" rx="26" fill="#ff3d72"/><rect x="58" y="43" width="42" height="44" rx="13" fill="#0d0f2e"/><rect x="24" y="60" width="34" height="10" fill="#fff"/><rect x="100" y="60" width="44" height="10" fill="#fff"/></g></svg><b>Racing</b><span class="s">Corse, fino a 12</span></button><button data-g="disegno"><svg viewBox="0 0 170 130" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="28" y="12" width="114" height="106" rx="16" fill="#fff9ec"/><path d="M46 88c10-34 24-34 25-12s13 16 19-4 15-8 12 4" stroke="#3d8bff" stroke-width="8"/><path d="M104 80l5-16 36-36 12 12-36 36z" fill="#ffa41b" stroke="#0d0f2e" stroke-width="5"/></svg><b>Colpo d'occhio</b><span class="s">Disegni da indovinare, da 3 a 8</span></button></div>
   <button id="nuova" hidden>Nuova versione · premi per aggiornare</button>
   <button id="indietro" aria-label="Indietro" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
   <button id="snd" aria-label="Audio"></button>
@@ -126,7 +134,7 @@ var esc = function(s){ return String(s).replace(/[&<>"']/g, function(c){ return 
 var LOGO = '<div class="logo"><span class="dots"><i></i><i></i><i></i></span>AfterDinner</div>';
 var LOCAL = /[?&]local\b/.test(location.search);
 var PREFIX = "afterdinner-corse-v1-", NOME = "Racing", MAX = 12, GIRI = 5;
-var COL = AUTO.col, LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = 62, SC = .74, VERS = 11, VOL = 10, // SC = grandezza delle auto
+var COL = AUTO.col, LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = 62, SC = .74, VERS = 12, VOL = 10, // SC = grandezza delle auto
     BOTN = ["Tappo", "Briciola", "Moka", "Grissino", "Oliva", "Zenzero", "Limone", "Nocciola", "Cannella", "Cedro", "Mirtillo"].map(function(n){ return "Bot " + n; });
 
 /* ---------- riquadro 16:9 e disegno ---------- */
@@ -496,7 +504,7 @@ var ultimo = {};
 function suono(n, x){ if(muto || !AC || AC.state !== "running") return; var t = Date.now(); if(t - (ultimo[n] || 0) < (n === "frena" ? 450 : 120)) return; ultimo[n] = t; if(window.ADMusica && {via:1, traguardo:1, vince:1, ultimo:1}[n]) ADMusica.duck(.9); try{ S[n](x); }catch(e){} }
 function icona(){ var on = !muto && AC && AC.state === "running"; $("#snd").innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/>' + (on ? '<path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/>' : '<path d="m17 9.5 5 5M22 9.5l-5 5"/>') + "</svg>"; }
 /* musica: i brani stanno in lib/musica.js; se il file non arriva si gioca lo stesso, solo con gli effetti */
-function musica(){ if(!window.ADMusica) return; var on = !muto && AC && AC.state === "running"; ADMusica.sync(!on || pausa ? null : fase === "luci" ? "corse_via" : fase === "gara" ? "corse" : "corse_box", {ac:function(){ return AC; }, vol:fase === "gara" ? .5 : .7}); }
+function musica(){ if(!window.ADMusica) return; var on = !muto && AC && AC.state === "running"; ADMusica.sync(!on || pausa || quadro ? null : fase === "luci" ? "corse_via" : fase === "gara" ? "corse" : "corse_box", {ac:function(){ return AC; }, vol:fase === "gara" ? .5 : .7}); }
 setInterval(musica, 500);
 function pieno(){ var d = document.documentElement, f = d.requestFullscreen || d.webkitRequestFullscreen; if(f && !document.fullscreenElement && !document.webkitFullscreenElement) try{ var r = f.call(d); if(r && r.catch) r.catch(function(){}); }catch(x){} }
 /* schermata iniziale: il primo OK del telecomando accende audio e schermo intero e apre il QR; dopo, OK accende o spegne l'audio */
@@ -504,7 +512,19 @@ var titolo = true, titoloT = 0;
 $("#titolo").innerHTML = '<span class="pp"><i></i><i></i><i></i></span><span class="nn">' + "AfterDinner".split("").map(function(l, i){ return '<span class="' + (i === 5 ? "d" : "") + '" style="animation-delay:' + (2.1 + i * .09).toFixed(2) + 's">' + l + "</span>"; }).join("") + '</span><span class="ok">Premi il tasto centrale del telecomando</span>';
 $("#pan").style.visibility = "hidden"; $("#snd").hidden = true;
 function apriSala(){ if(!titolo) return; titolo = false; titoloT = Date.now(); $("#cielo").className = "sala"; $("#titolo").hidden = true; $("#pan").style.visibility = ""; $("#snd").hidden = $("#indietro").hidden = false; $("#snd").focus(); storia(); suono("entra"); }
-function tornaTitolo(){ titolo = true; titoloT = Date.now(); $("#cielo").className = ""; $("#titolo").hidden = false; $("#pan").style.visibility = "hidden"; $("#snd").hidden = $("#indietro").hidden = true; $("#titolo").focus(); }
+/* scelta del gioco: iniziale -> scelta -> sala delle corse, oppure l'altro gioco in un riquadro a tutto schermo
+   (lo schermo intero e l'audio già concessi restano validi). Il gioco nel riquadro chiama chiudiGioco() per tornare qui. */
+var menu = false, scelto = 0, quadro = null;
+function segna(i){ scelto = i; var b = document.querySelectorAll("#scelta button"); for(var k = 0; k < b.length; k++) b[k].className = k === i ? "on" : ""; }
+function apriMenu(){ titolo = false; menu = true; titoloT = Date.now(); $("#cielo").className = "sala"; $("#titolo").hidden = true; $("#pan").style.visibility = "hidden"; $("#snd").hidden = $("#indietro").hidden = false; $("#scelta").hidden = false; if(document.activeElement) document.activeElement.blur(); segna(scelto); storia(); suono("entra"); }
+function scegli(i){ segna(i); titoloT = Date.now(); if(i === 1){ apriGioco("tv-disegno.html"); return; } menu = false; $("#scelta").hidden = true; titolo = true; apriSala(); }
+function apriGioco(pagina){
+  titolo = false; menu = false; $("#titolo").hidden = $("#scelta").hidden = true; $("#cielo").className = "sala"; $("#stage").style.visibility = "hidden";
+  quadro = document.createElement("iframe"); quadro.id = "quadro"; quadro.setAttribute("allow", "autoplay; fullscreen; screen-wake-lock"); quadro.src = pagina; quadro.onload = function(){ if(quadro) quadro.contentWindow.focus(); }; document.body.appendChild(quadro);
+  try{ sessionStorage.setItem("ad.tv.gioco", pagina); }catch(e){} musica(); storia();
+}
+function chiudiGioco(){ if(!quadro) return; document.body.removeChild(quadro); quadro = null; indT = Date.now(); $("#cielo").style.display = ""; $("#stage").style.visibility = ""; try{ sessionStorage.removeItem("ad.tv.gioco"); }catch(e){} window.focus(); apriMenu(); }
+function tornaTitolo(){ menu = false; $("#scelta").hidden = true; titolo = true; titoloT = Date.now(); $("#cielo").className = ""; $("#titolo").hidden = false; $("#pan").style.visibility = "hidden"; $("#snd").hidden = $("#indietro").hidden = true; $("#titolo").focus(); }
 /* tasto indietro del telecomando (o freccia a schermo): gara -> pausa -> sala -> schermata iniziale.
    Le TV lo mandano in modi diversi: come cronologia, come tasto, o uscendo dallo schermo intero. */
 function storia(){ try{ for(var i = history.state && history.state.tv || 0; i < 4; i++) history.pushState({tv:i + 1}, ""); }catch(e){} }
@@ -512,20 +532,24 @@ var indT = 0;
 function indietro(){
   if(Date.now() - indT < 700) return; indT = Date.now();
   if(titolo) return;
+  if(quadro){ if(quadro.contentWindow.indietro) quadro.contentWindow.indietro(); else chiudiGioco(); return; }
+  if(menu){ tornaTitolo(); return; }
   if(fase === "gara" || fase === "luci"){ if(!pausa){ pausa = {id:"tv", name:"la TV", t:0}; suono("pausa"); mostraPausa(); avvisa(); } else { fase = "attesa"; pausa = null; mostraPausa(); document.body.className = ""; $("#hud").hidden = $("#luci").hidden = true; cambia(); } }
   else if(fase === "fine"){ fase = "attesa"; cambia(); }
-  else tornaTitolo();
+  else apriMenu();
 }
 addEventListener("popstate", function(){ if(!titolo){ indietro(); if(!titolo) storia(); } });
 var pienoT = 0;
 ["fullscreenchange", "webkitfullscreenchange"].forEach(function(n){ document.addEventListener(n, function(){ if(document.fullscreenElement || document.webkitFullscreenElement) pienoT = Date.now(); else if(pienoT && Date.now() - pienoT > 1500) indietro(); }); });
 function gesto(e){
+  if(quadro) return;
   var t = e.target && e.target.closest ? e.target : document.body;
   if(!$("#nuova").hidden && (t.closest("#nuova") || titolo || document.activeElement === $("#nuova") && e.type === "keydown")){ ricarica(); return; }
   if(e.type === "click" && t.closest("#indietro")){ indietro(); return; }
   var fermo = !AC || AC.state !== "running"; if(fermo) sblocca();
   if(Date.now() - titoloT < 700) return; // lo stesso tasto può arrivare due volte, come tasto e come clic
-  if(titolo){ pieno(); apriSala(); return; }
+  if(titolo){ pieno(); apriMenu(); return; }
+  if(menu && !t.closest("#snd")){ if(e.type === "click" || e.type === "keydown"){ var bt = t.closest("#scelta button"); scegli(bt ? +(bt.getAttribute("data-g") === "disegno") : scelto); } return; }
   var chiP = pausa && byId(pausa.id); // se chi ha messo in pausa è uscito, si riprende dal telecomando
   if(pausa && !pausa.t && (!chiP || chiP.off)){ pausa.t = 3; titoloT = Date.now(); mostraPausa(); avvisa(); return; }
   if(e.type !== "click") return;
@@ -535,7 +559,10 @@ function gesto(e){
 /* il tasto centrale vale ovunque sia il puntatore, senza dover mirare a una scritta */
 ["click", "mousedown", "touchend", "pointerup"].forEach(function(n){ document.addEventListener(n, function(e){ if(n === "click" || titolo) gesto(e); }, true); });
 var IND = {Escape:1, Backspace:1, GoBack:1, BrowserBack:1, XF86Back:1}, CENTRO = {Enter:1, " ":1, Select:1, Accept:1, MediaPlayPause:1};
+document.addEventListener("mousemove", function(e){ var b = menu && e.target.closest && e.target.closest("#scelta button"); if(b) segna(+(b.getAttribute("data-g") === "disegno")); });
 document.addEventListener("keydown", function(e){
+  if(quadro){ quadro.contentWindow.focus(); if(quadro.contentWindow.tasto) quadro.contentWindow.tasto(e); return; }
+  if(menu && (e.key === "ArrowLeft" || e.key === "ArrowRight")){ segna(e.key === "ArrowRight" ? 1 : 0); return; }
   if(IND[e.key] || e.keyCode === 461 || e.keyCode === 10009 || e.keyCode === 4){ if(!titolo){ e.preventDefault(); indietro(); } }
   else if(CENTRO[e.key] || e.keyCode === 13 || e.keyCode === 23 || e.keyCode === 66) gesto(e);
 }, true);
@@ -594,7 +621,7 @@ setInterval(function(){
    quando cambia il telefono, perché ricaricandosi il telefono richiede il permesso dei sensori (iPhone non lo ricorda tra una pagina e l'altra) */
 var firma = null, nuova = false;
 function ricarica(){ $("#nuova").textContent = "Aggiorno…"; var f = function(){ location.reload(); }; fetch(location.href, {cache:"reload"}).then(f, f); }
-function banner(){ var b = $("#nuova"), v = nuova && fase !== "gara" && fase !== "luci"; if(b.hidden === !v) return; b.hidden = !v; if(v) b.focus(); }
+function banner(){ var b = $("#nuova"), v = nuova && !quadro && fase !== "gara" && fase !== "luci"; if(b.hidden === !v) return; b.hidden = !v; if(v) b.focus(); }
 function controllaVersione(){
   banner(); if(LOCAL || !window.fetch || nuova) return;
   var u = location.href.split(/[?#]/)[0];
@@ -607,6 +634,7 @@ addEventListener("resize", misura); misura(); icona(); sblocca();
 $("#pan").innerHTML = LOGO + '<h1 style="margin-top:12rem">' + NOME + "</h1><p>Apro la stanza…</p>";
 carica("lib/qrcode.js", function(){ LOCAL ? apri(0) : carica("lib/peerjs.tv.js", function(){ apri(0); }); });
 requestAnimationFrame(ciclo);
+try{ if(sessionStorage.getItem("ad.tv.gioco") === "tv-disegno.html") apriGioco("tv-disegno.html"); }catch(e){} // TV ricaricata a metà: si torna subito nel gioco
 if(document.fonts && document.fonts.ready) document.fonts.ready.then(disegnaPista);
 </script>
 </body>

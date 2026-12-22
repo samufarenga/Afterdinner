@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>AfterDinner sulla TV · Colpo d'occhio</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" media="print" onload="this.media='all'">
+<!-- PROVA (22/12): uno disegna sul telefono (disegna.html), il disegno nasce qui in diretta, gli altri scrivono dal telefono.
+     Sta dentro tv.html (schermata iniziale, scelta del gioco, schermo intero, tasto indietro), che la apre in un riquadro a tutto schermo.
+     Pagina per smart TV: niente sintassi o CSS recenti, come tv.html. 1rem = 1% della larghezza del riquadro 16:9.
+     La parola non va MAI scritta qui, né mandata a chi indovina, prima della soluzione. -->
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:transparent;color:#fff;font-family:Fredoka,"Trebuchet MS",sans-serif;font-weight:600;cursor:default}
+body.gioca{background:#10123c;background:radial-gradient(150% 95% at 50% -10%,#23266c 0%,#141642 45%,#06071a 100%)}
+#stage{position:absolute;overflow:hidden}
+.logo{text-align:center;font-size:2.1rem;line-height:1;font-weight:700}
+.dots{display:block;margin-bottom:.35em;font-size:.42em;line-height:1}
+.dots i{display:inline-block;width:1em;height:1em;border-radius:50%;margin:0 .25em;background:#ffa41b}
+.dots i:nth-child(2){background:#ff3d72}.dots i:nth-child(3){background:#14d494}
+.pan{position:absolute;left:0;top:0;width:100%;height:100%;text-align:center}
+.pan .logo{padding-top:2.8rem}
+.pan h1{font-size:5rem;line-height:1;font-weight:700;margin:1.5rem 0 2rem}
+.pan p{font-size:1.7rem;line-height:1.4;color:#cfc6ff;font-weight:500}
+.due{width:84rem;margin:0 auto;height:28.6rem;position:relative}
+.qr{position:absolute;left:1.5rem;top:0;width:22.6rem;height:22.6rem;background:#fff;border-radius:1.8rem;padding:1.4rem}
+.qr svg{display:block;width:100%;height:100%}
+.codice{position:absolute;left:0;width:25.6rem;top:23.2rem;font-size:5.2rem;line-height:5.4rem;font-weight:700;letter-spacing:.8rem;text-indent:.8rem;color:#ffa41b}
+.posti{position:absolute;left:30rem;top:0;width:54.6rem}
+.posto{float:left;width:26.7rem;margin-right:.6rem;height:4rem;margin-bottom:.55rem;border-radius:1.2rem;background:rgba(120,130,255,.16);position:relative;text-align:left;line-height:4rem;font-size:1.75rem;padding-left:4.6rem;white-space:nowrap;overflow:hidden}
+.posto em{position:absolute;right:1.1rem;top:0;font-style:normal;font-size:1.25rem;color:#cfc6ff}.posto em.ok{color:#14d494}
+.posto.vuoto{background:none;border:.18rem dashed #4a3d92;color:#8d82cc;font-size:1.35rem;padding-left:1.8rem;line-height:3.7rem}
+.av{display:block;border-radius:50%;background-size:cover;background-position:center;color:#14103a;font-weight:700;text-align:center;overflow:hidden}
+.posto .av{position:absolute;left:.8rem;top:.5rem;width:3rem;height:3rem;line-height:3rem;font-size:1.6rem}
+.reg{clear:both;padding-top:.7rem}
+.reg div{height:2.95rem;line-height:2.95rem;position:relative;text-align:left;padding-left:4.2rem;font-size:1.5rem;font-weight:500;color:#e6e0ff;white-space:nowrap}
+.reg b{position:absolute;left:1.1rem;top:.4rem;width:2.15rem;height:2.15rem;line-height:2.15rem;border-radius:50%;text-align:center;font-size:1.25rem;font-weight:700;color:#14103a;background:#ffa41b}
+.reg div:nth-child(2) b{background:#ff3d72;color:#fff}.reg div:nth-child(3) b{background:#14d494}
+.pan .giu{margin-top:1.7rem;font-size:1.8rem;color:#fff}
+.pan .cod{color:#a99fe0;font-size:1.35rem;margin-top:.4rem}
+/* turno: foglio a sinistra, tutto il resto in una colonna a destra */
+#gioco{position:absolute;left:0;top:0;width:100%;height:100%}
+#foglio{position:absolute;left:3rem;top:3.12rem;width:50rem;height:50rem;border-radius:2rem;background:#fff9ec}
+#col{position:absolute;left:56rem;top:3.12rem;width:41rem;height:50rem;text-align:center}
+#col .logo{padding-top:.9rem}
+#col .chi{position:relative;margin-top:2.3rem;font-size:2.7rem;line-height:4.6rem;height:4.6rem;white-space:nowrap;overflow:hidden}
+#col .chi .av{display:inline-block;vertical-align:middle;width:4.4rem;height:4.4rem;line-height:4.4rem;font-size:2.3rem;margin-right:1.1rem}
+#sec{font-size:9rem;line-height:9.6rem;font-weight:700;margin-top:.6rem}
+#sec.poco{color:#ff3d72}
+/* la barra si svuota da destra: finché resta la metà «2 punti» indovinare ne vale 2 */
+#barra{position:relative;height:4rem;border-radius:2rem;overflow:hidden;background:rgba(255,255,255,.1);margin-top:.4rem}
+#barra i{position:absolute;left:0;top:0;width:100%;height:100%;background:#ffa41b;-webkit-transform-origin:0 0;transform-origin:0 0}
+#barra.uno i{background:#ff3d72}
+#barra b,#barra u{position:absolute;top:0;width:50%;line-height:4rem;font-size:1.7rem;font-weight:700;text-decoration:none;color:#14103a}
+#barra b{left:0}#barra u{left:50%}#barra.uno b{color:#fff}#barra.uno u{color:#8d82cc}
+#tent{margin-top:2rem;height:20.4rem;overflow:hidden;position:relative}
+#tent div{height:3rem;margin-bottom:.4rem;line-height:3rem;border-radius:1.5rem;background:rgba(255,255,255,.09);text-align:left;padding:0 1.4rem;font-size:1.7rem;white-space:nowrap;overflow:hidden}
+#tent div:first-child{-webkit-animation:arriva .25s ease-out;animation:arriva .25s ease-out;background:rgba(255,255,255,.2)}
+#tent span{color:#a99fe0;font-size:1.35rem;margin-right:1rem;font-weight:500}
+#tent p{font-size:1.7rem;line-height:1.5;color:#a99fe0;font-weight:500;padding-top:5rem}
+@-webkit-keyframes arriva{from{opacity:0;-webkit-transform:translateY(-1rem)}}@keyframes arriva{from{opacity:0;transform:translateY(-1rem)}}
+/* soluzione */
+#col .era{font-size:1.6rem;color:#cfc6ff;margin-top:1.7rem;font-weight:500}
+#col .par{font-size:5rem;line-height:5.8rem;font-weight:700;color:#ffa41b;-webkit-animation:pop .5s ease-out;animation:pop .5s ease-out}
+#col .par.lunga{font-size:3.3rem}
+@-webkit-keyframes pop{0%{-webkit-transform:scale(.4);opacity:0}70%{-webkit-transform:scale(1.08)}}@keyframes pop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.08)}}
+#col .esito{font-size:1.75rem;line-height:2.5rem;height:5rem;margin:.5rem 0 .9rem}
+.cl{height:26.4rem}
+.cl div{position:relative;height:2.9rem;line-height:2.9rem;margin-bottom:.4rem;border-radius:1.45rem;background:rgba(255,255,255,.09);text-align:left;font-size:1.55rem;padding-left:7rem;white-space:nowrap;overflow:hidden}
+.cl b{position:absolute;left:1.3rem;font-weight:700}
+.cl .av{position:absolute;left:3.6rem;top:.25rem;width:2.4rem;height:2.4rem;line-height:2.4rem;font-size:1.3rem}
+.cl em{position:absolute;right:1.4rem;top:0;font-style:normal;font-weight:700;font-size:1.7rem}
+.cl em small{color:#14d494;font-size:1.35rem;margin-right:.9rem}
+#col .giu{font-size:1.4rem;color:#cfc6ff;font-weight:500;white-space:nowrap;overflow:hidden}
+/* a chi tocca */
+.tocca .av{margin:4.4rem auto 0;width:11rem;height:11rem;line-height:11rem;font-size:5.6rem}
+.tocca h1{font-size:7rem;margin:1.6rem 0 1.4rem}
+.tocca h2{font-size:2.4rem;font-weight:600;color:#cfc6ff;margin-top:2.4rem}
+.w{display:block;height:3rem;margin-top:3rem;font-size:0}.w i{display:inline-block;width:1.3rem;height:1.3rem;border-radius:50%;margin:0 .55rem;background:#ffa41b;-webkit-animation:hop 1.1s ease-in-out infinite;animation:hop 1.1s ease-in-out infinite}
+.w i:nth-child(2){background:#ff3d72;-webkit-animation-delay:.15s;animation-delay:.15s}.w i:nth-child(3){background:#14d494;-webkit-animation-delay:.3s;animation-delay:.3s}
+@-webkit-keyframes hop{0%,60%,100%{-webkit-transform:none}30%{-webkit-transform:translateY(-1rem)}}@keyframes hop{0%,60%,100%{transform:none}30%{transform:translateY(-1rem)}}
+.fin{width:54rem;margin:0 auto}
+.fin .cl{height:29rem}.fin .cl div{height:3.2rem;line-height:3.2rem;font-size:1.8rem}.fin .cl .av{top:.4rem}
+.pochi .cl div{height:5rem;line-height:5rem;font-size:2.4rem;border-radius:2.5rem;margin-bottom:.8rem;padding-left:10rem}.pochi .cl b{left:2rem}.pochi .cl .av{left:5rem;top:.7rem;width:3.6rem;height:3.6rem;line-height:3.6rem;font-size:1.9rem}.pochi .cl em{right:2rem;font-size:2.6rem}
+#ferma{position:absolute;left:0;top:0;width:100%;height:100%;background:rgba(6,7,26,.72);text-align:center}
+#ferma div{position:absolute;left:25rem;width:50rem;top:18rem;height:20rem;border-radius:3rem;background:#0d0f2e}
+#ferma h1{font-size:5rem;line-height:1.1;margin-top:5rem}#ferma p{font-size:2rem;color:#cfc6ff;margin-top:1rem;font-weight:500}
+.tondo{position:absolute;top:2.2rem;width:4.4rem;height:4.4rem;border-radius:50%;border:0;background:rgba(10,6,34,.7);color:#fff;outline:0}
+.tondo:focus{box-shadow:0 0 0 .25rem #ffa41b}.tondo svg{width:2.4rem;height:2.4rem;display:block;margin:0 auto}
+#indietro{left:2.2rem}#snd{right:2.2rem}
+.gioca #indietro{left:56rem;top:3.12rem}.gioca #snd{right:3rem;top:3.12rem}
+#nuova{position:absolute;left:32rem;width:36rem;top:2rem;height:4rem;border-radius:2rem;border:0;outline:0;background:#ffa41b;color:#14103a;font:inherit;font-weight:700;font-size:1.6rem;z-index:3}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="gioco" hidden><canvas id="foglio" width="1000" height="1000"></canvas><div id="col"></div></div>
+  <div class="pan" id="pan"></div>
+  <div id="ferma" hidden></div>
+  <button id="nuova" hidden>Nuova versione · premi per aggiornare</button>
+  <button id="indietro" class="tondo" aria-label="Indietro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <button id="snd" class="tondo" aria-label="Audio"></button>
+</div>
+<script src="lib/disegno-tv.js?v=1"></script>
+<script src="disegno-parole.js"></script>
+<script src="lib/pin.js?v=2212t"></script>
+<script>
+"use strict";
+if(window.parent === window) location.replace("tv.html"); // da sola non ha schermata iniziale né schermo intero
+var $ = function(s){ return document.querySelector(s); };
+var esc = function(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); };
+var LOGO = '<div class="logo"><span class="dots"><i></i><i></i><i></i></span>AfterDinner</div>', PUNTINI = '<span class="w"><i></i><i></i><i></i></span>';
+var LOCAL = false; try{ LOCAL = /[?&]local\b/.test(parent.location.search); }catch(e){}
+var PREFIX = "afterdinner-od-v1-", NOME = "Colpo d'occhio", MIN = 3, MAX = 8, VERS = 1; // VERS: alzarlo qui e in disegna.html a ogni modifica
+var COL = TELA.gente, BOTN = ["Tappo", "Briciola", "Moka", "Grissino", "Oliva", "Zenzero", "Limone", "Nocciola"];
+function mem(k, v){ try{ if(v === undefined) return JSON.parse(localStorage.getItem(k) || "null"); localStorage.setItem(k, JSON.stringify(v)); }catch(e){ return null; } }
+function sess(k, v){ try{ if(v === undefined) return JSON.parse(sessionStorage.getItem(k) || "null"); sessionStorage.setItem(k, JSON.stringify(v)); }catch(e){ return null; } }
+
+/* ---------- impostazioni e giocatori ---------- */
+var SET = {giri:2, tempo:60, liv:"misto"}, LIV = {facili:["beginner"], medie:["medium"], misto:["beginner", "medium"]};
+/* p: {id, name, c, bot, off, seen, ready, pt (punti), fatti (disegni fatti)}. Fasi: attesa, scelta (chi disegna vede la parola), disegno, scopri, fine */
+var P = [], fase = "avvio", CODE = "", QRS = "", FO = {}; // FO: foto, solo in memoria
+var T = null; // turno: {q: numero unico, d: id di chi disegna, w: parola, cambiata, resta (s), tent: tentativi, esito}
+var pausa = "", scadeOff = 0, cambioT = 0;
+function byId(id){ for(var i = 0; i < P.length; i++) if(P[i].id === id) return P[i]; return null; }
+function umani(){ return P.filter(function(p){ return !p.bot; }); }
+/* comanda solo un telefono sbloccato col PIN, come nelle corse (Samu, 22/12): il suo, altrimenti un tester */
+var HOST_HASH = "318aee3fed8c9d040d35a7fc1fa776fb31303833aa2de885354ddf3d44d8fb69"; // come PIN_HASH in index.html
+function grado(k){ return k === HOST_HASH ? 2 : typeof adPinOk === "function" && adPinOk(k, HOST_HASH) ? 1 : 0; }
+function capo(){ return umani().filter(function(p){ return p.pro && !p.off; }).sort(function(a, b){ return b.pro - a.pro || a.n - b.n; })[0] || null; }
+function pulisci(n){ return String(n || "").replace(/\s+/g, " ").trim().slice(0, 12) || "Ospite"; }
+function nomeUnico(n, id){ var b = n, k = 2; while(P.some(function(p){ return p.id !== id && p.name.toLowerCase() === n.toLowerCase(); })) n = b.slice(0, 10) + " " + k++; return n; }
+function nuovo(id, name, bot){
+  var c = 0; while(P.some(function(p){ return p.c === c; })) c++;
+  var min = P.length && !ferma() ? Math.min.apply(null, P.map(function(p){ return p.fatti; })) : 0; // chi entra a partita iniziata disegna quanto gli altri da qui in poi
+  var p = {id:id, n:Date.now(), name:nomeUnico(name, id), c:c, bot:!!bot, off:false, seen:Date.now(), ready:false, pt:0, fatti:min}; P.push(p); return p;
+}
+function ferma(){ return fase === "attesa" || fase === "fine" || fase === "avvio"; }
+function mancano(){ var h = capo(); return umani().filter(function(q){ return q !== h && !q.ready && !q.off; }).map(function(q){ return q.name; }); }
+function classifica(){ return P.slice().sort(function(a, b){ return b.pt - a.pt; }); }
+function posto(p){ return 1 + P.filter(function(q){ return q.pt > p.pt; }).length; }
+function faccia(p){ return '<span class="av" style="background-color:' + COL[p.c] + (FO[p.id] ? ";background-image:url(" + FO[p.id] + ')">' : '">' + esc(p.name.charAt(0).toUpperCase())) + "</span>"; }
+function durata(){ var n = Math.max(P.length, MIN) * SET.giri; return Math.max(5, Math.round(n * (SET.tempo * .7 + 55) / 60 / 5) * 5); } // compresi chiacchiere e pronto in ritardo
+
+/* ---------- parole: nessuna torna finché non è uscito tutto il mazzo (ricordate su questa TV) ---------- */
+var VISTE = mem("ad.od.seen") || [];
+function mazzo(){ var a = []; LIV[SET.liv].forEach(function(l){ a = a.concat(DRAW_WORDS[l]); }); return a; }
+function parola(bot){
+  var m = bot ? Object.keys(FIG) : mazzo(), l = m.filter(function(w){ return VISTE.indexOf(w) < 0; });
+  if(!l.length){ var ult = VISTE.slice(-10); VISTE = VISTE.filter(function(w){ return m.indexOf(w) < 0 || ult.indexOf(w) >= 0; }); l = m.filter(function(w){ return VISTE.indexOf(w) < 0; }); if(!l.length) l = m; }
+  var w = l[Math.floor(Math.random() * l.length)]; VISTE.push(w); mem("ad.od.seen", VISTE); return w;
+}
+/* sbagliato ma troppo vicino: non si mostra sulla TV, altrimenti svela la parola agli altri */
+function vicino(t, w){
+  var pz = String(t).split(/[^A-Za-zÀ-ÿ0-9]+/).map(normWord);
+  return [w].concat(ALT_WORDS[w] || []).some(function(x){ var b = normWord(x), n = normWord(t), k = b.length >= 7 ? 2 : b.length >= 4 ? 1 : 0;
+    return (b.length > 3 && n.indexOf(b) >= 0) || (n.indexOf(b) === 0 && n.length - b.length < 3) || [n].concat(pz).some(function(y){ return y && Math.abs(y.length - b.length) <= k && lev(y, b) <= k; }); });
+}
+
+/* ---------- messaggi dai telefoni ---------- */
+function ricevi(id, m){
+  if(!m || !id) return;
+  var p = byId(id), h = p && p === capo();
+  if(p){ p.seen = Date.now(); if(p.off){ p.off = false; cambia(); } }
+  switch(m.t){
+    case "hello":
+      if(!p){
+        if(P.length >= MAX && ferma()) for(var i = P.length - 1; i >= 0; i--) if(P[i].bot){ P.splice(i, 1); break; }
+        if(P.length >= MAX){ manda(id, {t:"full"}); return; }
+        p = nuovo(id, pulisci(m.name)); suono("entra");
+      } else if(ferma()) p.name = nomeUnico(pulisci(m.name), id);
+      p.pro = grado(m.k);
+      cambia(); break;
+    case "pg": manda(id, p ? {t:"po"} : {t:"chi"}); break;
+    case "bye": if(p){ if(ferma()) P.splice(P.indexOf(p), 1); else p.off = true; cambia(); } break;
+    case "ph": // foto a pezzi: [quale, quanti, testo]
+      if(p){ if(!m.n){ delete FO[id]; cambia(); return; } if(!m.i) p.foto = ""; p.foto = (p.foto || "") + String(m.s || ""); if(p.foto.length > 30000) p.foto = ""; if(m.i === m.n - 1 && /^data:image\/[a-z]+;base64,[A-Za-z0-9+\/=]+$/.test(p.foto)){ FO[id] = p.foto; p.foto = ""; cambia(); } } break;
+    case "ready": if(p && (ferma() || fase === "scopri")){ p.ready = !!m.v; if(p.ready) suono("pronto"); if(fase === "scopri" && !capo() && !mancano().length) avanti(); else cambia(); } break;
+    /* chi disegna */
+    case "cambia": if(p && fase === "scelta" && T.d === id && !T.cambiata){ T.cambiata = true; T.w = parola(); avvisa(); } break;
+    case "via": if(p && fase === "scelta" && T.d === id) comincia(); break;
+    case "d": case "du": if(p && fase === "disegno" && T.d === id && m.n === T.q) tratti(m); break;
+    /* chi indovina */
+    case "g": if(p && fase === "disegno" && T.d !== id && m.n === T.q && !pausa && !T.fermo) tenta(p, m.x); break;
+    /* solo il telefono che comanda */
+    case "bot": if(h && ferma()){ if(m.v > 0 && P.length < MAX) nuovo("bot" + Date.now(), "Bot " + (BOTN.filter(function(n){ return !P.some(function(q){ return q.name === "Bot " + n; }); })[0] || ""), true); else if(m.v < 0) P = P.filter(function(q){ return !q.bot; }); cambia(); } break;
+    case "set": if(h && fase === "attesa"){ if(m.k === "giri" && [1, 2, 3].indexOf(m.v) >= 0) SET.giri = m.v; if(m.k === "tempo" && [40, 60, 90].indexOf(m.v) >= 0) SET.tempo = m.v; if(m.k === "liv" && LIV[m.v]) SET.liv = m.v; cambia(); } break;
+    case "go": if(h){ if(fase === "attesa") inizia(); else if(fase === "scopri") avanti(); else if(fase === "fine") rivincita(); } break;
+    case "pausa": if(h && !ferma()){ pausa = m.v ? p.name : ""; mostraPausa(); avvisa(); } break;
+    case "salta": if(h && (fase === "scelta" || fase === "disegno")){ pausa = ""; chiudi(null, "salta"); } break;
+    case "stop": if(h && !ferma()) finita(); break;
+    case "agg": if(h) ricarica(); break;
+    case "togli": var z = byId(m.id); if(h && z && z !== p) togli(z); break;
+  }
+}
+function togli(z){ if(!z.bot) manda(z.id, {t:"fuori"}); P.splice(P.indexOf(z), 1); if(T && T.d === z.id && (fase === "scelta" || fase === "disegno")) chiudi(null, "via"); else cambia(); }
+function cambia(){ avvisa(); dipingi(); }
+/* a ogni telefono solo quello che deve mostrare. La parola va a chi disegna, e a tutti solo a turno finito */
+function avvisa(){
+  var h = capo(), fatti = 0, tot = 0; P.forEach(function(p){ fatti += p.fatti; tot += Math.max(SET.giri, p.fatti); });
+  var cl = classifica().map(function(p){ return [p.name, p.pt, posto(p), p.id]; }), no = mancano(), d = T && byId(T.d);
+  umani().forEach(function(p){
+    var io = !!T && T.d === p.id, m = {t:"st", f:fase, id:p.id, n:p.name, c:COL[p.c], h:p === h, ch:h ? h.name : "", r:p.ready, no:no, vers:VERS, agg:nuova, pa:pausa, fe:!!(T && T.fermo), set:SET, dur:durata(), num:P.length, min:MIN, pieno:P.length >= MAX,
+      bots:P.some(function(q){ return q.bot; }), pt:p.pt, pos:posto(p), cl:cl, k:fatti, tot:tot, altri:p === h ? P.filter(function(q){ return q !== p; }).map(function(q){ return [q.id, q.name]; }) : []};
+    if(T && !ferma()){ m.q = T.q; m.io = io; m.d = d ? d.name : ""; m.cam = T.cambiata; m.l = Math.round(T.resta * 1000); m.es = T.esito; if((io && fase !== "scopri") || fase === "scopri") m.w = T.w; }
+    manda(p.id, m);
+  });
+}
+
+/* ---------- partita ---------- */
+function abbastanza(){ return P.filter(function(p){ return !p.off; }).length >= MIN; }
+function inizia(){ if(!abbastanza()) return; P = P.filter(function(p){ return p.bot || !p.off; }); P.forEach(function(p){ p.pt = 0; p.fatti = 0; }); for(var i = P.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)), x = P[i]; P[i] = P[j]; P[j] = x; } suono("via"); prossimo(); }
+function prossimo(){ // disegna chi ha disegnato meno; finito quando tutti i presenti hanno fatto i loro giri
+  var l = P.filter(function(p){ return !p.off && p.fatti < SET.giri; }).sort(function(a, b){ return a.fatti - b.fatti || P.indexOf(a) - P.indexOf(b); });
+  if(!l.length || P.filter(function(p){ return !p.off; }).length < 2) return finita();
+  P.forEach(function(p){ p.ready = false; });
+  T = {q:Math.floor(Math.random() * 1e9), d:l[0].id, w:parola(l[0].bot), cambiata:false, resta:SET.tempo, tent:[], esito:null, fermo:false};
+  D = []; cur = {i:0, o:0}; pulito = false; vai("scelta"); if(l[0].bot) setTimeout(function(q){ return function(){ if(T && T.q === q && fase === "scelta") comincia(); }; }(T.q), 2500);
+}
+function comincia(){ T.t0 = T.resta; if(byId(T.d).bot) preparaBot(); P.forEach(function(p){ if(p.bot) p.prova = 6 + Math.random() * 8; }); suono("via"); vai("disegno"); }
+function vai(f){ fase = f; cambioT = Date.now(); scadeOff = 0; pausa = ""; mostraPausa(); cambia(); salva(); }
+function punti(){ return T.resta > SET.tempo / 2 ? 2 : 1; }
+function tenta(p, x){
+  x = String(x || "").replace(/\s+/g, " ").trim().slice(0, 30); if(!x) return;
+  if(guessOk(x, T.w)) return chiudi(p);
+  var v = vicino(x, T.w); if(!p.bot) manda(p.id, {t:"no", x:x, v:v});
+  T.tent.unshift([p.name, v ? "" : x]); if(T.tent.length > 6) T.tent.pop(); suono("no"); tentativi();
+}
+/* chi = chi ha indovinato, o nessuno (tempo scaduto, turno saltato) */
+function chiudi(chi, perche){
+  var d = byId(T.d), pt = chi ? punti() : 0; if(fase === "scopri") return;
+  if(chi){ chi.pt += pt; if(d) d.pt += 1; } if(d) d.fatti++;
+  T.esito = {chi:chi ? chi.name : "", id:chi ? chi.id : "", pt:pt, d:d ? d.name : "", did:d ? d.id : "", p:perche || ""}; T.fermo = false;
+  suono(chi ? "giusto" : "scaduto"); vai("scopri");
+}
+function avanti(){ if(fase === "scopri") prossimo(); }
+function finita(){ T = null; P.forEach(function(p){ p.ready = false; }); suono("vince"); vai("fine"); }
+function rivincita(){ P.forEach(function(p){ p.ready = false; }); vai("attesa"); }
+/* se il browser della TV si ricarica, si riprende dallo stesso disegnatore con i punti di prima */
+function salva(){ sess("ad.od.salva", ferma() ? null : {c:CODE, set:SET, p:P.map(function(p){ return {id:p.id, n:p.n, name:p.name, c:p.c, bot:p.bot, pro:p.pro, pt:p.pt, fatti:p.fatti}; })}); }
+function riprendi(){
+  var s = sess("ad.od.salva"); if(!s || s.c !== CODE) return false; SET = s.set;
+  P = s.p.map(function(p){ p.off = false; p.ready = false; p.seen = Date.now() + 6000; return p; }); prossimo(); return true;
+}
+
+/* ogni 100 ms: tempo, bot, chi è scollegato */
+var ultimoG = Date.now();
+setInterval(function(){
+  var ora = Date.now(), dt = Math.min(1, (ora - ultimoG) / 1000); ultimoG = ora;
+  if((fase !== "disegno" && fase !== "scelta") || !T) return;
+  var d = byId(T.d), giu = !d || d.off;
+  if(giu !== T.fermo){ T.fermo = giu; scadeOff = giu ? ora + 25000 : 0; mostraPausa(); avvisa(); }
+  if(giu){ if(ora > scadeOff) chiudi(null, "via"); return; }
+  if(fase !== "disegno" || pausa) return;
+  var s0 = Math.ceil(T.resta), m0 = punti(); T.resta -= dt;
+  if(T.resta <= 0){ T.resta = 0; chiudi(null, "tempo"); return; }
+  var s = Math.ceil(T.resta); if(s !== s0 && s <= 10) suono("tic"); if(punti() !== m0) suono("uno");
+  tempo(); if(d.bot) disegnaBot(dt);
+  P.forEach(function(p){ if(!p.bot || p === d || fase !== "disegno") return; p.prova -= dt; if(p.prova <= 0){ p.prova = 5 + Math.random() * 9; var m = mazzo(); tenta(p, T.t0 - T.resta > 16 && Math.random() < .28 ? T.w : m[Math.floor(Math.random() * m.length)]); } });
+}, 100);
+
+/* ---------- foglio in diretta: i punti arrivano a blocchetti e si disegnano un po' per immagine, così il tratto scorre ---------- */
+var D = [], cur = {i:0, o:0}, pulito = false, fx = $("#foglio").getContext("2d");
+function tratti(m){
+  if(m.t === "du"){ var k = Math.max(0, m.k | 0); if(k < D.length){ D.length = k; pulito = false; } return; }
+  var i = m.i | 0, o = m.o | 0, p = m.p; if(!Array.isArray(p) || p.length > 1000 || i > 4000) return;
+  if(i === D.length && o === 0) D.push({c:/^#[0-9a-f]{6}$/.test(m.c) ? m.c : "#1d1b2e", s:Math.max(2, Math.min(100, +m.s || 9)), p:[]});
+  if(!D[i] || D[i].p.length !== o * 2){ if(Date.now() - (tratti.t || 0) > 1000){ tratti.t = Date.now(); manda(T.d, {t:"dx"}); } return; } // manca un pezzo: chiedo tutto il disegno
+  for(var j = 0; j + 1 < p.length; j += 2) D[i].p.push(Math.max(-50, Math.min(1050, +p[j] || 0)), Math.max(-50, Math.min(1050, +p[j + 1] || 0)));
+}
+function penna(){
+  requestAnimationFrame(penna);
+  if(fase !== "disegno" && fase !== "scopri") return;
+  if(!pulito){ pulito = true; TELA.foglio(fx, 1000, D); cur = {i:Math.max(0, D.length - 1), o:D.length ? D[D.length - 1].p.length / 2 : 0}; return; }
+  var resto = 0, i; for(i = cur.i; i < D.length; i++) resto += D[i].p.length / 2 - (i === cur.i ? cur.o : 0);
+  if(!resto) return; var n = Math.max(1, Math.ceil(resto / 5));
+  while(n > 0 && cur.i < D.length){ var st = D[cur.i], tot = st.p.length / 2, a = Math.min(tot, cur.o + n); if(a > cur.o){ TELA.tratto(fx, 1, st, cur.o, a); n -= a - cur.o; cur.o = a; } if(cur.o >= tot && cur.i < D.length - 1){ cur.i++; cur.o = 0; } else if(cur.o >= tot) break; }
+}
+requestAnimationFrame(penna);
+
+/* ---------- bot: sanno disegnare solo queste figure ---------- */
+function cerchio(x, y, r, ry, da, a){ var p = [], i; da = da || 0; a = a == null ? 6.4 : a; for(i = 0; i <= 26; i++){ var t = da + (a - da) * i / 26; p.push(x + Math.cos(t) * r, y + Math.sin(t) * (ry || r)); } return p; }
+function linea(p){ var o = [], i, k; for(i = 0; i < p.length; i += 2) if(!i) o.push(p[0], p[1]); else for(k = 1; k <= 7; k++) o.push(p[i - 2] + (p[i] - p[i - 2]) * k / 7, p[i - 1] + (p[i + 1] - p[i - 1]) * k / 7); return o; }
+var FIG = {
+  "Sole":function(){ var a = [["#ffa41b", cerchio(500, 500, 150)]], i; for(i = 0; i < 8; i++){ var t = i * Math.PI / 4, c = Math.cos(t), s = Math.sin(t); a.push(["#ffa41b", linea([500 + c * 210, 500 + s * 210, 500 + c * 330, 500 + s * 330])]); } return a; },
+  "Casa":function(){ return [["#8d5a35", linea([250, 480, 250, 800, 750, 800, 750, 480])], ["#e53935", linea([190, 500, 500, 210, 810, 500, 190, 500])], ["#1d1b2e", linea([450, 800, 450, 620, 560, 620, 560, 800])], ["#3d8bff", linea([310, 560, 400, 560, 400, 650, 310, 650, 310, 560])]]; },
+  "Albero":function(){ return [["#8d5a35", linea([450, 850, 460, 560])], ["#8d5a35", linea([550, 850, 540, 560])], ["#14b886", cerchio(500, 370, 230, 200)]]; },
+  "Fiore":function(){ var a = [["#0b6e4f", linea([500, 460, 500, 880])], ["#0b6e4f", linea([500, 720, 620, 640])], ["#ffa41b", cerchio(500, 380, 55)]], i; for(i = 0; i < 5; i++){ var t = i * 1.2566 - 1.57; a.push(["#ff3d72", cerchio(500 + Math.cos(t) * 135, 380 + Math.sin(t) * 135, 75)]); } return a; },
+  "Pesce":function(){ return [["#3d8bff", cerchio(450, 500, 250, 150)], ["#3d8bff", linea([690, 500, 860, 370, 860, 630, 690, 500])], ["#1d1b2e", cerchio(310, 460, 16)]]; },
+  "Gatto":function(){ return [["#1d1b2e", cerchio(500, 540, 230, 200)], ["#1d1b2e", linea([310, 430, 320, 220, 440, 350])], ["#1d1b2e", linea([560, 350, 680, 220, 690, 430])], ["#14b886", cerchio(415, 500, 22)], ["#14b886", cerchio(585, 500, 22)], ["#1d1b2e", linea([470, 600, 500, 625, 530, 600])], ["#9aa0a6", linea([200, 560, 400, 590])], ["#9aa0a6", linea([800, 560, 600, 590])]]; },
+  "Stella":function(){ var p = [], i; for(i = 0; i <= 10; i++){ var t = -1.5708 + i * .62832, r = i % 2 ? 130 : 320; p.push(500 + Math.cos(t) * r, 520 + Math.sin(t) * r); } return [["#ffd600", linea(p)]]; },
+  "Cuore":function(){ var p = [], i; for(i = 0; i <= 40; i++){ var t = i / 40 * 6.2832, s = Math.sin(t); p.push(500 + 18 * 16 * s * s * s, 480 - 18 * (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t))); } return [["#e53935", p]]; },
+  "Macchina":function(){ return [["#e53935", linea([150, 640, 150, 500, 300, 480, 390, 340, 640, 340, 730, 480, 850, 510, 850, 640, 150, 640])], ["#1d1b2e", cerchio(310, 650, 75)], ["#1d1b2e", cerchio(690, 650, 75)], ["#26c6da", linea([350, 480, 415, 385, 510, 385, 510, 480, 350, 480])]]; },
+  "Ombrello":function(){ return [["#8e44ef", cerchio(500, 480, 300, 270, 3.1416, 6.2832)], ["#8e44ef", linea([200, 480, 800, 480])], ["#1d1b2e", linea([500, 480, 500, 800, 470, 850, 420, 840, 405, 790])]]; }
+};
+var B = null;
+function preparaBot(){ var f = (FIG[T.w] || FIG.Sole)(), n = 0; f.forEach(function(s){ n += s[1].length / 2; }); B = {f:f, i:0, o:0, v:n / Math.min(18, SET.tempo * .4), r:1.2}; }
+function disegnaBot(dt){
+  if(!B) return; if((B.r -= dt) > 0) return; var n = Math.max(1, Math.round(B.v * dt));
+  var s = B.f[B.i]; if(!s) return; if(!B.o) D.push({c:s[0], s:14, p:[]});
+  D[D.length - 1].p = D[D.length - 1].p.concat(s[1].slice(B.o * 2, (B.o + n) * 2)); B.o += n; if(B.o * 2 >= s[1].length){ B.i++; B.o = 0; B.r = .35; }
+}
+
+/* ---------- schermate ---------- */
+function misura(){ var w = innerWidth, h = innerHeight, sw = Math.min(w, h * 16 / 9), sh = sw * 9 / 16, st = $("#stage").style; st.width = sw + "px"; st.height = sh + "px"; st.left = (w - sw) / 2 + "px"; st.top = (h - sh) / 2 + "px"; document.documentElement.style.fontSize = sw / 100 + "px"; }
+function lista(delta){ return '<div class="cl">' + classifica().map(function(p){ var e = delta && T && T.esito, piu = e ? (e.id === p.id ? e.pt : 0) + (e.pt && e.did === p.id ? 1 : 0) : 0; return "<div><b>" + posto(p) + "</b>" + faccia(p) + esc(p.name) + "<em>" + (piu ? "<small>+" + piu + "</small>" : "") + p.pt + "</em></div>"; }).join("") + "</div>"; }
+function dipingi(){
+  var g = fase === "disegno" || fase === "scopri", pan = $("#pan"), h = capo(), d = T && byId(T.d), x = "", i, p;
+  document.body.className = g ? "gioca" : ""; $("#gioco").hidden = !g; pan.hidden = g;
+  try{ parent.document.getElementById("cielo").style.display = g ? "none" : ""; }catch(e){}
+  if(fase === "attesa"){
+    for(i = 0; i < MAX; i++){ p = P[i]; x += p ? '<div class="posto">' + faccia(p) + esc(p.name) + (p.off ? "<em>scollegato</em>" : p.bot || p === h || p.ready ? '<em class="ok">' + (p === h ? "dà il via" : "pronto") + "</em>" : "<em>si prepara</em>") + "</div>" : '<div class="posto vuoto">Posto libero</div>'; }
+    var no = mancano(), giu = !h ? (umani().length ? "Per dare il via serve il telefono di chi ospita, sbloccato col PIN" : "Inquadrate il QR col telefono") : P.length < MIN ? (MIN - P.length === 1 ? "Manca ancora una persona: si gioca da 3 a 8" : "Mancano ancora " + (MIN - P.length) + " persone: si gioca da 3 a 8") : no.length ? "Mancano: " + esc(no.join(", ")) : esc(h.name) + " può dare il via dal telefono";
+    pan.className = "pan"; pan.innerHTML = LOGO + "<h1>" + NOME + '</h1><div class="due"><div class="qr">' + QRS + '</div><div class="codice">' + CODE + '</div><div class="posti">' + x +
+      '<div class="reg"><div><b>1</b>Uno disegna sul telefono, il disegno si vede qui. Niente lettere o numeri</div><div><b>2</b>Gli altri scrivono dal telefono: vince il primo che indovina</div><div><b>3</b>' + "Entro " + SET.tempo / 2 + " secondi vale 2 punti, poi 1. Chi disegna ne prende 1</div></div></div></div>" +
+      '<p class="giu">' + giu + '</p><p class="cod">' + (P.length ? SET.giri * Math.max(P.length, MIN) + " disegni, circa " + durata() + " minuti" : "Chi non riesce a leggerlo apre AfterDinner, tocca «Entra in una partita» e scrive il codice") + "</p>";
+  } else if(fase === "scelta" && d){
+    var n = 1, tot = 0; P.forEach(function(q){ n += q.fatti; tot += Math.max(SET.giri, q.fatti); });
+    pan.className = "pan tocca"; pan.innerHTML = LOGO + faccia(d) + "<h2>Tocca a</h2><h1>" + esc(d.name) + "</h1><p>Guarda la parola sul telefono, senza farla vedere.<br>Gli altri si preparano a scrivere.</p>" + PUNTINI + '<p class="cod">Disegno ' + n + " di " + tot + "</p>";
+  } else if(fase === "fine"){
+    var c = classifica(), v = c.filter(function(q){ return q.pt === c[0].pt; });
+    pan.className = "pan"; pan.innerHTML = LOGO + "<h1>" + (!c.length || !c[0].pt ? "Fine partita" : v.length > 2 ? "Parità in testa" : v.length === 2 ? "Vincono " + esc(v[0].name) + " e " + esc(v[1].name) : "Vince " + esc(v[0].name)) + '</h1><div class="fin' + (c.length < 6 ? " pochi" : "") + '">' + lista() + '</div><p class="giu">' + (h ? "Per la rivincita: " + esc(h.name) + " dal telefono, o il tasto centrale" : "") + "</p>";
+  } else if(fase === "disegno" && d){
+    if(dipingi.q !== T.q || !$("#sec")){ dipingi.q = T.q; $("#col").innerHTML = LOGO + '<div class="chi"></div><div id="sec"></div><div id="barra"><i></i><b>1 punto</b><u>2 punti</u></div><div id="tent"></div>'; tentativi(); tempo(); }
+    var z = $("#col .chi"), hz = faccia(d) + "Disegna " + esc(d.name); if(z._h !== hz){ z._h = hz; z.innerHTML = hz; }
+  } else if(fase === "scopri"){
+    var e = T.esito, m2 = mancano(); dipingi.q = 0;
+    var es = e.chi ? esc(e.chi) + " ha indovinato: +" + e.pt + "<br>" + (e.d ? esc(e.d) + " ha disegnato: +1" : "") : (e.p === "tempo" ? "Tempo scaduto" : e.p === "salta" ? "Turno saltato" : "Chi disegnava si è scollegato") + "<br>Nessun punto";
+    var hs = LOGO + '<div class="era">La parola era</div><div class="par' + (T.w.length > 13 ? " lunga" : "") + '">' + esc(T.w) + '</div><div class="esito">' + es + "</div>" + lista(true) + '<p class="giu"></p>';
+    if(dipingi.s !== T.q || dipingi.n !== P.length || !$("#col .par")){ dipingi.s = T.q; dipingi.n = P.length; $("#col").innerHTML = hs; }
+    $("#col .giu").textContent = m2.length ? "Aspettiamo: " + m2.join(", ") : h ? h.name + " fa partire il prossimo" : "";
+  }
+}
+function tentativi(){ var t = $("#tent"); if(t && T) t.innerHTML = T.tent.length ? T.tent.map(function(x){ return "<div><span>" + esc(x[0]) + "</span>" + (x[1] ? esc(x[1]) : "ci è quasi!") + "</div>"; }).join("") : "<p>Scrivete dal telefono<br>quello che vedete</p>"; }
+function tempo(){ var s = $("#sec"); if(!s || !T) return; var n = Math.ceil(T.resta); if(s._n !== n){ s._n = n; s.textContent = n; s.className = n <= 10 ? "poco" : ""; $("#barra").className = punti() === 1 ? "uno" : ""; } var t = "scaleX(" + (T.resta / SET.tempo).toFixed(4) + ")", b = $("#barra i").style; b.webkitTransform = t; b.transform = t; }
+function mostraPausa(){ var f = $("#ferma"), giu = T && T.fermo && !ferma() && fase !== "scopri", d = T && byId(T.d); f.hidden = !pausa && !giu; if(!f.hidden) f.innerHTML = "<div><h1>" + (pausa ? "Pausa" : "Un momento") + "</h1><p>" + (pausa ? "Si riparte dal telefono di chi comanda<br>o col tasto centrale" : "Il telefono di " + esc(d ? d.name : "chi disegna") + " si sta ricollegando") + "</p></div>"; }
+function errore(t, d, riprova){ fase = "errore"; $("#pan").hidden = false; $("#pan").innerHTML = LOGO + '<h1 style="font-size:3.6rem;margin:7rem 0 2rem">' + t + '</h1><p style="width:66rem;margin:0 auto">' + d + "</p>"; if(riprova) setTimeout(function(){ location.reload(); }, 15000); }
+
+/* ---------- audio ---------- */
+var AC = null, muto = false; try{ muto = localStorage.getItem("ad.tv.muto") === "1"; }catch(e){}
+function sblocca(){ try{ AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if(AC.state !== "running") AC.resume().then(icona, function(){}); }catch(e){} icona(); }
+function nota(f, at, d, g, tipo, to){ var t = AC.currentTime + at, o = AC.createOscillator(), v = AC.createGain(); o.type = tipo || "triangle"; o.frequency.setValueAtTime(f, t); if(to) o.frequency.exponentialRampToValueAtTime(to, t + d); v.gain.setValueAtTime(g || .15, t); v.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(v); v.connect(AC.destination); o.start(t); o.stop(t + d + .02); }
+function scala(l, passo, d, g){ l.forEach(function(f, i){ nota(f, i * passo, d, g); }); }
+var S = {entra:function(){ scala([587, 880], .09, .2); }, pronto:function(){ scala([660, 990], .08, .16); }, via:function(){ scala([523, 659, 784], .09, .22); }, no:function(){ nota(330, 0, .12, .09, "triangle", 240); }, tic:function(){ nota(1200, 0, .05, .1, "square"); },
+  uno:function(){ scala([740, 520], .12, .2, .13); }, giusto:function(){ scala([523, 659, 784, 1046, 1318], .08, .35, .16); }, scaduto:function(){ scala([440, 370, 294], .16, .3, .14); }, vince:function(){ scala([392, 494, 587, 784, 988, 1175], .12, .45); }};
+function suono(n){ if(muto || !AC || AC.state !== "running") return; if(window.ADMusica && {giusto:1, scaduto:1, vince:1}[n]) ADMusica.duck(.9); try{ S[n](); }catch(e){} }
+function icona(){ var on = !muto && AC && AC.state === "running"; $("#snd").innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/>' + (on ? '<path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/>' : '<path d="m17 9.5 5 5M22 9.5l-5 5"/>') + "</svg>"; }
+function musica(){ if(!window.ADMusica) return; var on = !muto && AC && AC.state === "running"; ADMusica.sync(!on || pausa ? null : fase === "disegno" ? "disegno" : "scarabocchi", {ac:function(){ return AC; }, vol:.6}); }
+setInterval(musica, 500);
+
+/* ---------- telecomando: centrale = avanti, indietro = un passo indietro. tv.html chiama indietro() e tasto() ---------- */
+var indT = 0;
+function indietro(){
+  if(Date.now() - indT < 700) return; indT = Date.now();
+  if(!ferma() && !pausa){ pausa = "TV"; mostraPausa(); avvisa(); }
+  else if(pausa || fase === "fine"){ rivincita(); T = null; }
+  else parent.chiudiGioco();
+}
+var premT = 0;
+function centro(t){
+  if(AC && AC.state !== "running" || !AC) sblocca();
+  if(Date.now() - premT < 500 || Date.now() - cambioT < 900) return; premT = Date.now(); // lo stesso tasto arriva come tasto e come clic
+  if(t && t.closest("#indietro")) return indietro();
+  if(t && t.closest("#snd")){ muto = !muto; try{ localStorage.setItem("ad.tv.muto", muto ? "1" : "0"); }catch(x){} icona(); musica(); return; }
+  if(!$("#nuova").hidden) return ricarica();
+  if(pausa){ pausa = ""; mostraPausa(); avvisa(); }
+  else if(fase === "attesa"){ if(capo() && !mancano().length) inizia(); }
+  else if(fase === "scopri") avanti();
+  else if(fase === "fine") rivincita();
+}
+var IND = {Escape:1, Backspace:1, GoBack:1, BrowserBack:1, XF86Back:1}, CENTRO = {Enter:1, " ":1, Select:1, Accept:1, MediaPlayPause:1};
+function tasto(e){
+  if(IND[e.key] || e.keyCode === 461 || e.keyCode === 10009 || e.keyCode === 4){ e.preventDefault(); indietro(); }
+  else if(CENTRO[e.key] || e.keyCode === 13 || e.keyCode === 23 || e.keyCode === 66){ e.preventDefault(); var a = document.activeElement; centro(a && a !== document.body ? a : null); }
+  else if(e.key === "ArrowRight") $("#snd").focus(); else if(e.key === "ArrowLeft") $("#indietro").focus(); else if(e.key === "ArrowDown" && document.activeElement) document.activeElement.blur();
+}
+document.addEventListener("keydown", tasto, true);
+document.addEventListener("click", function(e){ centro(e.target); if(document.activeElement) document.activeElement.blur(); }, true);
+
+/* ---------- rete (come tv.html, ma con messaggi in ordine: qui un tratto perso si vedrebbe) ---------- */
+var conns = {}, bc = null, manda = function(){}, peer = null;
+function carica(src, ok){ var s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = function(){ errore("Non riesco a caricare il gioco", "Controlla che la TV sia collegata a internet. Riprovo da solo tra poco.", true); }; document.head.appendChild(s); }
+function codice(){ var a = "ABCDEFGHJKLMNPRSTUVZ", s = ""; for(var i = 0; i < 4; i++) s += a.charAt(Math.floor(Math.random() * a.length)); return s; }
+function pronta(){ var q = qrcode(0, "L"); q.addData(location.href.split(/[?#]/)[0].replace(/[^\/]*$/, "") + "disegna.html?room=" + CODE + (LOCAL ? "&local" : "")); q.make(); QRS = q.createSvgTag({cellSize:6, margin:0, scalable:true}); if(!riprendi()) vai("attesa"); }
+function apri(tenta){
+  var vecchio = sess("ad.od.code"); CODE = tenta < 3 && vecchio || codice(); sess("ad.od.code", CODE); // se la pagina si ricarica la stanza resta la stessa
+  if(LOCAL){ bc = new BroadcastChannel("adod-" + CODE); bc.onmessage = function(e){ if(e.data.to === "tv") ricevi(e.data.from, e.data.m); }; manda = function(id, m){ bc.postMessage({to:id, m:m}); }; pronta(); return; }
+  if(!window.RTCPeerConnection || !RTCPeerConnection.prototype.createDataChannel){ errore("Questo browser non parla coi telefoni", "Il browser di questa TV non ha il collegamento diretto (WebRTC) che serve al gioco.<br>Provate con una Fire TV Stick, oppure con un computer collegato alla TV con il cavo HDMI."); return; }
+  var aperta = false; peer = new Peer(PREFIX + CODE);
+  peer.on("open", function(){ if(!aperta){ aperta = true; pronta(); } });
+  peer.on("error", function(){ if(aperta) return; try{ peer.destroy(); }catch(x){} if(tenta < 5) setTimeout(function(){ apri(tenta + 1); }, 1500); else errore("Non riesco ad aprire la stanza", "Controlla la connessione della TV. Riprovo da solo tra poco.", true); });
+  peer.on("disconnected", function(){ setTimeout(function(){ try{ if(!peer.destroyed && peer.disconnected && aperta) peer.reconnect(); }catch(x){} }, 1000); });
+  peer.on("connection", function(c){
+    c.on("data", function(m){ if(!m) return; if(m.t === "hello" && m.pid){ c._id = m.pid; conns[m.pid] = c; } if(c._id && conns[c._id] === c) ricevi(c._id, m); });
+    c.on("close", function(){ if(c._id && conns[c._id] === c){ delete conns[c._id]; var p = byId(c._id); if(p){ p.off = true; cambia(); } } });
+  });
+  manda = function(id, m){ var c = conns[id]; if(c && c.open) try{ c.send(m); }catch(x){} };
+}
+/* chi tace da 6 s è scollegato; a gioco fermo, dopo 20 s il posto si libera. Se spariva l'ultimo che mancava, si va avanti */
+setInterval(function(){
+  var t = Date.now(), c = false;
+  umani().forEach(function(p){ if(!p.off && t - p.seen > 6000){ p.off = true; c = true; } if(p.off && t - p.seen > 20000 && ferma()){ P.splice(P.indexOf(p), 1); c = true; } });
+  if(ferma() && !umani().length && P.length){ P = []; c = true; }
+  if(fase === "fine" && !umani().length) return vai("attesa");
+  if(!ferma() && fase !== "errore" && umani().length && !umani().some(function(p){ return t - p.seen < 180000; })) return P = [], T = null, vai("attesa"); // se ne sono andati tutti
+  if(c){ var h = capo(); if(fase === "scopri" && !h && !mancano().length && umani().some(function(p){ return !p.off; })) avanti(); else cambia(); }
+}, 1000);
+
+/* nuova versione: si guarda solo VERS di questa pagina, mai mentre si disegna */
+var firma = null, nuova = false;
+function ricarica(){ $("#nuova").textContent = "Aggiorno…"; var f = function(){ location.reload(); }; fetch(location.href, {cache:"reload"}).then(f, f); }
+function controllaVersione(){
+  $("#nuova").hidden = !(nuova && ferma()); if(LOCAL || !window.fetch || nuova) return;
+  var u = location.href.split(/[?#]/)[0];
+  fetch(u, {method:"HEAD", cache:"no-store"}).then(function(x){ var e = x.ok && (x.headers.get("etag") || x.headers.get("last-modified")); if(!e || e === firma) return;
+    return fetch(u, {cache:"no-store"}).then(function(y){ return y.text(); }).then(function(t){ firma = e; var m = t.match(/VERS = (\d+)/); if(m && +m[1] > VERS){ nuova = true; cambia(); } }); }).catch(function(){});
+}
+setInterval(controllaVersione, 30000); setInterval(function(){ $("#nuova").hidden = !(nuova && ferma()); }, 1000); setTimeout(controllaVersione, 3000);
+addEventListener("resize", misura); misura(); icona(); sblocca(); window.focus();
+$("#pan").innerHTML = LOGO + '<h1 style="margin-top:12rem">' + NOME + "</h1><p>Apro la stanza…</p>";
+(function(){ var m = document.createElement("script"); m.src = "lib/musica.js?v=2212tv"; document.head.appendChild(m); })();
+carica("lib/qrcode.js", function(){ LOCAL ? apri(0) : carica("lib/peerjs.tv.js", function(){ apri(0); }); });
+</script>
+</body>
+</html>
