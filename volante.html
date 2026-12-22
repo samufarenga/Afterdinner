@@ -133,7 +133,7 @@ html.corta,html.corta body{overflow:visible} /* iPhone: con overflow:hidden il f
 <script src="lib/corse-auto.js?v=5"></script>
 <script src="lib/corse-rombi.js?v=1"></script>
 <script src="lib/corse-3d.js?v=3"></script>
-<script src="lib/corse-piste.js?v=8"></script>
+<script src="lib/corse-piste.js?v=9"></script>
 <script src="lib/tv-avviso.js?v=1"></script>
 <script src="lib/stats.js?v=2212v"></script>
 <script>
@@ -157,7 +157,7 @@ if(tondo) tasti = true; // tasti: lo sterzo si tocca sullo schermo (frecce, o vo
    Conta solo quanto pende di lato rispetto a terra (gravità), quindi va bene sia dritto sia un po' sdraiato.
    presa = di quanto è ruotato il telefono in mano: 90 (parte alta a sinistra) o 270 (parte alta a destra); la si capisce
    da soli mentre si aspetta e si blocca durante la gara. ---------- */
-const VERS = 36; // stesso numero di VERS in tv.html: se la TV è più nuova, il telefono si ricarica
+const VERS = 37; // stesso numero di VERS in tv.html: se la TV è più nuova, il telefono si ricarica
 const T = {on:false, v:0, need:typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function"};
 /* sensibilità scelta da ognuno, da 1 a 10: a 10 bastano 28 gradi per sterzare tutto, a 1 ne servono 64 */
 let sens = Math.max(1, Math.min(10, +ls("ad.co.sens") || 10));
@@ -406,7 +406,7 @@ function garaV(){
 /* le piste: a sinistra la ruota, a destra il disegno. Se la scorre chi ospita la TV la segue; per gli altri resta sul loro telefono */
 function pistaV(){
   return `<div class="oriz host pista"><div class="ru" id="ru"><ul>${CORSE.piste.map(p => `<li>${p.n}</li>`).join("")}</ul></div>
-    <div class="dx">${LOGO}<canvas id="mapp" width="800" height="556"></canvas><p id="dfo"></p><div class="rec" id="dre" aria-label="Record della pista"></div><button class="btn fine" data-a="chiudi">Fatto</button></div></div>`;
+    <div class="dx">${LOGO}<canvas id="mapp" width="800" height="496"></canvas><p id="dfo"></p><div class="rec" id="dre" aria-label="Record della pista"></div><button class="btn fine" data-a="chiudi">Fatto</button></div></div>`;
 }
 /* cordoli del disegno piccolo: stessi posti della TV, ma strisce più larghe e più lunghe perché si leggano; due soli tratti di penna, uno per colore */
 function cordoliDis(x, g){
@@ -427,7 +427,7 @@ function pistaAgg(subito){
   $("#dfo").innerHTML = `<b>${p.d}</b><br>${k + 1} di ${CORSE.piste.length}${p.ponti ? `, ${p.ponti.length === 1 ? "un ponte" : p.ponti.length + " ponti"}` : ""}. ${G.h ? "La vedi anche sulla TV" : k === G.pi ? "È quella scelta sulla TV" : `Ti piace? Chiedila a ${esc(G.ch || "chi ospita")}`}`;
   recAgg(); if(c._k === k) return; clearTimeout(pistaT); if(rraf && c._k != null && Math.abs(ry - k) > .02 && !subito){ pistaT = setTimeout(() => pistaAgg(true), 90); return; } // mentre la ruota corre non si disegna ogni pista che passa
   c._k = k; const x = c.getContext("2d"), g = CORSE.geo(k), via = () => { x.beginPath(); g.R.forEach((r, i) => i ? x.lineTo(r.x, r.y) : x.moveTo(r.x, r.y)); x.closePath(); };
-  x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, 800, 556); x.scale(800 / (CORSE.W - CORSE.SX), 800 / (CORSE.W - CORSE.SX)); x.translate(-CORSE.SX, 0); x.lineJoin = "round"; const strati = traccia => [["#5661d0", CORSE.MURO * 2], ["#f6f7ff", CORSE.LARGA * 2 + 6], ["#191c49", CORSE.LARGA * 2 - 6]].forEach(q => { traccia(); x.strokeStyle = q[0]; x.lineWidth = q[1]; x.lineCap = q[0] === "#191c49" ? "square" : "butt"; x.stroke(); });
+  x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, 800, 496); x.scale(800 / (CORSE.W - CORSE.SX), 800 / (CORSE.W - CORSE.SX)); x.translate(-CORSE.SX, 0); x.lineJoin = "round"; const strati = traccia => [["#5661d0", CORSE.MURO * 2], ["#f6f7ff", CORSE.LARGA * 2 + 6], ["#191c49", CORSE.LARGA * 2 - 6]].forEach(q => { traccia(); x.strokeStyle = q[0]; x.lineWidth = q[1]; x.lineCap = q[0] === "#191c49" ? "square" : "butt"; x.stroke(); });
   strati(via); cordoliDis(x, g); g.ponti.forEach(b => strati(() => { x.beginPath(); for(let i = b.da; i <= b.a; i++){ const r = g.R[(i + g.N) % g.N]; i > b.da ? x.lineTo(r.x, r.y) : x.moveTo(r.x, r.y); } }));
   const t = g.R[1]; x.translate(t.x, t.y); x.rotate(t.a); x.fillStyle = "#ffa41b"; x.fillRect(-10, -CORSE.LARGA, 20, CORSE.LARGA * 2);
 }
