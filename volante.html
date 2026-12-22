@@ -139,7 +139,7 @@ if(tondo) tasti = true; // tasti: lo sterzo si tocca sullo schermo (frecce, o vo
    Conta solo quanto pende di lato rispetto a terra (gravità), quindi va bene sia dritto sia un po' sdraiato.
    presa = di quanto è ruotato il telefono in mano: 90 (parte alta a sinistra) o 270 (parte alta a destra); la si capisce
    da soli mentre si aspetta e si blocca durante la gara. ---------- */
-const VERS = 17; // stesso numero di VERS in tv.html: se la TV è più nuova, il telefono si ricarica
+const VERS = 18; // stesso numero di VERS in tv.html: se la TV è più nuova, il telefono si ricarica
 const T = {on:false, v:0, need:typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function"};
 /* sensibilità scelta da ognuno, da 1 a 10: a 10 bastano 28 gradi per sterzare tutto, a 1 ne servono 64 */
 let sens = Math.max(1, Math.min(10, +ls("ad.co.sens") || 10));
@@ -325,14 +325,14 @@ const vel = () => `<div class="seg">${["Calma", "Normale", "Turbo"].map((t, i) =
 /* pista e tipo di gara: a sinistra la ruota da scorrere col dito, uno scatto per pista; la TV mostra subito quella scelta */
 const RH = 46, FO = ["Solo gara", "Qualifica", "Completa"], FD = ["Si parte a sorte e si corre.", "Tre giri cronometrati: il migliore decide la griglia, poi la gara.", "Due giri di prove libere, tre di qualifica, poi la gara."];
 const seg = (a, v, T) => `<div class="seg">${T.map((t, i) => `<button data-a="${a}" data-v="${i}" class="${v === i ? "on" : ""}">${t}</button>`).join("")}</div>`;
-const DD = ["Facile: l'auto aiuta a curvare e a frenare, i bot vanno piano.", "Normale: un piccolo aiuto in curva.", "Difficile: nessun aiuto e bot veloci."];
+const DD = ["Facile: l'auto aiuta a curvare e a frenare.", "Normale: un piccolo aiuto in curva.", "Difficile: nessun aiuto."];
 function garaV(){
   return `<div class="oriz host imp"><div>${LOGO}</div>
     <div class="due"><div class="riga">Giri<div class="num"><button data-a="giri" data-v="-1" aria-label="Un giro in meno">−</button><b>${G.gt0}</b><button data-a="giri" data-v="1" aria-label="Un giro in più">+</button></div></div>
-    <div class="riga">Scontri${seg("scontri", G.sc ? 0 : 1, ["Sì", "No"])}</div>
+    <div class="riga">Bravura bot<div class="num"><button data-a="bot10" data-v="-1" aria-label="Bot meno bravi"${G.bv < 2 ? " disabled" : ""}>−</button><b>${G.bv}</b><button data-a="bot10" data-v="1" aria-label="Bot più bravi"${G.bv > 9 ? " disabled" : ""}>+</button></div></div>
     <div class="riga">Difficoltà${seg("diff", G.di, ["Facile", "Normale", "Difficile"])}</div><div class="riga">Velocità${vel()}</div>
-    <div class="riga l">Tipo${seg("formato", G.fo, FO)}</div></div>
-    <p>${DD[G.di]} ${G.sc ? "Le auto si urtano." : "Le auto si attraversano."}<br>${FD[G.fo]} <b>Circa ${G.du} minuti con le pause</b></p><button class="btn fine" data-a="chiudi">Fatto</button></div>`;
+    <div class="riga">Scontri${seg("scontri", G.sc ? 0 : 1, ["Sì", "No"])}</div><div class="riga">Tipo${seg("formato", G.fo, FO)}</div></div>
+    <p>${DD[G.di]} Bot: 1 principianti, 10 campioni. ${G.sc ? "Le auto si urtano." : "Le auto si attraversano."}<br>${FD[G.fo]} <b>Circa ${G.du} minuti con le pause</b></p><button class="btn fine" data-a="chiudi">Fatto</button></div>`;
 }
 /* le piste: a sinistra la ruota, a destra il disegno. Se la scorre chi ospita la TV la segue; per gli altri resta sul loro telefono */
 function pistaV(){
@@ -413,6 +413,7 @@ document.addEventListener("click", e => {
   else if(a === "fuori"){ manda({t:"esci"}); const casa = TORNA || APP || G.h; scorda(); foglio = false; stato = "uscito"; G = null; giro++; setTimeout(() => { try{ peer && peer.destroy(); }catch(_){} if(casa) location.replace("./"); }, 250); vista(); }
   else if(a === "sens"){ sens = +b.dataset.v; ls("ad.co.sens", String(sens)); vista(); }
   else if(a === "zero"){ if(Math.abs(grezzo) < 35) zero = grezzo; b.textContent = "Fatto, ora è dritto"; setTimeout(() => { if(b.isConnected) b.textContent = "Raddrizza sterzo"; }, 1600); }
+  else if(a === "bot10") manda({t:"set", k:"bot", v:G.bv + +b.dataset.v});
   else if(a === "giri") manda({t:"set", k:"giri", v:G.gt0 + +b.dataset.v});
   else if(["vel", "vol", "diff", "formato"].includes(a)) manda({t:"set", k:a, v:+b.dataset.v});
   else if(a === "scontri") manda({t:"set", k:a, v:+b.dataset.v ? 0 : 1});
