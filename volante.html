@@ -65,9 +65,10 @@ p{margin:0;color:#cfc6ff;line-height:1.4}
 .cols .on{box-shadow:0 0 0 2px #0d0f2e,0 0 0 5px #fff}
 .cols [disabled]{opacity:.22}
 .cols [disabled]::after{content:"";position:absolute;left:18%;right:18%;top:calc(50% - 1.5px);height:3px;background:#0d0f2e;border-radius:2px}
-.mods{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
-.mods button{height:clamp(38px,12vmin,54px);border-radius:13px;background:rgba(255,255,255,.1);display:grid;place-items:center;grid-template-rows:100%}
-.mods canvas{height:78%;max-width:90%;object-fit:contain}
+.mods{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:7px;flex:1;min-height:0} /* le 16 auto, tutte in vista */
+.mods button{min-height:0;min-width:0;border-radius:13px;background:rgba(255,255,255,.1);display:grid;place-items:center;grid-template-rows:100%;padding:0}
+.mods canvas{height:88%;max-width:94%;object-fit:contain}
+.btn.scegli{justify-content:space-between;padding:0 14px 0 8px;gap:8px}.scegli canvas{height:40px;width:58px}.scegli span{flex:1;text-align:left;white-space:nowrap}.scegli svg{width:20px;height:20px}
 .mods .on{background:rgba(255,255,255,.34)}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:rgba(255,255,255,.1);border-radius:13px;padding:3px}
 .seg button{min-height:34px;border-radius:10px;font:600 .95rem var(--display);color:#cfc6ff}
@@ -115,7 +116,7 @@ html.corta,html.corta body{overflow:visible} /* iPhone: con overflow:hidden il f
 <div id="sonda"></div><div id="app"></div>
 <script src="lib/ingresso.js?v=9"></script>
 <script src="lib/foto.js?v=8"></script>
-<script src="lib/corse-auto.js?v=1"></script>
+<script src="lib/corse-auto.js?v=2"></script>
 <script src="lib/corse-piste.js?v=5"></script>
 <script src="lib/tv-avviso.js?v=1"></script>
 <script src="lib/stats.js?v=2212v"></script>
@@ -140,7 +141,7 @@ if(tondo) tasti = true; // tasti: lo sterzo si tocca sullo schermo (frecce, o vo
    Conta solo quanto pende di lato rispetto a terra (gravità), quindi va bene sia dritto sia un po' sdraiato.
    presa = di quanto è ruotato il telefono in mano: 90 (parte alta a sinistra) o 270 (parte alta a destra); la si capisce
    da soli mentre si aspetta e si blocca durante la gara. ---------- */
-const VERS = 21; // stesso numero di VERS in tv.html: se la TV è più nuova, il telefono si ricarica
+const VERS = 22; // stesso numero di VERS in tv.html: se la TV è più nuova, il telefono si ricarica
 const T = {on:false, v:0, need:typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function"};
 /* sensibilità scelta da ognuno, da 1 a 10: a 10 bastano 28 gradi per sterzare tutto, a 1 ne servono 64 */
 let sens = Math.max(1, Math.min(10, +ls("ad.co.sens") || 10));
@@ -265,7 +266,7 @@ function vista(){
   const a = $("#app"), oriz = !!G && (stato === "dentro" || stato === "perso");
   if(G) document.documentElement.style.setProperty("--c", AUTO.col[G.ci]);
   /* lo stesso colore anche dietro: sull'iPhone la barra di stato e il fondo si vedono oltre la pagina */
-  const tinta = !oriz || (stato === "dentro" && foglio && foglio !== "sterzo" && foglio !== "esci") ? "#0d0f2e" : AUTO.col[G.ci];
+  const tinta = !oriz || (stato === "dentro" && foglio && !["sterzo", "esci", "auto"].includes(foglio)) ? "#0d0f2e" : AUTO.col[G.ci];
   document.querySelector("meta[name=theme-color]").content = tinta; document.documentElement.style.background = document.body.style.background = oriz ? tinta : "";
   raddrizza();
   if(stato === "entra"){
@@ -282,9 +283,10 @@ function vista(){
   if(stato === "tolto"){ a.innerHTML = msg("Sei fuori dalla gara", "Chi ospita ti ha tolto dalla partita.", `<button class="btn" data-a="riprova">Rientra</button>`); return; }
   if(stato === "perso"){ molla(); a.innerHTML = G ? avviso("Mi ricollego", "Se ci mette tanto, mettiti sullo stesso Wi-Fi della TV.", "", true) : msg("Mi ricollego", "Se ci mette tanto, mettiti sullo stesso Wi-Fi della TV."); return; }
   const corsa = G.f === "luci" || G.f === "gara";
-  if(G.f === "griglia" || (corsa && !G.pa && !G.w && !G.fin) || (!G.h && !["pista", "esci", "sterzo"].includes(foglio)) || (corsa && (foglio === "pista" || foglio === "gara"))) foglio = false; // le piste le può sfogliare chiunque, sul suo telefono
+  if(G.f === "griglia" || (corsa && !G.pa && !G.w && !G.fin) || (!G.h && !["pista", "esci", "sterzo", "auto"].includes(foglio)) || (corsa && ["pista", "gara", "auto"].includes(foglio))) foglio = false; // le piste le può sfogliare chiunque, sul suo telefono
   if(foglio === "pista"){ molla(); if($("#ru")) pistaAgg(); else { a.innerHTML = pistaV(); ruotaVai(G.pi); } return; }
   if(foglio === "esci"){ molla(); a.innerHTML = avviso("Esci dalla partita?", G.h ? "Senza di te nessuno può dare il via." : "Il tuo posto torna libero.", `<button class="btn" data-a="fuori">Esci</button><button class="btn g" data-a="chiudi">Resta</button>`); return; }
+  if(foglio === "auto"){ molla(); a.innerHTML = autoV(); miniature(); ruota(); return; }
   if(foglio === "sterzo"){ molla(); a.innerHTML = sterzoV(); ruota(); return; }
   if(foglio){ molla(); a.innerHTML = foglio === "gara" ? garaV() : host(corsa); return; }
   if(G.f === "griglia"){ molla(); a.innerHTML = avviso(G.pos === 1 ? "Parti in pole!" : `Parti ${G.pos}°`, "La griglia è sulla TV.", G.h ? `<button class="btn" data-a="salta">Salta la presentazione</button>` : "", !G.h); return; }
@@ -301,13 +303,20 @@ function vista(){
   const ultima = G.f === "fine", conEsci = b => ultima ? `<div class="fila e"><button class="btn g" data-a="esci">Esci</button>${b}</div>` : b;
   a.innerHTML = `<div class="oriz sala"><div class="mia"><button class="esc" data-a="esci" aria-label="Esci">${FR("M15 5l-7 7 7 7", 2.8)}</button>${LOGO}<canvas id="mia" width="480" height="480"></canvas>${FOTO.btn()}<h2>${ultima && !G.w && G.pos ? ({prove:`${G.pos}° nelle prove`, quali:`Parti ${G.pos}°`}[G.se] || `Sei arrivato ${G.pos}°`) : esc(G.n)}</h2></div>
     <div class="scelte"><div class="cols">${AUTO.col.map((c, i) => `<button data-c="${i}" class="${i === G.ci ? "on" : ""}" style="background:${c}" aria-label="Auto ${AUTO.nomi[i]}" ${G.occ.includes(i) ? "disabled" : ""}></button>`).join("")}</div>
-    <div class="mods">${AUTO.modelli.map((n, i) => `<button data-m="${i}" class="${i === G.m ? "on" : ""}" aria-label="${n}"></button>`).join("")}</div>
+    <button class="btn g scegli" data-a="auto"><canvas data-mini="${G.m}"></canvas><span>${AUTO.modelli[G.m]}</span>Cambia auto${FR("M9 5l7 7-7 7", 2.8)}</button>
     ${G.h ? `<button class="btn g" data-a="sterzo">Guida: ${tondo ? "volante" : tasti ? "frecce" : `giro il telefono, sensibilità ${sens}`}</button>` : `<div class="fila"><button class="btn g" data-a="sterzo">Guida</button><button class="btn g" data-a="pista">Piste</button></div>`}
     ${G.h ? `<div class="fila quattro"><button class="btn g" data-a="bot" ${G.pieno ? "disabled" : ""}>+ Bot</button><button class="btn g" data-a="pista">Pista</button><button class="btn g" data-a="gara">Gara</button><button class="btn g" data-a="host">Comandi</button></div>${conEsci(`<button class="btn" data-a="go">${G.no.length ? "Parti lo stesso" : ultima && G.se === "gara" ? "Rivincita" : {prove:"Via alle prove libere", quali:"Via alla qualifica", gara:"Via alla gara"}[G.pn]}</button>`)}`
     : `${conEsci(`<button class="btn ${G.r ? "g" : ""}" data-a="pronto">${G.r ? "Pronto. Tocca per annullare" : "Sono pronto"}</button>`)}<p>${G.ch ? `${G.r ? "Aspettiamo il via di" : "Il via lo dà"} ${esc(G.ch)}` : "Il via lo dà chi ospita, dal suo telefono"}</p>`}</div></div>`;
-  document.querySelectorAll("[data-m]").forEach(b => { const s = AUTO.fa(+b.dataset.m, G.ci, 3), c = document.createElement("canvas"); c.width = s.width; c.height = s.height; c.getContext("2d").drawImage(s, 0, 0); b.append(c); });
+  miniature();
   ruota();
 }
+/* le auto: cambia solo l'aspetto. Quella scelta gira a sinistra */
+function autoV(){
+  return `<div class="oriz sala"><div class="mia">${LOGO}<canvas id="mia" width="480" height="480"></canvas><h2>${AUTO.modelli[G.m]}</h2></div><div class="scelte">
+    <div class="mods">${AUTO.modelli.map((n, i) => `<button data-m="${i}" class="${i === G.m ? "on" : ""}" aria-label="${n}"><canvas data-mini="${i}"></canvas></button>`).join("")}</div>
+    <button class="btn" data-a="chiudi">Fatto</button></div></div>`;
+}
+function miniature(){ document.querySelectorAll("[data-mini]").forEach(c => { const s = AUTO.fa(+c.dataset.mini, G.ci, 3); c.width = s.width; c.height = s.height; c.getContext("2d").drawImage(s, 0, 0); }); }
 /* come si sterza: ognuno per sé, anche in pausa. L'auto a sinistra gira mentre si prova */
 function sterzoV(){
   return `<div class="oriz sala ster"><div class="mia">${LOGO}<canvas id="mia" width="480" height="480"></canvas><h2>Prova qui</h2></div><div class="scelte"><div class="seg tre"><button class="${tasti ? "" : "on"}" data-a="incl">Giro il telefono</button><button class="${tondo ? "on" : ""}" data-a="tondo">Volante</button><button class="${tasti && !tondo ? "on" : ""}" data-a="tasti">Frecce</button></div>
@@ -354,8 +363,8 @@ function pistaAgg(subito){
 let ry = 0, rv = 0, rk = -1, rgiu = null, rraf = 0, rinvio = 0, giroG = 0; // ry: posizione in piste, rv: velocità
 let AT = null; function scatto(){ if(G.au && G.h) return; try{ AT = AT || new (window.AudioContext || window.webkitAudioContext)(); if(AT.state !== "running") AT.resume(); const t = AT.currentTime, o = AT.createOscillator(), g = AT.createGain(); o.type = "square"; o.frequency.value = 1500; g.gain.setValueAtTime(.12, t); g.gain.exponentialRampToValueAtTime(.0001, t + .035); o.connect(g).connect(AT.destination); o.start(t); o.stop(t + .05); }catch(_){} } // si sente dalla TV; dal telefono solo se la TV è muta
 function ruotaDis(){
-  const u = $("#ru ul"); if(!u) return; const n = CORSE.piste.length, k = Math.max(0, Math.min(n - 1, Math.round(ry)));
-  u.style.transform = `translateY(${-ry * RH}px)`; [...u.children].forEach((l, i) => { const d = Math.abs(i - ry); l.style.opacity = Math.max(.08, 1 - d * .34); l.style.transform = `scale(${Math.max(.75, 1.06 - d * .09)})`; l.classList.toggle("on", i === k); });
+  const u = $("#ru ul"); if(!u) return; const n = CORSE.piste.length, k = Math.max(0, Math.min(n - 1, Math.round(ry))), mz = u.parentNode.clientHeight / 2;
+  u.style.transform = `translateY(${-ry * RH}px)`; [...u.children].forEach((l, i) => { const d = Math.abs(i - ry); const o = Math.max(.08, 1 - d * .34) * Math.max(0, Math.min(1, (mz - d * RH - 12) / 16)); l.style.opacity = o; l.style.visibility = o ? "" : "hidden"; /* un nome che non ci sta intero non si vede: mai tagliato al bordo */ l.style.transform = `scale(${Math.max(.75, 1.06 - d * .09)})`; l.classList.toggle("on", i === k); });
   if(k !== rk){ const primo = rk < 0; rk = k; pistaAgg(); if(!primo){ scatto(); if(G.h){ clearTimeout(rinvio); rinvio = setTimeout(() => manda({t:"set", k:"pista", v:rk}), 40); } } }
 }
 function ruotaVai(k){ ry = k; rv = 0; rk = -1; ruotaDis(); pistaAgg(); }
@@ -423,7 +432,7 @@ document.addEventListener("click", e => {
   else if(a === "bot") manda({t:"bot", v:1});
   else if(a === "nobot") manda({t:"bot", v:-1});
   else if(a === "pausa" || a === "riprendi") manda({t:a});
-  else if(["host", "pista", "gara", "esci", "sterzo", "chiudi"].includes(a)){ if(G.h && (a === "pista" || foglio === "pista")){ if(foglio === "pista"){ clearTimeout(rinvio); manda({t:"set", k:"pista", v:rk}); } manda({t:"scegli", v:a === "pista"}); } foglio = a === "chiudi" ? false : a; $("#app").innerHTML = ""; vista(); }
+  else if(["host", "pista", "gara", "esci", "sterzo", "auto", "chiudi"].includes(a)){ if(G.h && (a === "pista" || foglio === "pista")){ if(foglio === "pista"){ clearTimeout(rinvio); manda({t:"set", k:"pista", v:rk}); } manda({t:"scegli", v:a === "pista"}); } foglio = a === "chiudi" ? false : a; $("#app").innerHTML = ""; vista(); }
   else if(a === "fuori"){ manda({t:"esci"}); const casa = TORNA || APP || G.h; scorda(); foglio = false; stato = "uscito"; G = null; giro++; setTimeout(() => { try{ peer && peer.destroy(); }catch(_){} if(casa) location.replace("./"); }, 250); vista(); }
   else if(a === "sens"){ sens = +b.dataset.v; ls("ad.co.sens", String(sens)); vista(); }
   else if(a === "zero"){ if(Math.abs(grezzo) < 35) zero = grezzo; b.textContent = "Fatto, ora è dritto"; setTimeout(() => { if(b.isConnected) b.textContent = "Raddrizza sterzo"; }, 1600); }
