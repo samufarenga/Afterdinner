@@ -552,7 +552,7 @@ body.paused{background-color:#E9B98A;transition:background-color .4s}
 <script src="senzadire-parole.js"></script>
 <script src="lib/occhio.js?v=2"></script>
 <script src="lib/musica.js?v=2212b"></script>
-<script src="lib/foto.js?v=7"></script>
+<script src="lib/foto.js?v=8"></script>
 <script src="lib/ingresso.js?v=7"></script>
 <script src="lib/apertura.js?v=2212f"></script>
 <script src="lib/indietro.js?v=2212"></script>
@@ -1269,7 +1269,7 @@ function recapBody(){
   const T = G.turn, pts = T.log.reduce((a, l) => a + RES[l.r].p, 0), sp = P(T.speaker), canFix = amHost() || (sp && sp.dev === NET.me);
   const last = G.i + 1 >= totalTurns() && !(G.teams[0].pts + (T.team === 0 ? pts : 0) === G.teams[1].pts + (T.team === 1 ? pts : 0) && (G.tb || 0) < 2);
   return `<div class="in" style="text-align:center"><span class="eyebrow" style="color:${TEAMS[T.team].t}">${esc(tName(T.team))}</span><h1 class="big" style="margin-top:4px">${pts > 0 ? "+" : pts < 0 ? "−" : ""}${Math.abs(pts)} ${Math.abs(pts) === 1 ? "punto" : "punti"}</h1></div>
-    <div class="grow"></div><div class="log in ${T.log.length > 7 ? "fitte" : ""}" style="--d:1">${T.log.map((l, i) => `<${canFix ? `button class="lg fx" data-a="fix" data-v="${i}"` : `span class="lg"`} style="--c:${RES[l.r].c}">${esc(l.w)}<em>${RES[l.r].t}</em></${canFix ? "button" : "span"}>`).join("") || `<p class="hint">Nessuna carta giocata.</p>`}</div>
+    <div class="grow"></div><div class="log in ${T.log.length > 4 ? "fitte" : ""}" style="--d:1">${T.log.map((l, i) => `<${canFix ? `button class="lg fx" data-a="fix" data-v="${i}"` : `span class="lg"`} style="--c:${RES[l.r].c}">${esc(l.w)}<em>${RES[l.r].t}</em></${canFix ? "button" : "span"}>`).join("") || `<p class="hint">Nessuna carta giocata.</p>`}</div>
     ${T.log.length && canFix && helpOnce("fix") ? `<p class="hint">Tocca una carta per correggerla.</p>` : ""}
     <div class="grow"></div>
     ${nxBox(last ? "Vediamo il finale" : "Prossimo turno")}`;

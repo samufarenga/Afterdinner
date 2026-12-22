@@ -32,6 +32,7 @@ p{margin:0;color:#cfc6ff;line-height:1.4}
 .grow{flex:1}
 .link{font-size:.92rem;color:#cfc6ff;text-decoration:underline;text-underline-offset:3px;min-height:40px;padding:0 4px}
 /* ---- da qui il telefono sta in orizzontale: .oriz riempie #app, che viene girato da raddrizza() ---- */
+.oriz #fmsg{left:21%;top:44px} /* avviso di lib/foto.js: tra logo e macchina, mai sopra i tasti */
 .oriz{touch-action:none;width:100%;height:100%;position:relative;overflow:hidden;background:var(--c);color:#0d0f2e;display:grid;padding:var(--sv,12px) var(--sb,12px)} /* margini uguali sui due lati, calcolati da raddrizza() */
 #sonda{position:fixed;left:0;top:0;width:0;height:100vh;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);box-sizing:content-box}
 .oriz .btn{min-height:46px;border-radius:14px;font-size:1.05rem}
@@ -113,7 +114,7 @@ html.corta,html.corta body{overflow:visible} /* iPhone: con overflow:hidden il f
 <body>
 <div id="sonda"></div><div id="app"></div>
 <script src="lib/ingresso.js?v=9"></script>
-<script src="lib/foto.js?v=7"></script>
+<script src="lib/foto.js?v=8"></script>
 <script src="lib/corse-auto.js?v=1"></script>
 <script src="lib/corse-piste.js?v=4"></script>
 <script src="lib/tv-avviso.js?v=1"></script>
@@ -186,9 +187,9 @@ let peer = null, conn = null, bc = null, ritenta = 0, visto = 0, giro = 0;
 let da = 0, manda = () => {}; // da: quando si è perso il collegamento
 const load = src => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
 /* foto facoltativa (lib/foto.js): va solo alla TV, in memoria. Il canale può perdere un messaggio: la TV dice quanto è lunga quella che ha (G.hf) e se non torna si rimanda */
-FOTO.me = ME; FOTO.send = () => { foto(); if(stato !== "dentro" || !$(".gioco")) vista(); };
-const foto = () => { if(stato === "dentro") manda({t:"photo", img:FOTO.mine()}); };
-setInterval(() => { const f = FOTO.mine(); if(stato === "dentro" && G && G.hf !== undefined && G.f !== "gara" && G.hf !== (f ? f.length : 0)) foto(); }, 2000);
+FOTO.me = ME; FOTO.send = () => { foto(true); if(stato !== "dentro" || !$(".gioco")) vista(); };
+const foto = tolta => { const f = FOTO.mine(); if(stato === "dentro" && (f || tolta)) manda({t:"photo", img:f}); }; // il vuoto parte solo se la foto è stata tolta: chi riapriva l'app cancellava la sua dalla TV
+setInterval(() => { const f = FOTO.mine(); if(stato === "dentro" && G && G.hf !== undefined && G.f !== "gara" && f && G.hf !== f.length) foto(); }, 2000);
 const ciao = () => { manda({t:"hello", mio:window.STATS && STATS.mio() ? 1 : 0, pid:ME, name:nome, k:ls("ad.host") || "", c:+(ls("ad.co.col") ?? -1), m:+(ls("ad.co.mod") ?? -1)}); seq = Math.max(seq, 1); };
 async function collega(){
   clearTimeout(ritenta); ricevi.nq = 0; const mio = ++giro;

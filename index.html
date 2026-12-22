@@ -784,6 +784,7 @@ img.mine.small{width:auto;max-width:40%;max-height:24vh;opacity:.9;box-shadow:0 
 @media (max-height:780px){.mpgrp .pchips{gap:5px}.mpgrp .pchips li{padding:3px 9px 3px 4px;gap:5px;font-size:.82rem}.mpgrp .pchips .av{width:24px;height:24px;font-size:.75rem}.mpgrp .pchips li>span:last-child{max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mpgrp .pchips:has(li:nth-child(6)) li>span:last-child{max-width:52px}.mpgrp .botrow{margin-top:4px}}
 @media (max-height:780px){.resultview .gstrip .gcard{width:72px;aspect-ratio:96/110}.resultview .lb li{padding-block:4px}.resultview{gap:8px}}
 @media (max-height:720px){.resultview:not(.duores)>.mebar{display:none}}
+@media (max-height:700px){.resultview{gap:6px}.resultview .gstrip .gcard{width:62px}.resultview .lb li{padding-block:2px}}
 @media (max-width:340px){.mpgrp .opt{display:block}.mpgrp .opt label{display:block;margin-bottom:3px}.mpgrp .seg button{font-size:.8rem;min-width:0;padding-inline:2px}}
 @media (max-width:380px){.mpgrp .seg button{font-size:.82rem;padding-inline:2px}}
 @media (max-width:340px){.rhead:has(.voidbtn.armed){padding-top:52px}}
@@ -1041,6 +1042,7 @@ html.gwaitmode .iconbtn{background:rgba(20,23,63,.35);border-color:rgba(255,255,
 <script src="disegno-parole.js?v=2212"></script>
 <script src="lib/occhio.js?v=2"></script>
 <script src="lib/musica.js?v=2212b"></script>
+<script src="lib/foto.js?v=8"></script>
 <script src="lib/ingresso.js?v=7"></script>
 <script src="lib/entra.js?v=2212f"></script>
 <script src="lib/pin.js?v=2212t"></script>
@@ -2194,7 +2196,7 @@ function copyLink(u){
   return navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(u).catch(old) : old();
 }
 /* versione dell'app: lib/aggiorna.js la confronta con quella online e mostra «Nuova versione · tocca», anche in partita */
-const APP_VERSION = "22.12 · 16:31";
+const APP_VERSION = "22.12 · 16:34";
 function hardReload(){ AGGIORNA.reload({resume:false}); } // «trascina giù» nella home
 /* nella home, senza partita né finestre aperte, si aggiorna da sola; altrimenti la pillola in alto */
 const busyGame = () => !!NET.role || !!(S.game && !S.game.over && ["pass","play","who","result","board"].includes(S.screen));
@@ -2767,7 +2769,8 @@ function hostReceive(pid, msg){
         M.order = M.order.map(x => x === old ? pid : x);
         if(M.queue) M.queue = M.queue.map(x => x === old ? pid : x);
         if(MD[old]){ MD[pid] = MD[old]; delete MD[old]; }
-        publish(); break;
+        if(PH[old]){ if(!PH[pid]) PH[pid] = PH[old]; delete PH[old]; mpBroadcast({t:"photo", id:pid, img:PH[pid]}); }
+        publish(); Object.entries(PH).forEach(([id, img]) => NET.sendTo(pid, {t:"photo", id, img})); break;
       }
       if(!p){
         if(M.players.length >= (isDuo() ? 2 : 16)){ NET.sendTo(pid, {t:"full", max:isDuo() ? 2 : 16}); return; }
@@ -3544,20 +3547,8 @@ function selfieAv(me){
   return `<div class="selfiewrap">${av(me, "big-av")}<button class="btn ghost selfie-cta" data-selfie="1">${PH[me.id] ? `${CAM_ICON} Rifai il selfie` : `${CAM_ICON} Aggiungi un selfie`}</button>
     ${PH[me.id] ? `<button class="linkbtn" data-selfie-del="1">Togli la foto</button>` : `<p class="hint" style="margin:0">Facoltativo: lo vedono solo i giocatori di stasera.</p>`}</div>`;
 }
-/* scatto: fotocamera frontale, ritaglio quadrato 96 px, jpeg leggero. Non viene salvato da nessuna parte */
-function takeSelfie(){
-  const inp = document.createElement("input"); inp.type = "file"; inp.accept = "image/*"; inp.setAttribute("capture", "user");
-  inp.onchange = () => { const f = inp.files && inp.files[0]; if(!f) return;
-    const url = URL.createObjectURL(f), img = new Image();
-    img.onload = () => { const c = document.createElement("canvas"), n = 96, m = Math.min(img.width, img.height); c.width = c.height = n;
-      c.getContext("2d").drawImage(img, (img.width - m)/2, (img.height - m)/2, m, m, 0, 0, n, n); URL.revokeObjectURL(url);
-      setPhoto(c.toDataURL("image/jpeg", .7)); };
-    img.onerror = () => URL.revokeObjectURL(url); img.src = url; };
-  inp.click();
-}
-/* la propria foto resta nella sessione del telefono (come negli altri giochi, lib/foto.js): passa da un gioco all'altro */
-function myFoto(){ try{ return sessionStorage.getItem("ad.foto") || null; }catch(e){ return null; } }
-function keepFoto(img){ try{ img ? sessionStorage.setItem("ad.foto", img) : sessionStorage.removeItem("ad.foto"); }catch(e){} }
+/* scatto e memoria della propria foto: in comune con gli altri giochi (lib/foto.js) */
+const takeSelfie = () => FOTO.shoot(setPhoto), myFoto = () => FOTO.mine(), keepFoto = img => FOTO.keep(img);
 function sendMyFoto(){ const f = myFoto(); if(f && NET.toHost){ PH[NET.myId] = f; NET.toHost({t:"photo", img:f}); } }
 function setPhoto(img){ keepFoto(img); if(NET.role === "host") hostReceive(NET.myId, {t:"photo", img}); else { if(img) PH[NET.myId] = img; else delete PH[NET.myId]; if(NET.toHost && NET.name) NET.toHost({t:"photo", img}); mpRender(true); } } // prima di entrare la foto resta qui e parte con il «ciao»
 function meBar(){

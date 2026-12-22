@@ -189,7 +189,7 @@ h2 .wdots i{width:10px;height:10px}
 <script src="porcellino-domande.js?v=2212"></script>
 <script src="lib/occhio.js?v=2"></script>
 <script src="lib/musica.js?v=2212b"></script>
-<script src="lib/foto.js?v=7"></script>
+<script src="lib/foto.js?v=8"></script>
 <script src="lib/ingresso.js?v=7"></script>
 <script src="lib/apertura.js?v=2212f"></script>
 <script src="lib/indietro.js?v=2212"></script>
@@ -610,6 +610,11 @@ const joinUrl = () => location.origin + location.pathname + "?room=" + NET.code 
 function drawQR(){
   loadScript("lib/qrcode.js", "qrcode").then(() => { const q = qrcode(0, "M"); q.addData(joinUrl()); q.make(); const b = $("#qrbox"); if(b) b.innerHTML = q.createSvgTag(6, 2); }).catch(() => {});
 }
+/* copia il link: prima gli appunti moderni, poi il metodo vecchio (funziona nei browser dentro WhatsApp, Instagram…) */
+function copyLink(u){
+  const old = () => new Promise((ok, ko) => { try{ const t = document.createElement("textarea"); t.value = u; t.setAttribute("readonly", ""); t.style.cssText = "position:fixed;top:0;left:0;opacity:0"; document.body.appendChild(t); t.select(); t.setSelectionRange(0, u.length); const r = document.execCommand("copy"); t.remove(); r ? ok() : ko(); }catch(e){ ko(e); } });
+  return navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(u).catch(old) : old();
+}
 function toast(html){ const d = document.createElement("div"); d.className = "toast"; d.innerHTML = html; document.body.appendChild(d); setTimeout(() => d.remove(), 2300); }
 
 /* ---------- trailer «Come si gioca» (solo con più telefoni, come negli altri giochi multi-telefono) ---------- */
@@ -846,7 +851,7 @@ document.addEventListener("click", async e => {
     }
     case "lobby-back": closeRoom(); G = null; UI.scr = null; ls.del(SAVE_KEY); return show();
     case "lobby-go": if(G.pl.length >= 2){ G.scr = "intro"; G.rd = {}; G.again = false; commit(); } return;
-    case "copy": try{ await navigator.clipboard.writeText(joinUrl()); toast("Link copiato"); }catch(_){ toast(esc(joinUrl())); } return;
+    case "copy": try{ await copyLink(joinUrl()); toast("Link copiato"); }catch(_){ toast("Copia non riuscita"); } return;
     case "share": if(navigator.share) navigator.share({title:"Porcellino", text:"Vieni a giocare a Porcellino (solo maggiorenni)", url:joinUrl()}).catch(() => {}); else { try{ await navigator.clipboard.writeText(joinUrl()); toast("Link copiato"); }catch(_){} } return;
     case "bot-add": return botAdd();
     case "bot-del": return botRemoveAll();
