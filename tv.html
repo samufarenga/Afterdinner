@@ -25,17 +25,25 @@ html,body{height:100%;overflow:hidden;background:#06071a;color:#fff;font-family:
 @keyframes vaX{from{transform:translateX(-22%)}to{transform:translateX(22%)}}
 @keyframes vaY{from{transform:translateY(-18%)}to{transform:translateY(18%)}}
 .corsa #cielo{display:none}
-#cielo.sala i{opacity:.12!important}
+#cielo.sala i{opacity:.13!important}
 /* schermata iniziale: solo il logo, si va avanti con OK */
 #titolo{position:absolute;left:0;top:0;width:100%;height:100%;border:0;background:none;color:#fff6e6;font:inherit;outline:0;text-align:center;cursor:pointer}
-#titolo .pp{position:absolute;left:0;width:100%;top:14.5rem;font-size:0}
-#titolo .pp i{display:inline-block;width:5rem;height:5rem;border-radius:50%;margin:0 1.5rem;background:#ffa41b;transform:translateY(-14rem) scale(0);animation:cade .89s cubic-bezier(.3,1.6,.5,1) 1.2s forwards,salta .74s ease-in-out 3.4s}
+#titolo .pp{position:absolute;left:0;width:100%;top:16.2rem;font-size:0}
+#titolo .pp i{display:inline-block;position:relative;width:4.4rem;height:4.4rem;border-radius:50%;margin:0 1.2rem;background:#ffa41b;transform:translateY(-14rem) scale(0);animation:cade .89s cubic-bezier(.3,1.6,.5,1) 1.2s forwards,salta .74s ease-in-out 3.4s}
 #titolo .pp i:nth-child(2){background:#ff3d72;animation-delay:1.42s,3.55s}#titolo .pp i:nth-child(3){background:#14d494;animation-delay:1.64s,3.7s}
-#titolo .nn{position:absolute;left:0;width:100%;top:22.5rem;font-size:12.5rem;line-height:1.15;font-weight:700}
+#titolo .nn{position:absolute;left:0;width:100%;top:23rem;font-size:9rem;line-height:1.15;font-weight:700}
 #titolo .nn span{display:inline-block;opacity:0;transform:translateY(3rem);animation:lettera .52s ease-out forwards}
 #titolo .nn .d{color:#ffa41b}
 #titolo .ok{position:absolute;left:0;width:100%;top:44.5rem;font-size:2.1rem;color:#fff6e6;opacity:0;animation:lettera .8s ease-out 3.6s forwards}
-#titolo .ok b{display:inline-block;border-radius:2.2rem;border:.2rem solid rgba(255,246,230,.55);padding:.35rem 1.5rem;margin:0 .5rem}
+#titolo .ok{top:41.5rem;font-size:1.8rem;opacity:0}
+/* ogni tanto i puntini rimbalzano e, toccata terra, per qualche secondo hanno la faccia di Pepe, Lola e Mimmo */
+#titolo .pp i.balza{opacity:1;transform:none;animation:balza 1.05s linear}
+@keyframes balza{0%{transform:none}10%{transform:translateY(.3rem) scale(1.12,.84)}18%{transform:translateY(-2rem) scale(.95,1.06)}40%{transform:translateY(-6.2rem)}50%{transform:translateY(-6.4rem)}72%{transform:translateY(0) scale(.96,1.05)}78%{transform:translateY(.4rem) scale(1.18,.78)}88%{transform:translateY(-.8rem) scale(.98,1.03)}100%{transform:none}}
+#titolo .pp i.fermo{animation:none;transform:none}
+#titolo .pp em{position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;transition:opacity .28s}
+#titolo .pp em.vede{opacity:1}#titolo .pp em svg{position:absolute;left:-12.5%;top:-15%;width:125%;height:125%;overflow:visible}#titolo .pp .masc-shadow{display:none}
+#titolo .pp em .masc-eyes{animation:sguardo 2s ease-in-out infinite}
+@keyframes sguardo{0%,12%{transform:none}24%,42%{transform:translateX(-6px)}56%,76%{transform:translateX(6px)}90%,100%{transform:none}}
 @keyframes cade{to{transform:none}}@keyframes salta{50%{transform:translateY(-3rem)}}@keyframes lettera{to{opacity:1;transform:none}}
 #stage{position:absolute;overflow:hidden}
 #stage canvas{position:absolute;left:0;top:0;width:100%;height:100%}
@@ -44,7 +52,9 @@ html,body{height:100%;overflow:hidden;background:#06071a;color:#fff;font-family:
 .dots i{display:inline-block;width:1em;height:1em;border-radius:50%;margin:0 .25em;background:#ffa41b}
 .dots i:nth-child(2){background:#ff3d72}.dots i:nth-child(3){background:#14d494}
 /* al centro della pista: logo, classifica, misure della prova */
-#hud{position:absolute;left:34rem;width:32rem;top:20rem;height:19.6rem;padding-top:1rem;text-align:center;background:rgba(9,10,38,.93);border-radius:2rem}
+#hud{position:absolute;left:33rem;width:34rem;top:21.4rem;padding:1.1rem 0 1.2rem;text-align:center;background:rgba(9,10,38,.6);border-radius:2rem}
+#hud.tanti{left:31rem;width:40rem}
+#hud.tanti #rows{width:38rem}#hud.tanti .row{float:left;width:18.6rem;margin-right:.4rem;font-size:1.25rem;padding:0 .8rem}#hud.tanti .row b{width:2.1rem}#hud.tanti .row i{margin-right:.5rem}#hud.tanti .row span{font-size:1.05rem}#hud.tanti #mis{clear:both;padding-top:.3rem}
 #hud .giro{font-size:1.5rem;margin:.4rem 0 .4rem;color:#cfc6ff}
 #rows{width:27rem;margin:0 auto}
 .row{height:2.3rem;line-height:2.3rem;margin-bottom:.25rem;border-radius:1.25rem;background:rgba(255,255,255,.1);font-size:1.45rem;text-align:left;padding:0 1.1rem;white-space:nowrap;overflow:hidden}
@@ -63,47 +73,58 @@ body:not(.corsa) #stage canvas#fondo,body:not(.corsa) #stage canvas#auto{display
 .codice{position:absolute;left:0;width:25.6rem;top:23.2rem;font-size:5.2rem;line-height:5.4rem;font-weight:700;letter-spacing:.8rem;text-indent:.8rem;color:#ffa41b}
 .qr svg{display:block;width:100%;height:100%}
 .posti{position:absolute;left:30rem;top:0;width:54rem}
-.posto{height:6.1rem;margin-bottom:1.2rem;border-radius:1.6rem;background:rgba(120,130,255,.16);position:relative;text-align:left;line-height:6.1rem;font-size:2.3rem;padding-left:11rem;white-space:nowrap;overflow:hidden}
-#stage .posto canvas{left:1.5rem;top:.05rem;width:8rem;height:6rem}
-.posto em{position:absolute;right:2rem;top:0;font-style:normal;font-size:1.6rem;color:#cfc6ff}
+.posto{float:left;width:26.4rem;margin-right:.6rem;height:4.2rem;margin-bottom:.55rem;border-radius:1.2rem;background:rgba(120,130,255,.16);position:relative;text-align:left;line-height:4.2rem;font-size:1.75rem;padding-left:7.4rem;white-space:nowrap;overflow:hidden}
+#stage .posto canvas{left:.9rem;top:-.05rem;width:5.7rem;height:4.3rem}
+.posto em{position:absolute;right:1.1rem;top:0;font-style:normal;font-size:1.25rem;color:#cfc6ff}
 .posto em.ok{color:#14d494}
-.posto.vuoto{background:none;border:.18rem dashed #4a3d92;color:#8d82cc;font-size:1.7rem;padding-left:2.5rem;line-height:5.7rem}
+.posto.vuoto{background:none;border:.18rem dashed #4a3d92;color:#8d82cc;font-size:1.35rem;padding-left:1.8rem;line-height:3.9rem}
 .pan .giu{margin-top:2.3rem;font-size:1.8rem;color:#fff}
 .pan .cod{color:#a99fe0;font-size:1.35rem;margin-top:.5rem}
-.fin{width:62rem;margin:0 auto}
-.fin .posto{padding-left:19rem}
-#stage .fin .posto canvas{left:8.6rem}
-.fin .posto b{position:absolute;left:2.6rem;font-size:3.4rem;font-weight:700}
+.fin{width:67.8rem;margin:0 auto}
+.fin .posto{padding-left:12rem;width:33rem;height:4.4rem;line-height:4.4rem}
+#stage .fin .posto canvas{left:5.4rem}
+.fin .posto b{position:absolute;left:1.6rem;font-size:2.5rem;font-weight:700}
 #luci{position:absolute;left:0;width:100%;top:22rem;text-align:center}
 #luci .logo{margin-bottom:1.6rem;text-shadow:0 .15rem .5rem rgba(0,0,20,.6)}
 #luci > div:last-child{display:inline-block;background:rgba(10,6,34,.92);border-radius:4rem;padding:1.6rem 2.4rem}
 #luci > div:last-child i{display:inline-block;width:7rem;height:7rem;border-radius:50%;margin:0 .9rem;background:#3a2f78;vertical-align:middle}
 #luci b{font-size:6.6rem;line-height:7rem;padding:0 2rem}
+#ferma{position:absolute;left:0;top:0;width:100%;height:100%;background:rgba(6,7,26,.72);text-align:center}
+#ferma div{position:absolute;left:30rem;width:40rem;top:15rem;height:26rem;border-radius:3rem;background:#0d0f2e}
+#ferma svg{width:9rem;height:9rem;display:block;margin:2.6rem auto 1rem}#ferma h1{font-size:5rem;line-height:1.1}#ferma p{font-size:2rem;color:#cfc6ff;margin-top:.6rem}#ferma b{font-size:16rem;line-height:26rem}
+#indietro{position:absolute;left:2.2rem;top:2.2rem;width:4.4rem;height:4.4rem;border-radius:50%;border:0;background:rgba(10,6,34,.7);color:#fff;outline:0}#indietro:focus{box-shadow:0 0 0 .25rem #ffa41b}#indietro svg{width:2.3rem;height:2.3rem;display:block;margin:0 auto}
+.corsa #indietro{width:3.6rem;height:3.6rem;left:auto;right:6.6rem}
 #snd{position:absolute;right:2.2rem;top:2.2rem;width:4.4rem;height:4.4rem;border-radius:50%;border:0;background:rgba(10,6,34,.7);color:#fff;outline:0}
 #snd:focus{box-shadow:0 0 0 .25rem #ffa41b}
 #snd svg{width:2.4rem;height:2.4rem;display:block;margin:0 auto}
-.corsa #snd{right:28.4rem;top:20rem;width:3.6rem;height:3.6rem}
+.corsa #snd{right:2.2rem;top:2.2rem;width:3.6rem;height:3.6rem}
+#nuova{position:absolute;left:32rem;width:36rem;top:2rem;height:4rem;border-radius:2rem;border:0;outline:0;background:#ffa41b;color:#14103a;font:inherit;font-weight:700;font-size:1.6rem;z-index:3}#nuova:focus{box-shadow:0 0 0 .3rem #fff}.corsa #nuova{display:none}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
-<div id="cielo" aria-hidden="true"><i style="left:-2.5vw;top:calc(70% - 8.5vw);width:17vw;height:17vw;opacity:0.3;animation-duration:19.5s;animation-delay:-0.0s"><b style="background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.85) 0,rgba(255,164,27,1) 34%,rgba(255,164,27,.75) 62%,rgba(255,164,27,.28) 100%);animation-duration:14.4s;animation-delay:-0.0s"></b></i><i style="left:84vw;top:calc(24% - 6vw);width:12vw;height:12vw;opacity:0.28;animation-duration:16.1s;animation-delay:-1.7s"><b style="background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.85) 0,rgba(255,61,114,1) 34%,rgba(255,61,114,.75) 62%,rgba(255,61,114,.28) 100%);animation-duration:11.9s;animation-delay:-1.7s"></b></i><i style="left:69vw;top:calc(84% - 11vw);width:22vw;height:22vw;opacity:0.24;animation-duration:23.0s;animation-delay:-3.4s"><b style="background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.85) 0,rgba(20,212,148,1) 34%,rgba(20,212,148,.75) 62%,rgba(20,212,148,.28) 100%);animation-duration:17.0s;animation-delay:-3.4s"></b></i><i style="left:20.5vw;top:calc(16% - 3.5vw);width:7vw;height:7vw;opacity:0.26;animation-duration:12.6s;animation-delay:-5.1s"><b style="background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.85) 0,rgba(20,212,148,1) 34%,rgba(20,212,148,.75) 62%,rgba(20,212,148,.28) 100%);animation-duration:9.3s;animation-delay:-5.1s"></b></i><i style="left:63.75vw;top:calc(9% - 2.25vw);width:4.5vw;height:4.5vw;opacity:0.24;animation-duration:10.3s;animation-delay:-6.8s"><b style="background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.85) 0,rgba(255,164,27,1) 34%,rgba(255,164,27,.75) 62%,rgba(255,164,27,.28) 100%);animation-duration:7.6s;animation-delay:-6.8s"></b></i><i style="left:11vw;top:calc(30% - 2vw);width:4vw;height:4vw;opacity:0.24;animation-duration:11.5s;animation-delay:-8.5s"><b style="background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.85) 0,rgba(255,61,114,1) 34%,rgba(255,61,114,.75) 62%,rgba(255,61,114,.28) 100%);animation-duration:8.5s;animation-delay:-8.5s"></b></i><i style="left:93vw;top:calc(58% - 3vw);width:6vw;height:6vw;opacity:0.22;animation-duration:13.8s;animation-delay:-10.2s"><b style="background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.85) 0,rgba(255,164,27,1) 34%,rgba(255,164,27,.75) 62%,rgba(255,164,27,.28) 100%);animation-duration:10.2s;animation-delay:-10.2s"></b></i><i style="left:29vw;top:calc(88% - 4vw);width:8vw;height:8vw;opacity:0.22;animation-duration:14.9s;animation-delay:-11.9s"><b style="background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.85) 0,rgba(255,61,114,1) 34%,rgba(255,61,114,.75) 62%,rgba(255,61,114,.28) 100%);animation-duration:11.0s;animation-delay:-11.9s"></b></i><i style="left:53vw;top:calc(93% - 2vw);width:4vw;height:4vw;opacity:0.2;animation-duration:10.3s;animation-delay:-13.6s"><b style="background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.85) 0,rgba(20,212,148,1) 34%,rgba(20,212,148,.75) 62%,rgba(20,212,148,.28) 100%);animation-duration:7.6s;animation-delay:-13.6s"></b></i><i style="left:41.5vw;top:calc(7% - 1.5vw);width:3vw;height:3vw;opacity:0.18;animation-duration:9.2s;animation-delay:-15.3s"><b style="background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.85) 0,rgba(255,61,114,1) 34%,rgba(255,61,114,.75) 62%,rgba(255,61,114,.28) 100%);animation-duration:6.8s;animation-delay:-15.3s"></b></i><i style="left:71.5vw;top:calc(34% - 1.5vw);width:3vw;height:3vw;opacity:0.18;animation-duration:10.3s;animation-delay:-17.0s"><b style="background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.85) 0,rgba(20,212,148,1) 34%,rgba(20,212,148,.75) 62%,rgba(20,212,148,.28) 100%);animation-duration:7.6s;animation-delay:-17.0s"></b></i></div>
+<div id="cielo" aria-hidden="true"><i style="left:-2.5vw;top:calc(70% - 8.5vw);width:17vw;height:17vw;opacity:0.26;animation-duration:19.5s;animation-delay:-0.0s"><b style="background:radial-gradient(closest-side,rgba(255,164,27,.95) 0,rgba(255,164,27,.86) 38%,rgba(255,164,27,.56) 64%,rgba(255,164,27,.2) 85%,rgba(255,164,27,0) 100%);animation-duration:14.4s;animation-delay:-0.0s"></b></i><i style="left:84vw;top:calc(24% - 6vw);width:12vw;height:12vw;opacity:0.24;animation-duration:16.1s;animation-delay:-1.7s"><b style="background:radial-gradient(closest-side,rgba(255,61,114,.95) 0,rgba(255,61,114,.86) 38%,rgba(255,61,114,.56) 64%,rgba(255,61,114,.2) 85%,rgba(255,61,114,0) 100%);animation-duration:11.9s;animation-delay:-1.7s"></b></i><i style="left:69vw;top:calc(84% - 11vw);width:22vw;height:22vw;opacity:0.20;animation-duration:23.0s;animation-delay:-3.4s"><b style="background:radial-gradient(closest-side,rgba(20,212,148,.95) 0,rgba(20,212,148,.86) 38%,rgba(20,212,148,.56) 64%,rgba(20,212,148,.2) 85%,rgba(20,212,148,0) 100%);animation-duration:17.0s;animation-delay:-3.4s"></b></i><i style="left:20.5vw;top:calc(16% - 3.5vw);width:7vw;height:7vw;opacity:0.22;animation-duration:12.6s;animation-delay:-5.1s"><b style="background:radial-gradient(closest-side,rgba(20,212,148,.95) 0,rgba(20,212,148,.86) 38%,rgba(20,212,148,.56) 64%,rgba(20,212,148,.2) 85%,rgba(20,212,148,0) 100%);animation-duration:9.3s;animation-delay:-5.1s"></b></i><i style="left:63.75vw;top:calc(9% - 2.25vw);width:4.5vw;height:4.5vw;opacity:0.20;animation-duration:10.3s;animation-delay:-6.8s"><b style="background:radial-gradient(closest-side,rgba(255,164,27,.95) 0,rgba(255,164,27,.86) 38%,rgba(255,164,27,.56) 64%,rgba(255,164,27,.2) 85%,rgba(255,164,27,0) 100%);animation-duration:7.6s;animation-delay:-6.8s"></b></i><i style="left:11vw;top:calc(30% - 2vw);width:4vw;height:4vw;opacity:0.20;animation-duration:11.5s;animation-delay:-8.5s"><b style="background:radial-gradient(closest-side,rgba(255,61,114,.95) 0,rgba(255,61,114,.86) 38%,rgba(255,61,114,.56) 64%,rgba(255,61,114,.2) 85%,rgba(255,61,114,0) 100%);animation-duration:8.5s;animation-delay:-8.5s"></b></i><i style="left:93vw;top:calc(58% - 3vw);width:6vw;height:6vw;opacity:0.19;animation-duration:13.8s;animation-delay:-10.2s"><b style="background:radial-gradient(closest-side,rgba(255,164,27,.95) 0,rgba(255,164,27,.86) 38%,rgba(255,164,27,.56) 64%,rgba(255,164,27,.2) 85%,rgba(255,164,27,0) 100%);animation-duration:10.2s;animation-delay:-10.2s"></b></i><i style="left:29vw;top:calc(88% - 4vw);width:8vw;height:8vw;opacity:0.19;animation-duration:14.9s;animation-delay:-11.9s"><b style="background:radial-gradient(closest-side,rgba(255,61,114,.95) 0,rgba(255,61,114,.86) 38%,rgba(255,61,114,.56) 64%,rgba(255,61,114,.2) 85%,rgba(255,61,114,0) 100%);animation-duration:11.0s;animation-delay:-11.9s"></b></i><i style="left:53vw;top:calc(93% - 2vw);width:4vw;height:4vw;opacity:0.17;animation-duration:10.3s;animation-delay:-13.6s"><b style="background:radial-gradient(closest-side,rgba(20,212,148,.95) 0,rgba(20,212,148,.86) 38%,rgba(20,212,148,.56) 64%,rgba(20,212,148,.2) 85%,rgba(20,212,148,0) 100%);animation-duration:7.6s;animation-delay:-13.6s"></b></i><i style="left:41.5vw;top:calc(7% - 1.5vw);width:3vw;height:3vw;opacity:0.15;animation-duration:9.2s;animation-delay:-15.3s"><b style="background:radial-gradient(closest-side,rgba(255,61,114,.95) 0,rgba(255,61,114,.86) 38%,rgba(255,61,114,.56) 64%,rgba(255,61,114,.2) 85%,rgba(255,61,114,0) 100%);animation-duration:6.8s;animation-delay:-15.3s"></b></i><i style="left:71.5vw;top:calc(34% - 1.5vw);width:3vw;height:3vw;opacity:0.15;animation-duration:10.3s;animation-delay:-17.0s"><b style="background:radial-gradient(closest-side,rgba(20,212,148,.95) 0,rgba(20,212,148,.86) 38%,rgba(20,212,148,.56) 64%,rgba(20,212,148,.2) 85%,rgba(20,212,148,0) 100%);animation-duration:7.6s;animation-delay:-17.0s"></b></i></div>
 <div id="stage">
   <canvas id="fondo"></canvas><canvas id="auto"></canvas>
   <div id="hud" hidden><div class="logo"><span class="dots"><i></i><i></i><i></i></span>AfterDinner</div><div class="giro" id="giro"></div><div id="rows"></div><div id="mis"></div></div>
   <div id="luci" hidden></div>
+  <div id="ferma" hidden></div>
   <div class="pan" id="pan"></div>
-  <button id="titolo" aria-label="AfterDinner. Premi OK per iniziare"></button>
+  <button id="titolo" aria-label="AfterDinner. Premi il tasto centrale del telecomando per iniziare"></button>
+  <button id="nuova" hidden>Nuova versione · premi per aggiornare</button>
+  <button id="indietro" aria-label="Indietro" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
   <button id="snd" aria-label="Audio"></button>
 </div>
+<script src="lib/corse-auto.js?v=1"></script>
 <script>
 "use strict";
 var $ = function(s){ return document.querySelector(s); };
 var esc = function(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); };
 var LOGO = '<div class="logo"><span class="dots"><i></i><i></i><i></i></span>AfterDinner</div>';
 var LOCAL = /[?&]local\b/.test(location.search);
-var PREFIX = "afterdinner-corse-v1-", NOME = "Giro di tavola", MAX = 4, GIRI = 5;
-var COL = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], BOTN = ["Bot Tappo", "Bot Briciola", "Bot Moka"];
+var PREFIX = "afterdinner-corse-v1-", NOME = "Giro di tavola", MAX = 12, GIRI = 5;
+var COL = AUTO.col, LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = 62, SC = .74, VERS = 5, // SC = grandezza delle auto
+    BOTN = ["Tappo", "Briciola", "Moka", "Grissino", "Oliva", "Zenzero", "Limone", "Nocciola", "Cannella", "Cedro", "Mirtillo"].map(function(n){ return "Bot " + n; });
 
 /* ---------- riquadro 16:9 e disegno ---------- */
 var W = 1600, H = 900, fondo = $("#fondo"), au = $("#auto"), fx = fondo.getContext("2d"), ax = au.getContext("2d"), ks = 1, leggero = false;
@@ -122,8 +143,8 @@ function misuraAuto(){
 }
 
 /* ---------- pista: curva chiusa che passa per questi punti ---------- */
-var PT = [[610,800],[870,800],[1130,800],[1290,800],[1405,780],[1500,690],[1440,560],[1300,490],[1290,350],[1425,270],[1455,150],[1330,92],[1100,110],[940,215],[760,235],[610,130],[400,92],[190,110],[98,230],[150,370],[290,450],[270,575],[125,650],[135,755],[270,800],[420,800]];
-var R = [], N = 0, LARGA = 60;
+var PT = [[900,830],[1160,830],[1400,824],[1522,740],[1460,652],[1305,640],[1212,558],[1290,470],[1445,448],[1528,362],[1450,278],[1290,275],[1190,200],[1080,95],[930,92],[835,200],[700,255],[590,185],[490,86],[320,72],[140,82],[74,172],[150,258],[325,262],[415,345],[335,428],[175,436],[82,520],[84,680],[150,795],[290,830],[460,830],[680,830]];
+var R = [], N = 0, LARGA = 44;
 (function(){
   var d = [], n = PT.length, i, t, L = 0;
   for(i = 0; i < n; i++){
@@ -139,77 +160,31 @@ var R = [], N = 0, LARGA = 60;
 function giro(a){ while(a > Math.PI) a -= 2 * Math.PI; while(a < -Math.PI) a += 2 * Math.PI; return a; }
 function mod(a, n){ return ((a % n) + n) % n; }
 
-/* il circuito: disegnato una volta sola sul fondo, quindi i dettagli non costano nulla durante la gara */
+/* il circuito, minimal e nei blu dell'app: disegnato una volta sola sul fondo, quindi durante la gara non costa nulla */
 function disegnaPista(){
-  var c = fx, k = fondo.width / W, i, j, seme = 7; c.setTransform(k, 0, 0, k, 0, 0);
-  function caso(){ seme = (seme * 16807) % 2147483647; return seme / 2147483647; } // sempre la stessa pista a ogni gara
-  function pt(i, o){ var r = R[mod(i, N)]; return [r.x - Math.sin(r.a) * o, r.y + Math.cos(r.a) * o]; } // o = distanza dal centro, positiva a destra
-  function linea(da, a, o){ c.beginPath(); for(var i = da; i <= a; i++){ var q = pt(i, typeof o === "function" ? o(i) : o); i === da ? c.moveTo(q[0], q[1]) : c.lineTo(q[0], q[1]); } }
-  function tratto(col, w, o){ linea(0, N, o || 0); c.closePath(); c.strokeStyle = col; c.lineWidth = w; c.stroke(); }
-  function box(x, y, w, h, r, col){ c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.fillStyle = col; c.fill(); }
-  function tondo(x, y, r, f){ c.beginPath(); c.arc(x, y, r, 0, 7); c.fillStyle = f; c.fill(); }
+  var c = fx, k = fondo.width / W, i, j; c.setTransform(k, 0, 0, k, 0, 0);
+  function pt(i, o){ var r = R[mod(i, N)]; return [r.x - Math.sin(r.a) * o, r.y + Math.cos(r.a) * o]; } // o = distanza dal centro
+  function linea(da, a, o){ c.beginPath(); for(var i = da; i <= a; i++){ var q = pt(i, o); i === da ? c.moveTo(q[0], q[1]) : c.lineTo(q[0], q[1]); } }
+  function tratto(col, w){ linea(0, N - 1, 0); c.closePath(); c.strokeStyle = col; c.lineWidth = w; c.stroke(); }
   function curva(i){ var s = 0; for(var j = -3; j <= 3; j++) s += R[mod(i + j, N)].c; return s / 7; }
-  function curve(soglia){ // tratti consecutivi più stretti della soglia, tutti dallo stesso lato
-    var t = [], da = -1, s = 0; for(var i = 0; i <= N; i++){ var q = i < N ? curva(i) : 0, v = Math.abs(q) > soglia ? (q > 0 ? 1 : -1) : 0; if(v !== s){ if(s) t.push([da, i - 1, s]); da = i; s = v; } } return t; }
-  c.lineJoin = "round"; c.lineCap = "round";
-  // campo blu a fasce, nei toni dell'app
-  for(i = 0; i < 16; i++){ c.fillStyle = i % 2 ? "#1d2163" : "#22276f"; c.fillRect(i * 100, 0, 100, H); }
-  for(i = 0; i < 1500; i++){ c.fillStyle = i % 2 ? "rgba(255,255,255,.035)" : "rgba(0,0,30,.12)"; c.fillRect(caso() * W, caso() * H, 3, 7); }
-  // vie di fuga in ghiaia, all'esterno delle curve strette
-  curve(.0055).forEach(function(t){ if(t[1] - t[0] < 5) return; linea(t[0], t[1] + 3, -t[2] * 62); c.strokeStyle = "#3a3f9a"; c.lineWidth = 92; c.stroke(); c.strokeStyle = "#474db0"; c.lineWidth = 82; c.stroke();
-    for(j = 0; j < (t[1] - t[0]) * 9; j++){ var q = pt(t[0] + Math.floor(caso() * (t[1] - t[0] + 1)), -t[2] * (66 + caso() * 34)); c.fillStyle = j % 2 ? "rgba(16,18,70,.35)" : "rgba(255,255,255,.2)"; c.fillRect(q[0], q[1], 2.5, 2.5); } });
-  tratto("rgba(4,5,26,.45)", LARGA * 2 + 14);
-  // cordoli bianchi e rossi, solo in curva
-  c.lineCap = "butt";
-  curve(.0038).forEach(function(t){ if(t[1] - t[0] < 4) return; [-1, 1].forEach(function(l){ var o = l * (LARGA + 3);
-    linea(t[0] - 2, t[1] + 2, o); c.strokeStyle = "#fff"; c.lineWidth = 16; c.stroke();
-    for(j = t[0] - 2; j < t[1] + 2; j += 4){ linea(j, Math.min(j + 2, t[1] + 2), o); c.strokeStyle = "#ff3d72"; c.stroke(); } }); });
-  // asfalto, grana, traiettoria gommata e righe bianche ai bordi
-  tratto("#f4f4f6", LARGA * 2); tratto("#14153a", LARGA * 2 - 7);
-  for(i = 0; i < 5200; i++){ var g = pt(Math.floor(caso() * N), (caso() - .5) * (LARGA * 2 - 14)); c.fillStyle = i % 2 ? "rgba(160,170,255,.09)" : "rgba(0,0,0,.2)"; c.fillRect(g[0], g[1], 2.2, 2.2); }
-  var ideale = function(i){ var s = 0; for(var j = -9; j <= 9; j++) s += R[mod(i + j, N)].c; return Math.max(-26, Math.min(26, s / 19 * 3600)); };
-  tratto("rgba(120,130,255,.05)", 50, ideale); tratto("rgba(120,130,255,.06)", 28, ideale);
-  // piazzole di partenza e traguardo a scacchi
-  c.strokeStyle = "rgba(255,255,255,.85)"; c.lineWidth = 3;
-  for(i = 0; i < MAX; i++){ var r = R[mod(-4 - i * 5, N)], s = i % 2 ? 26 : -26; c.save(); c.translate(r.x - Math.sin(r.a) * s, r.y + Math.cos(r.a) * s); c.rotate(r.a); c.beginPath(); c.moveTo(16, -20); c.lineTo(34, -20); c.lineTo(34, 20); c.lineTo(16, 20); c.stroke(); c.restore(); }
+  c.lineJoin = "round"; c.lineCap = "butt";
+  // fondo blu con la luce dall'alto, come lo sfondo dell'app
+  var g = c.createRadialGradient(W / 2, -120, 0, W / 2, -120, 1250); g.addColorStop(0, "#2d3184"); g.addColorStop(.45, "#1c1f5e"); g.addColorStop(1, "#10123c"); c.fillStyle = g; c.fillRect(0, 0, W, H);
+  // muro (una linea chiara), via di fuga, asfalto
+  tratto("rgba(3,4,20,.45)", MURO * 2 + 22); tratto("#aab4ff", MURO * 2 + 7); tratto("#2f3589", MURO * 2);
+  tratto("#0c0d2b", LARGA * 2);
+  // cordoli solo all'interno delle curve strette
+  var da = -1, lato = 0; c.lineWidth = 8;
+  for(i = 0; i <= N; i++){ var q = i < N ? curva(i) : 0, l = Math.abs(q) > .0065 ? (q > 0 ? 1 : -1) : 0;
+    if(l !== lato){ if(lato && i - da > 5){ linea(da, i - 1, lato * (LARGA + 1)); c.strokeStyle = "#fff"; c.stroke(); c.strokeStyle = "#ff3d72"; for(j = da; j < i - 1; j += 4){ linea(j, Math.min(j + 2, i - 1), lato * (LARGA + 1)); c.stroke(); } } da = i; lato = l; } }
+  c.setLineDash([16, 26]); tratto("rgba(170,180,255,.16)", 2.5); c.setLineDash([]);
+  // griglia e traguardo
+  c.strokeStyle = "rgba(255,255,255,.4)"; c.lineWidth = 2;
+  for(i = 0; i < MAX; i++){ var r = R[mod(-3 - i * 4, N)], s = i % 2 ? 20 : -20; c.save(); c.translate(r.x - Math.sin(r.a) * s, r.y + Math.cos(r.a) * s); c.rotate(r.a); c.beginPath(); c.moveTo(16, -13); c.lineTo(26, -13); c.lineTo(26, 13); c.lineTo(16, 13); c.stroke(); c.restore(); }
   var p = R[1]; c.save(); c.translate(p.x, p.y); c.rotate(p.a);
-  for(i = 0; i < 3; i++) for(j = 0; j < 11; j++){ c.fillStyle = (i + j) % 2 ? "#fff" : "#15161c"; c.fillRect(i * 10.3 - 10, j * 10.3 - 56.6, 10.3, 10.3); }
+  for(i = 0; i < 3; i++) for(j = 0; j < 11; j++){ c.fillStyle = (i + j) % 2 ? "#fff" : "#0c0d2b"; c.fillRect(i * 8 - 8, j * 8 - 44, 8, 8); }
   c.restore();
-  // box: corsia, muretto e tetti nei colori delle auto
-  box(420, 652, 760, 78, 8, "rgba(4,5,26,.4)"); box(416, 646, 760, 78, 8, "#30357f"); box(416, 646, 760, 40, 8, "#cfd3f5");
-  for(i = 0; i < 12; i++){ var bx = 424 + i * 62.4; box(bx, 652, 57, 27, 4, COL[i % 4]); c.fillStyle = "rgba(255,255,255,.28)"; c.fillRect(bx + 4, 656, 49, 5); c.fillStyle = "rgba(255,255,255,.55)"; c.fillRect(bx + 27, 692, 2.5, 24); }
-  c.fillStyle = "#fff"; c.fillRect(420, 720, 752, 3);
-  // cartelloni lungo il rettilineo
-  for(i = 0; i < 5; i++){ var cx = 430 + i * 152; box(cx, 874, 146, 20, 4, "#1b1340"); tondo(cx + 24, 884, 4, COL[0]); tondo(cx + 35, 884, 4, COL[1]); tondo(cx + 46, 884, 4, COL[2]); c.fillStyle = "#fff"; c.font = "700 14px Fredoka,sans-serif"; c.textAlign = "left"; c.textBaseline = "middle"; c.fillText("AfterDinner", cx + 56, 885); }
-  // tribune col pubblico
-  function tribuna(x, y, n, f){ var w = n * 11 + 16, h = f * 13 + 20; box(x + 5, y + 7, w, h, 6, "rgba(4,5,26,.4)"); box(x, y, w, h, 6, "#cfd3f5"); box(x, y, w, 9, 4, "#ffa41b");
-    for(var a = 0; a < f; a++){ c.fillStyle = a % 2 ? "#5a60b8" : "#4d53a8"; c.fillRect(x + 5, y + 13 + a * 13, w - 10, 11); for(var b = 0; b < n; b++) if(caso() > .14) tondo(x + 13.5 + b * 11, y + 18.5 + a * 13, 4, ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff", "#fff", "#2a2d4d", "#ffd84a"][Math.floor(caso() * 7)]); } }
-  var tr = [[722, 14, 20, 5], [1452, 352, 11, 5]]; tr.forEach(function(t){ tribuna.apply(null, t); });
-  // riflettori: aloni morbidi di luce calda
-  [[250, 250], [1290, 200], [800, 330], [330, 700], [1330, 690]].forEach(function(l){ var g = c.createRadialGradient(l[0], l[1], 0, l[0], l[1], 330); g.addColorStop(0, "rgba(255,240,205,.11)"); g.addColorStop(.5, "rgba(255,240,205,.04)"); g.addColorStop(1, "rgba(255,240,205,0)"); c.fillStyle = g; c.fillRect(l[0] - 330, l[1] - 330, 660, 660); });
-  // alberi dove c'è posto: mai vicino alla strada, ai box, alle tribune o alla classifica
-  var al = [];
-  for(i = 0; i < 1400 && al.length < 60; i++){ var x = caso() * W, y = caso() * H, ra = 13 + caso() * 12, ok = !(x > 530 && x < 1200 && y > 290) && !(x > 380 && y > 620 && y < 760);
-    for(j = 0; ok && j < N; j += 3) if(Math.hypot(R[j].x - x, R[j].y - y) < LARGA + 42 + ra) ok = false;
-    tr.forEach(function(t){ if(x > t[0] - 30 && x < t[0] + t[2] * 11 + 46 && y > t[1] - 30 && y < t[1] + t[3] * 13 + 50) ok = false; });
-    al.forEach(function(q){ if(Math.hypot(q[0] - x, q[1] - y) < (q[2] + ra) * .86) ok = false; }); if(ok) al.push([x, y, ra]); }
-  al.forEach(function(q){ tondo(q[0] + 5, q[1] + 7, q[2], "rgba(4,5,26,.4)"); }); al.forEach(function(q){ tondo(q[0], q[1], q[2], "#15407e"); tondo(q[0] - q[2] * .14, q[1] - q[2] * .16, q[2] * .76, "#1f57a3"); tondo(q[0] - q[2] * .28, q[1] - q[2] * .32, q[2] * .4, "#3a7fd0"); });
 }
-
-/* macchinine: disegnate una volta sola, poi solo copiate */
-function faAuto(col, k){
-  var c = document.createElement("canvas"); c.width = 64 * k; c.height = 44 * k; var x = c.getContext("2d"); x.scale(k, k); x.translate(32, 22);
-  function rr(l, t, w, h, r, f){ x.beginPath(); x.moveTo(l + r, t); x.arcTo(l + w, t, l + w, t + h, r); x.arcTo(l + w, t + h, l, t + h, r); x.arcTo(l, t + h, l, t, r); x.arcTo(l, t, l + w, t, r); x.fillStyle = f; x.fill(); }
-  rr(-26, -12, 56, 32, 10, "rgba(5,2,20,.38)");
-  rr(-21, -18, 14, 36, 3, "#14151b"); rr(10, -17, 13, 34, 3, "#14151b"); // gomme
-  rr(-27, -14, 57, 28, 11, "#fff"); rr(-25, -12, 53, 24, 9, col);
-  rr(-25, -3, 53, 6, 2, "rgba(255,255,255,.75)"); // striscia da gara
-  rr(8, -9, 7, 18, 3, "#1c2233"); rr(-17, -8, 4, 16, 2, "#1c2233"); rr(-12, -9, 19, 18, 5, col); // vetri e tetto
-  rr(-31, -15, 7, 30, 3, "#1c2233"); // alettone
-  rr(23, -10, 4, 6, 2, "#fff6c2"); rr(23, 4, 4, 6, 2, "#fff6c2");
-  return c;
-}
-var SPR = COL.map(function(c){ return faAuto(c, 3); });
 
 /* ---------- giocatori ---------- */
 /* p: {id, name, c (colore), bot, off, seen, ready, wait (entra alla prossima gara), st, gas, br, seq, ms} più lo stato dell'auto */
@@ -217,10 +192,15 @@ var P = [], fase = "avvio", CODE = "", tempo = 0, via = 0, fine = 0, traccia = 0
 function byId(id){ for(var i = 0; i < P.length; i++) if(P[i].id === id) return P[i]; return null; }
 function umani(){ return P.filter(function(p){ return !p.bot; }); }
 function capo(){ var pro = umani().filter(function(p){ return p.pro && !p.off; })[0]; return pro || umani().filter(function(p){ return !p.off; })[0] || umani()[0]; }
-function colLibero(){ for(var i = 0; i < MAX; i++) if(!P.some(function(p){ return p.c === i; })) return i; return 0; }
+function colLibero(){ for(var i = 0; i < COL.length; i++) if(!P.some(function(p){ return p.c === i; })) return i; return 0; }
+/* un colore è di una persona sola; un bot invece cede il suo */
+function auto(p, c, m){
+  if(c >= 0 && c < COL.length && c % 1 === 0){ var q = P.filter(function(x){ return x !== p && x.c === c; })[0]; if(!q) p.c = c; else if(q.bot){ q.c = p.c; p.c = c; } }
+  if(m >= 0 && m < AUTO.modelli.length && m % 1 === 0) p.m = m;
+}
 function pulisci(n){ return String(n || "").replace(/\s+/g, " ").trim().slice(0, 12) || "Ospite"; }
 function nomeUnico(n, id){ var b = n, k = 2; while(P.some(function(p){ return p.id !== id && p.name.toLowerCase() === n.toLowerCase(); })) n = b.slice(0, 10) + " " + k++; return n; }
-function nuovo(id, name, bot){ var p = {id:id, name:nomeUnico(name, id), c:colLibero(), bot:!!bot, off:false, seen:Date.now(), ready:false, wait:false, st:0, gas:0, br:0, seq:0, ms:0, x:0, y:0, a:0, vx:0, vy:0, prog:0, fuori:0, fin:0, best:0, lapT:0, giri:0, skill:0}; P.push(p); return p; }
+function nuovo(id, name, bot){ var p = {id:id, name:nomeUnico(name, id), c:colLibero(), m:bot ? P.length % 4 : 0, bot:!!bot, off:false, seen:Date.now(), ready:false, wait:false, st:0, gas:0, br:0, seq:0, ms:0, x:0, y:0, a:0, vx:0, vy:0, prog:0, fuori:0, fin:0, best:0, lapT:0, giri:0, skill:0}; P.push(p); return p; }
 
 function ricevi(id, m){
   if(!m || !id) return;
@@ -231,10 +211,10 @@ function ricevi(id, m){
       if(!p){
         if(P.length >= MAX && (fase === "attesa" || fase === "fine")){ for(var i = P.length - 1; i >= 0; i--) if(P[i].bot){ P.splice(i, 1); break; } }
         if(P.length >= MAX){ manda(id, {t:"full"}); return; }
-        p = nuovo(id, pulisci(m.name)); p.wait = fase === "luci" || fase === "gara"; suono("entra");
+        p = nuovo(id, pulisci(m.name)); auto(p, m.c, m.m); p.wait = fase === "luci" || fase === "gara"; suono("entra");
       } else if(fase === "attesa" || fase === "fine") p.name = nomeUnico(pulisci(m.name), id);
       if(m.pro) byId(id).pro = true;
-      if(titolo) apriSala();
+      if(titolo && !titoloT) apriSala();
       cambia(); break;
     case "i": // comandi: [numero, sterzo -100..100, gas, freno]; i messaggi arrivati fuori ordine si buttano
       if(p && m.v && (m.v[0] > p.seq || m.v[0] < p.seq - 200)){ p.seq = m.v[0]; p.st = Math.max(-1, Math.min(1, m.v[1] / 100)); p.gas = m.v[2] ? 1 : 0; p.br = m.v[3] ? 1 : 0; }
@@ -246,7 +226,15 @@ function ricevi(id, m){
         if(m.v > 0 && P.length < MAX) nuovo("bot" + Date.now(), BOTN.filter(function(n){ return !P.some(function(q){ return q.name === n; }); })[0] || "Bot", true);
         else if(m.v < 0) P = P.filter(function(q){ return !q.bot; });
         cambia(); } break;
-    case "stop": if(p && p === capo() && fase === "gara") finita(); break;
+    case "car": if(p && (ferma() || p.wait)){ auto(p, m.c, m.m); cambia(); } break;
+    case "pausa": if(p && !p.wait && (fase === "gara" || fase === "luci") && !pausa){ pausa = {id:id, name:p.name, t:0}; suono("pausa"); mostraPausa(); avvisa(); } break;
+    case "riprendi": if(p && pausa && !pausa.t && (pausa.id === id || p === capo())){ pausa.t = 3; mostraPausa(); avvisa(); } break;
+    // da qui in poi solo il telefono che comanda
+    case "stop": if(p && p === capo() && (fase === "gara" || fase === "luci")) finita(); break;
+    case "rifai": if(p && p === capo() && (fase === "gara" || fase === "luci")) parti(); break;
+    case "agg": if(p && p === capo() && ferma()) ricarica(); break;
+    case "set": if(p && p === capo()){ if(m.k === "giri" && ferma()) GIRI = Math.max(1, Math.min(15, m.v | 0)); if(m.k === "vel" && VEL[m.v]){ vel = m.v; VMAX = VEL[vel]; } if(m.k === "mis"){ misure = !!m.v; $("#mis").style.visibility = misure ? "" : "hidden"; } cambia(); } break;
+    case "togli": var z = byId(m.id); if(p && p === capo() && z && z !== p){ if(!z.bot) manda(z.id, {t:"fuori"}); P.splice(P.indexOf(z), 1); if(pausa && pausa.id === m.id) pausa.id = p.id; righe(true); cambia(); } break;
     case "bye": if(p){ if(ferma()) P.splice(P.indexOf(p), 1); else { p.off = true; p.gas = p.br = p.st = 0; } cambia(); } break;
   }
 }
@@ -257,7 +245,8 @@ function avvisa(){
   var h = capo(), cl = classifica();
   umani().forEach(function(p){
     manda(p.id, {t:"st", f:fase, n:p.name, c:COL[p.c], h:p === h, ch:h ? h.name : "", r:p.ready, w:p.wait, bots:P.filter(function(q){ return q.bot; }).length, pieno:P.length >= MAX,
-      no:umani().filter(function(q){ return q !== h && !q.ready && !q.off; }).map(function(q){ return q.name; }), pos:cl.indexOf(p) + 1, tot:cl.length, g:Math.min(GIRI, p.giri + 1), gt:GIRI, fin:p.fin ? orario(p.fin) : ""});
+      no:umani().filter(function(q){ return q !== h && !q.ready && !q.off; }).map(function(q){ return q.name; }), pos:cl.indexOf(p) + 1, tot:cl.length, g:Math.min(GIRI, p.giri + 1), gt:GIRI, fin:p.fin ? orario(p.fin) : "", ci:p.c, m:p.m, occ:umani().filter(function(q){ return q !== p; }).map(function(q){ return q.c; }),
+      pa:pausa ? pausa.name : "", pr:!!pausa && (pausa.id === p.id || p === h), pt:pausa ? pausa.t > 0 : false, vel:vel, mis:misure, gt0:GIRI, vers:VERS, agg:nuova, altri:p === h ? P.filter(function(q){ return q !== p; }).map(function(q){ return [q.id, q.name]; }) : []});
   });
 }
 
@@ -267,23 +256,31 @@ function parti(){
   P = P.filter(function(p){ return !p.off || p.bot; });
   disegnaPista();
   P.forEach(function(p, i){ // griglia due a due, dietro la linea
-    var k = -4 - i * 5, r = R[mod(k, N)], l = i % 2 ? 26 : -26;
-    p.x = r.x - Math.sin(r.a) * l; p.y = r.y + Math.cos(r.a) * l; p.a = r.a; p.vx = p.vy = 0; p.prog = k; p.fuori = 0; p.fin = 0; p.best = 0; p.lapT = 0; p.giri = 0; p.contro = 0; p.sotto = l > 0; p.skill = .84 + Math.random() * .12; p.linea = (Math.random() - .5) * 40;
+    var k = -3 - i * 4, r = R[mod(k, N)], l = i % 2 ? 20 : -20;
+    p.x = r.x - Math.sin(r.a) * l; p.y = r.y + Math.cos(r.a) * l; p.a = r.a; p.vx = p.vy = 0; p.prog = k; p.fuori = 0; p.fin = 0; p.scint = 0; p.lampo = 0; p.best = 0; p.lapT = 0; p.giri = 0; p.contro = 0; p.sotto = l > 0; p.skill = .84 + Math.random() * .12; p.linea = (Math.random() - .5) * 34;
   });
-  fase = "luci"; tempo = 0; fine = 0; via = 3.4; passo = -1; conta = {n:0, t:0, min:999}; $("#pan").hidden = true; $("#luci").hidden = false; document.body.className = "corsa"; righe(true); avvisa();
+  pausa = null; mostraPausa(); fase = "luci"; tempo = 0; fine = 0; via = 3.4; passo = -1; conta = {n:0, t:0, min:999}; $("#pan").hidden = true; $("#luci").hidden = false; document.body.className = "corsa"; righe(true); avvisa();
 }
 var passo = -1;
+/* pausa: la chiede chiunque col triangolo, riparte chi l'ha chiesta o chi comanda, con un conto di 3 secondi */
+var pausa = null;
+function mostraPausa(){
+  var el = $("#ferma"); el.hidden = !pausa; if(!pausa) return;
+  var h = pausa.t > 0 ? "<b>" + Math.ceil(pausa.t) + "</b>" : '<svg viewBox="0 0 24 24" fill="none" stroke="#ffd21f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3.2 22 20.5H2z"/><path d="M12 10v5M12 17.6v.1"/></svg><h1>Pausa</h1><p>Chiesta da ' + esc(pausa.name) + "</p>";
+  if(mostraPausa.h !== h || !el.innerHTML){ mostraPausa.h = h; el.innerHTML = "<div>" + h + "</div>"; }
+}
 function luci(){
   var s = Math.min(3, Math.floor(tempo / 1)); if(s === passo) return; passo = s;
-  var h = ""; for(var i = 0; i < 3; i++) h += '<i style="' + (i < s ? "background:" + COL[i === 1 ? 1 : i === 2 ? 2 : 0] : "") + '"></i>';
+  var h = ""; for(var i = 0; i < 3; i++) h += '<i style="' + (i < s ? "background:" + LOGOC[i] : "") + '"></i>';
   $("#luci").innerHTML = LOGO + "<div>" + h + "</div>"; if(s) suono("luce");
 }
 function orario(s){ var m = Math.floor(s / 60), r = (s - m * 60).toFixed(1).replace(".", ","); return m + ":" + (r.length < 4 ? "0" : "") + r; }
 function inGara(){ return P.filter(function(p){ return !p.wait; }); }
 function classifica(){ return inGara().sort(function(a, b){ return a.fin && b.fin ? a.fin - b.fin : a.fin ? -1 : b.fin ? 1 : b.prog - a.prog; }); }
-function finita(){ fase = "fine"; document.body.className = ""; P.forEach(function(p){ p.ready = false; }); $("#hud").hidden = true; $("#luci").hidden = true; suono("vince"); cambia(); }
+function finita(){ fase = "fine"; pausa = null; mostraPausa(); document.body.className = ""; P.forEach(function(p){ p.ready = false; }); $("#hud").hidden = true; $("#luci").hidden = true; suono("vince"); cambia(); }
 
-var VMAX = 330;
+/* velocità massima scelta dall'host: calma, normale, turbo */
+var VEL = [260, 330, 410], vel = 1, VMAX = VEL[1], misure = true;
 function muovi(p, dt){
   var st = p.st, gas = p.gas, br = p.br, i = mod(Math.round(p.prog), N);
   if(p.bot || p.fin){ // i bot, e chi ha finito, seguono la strada da soli
@@ -294,9 +291,9 @@ function muovi(p, dt){
     gas = v0 < lim ? 1 : 0; br = v0 > lim + 25 ? 1 : 0;
   }
   var ca = Math.cos(p.a), sa = Math.sin(p.a), v = p.vx * ca + p.vy * sa, l = -p.vx * sa + p.vy * ca; // velocità in avanti e di lato
-  var strada = p.dist <= LARGA + 6 || p.dist == null, vm = strada ? VMAX : 120;
+  var strada = p.dist <= LARGA + 6 || p.dist == null, vm = strada ? VMAX : 210;
   if(br) v -= (v > 0 ? 560 : 200) * dt; else if(gas) v += 270 * dt * (1 - Math.max(0, v) / (VMAX * 1.12)); else v -= Math.sign(v) * Math.min(Math.abs(v), 130 * dt);
-  if(v > vm) v -= (v - vm) * Math.min(1, (strada ? 2 : 5) * dt); if(v < -80) v = -80;
+  if(v > vm) v -= (v - vm) * Math.min(1, (strada ? 2 : 3) * dt); if(v < -80) v = -80;
   p.a += st * 3.1 * Math.max(-1, Math.min(1, v / 130)) * (1 - .22 * Math.abs(v) / VMAX) * dt;
   l *= Math.exp(-5.5 * dt); ca = Math.cos(p.a); sa = Math.sin(p.a); // la velocità vecchia non ruota del tutto: è la derapata
   var ox = p.vx, oy = p.vy; p.vx = v * ca - l * sa; p.vy = v * sa + l * ca;
@@ -309,8 +306,16 @@ function muovi(p, dt){
   p.prog = Math.round(p.prog) + bi; p.dist = Math.sqrt(best);
   var rr = R[mod(p.prog, N)];
   p.contro = v > 40 && Math.cos(p.a - rr.a) < -.4 ? p.contro + dt : 0;
-  p.fuori = p.dist > LARGA + 45 ? p.fuori + dt : 0;
-  if(p.fuori > 1.6){ p.x = rr.x; p.y = rr.y; p.a = rr.a; p.vx = p.vy = 0; p.fuori = 0; p.contro = 0; p.lampo = 1.2; }
+  // contro il muro: rimbalza, perde velocità, scintille; il muso si riallinea piano alla strada così non resta incastrato
+  if(p.dist > MURO - 12){
+    var nx = (p.x - rr.x) / p.dist, ny = (p.y - rr.y) / p.dist, vn = p.vx * nx + p.vy * ny; p.x = rr.x + nx * (MURO - 12); p.y = rr.y + ny * (MURO - 12); p.dist = MURO - 12;
+    if(vn > 0){ p.vx = (p.vx - nx * vn * 1.35) * .985; p.vy = (p.vy - ny * vn * 1.35) * .985; if(vn > 45){ suono("muro", Math.min(1, vn / 220)); p.scint = .3; p.sx = nx; p.sy = ny; } }
+    var verso = Math.cos(p.a - rr.a) >= 0 ? rr.a : rr.a + Math.PI; p.a += giro(verso - p.a) * Math.min(1, 3.2 * dt);
+  }
+  // fermo col gas premuto (bloccato da qualcosa): dopo 2,5 s torna in mezzo alla strada
+  p.fuori = gas && !br && Math.hypot(p.vx, p.vy) < 14 ? p.fuori + dt : 0;
+  if(p.fuori > 2.5){ p.x = rr.x; p.y = rr.y; p.a = rr.a; p.vx = p.vy = 0; p.fuori = 0; p.contro = 0; p.lampo = 1.2; }
+  if(p.scint > 0) p.scint -= dt;
   if(p.lampo > 0) p.lampo -= dt;
   var g = Math.floor(p.prog / N); // giri finiti: all'inizio -1, perché si parte dietro la linea
   if(!p.fin && g > p.giri){ p.giri = g; var lt = tempo - p.lapT; p.lapT = tempo; if(!p.best || lt < p.best) p.best = lt;
@@ -318,14 +323,14 @@ function muovi(p, dt){
   if(!leggero && strada && Math.abs(-p.vx * sa + p.vy * ca) > 70 && ++traccia % 2){ segno(p, ca, sa); if(!p.bot) suono("frena"); }
 }
 /* strisciate disegnate sulla pista: restano lì e non costano nulla dopo */
-function segno(p, ca, sa){ fx.fillStyle = "rgba(0,0,8,.4)"; [-9, 9].forEach(function(o){ fx.beginPath(); fx.arc(p.x - ca * 16 - sa * o, p.y - sa * 16 + ca * o, 3.2, 0, 7); fx.fill(); }); }
+function segno(p, ca, sa){ fx.fillStyle = "rgba(0,0,8,.4)"; [-9, 9].forEach(function(o){ fx.beginPath(); fx.arc(p.x - ca * 12 - sa * o * SC, p.y - sa * 12 + ca * o * SC, 2.4, 0, 7); fx.fill(); }); }
 function urti(){
   var q = inGara(), i, j;
   for(i = 0; i < q.length; i++) for(j = i + 1; j < q.length; j++){
-    var a = q[i], b = q[j], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, s = 38 - d;
+    var a = q[i], b = q[j], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, s = 28 - d;
     if(s <= 0 || a.lampo > 0 || b.lampo > 0) continue; dx /= d; dy /= d;
     a.x -= dx * s / 2; a.y -= dy * s / 2; b.x += dx * s / 2; b.y += dy * s / 2;
-    var u = (a.vx - b.vx) * dx + (a.vy - b.vy) * dy; if(u > 0){ u *= .85; a.vx -= dx * u; a.vy -= dy * u; b.vx += dx * u; b.vy += dy * u; if(u > 60) suono("urto"); }
+    var u = (a.vx - b.vx) * dx + (a.vy - b.vy) * dy; if(u > 0){ u *= .85; a.vx -= dx * u; a.vy -= dy * u; b.vx += dx * u; b.vy += dy * u; if(u > 40){ suono("urto", Math.min(1, u / 220)); a.scint = .25; a.sx = dx; a.sy = dy; } }
   }
 }
 function avanza(dt){
@@ -343,14 +348,16 @@ var sporchi = [];
 function disegna(){
   sporchi.forEach(function(s){ ax.clearRect(s[0], s[1], s[2], s[3]); }); sporchi = [];
   ax.textAlign = "center"; ax.textBaseline = "middle";
+  var nomi = inGara().length < 7;
   inGara().forEach(function(p){
     var x = p.x, y = p.y;
-    sporchi.push([x - 90, y - 54, 180, 110]);
+    sporchi.push([x - 80, y - 46, 160, 92]);
     ax.globalAlpha = p.off || (p.lampo > 0 && Math.floor(p.lampo * 8) % 2) ? .4 : 1;
-    ax.save(); ax.translate(x, y); ax.rotate(p.a); ax.drawImage(SPR[p.c], -32, -22, 64, 44); ax.restore();
-    ax.fillStyle = "#120d2b"; ax.font = "700 17px Fredoka,sans-serif"; ax.fillText(p.bot ? "B" : (p.name.charAt(0) || "?").toUpperCase(), x - Math.cos(p.a) * 3, y - Math.sin(p.a) * 3 + 1);
-    var t = p.contro > .8 ? "contromano" : fase === "luci" || tempo < 5 ? p.name : "";
-    if(t){ ax.font = "600 19px Fredoka,sans-serif"; ax.lineWidth = 5; ax.strokeStyle = "#120d2b"; var ty = p.sotto ? y + 36 : y - 34; ax.strokeText(t, x, ty); ax.fillStyle = "#fff"; ax.fillText(t, x, ty); }
+    ax.save(); ax.translate(x, y); ax.rotate(p.a); ax.drawImage(AUTO.fa(p.m, p.c, 3), -32 * SC, -22 * SC, 64 * SC, 44 * SC); ax.restore();
+    ax.fillStyle = "#120d2b"; ax.font = "700 13px Fredoka,sans-serif"; ax.fillText(p.bot ? "B" : (p.name.charAt(0) || "?").toUpperCase(), x - Math.cos(p.a) * 3, y - Math.sin(p.a) * 3 + 1);
+    if(p.scint > 0) for(var j = 0; j < 7; j++){ var f = (.3 - p.scint) * 130 + 4, w = (j - 3) * .42, dx = p.sx * Math.cos(w) - p.sy * Math.sin(w), dy = p.sx * Math.sin(w) + p.sy * Math.cos(w); ax.fillStyle = j % 2 ? "#fff6c2" : "#ffa41b"; ax.fillRect(x + p.sx * 14 - dx * f * .7 - 2, y + p.sy * 14 - dy * f * .7 - 2, 4, 4); }
+    var t = p.contro > .8 ? "contromano" : (fase === "luci" || tempo < 5) && nomi ? p.name : "";
+    if(t){ ax.font = "600 17px Fredoka,sans-serif"; ax.lineWidth = 5; ax.strokeStyle = "#120d2b"; var ty = p.sotto ? y + 29 : y - 27; ax.strokeText(t, x, ty); ax.fillStyle = "#fff"; ax.fillText(t, x, ty); }
     ax.globalAlpha = 1;
   });
 }
@@ -363,6 +370,7 @@ function ciclo(t){
   fN++; fT += dt; if(fT >= 1){ fps = Math.round(fN / fT); fN = fT = 0; if(fase === "gara"){ conta.n++; conta.t += fps; conta.min = Math.min(conta.min, fps); lenti = fps < 40 ? lenti + 1 : 0; if(lenti >= 3 && !leggero){ leggero = true; misuraAuto(); } } }
   if(fase === "attesa" || fase === "fine"){ if(ferma()) volanti(); return; }
   if(fase !== "luci" && fase !== "gara") return;
+  if(pausa){ if(pausa.t > 0){ var q0 = Math.ceil(pausa.t); pausa.t -= dt; if(pausa.t <= 0){ pausa = null; suono("via"); avvisa(); } else if(Math.ceil(pausa.t) !== q0) suono("luce"); mostraPausa(); } return; }
   resto += dt; var n = 0; while(resto >= 1 / 60 && n < 8){ avanza(1 / 60); resto -= 1 / 60; n++; if(ferma()) return; } if(n === 8) resto = 0;
   disegna(); righeT += dt; if(righeT > .25){ righeT = 0; righe(); }
 }
@@ -370,8 +378,8 @@ var ultime = "";
 function ms(){ var u = umani().filter(function(p){ return !p.off && p.ms; }); return u.length ? Math.round(u.reduce(function(s, p){ return s + p.ms; }, 0) / u.length) : 0; }
 function righe(forza){
   var cl = classifica(), capofila = cl[0];
-  var h = cl.map(function(p, i){ return '<div class="row"><b>' + (i + 1) + '</b><i style="background:' + COL[p.c] + '"></i>' + esc(p.name) + "<span>" + (p.fin ? orario(p.fin) : p.off ? "scollegato" : "giro " + Math.min(GIRI, p.giri + 1)) + "</span></div>"; }).join("");
-  var k = cl.map(function(p){ return p.id; }).join(); if(forza || h !== ultime){ if(k !== righe.k){ if(fase === "gara" && tempo > 3 && !forza) suono("sorpasso"); righe.k = k; avvisa(); } ultime = h; $("#rows").innerHTML = h; }
+  var h = cl.map(function(p, i){ return '<div class="row"><b>' + (i + 1) + '</b><i style="background:' + COL[p.c] + '"></i>' + esc(p.name) + "<span>" + (p.fin ? orario(p.fin) : p.off ? "scollegato" : (cl.length > 6 ? "" : "giro ") + Math.min(GIRI, p.giri + 1) + (cl.length > 6 ? "/" + GIRI : "")) + "</span></div>"; }).join("");
+  var k = cl.map(function(p){ return p.id; }).join(); if(forza || h !== ultime){ if(k !== righe.k){ if(fase === "gara" && tempo > 3 && !forza) suono("sorpasso"); righe.k = k; avvisa(); } ultime = h; $("#rows").innerHTML = h; $("#hud").className = cl.length > 6 ? "tanti" : ""; }
   var g = fine ? "Si chiude tra " + Math.max(0, Math.ceil(fine - tempo)) + " secondi" : "Giro " + Math.min(GIRI, (capofila ? capofila.giri : 0) + 1) + " di " + GIRI;
   if($("#giro").textContent !== g) $("#giro").textContent = g;
   var m = "Prova: " + fps + " immagini al secondo" + (ms() ? " · rete " + ms() + " ms" : ""); if($("#mis").textContent !== m) $("#mis").textContent = m;
@@ -386,7 +394,7 @@ function pannello(){
   var giu = !h ? "Inquadrate il QR col telefono: il primo che entra comanda la gara" : manca.length ? "Mancano: " + esc(manca.join(", ")) : esc(h.name) + " può dare il via dal telefono";
   if(fase === "attesa"){
     for(i = 0; i < MAX; i++){ p = P[i]; h2 += p ? '<div class="posto"><canvas data-i="' + i + '" width="256" height="192"></canvas>' + esc(p.name) + (p.off ? "<em>scollegato</em>" : p.bot || p === h || p.ready ? '<em class="ok">' + (p === h ? "dà il via" : "pronto") + "</em>" : "<em>si prepara</em>") + "</div>" : '<div class="posto vuoto">Posto libero</div>'; }
-    pan.innerHTML = LOGO + "<h1>" + NOME + '</h1><div class="due"><div class="qr">' + QRS + '</div><div class="codice">' + CODE + '</div><div class="posti">' + h2 + '</div></div><p class="giu">' + giu + '</p><p class="cod">' + (P.length ? "Provate a sterzare: la macchinina si gira con voi" : "Chi non riesce a leggerlo apre AfterDinner, tocca «Entra in una partita» e scrive il codice") + "</p>";
+    pan.innerHTML = LOGO + "<h1>" + NOME + '</h1><div class="due"><div class="qr">' + QRS + '</div><div class="codice">' + CODE + '</div><div class="posti">' + h2 + '</div></div><p class="giu">' + giu + '</p><p class="cod">' + (P.length ? "Scegliete colore e macchina dal telefono, poi provate a sterzare" : "Chi non riesce a leggerlo apre AfterDinner, tocca «Entra in una partita» e scrive il codice") + "</p>";
   } else {
     classifica().forEach(function(p, n){ h2 += '<div class="posto"><b>' + (n + 1) + '</b><canvas data-i="' + P.indexOf(p) + '" width="256" height="192"></canvas>' + esc(p.name) + "<em>" + (p.ready ? "pronto · " : "") + (p.fin ? orario(p.fin) : "giro " + Math.min(GIRI, p.giri + 1)) + "</em></div>"; });
     var c = classifica()[0];
@@ -398,7 +406,7 @@ function pannello(){
 function volanti(forza){
   var cs = document.querySelectorAll("#pan canvas");
   for(var i = 0; i < cs.length; i++){ var c = cs[i], p = P[+c.getAttribute("data-i")]; if(!p) continue; var a = Math.round(p.st * 60);
-    if(!forza && c._a === a) continue; c._a = a; var x = c.getContext("2d"); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, 256, 192); x.translate(128, 96); x.rotate(a * Math.PI / 180); x.drawImage(SPR[p.c], -96, -66, 192, 132); }
+    if(!forza && c._a === a) continue; c._a = a; var x = c.getContext("2d"); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, 256, 192); x.translate(128, 96); x.rotate(a * Math.PI / 180); x.drawImage(AUTO.fa(p.m, p.c, 3), -96, -66, 192, 132); }
 }
 function errore(t, d, riprova){ fase = "errore"; $("#pan").hidden = false; $("#pan").innerHTML = LOGO + '<h1 style="font-size:3.6rem;margin:7rem 0 2rem">' + t + '</h1><p style="width:66rem;margin:0 auto">' + d + "</p>"; if(riprova) setTimeout(function(){ location.reload(); }, 15000); }
 
@@ -412,29 +420,86 @@ function fruscio(at, d, g, da, a){ var t = AC.currentTime + at, n = Math.floor(A
 var S = { entra:function(){ nota(587, 0, .1); nota(880, .09, .2); }, pronto:function(){ nota(660, 0, .09); nota(990, .08, .18); }, luce:function(){ nota(440, 0, .3, .2, "square"); nota(75, 0, .8, .16, "sawtooth", 130); },
   via:function(){ nota(880, 0, .7, .2, "square"); [90, 105, 120].forEach(function(f, i){ nota(f, i * .05, 1.5, .12, "sawtooth", f * 3.2); }); fruscio(0, 1.2, .16, 500, 2600); },
   giro:function(){ nota(660, 0, .1); nota(990, .08, .2); }, ultimo:function(){ [784, 784, 1046].forEach(function(f, i){ nota(f, i * .13, .18, .17, "square"); }); }, sorpasso:function(){ fruscio(0, .35, .12, 700, 3000); nota(520, 0, .16, .09, "triangle", 880); },
-  urto:function(){ nota(160, 0, .12, .25, "square", 60); fruscio(0, .12, .2, 1200, 300); }, frena:function(){ fruscio(0, .28, .07, 2600, 1700); }, traguardo:function(){ [523, 659, 784].forEach(function(f, i){ nota(f, i * .09, .25); }); fruscio(0, 1.4, .1, 900, 1500); },
+  urto:function(x){ x = .35 + (x || .5) * .65; nota(190, 0, .13, .3 * x, "square", 60); fruscio(0, .13, .5 * x, 1500, 300); fruscio(.05, .22, .18 * x, 3800, 1800); },
+  muro:function(x){ x = .35 + (x || .5) * .65; nota(110, 0, .2, .4 * x, "square", 42); fruscio(0, .2, .6 * x, 700, 160); fruscio(.04, .35, .16 * x, 2900, 1100); }, pausa:function(){ nota(660, 0, .16, .16, "triangle"); nota(440, .17, .32, .16, "triangle"); }, frena:function(){ fruscio(0, .28, .07, 2600, 1700); }, traguardo:function(){ [523, 659, 784].forEach(function(f, i){ nota(f, i * .09, .25); }); fruscio(0, 1.4, .1, 900, 1500); },
   vince:function(){ [392, 494, 587, 784, 988].forEach(function(f, i){ nota(f, i * .13, .4); }); fruscio(.2, 2.4, .12, 800, 1600); } };
+/* rombo dei motori: una voce per auto, sale con la velocità e scala di marcia come un cambio vero */
+var MOT = {};
+function motori(){
+  var on = !muto && AC && AC.state === "running" && !pausa && (fase === "luci" || fase === "gara"), vivi = {}, t = AC ? AC.currentTime : 0;
+  var n = inGara().length;
+  if(on) inGara().forEach(function(p){
+    var m = MOT[p.id]; vivi[p.id] = 1;
+    if(!m){ m = MOT[p.id] = {a:AC.createOscillator(), b:AC.createOscillator(), f:AC.createBiquadFilter(), g:AC.createGain()}; m.a.type = "sawtooth"; m.b.type = "square"; m.b.detune.value = -1190 + p.c * 4; m.f.type = "lowpass"; m.g.gain.value = 0; m.a.connect(m.f); m.b.connect(m.f); m.f.connect(m.g); m.g.connect(AC.destination); m.a.start(); m.b.start(); }
+    var v = Math.min(1, Math.hypot(p.vx, p.vy) / VMAX), mar = Math.min(4, Math.floor(v * 5)), giriM = v * 5 - mar, spinta = p.bot ? (fase === "gara" ? .7 : .2) : p.gas;
+    var hz = fase === "luci" ? 58 + spinta * 70 : 62 + mar * 13 + giriM * (74 - mar * 6) + spinta * 8; hz *= 1 + p.c * .012 + (p.m === 1 ? .35 : p.m === 2 ? -.15 : 0);
+    m.a.frequency.setTargetAtTime(hz, t, .05); m.b.frequency.setTargetAtTime(hz, t, .05); m.f.frequency.setTargetAtTime(420 + v * 900 + spinta * 500, t, .08); m.g.gain.setTargetAtTime((p.bot ? .026 : .042) / Math.sqrt(Math.max(1, n / 2)) * (.55 + spinta * .45), t, .08);
+  });
+  for(var k in MOT) if(!vivi[k]){ var z = MOT[k]; delete MOT[k]; try{ z.g.gain.setTargetAtTime(0, t, .08); z.a.stop(t + .5); z.b.stop(t + .5); }catch(e){} }
+}
+setInterval(motori, 70);
 var ultimo = {};
-function suono(n){ if(muto || !AC || AC.state !== "running") return; var t = Date.now(); if(t - (ultimo[n] || 0) < (n === "frena" ? 450 : 120)) return; ultimo[n] = t; if(window.ADMusica && {via:1, traguardo:1, vince:1, ultimo:1}[n]) ADMusica.duck(.9); try{ S[n](); }catch(e){} }
+function suono(n, x){ if(muto || !AC || AC.state !== "running") return; var t = Date.now(); if(t - (ultimo[n] || 0) < (n === "frena" ? 450 : 120)) return; ultimo[n] = t; if(window.ADMusica && {via:1, traguardo:1, vince:1, ultimo:1}[n]) ADMusica.duck(.9); try{ S[n](x); }catch(e){} }
 function icona(){ var on = !muto && AC && AC.state === "running"; $("#snd").innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/>' + (on ? '<path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/>' : '<path d="m17 9.5 5 5M22 9.5l-5 5"/>') + "</svg>"; }
 /* musica: i brani stanno in lib/musica.js; se il file non arriva si gioca lo stesso, solo con gli effetti */
-function musica(){ if(!window.ADMusica) return; var on = !muto && AC && AC.state === "running"; ADMusica.sync(!on ? null : fase === "luci" ? "corse_via" : fase === "gara" ? "corse" : "corse_box", {ac:function(){ return AC; }, vol:.7}); }
+function musica(){ if(!window.ADMusica) return; var on = !muto && AC && AC.state === "running"; ADMusica.sync(!on || pausa ? null : fase === "luci" ? "corse_via" : fase === "gara" ? "corse" : "corse_box", {ac:function(){ return AC; }, vol:fase === "gara" ? .5 : .7}); }
 setInterval(musica, 500);
 function pieno(){ var d = document.documentElement, f = d.requestFullscreen || d.webkitRequestFullscreen; if(f && !document.fullscreenElement && !document.webkitFullscreenElement) try{ var r = f.call(d); if(r && r.catch) r.catch(function(){}); }catch(x){} }
 /* schermata iniziale: il primo OK del telecomando accende audio e schermo intero e apre il QR; dopo, OK accende o spegne l'audio */
 var titolo = true, titoloT = 0;
-$("#titolo").innerHTML = '<span class="pp"><i></i><i></i><i></i></span><span class="nn">' + "AfterDinner".split("").map(function(l, i){ return '<span class="' + (i === 5 ? "d" : "") + '" style="animation-delay:' + (2.1 + i * .09).toFixed(2) + 's">' + l + "</span>"; }).join("") + '</span><span class="ok">Premi <b>OK</b> per iniziare</span>';
+$("#titolo").innerHTML = '<span class="pp"><i></i><i></i><i></i></span><span class="nn">' + "AfterDinner".split("").map(function(l, i){ return '<span class="' + (i === 5 ? "d" : "") + '" style="animation-delay:' + (2.1 + i * .09).toFixed(2) + 's">' + l + "</span>"; }).join("") + '</span><span class="ok">Premi il tasto centrale del telecomando</span>';
 $("#pan").style.visibility = "hidden"; $("#snd").hidden = true;
-function apriSala(){ if(!titolo) return; titolo = false; titoloT = Date.now(); $("#cielo").className = "sala"; $("#titolo").hidden = true; $("#pan").style.visibility = ""; $("#snd").hidden = false; $("#snd").focus(); suono("entra"); }
-function gesto(e){
-  var fermo = !AC || AC.state !== "running"; if(fermo) sblocca();
-  pieno();
-  if(titolo){ if(e.preventDefault) e.preventDefault(); apriSala(); return; }
-  if(Date.now() - titoloT < 600) return; // lo stesso OK può arrivare due volte, come tasto e come clic
-  if(!fermo && e.type === "click" && e.target.closest && e.target.closest("#snd")){ muto = !muto; try{ localStorage.setItem("ad.tv.muto", muto ? "1" : "0"); }catch(x){} icona(); musica(); }
+function apriSala(){ if(!titolo) return; titolo = false; titoloT = Date.now(); $("#cielo").className = "sala"; $("#titolo").hidden = true; $("#pan").style.visibility = ""; $("#snd").hidden = $("#indietro").hidden = false; $("#snd").focus(); storia(); suono("entra"); }
+function tornaTitolo(){ titolo = true; titoloT = Date.now(); $("#cielo").className = ""; $("#titolo").hidden = false; $("#pan").style.visibility = "hidden"; $("#snd").hidden = $("#indietro").hidden = true; $("#titolo").focus(); }
+/* tasto indietro del telecomando (o freccia a schermo): gara -> pausa -> sala -> schermata iniziale.
+   Le TV lo mandano in modi diversi: come cronologia, come tasto, o uscendo dallo schermo intero. */
+function storia(){ try{ for(var i = history.state && history.state.tv || 0; i < 4; i++) history.pushState({tv:i + 1}, ""); }catch(e){} }
+var indT = 0;
+function indietro(){
+  if(Date.now() - indT < 700) return; indT = Date.now();
+  if(titolo) return;
+  if(fase === "gara" || fase === "luci"){ if(!pausa){ pausa = {id:"tv", name:"la TV", t:0}; suono("pausa"); mostraPausa(); avvisa(); } else { fase = "attesa"; pausa = null; mostraPausa(); document.body.className = ""; $("#hud").hidden = $("#luci").hidden = true; cambia(); } }
+  else if(fase === "fine"){ fase = "attesa"; cambia(); }
+  else tornaTitolo();
 }
-document.addEventListener("click", gesto);
-document.addEventListener("keydown", function(e){ if(titolo && (e.key === "Enter" || e.key === " " || e.keyCode === 13 || e.keyCode === 23 || e.keyCode === 32)) gesto(e); });
+addEventListener("popstate", function(){ if(!titolo){ indietro(); if(!titolo) storia(); } });
+var pienoT = 0;
+["fullscreenchange", "webkitfullscreenchange"].forEach(function(n){ document.addEventListener(n, function(){ if(document.fullscreenElement || document.webkitFullscreenElement) pienoT = Date.now(); else if(pienoT && Date.now() - pienoT > 1500) indietro(); }); });
+function gesto(e){
+  var t = e.target && e.target.closest ? e.target : document.body;
+  if(!$("#nuova").hidden && (t.closest("#nuova") || titolo || document.activeElement === $("#nuova") && e.type === "keydown")){ ricarica(); return; }
+  if(e.type === "click" && t.closest("#indietro")){ indietro(); return; }
+  var fermo = !AC || AC.state !== "running"; if(fermo) sblocca();
+  if(Date.now() - titoloT < 700) return; // lo stesso tasto può arrivare due volte, come tasto e come clic
+  if(titolo){ pieno(); apriSala(); return; }
+  if(pausa && !pausa.t && pausa.id === "tv"){ pausa.t = 3; titoloT = Date.now(); mostraPausa(); avvisa(); return; }
+  if(e.type !== "click") return;
+  pieno();
+  if(!fermo && t.closest("#snd")){ muto = !muto; try{ localStorage.setItem("ad.tv.muto", muto ? "1" : "0"); }catch(x){} icona(); musica(); }
+}
+/* il tasto centrale vale ovunque sia il puntatore, senza dover mirare a una scritta */
+["click", "mousedown", "touchend", "pointerup"].forEach(function(n){ document.addEventListener(n, function(e){ if(n === "click" || titolo) gesto(e); }, true); });
+var IND = {Escape:1, Backspace:1, GoBack:1, BrowserBack:1, XF86Back:1}, CENTRO = {Enter:1, " ":1, Select:1, Accept:1, MediaPlayPause:1};
+document.addEventListener("keydown", function(e){
+  if(IND[e.key] || e.keyCode === 461 || e.keyCode === 10009 || e.keyCode === 4){ if(!titolo){ e.preventDefault(); indietro(); } }
+  else if(CENTRO[e.key] || e.keyCode === 13 || e.keyCode === 23 || e.keyCode === 66) gesto(e);
+}, true);
+/* faccine: tutte e tre saltano una dopo l'altra; a terra si guardano intorno, fanno una smorfia e tornano puntini */
+(function(){ var m = document.createElement("script"); m.src = "mascotte.js"; document.head.appendChild(m); })();
+var SMORFIE = {pepe:["evviva", "wow", "uffa", "ciao"], lola:["ciao", "evviva", "uffa", "titubante"], mimmo:["ciao", "wow", "uffa", "evviva"]}, giroF = 0;
+function faccine(){
+  if(!titolo || document.hidden) return; giroF++;
+  var pt = document.querySelectorAll("#titolo .pp i");
+  ["pepe", "lola", "mimmo"].forEach(function(chi, i){ var p = pt[i], em = p.firstChild; if(!em){ em = document.createElement("em"); p.appendChild(em); }
+    function faccia(u){ if(window.mascotSVG) em.innerHTML = mascotSVG(chi, u, {detail:2, anim:false}); }
+    setTimeout(function(){ p.className = ""; p.offsetWidth; p.className = "balza"; }, i * 210);
+    setTimeout(function(){ faccia("attesa"); em.className = "vede"; }, i * 210 + 800);
+    setTimeout(function(){ p.className = "fermo"; }, i * 210 + 1100);
+    setTimeout(function(){ faccia(SMORFIE[chi][(giroF + i) % 4]); }, i * 210 + 3000);
+    setTimeout(function(){ em.className = ""; }, i * 210 + 4900);
+  });
+}
+setTimeout(function(){ faccine(); setInterval(faccine, 11000); }, 6500);
 $("#titolo").focus();
 /* la TV non deve andare in salvaschermo mentre si gioca coi telefoni (dove il browser lo permette) */
 function sveglia(){ if(navigator.wakeLock && document.visibilityState === "visible") navigator.wakeLock.request("screen").catch(function(){}); }
@@ -469,6 +534,18 @@ setInterval(function(){
   if(c) cambia();
 }, 1000);
 
+/* nuova versione online: in alto compare «Nuova versione · premi per aggiornare», già pronta sotto il tasto centrale; mai durante la gara.
+   Conta solo VERS di questa pagina: va alzato (qui e in volante.html) a ogni modifica del gioco, altrimenti l'avviso non esce */
+var firma = null, nuova = false;
+function ricarica(){ $("#nuova").textContent = "Aggiorno…"; var f = function(){ location.reload(); }; fetch(location.href, {cache:"reload"}).then(f, f); }
+function banner(){ var b = $("#nuova"), v = nuova && fase !== "gara" && fase !== "luci"; if(b.hidden === !v) return; b.hidden = !v; if(v) b.focus(); }
+function controllaVersione(){
+  banner(); if(LOCAL || !window.fetch || nuova) return;
+  var u = location.href.split(/[?#]/)[0];
+  fetch(u, {method:"HEAD", cache:"no-store"}).then(function(x){ var e = x.ok && (x.headers.get("etag") || x.headers.get("last-modified")); if(!e || e === firma) return;
+    return fetch(u, {cache:"no-store"}).then(function(y){ return y.text(); }).then(function(t){ firma = e; var m = t.match(/VERS = (\d+)/); if(m && +m[1] > VERS){ nuova = true; banner(); cambia(); } }); }).catch(function(){});
+}
+setInterval(controllaVersione, 30000); setInterval(banner, 1000); setTimeout(controllaVersione, 3000);
 addEventListener("resize", misura); misura(); icona(); sblocca();
 (function(){ var m = document.createElement("script"); m.src = "lib/musica.js?v=2212tv"; document.head.appendChild(m); })();
 $("#pan").innerHTML = LOGO + '<h1 style="margin-top:12rem">' + NOME + "</h1><p>Apro la stanza…</p>";
