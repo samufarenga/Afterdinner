@@ -412,6 +412,7 @@ h2 .wdots i{width:10px;height:10px}
 <div id="fx" aria-hidden="true"></div>
 <script src="termometro-frasi.js"></script>
 <script src="lib/occhio.js"></script>
+<script src="lib/musica.js?v=2212a"></script>
 <script src="lib/foto.js?v=7"></script>
 <script src="lib/ingresso.js?v=3"></script>
 <script src="lib/apertura.js?v=2212a"></script>
@@ -517,7 +518,7 @@ FOTO.send = img => { if(amHost()){ if(G && G.mode === "all" && NET.sendTo) G.pla
 const AS = () => { try{ const v = JSON.parse(localStorage.getItem("dopocena.v1") || "null"); return Object.assign({sfx:true, gameMusic:true, volume:70, silentOk:false}, v && v.settings); }catch(e){ return {sfx:true, gameMusic:true, volume:70, silentOk:false}; } };
 function asSave(k, val){ try{ const v = JSON.parse(localStorage.getItem("dopocena.v1") || "null"); if(v && v.settings){ v.settings[k] = val; localStorage.setItem("dopocena.v1", JSON.stringify(v)); } else localStorage.setItem("ad.term.snd", JSON.stringify({[k]:val})); }catch(e){} }
 const sndOn = () => { const a = AS(); let own = {}; try{ own = JSON.parse(localStorage.getItem("ad.term.snd") || "{}"); }catch(e){} return (own.sfx ?? a.sfx) !== false && a.volume > 0; };
-let AU = null, auOk = false, musT = null, musStep = 0;
+let AU = null, auOk = false;
 const vol = () => AS().volume / 100;
 function actx(){ AU = AU || new (window.AudioContext || window.webkitAudioContext)(); if(AU.state !== "running") AU.resume().catch(() => {}); return AU; }
 function auUnlock(){
@@ -538,7 +539,7 @@ function noise(at, dur, o = {}){
   const a = AU, t = a.currentTime + at, n = Math.max(1, Math.floor(a.sampleRate * dur)), buf = a.createBuffer(1, n, a.sampleRate), d = buf.getChannelData(0);
   for(let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
   const src = a.createBufferSource(), fl = a.createBiquadFilter(), g = a.createGain();
-  src.buffer = buf; fl.type = o.type || "bandpass"; fl.frequency.setValueAtTime(o.from || 800, t); if(o.to) fl.frequency.exponentialRampToValueAtTime(o.to, t + dur); fl.Q.value = o.q || 1;
+  g.gain.value = 0; src.buffer = buf; fl.type = o.type || "bandpass"; fl.frequency.setValueAtTime(o.from || 800, t); if(o.to) fl.frequency.exponentialRampToValueAtTime(o.to, t + dur); fl.Q.value = o.q || 1;
   g.gain.setValueAtTime((o.gain || .1) * vol() + .0001, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
   src.connect(fl).connect(g).connect(a.destination); src.start(t); src.stop(t + dur);
 }
@@ -546,6 +547,7 @@ const SFX = {
   attn(i){ if(!i){ tone(784, 0, .22, {type:"sine", gain:.13}); tone(587, .2, .5, {type:"sine", gain:.12}); } else tone([523,659,784][i - 1] || 659, 0, .12, {type:"sine", gain:.08}); },
   tick(){ tone(1800, 0, .03, {type:"square", gain:.025, lp:3000}); },
   card(){ noise(0, .2, {from:900, to:3000, gain:.1}); tone(523, .12, .12, {type:"sine", gain:.1}); tone(784, .2, .16, {type:"sine", gain:.09}); },
+  wedges(){ [523,587,659,784,880,1047].forEach((f, i) => tone(f, i * .05, .12, {type:"sine", gain:.07})); },   // gli spicchi si aprono a ventaglio
   close(){ noise(0, .9, {from:3000, to:300, gain:.09}); tone(392, .85, .18, {type:"sine", gain:.12}); tone(262, .95, .3, {type:"sine", gain:.12}); },
   lock(){ tone(660, 0, .08, {type:"square", gain:.05, lp:2000}); tone(990, .07, .16, {type:"sine", gain:.1}); },
   open(){ for(let t = 0; t < .9; t += .06) noise(t, .05, {type:"highpass", from:1200, gain:.02 + .05 * (t / .9)}); noise(.1, .9, {from:300, to:3500, gain:.06}); },
@@ -556,24 +558,13 @@ const SFX = {
   go(){ [523,659,784,1047].forEach((f,i) => tone(f, i*.06, .14, {gain:.11})); },
   fanfare(){ [[392,0],[523,.12],[659,.24],[784,.36]].forEach(([f,t]) => tone(f, t, .14, {type:"square", gain:.05, lp:2200})); [784,988,1175].forEach(f => tone(f, .5, .8, {type:"square", gain:.045, lp:2000})); }
 };
-function sfx(n, v){ if(!sndOn() || !auOk) return; try{ actx(); SFX[n](v); }catch(e){} }
-/* musica: giro allegro Do-Sol-La-Fa, pizzicato e basso, volume basso per parlarci sopra */
-const MCH = [[261.6,329.6,392],[196,246.9,293.7],[220,261.6,329.6],[174.6,220,261.6]];
-function musTick(){
-  if(!AU || AU.state !== "running") return;
-  const ch = MCH[Math.floor(musStep / 8) % 4], k = musStep % 8, t = .04, v = .03;
-  if(k === 0 || k === 4) tone(ch[0] / 2, t, .32, {type:"sine", gain:v * 1.8});
-  if(k === 2 || k === 6) noise(t, .04, {type:"highpass", from:6000, gain:.014});
-  const arp = [0, 1, 2, 1, 2, 0, 1, 2][k];
-  if(k !== 3) tone(ch[arp] * 2, t, .16, {type:"triangle", gain:v * (k % 2 ? .6 : .9), lp:2600});
-  musStep++;
-}
-function musWants(){ return auOk && sndOn() && AS().gameMusic !== false && document.visibilityState === "visible" && !!G && G.phase !== "lobby"; }
-function musSync(){
-  const want = musWants();
-  if(want && !musT){ try{ actx(); musT = setInterval(musTick, 230); }catch(e){} }
-  else if(!want && musT){ clearInterval(musT); musT = null; }
-}
+ADMusica.suoni(SFX, tone, noise);
+function sfx(n, v){ if(!sndOn() || !auOk) return; ADMusica.segna(n, v); try{ actx(); SFX[n](v); }catch(e){} }
+ADMusica.tocchi(() => sfx("tap"));
+/* musica: i brani stanno in lib/musica.js */
+const brano = () => G.hot ? "termometro_hot" : "termometro";
+function musWants(){ return auOk && sndOn() && AS().gameMusic !== false && document.visibilityState === "visible" && !!G; }
+function musSync(){ ADMusica.sync(musWants() ? brano() : null, {ac:actx, vol:vol()}); }
 document.addEventListener("visibilitychange", () => { musSync(); if(document.visibilityState === "hidden"){ try{ AU && AU.suspend(); }catch(e){} } });
 function sndToggle(){ const on = !sndOn(); asSave("sfx", on); if(on && !AS().volume) asSave("volume", 70); musSync(); if(on) sfx("ready"); render(); }
 
@@ -1290,8 +1281,8 @@ const waitBar = txt => `<div class="waitbar in" style="--d:4"><span>${txt}</span
 function endAnim(){
   if(!G || G.phase !== "end") return; const key = G.gid || "x"; if(UI.endKey === key) return; UI.endKey = key; UI.endStep = 0;
   const flip = k => { const el = document.querySelectorAll(".rank .rk")[k]; if(!el) return; el.classList.add("up"); sfx("card");
-    const b = el.querySelector(".rk-pts b"), to = +b.dataset.to, t0 = performance.now();
-    const step = now => { const p = Math.min(1, (now - t0 - 380) / 900); if(p > 0) b.textContent = Math.round(to * (1 - Math.pow(1 - p, 3))); if(p < 1) requestAnimationFrame(step); };
+    const b = el.querySelector(".rk-pts b"), to = +b.dataset.to, t0 = performance.now(); let lastC = 0; setTimeout(() => sfx("land"), 380);
+    const step = now => { const p = Math.min(1, (now - t0 - 380) / 900); if(p > 0){ const v = Math.round(to * (1 - Math.pow(1 - p, 3))); if(b.textContent !== String(v)){ b.textContent = v; if(now - lastC > 45){ lastC = now; sfx("count"); } } } if(p < 1) requestAnimationFrame(step); };
     requestAnimationFrame(step); };
   setTimeout(() => { UI.endStep = 1; flip(1); }, 700);
   setTimeout(() => { UI.endStep = 2; flip(0); }, 2500);
@@ -1380,7 +1371,7 @@ function showScene(back){
   const k = Math.min(UI.scene || 0, SCENES.length - 1), sc = SCENES[k], box = $("#scene");
   if(!box){ render(); return; }
   box.classList.remove("swap", "back"); void box.offsetWidth; box.classList.add(back ? "back" : "swap");
-  $("#scvis").innerHTML = sc.v(); $("#sct").textContent = sc.t; $("#scd").textContent = sc.d;
+  sfx("page"); $("#scvis").innerHTML = sc.v(); $("#sct").textContent = sc.t; $("#scd").textContent = sc.d;
   $("#scnav").innerHTML = navHTML(); const rb = $("#readybox"); if(rb) rb.innerHTML = readyBox();
 }
 let swX = null, swY = 0;
@@ -1399,6 +1390,7 @@ function render(){
   const fresh = key !== lastKey; lastKey = key;
   const ck = T ? T.key + T.card.q : "", deal = !!T && ck !== lastCard && scr === "play" && ["place","guess"].includes(T.ph); if(T && deal) lastCard = ck;
   if(deal) sfx("card");
+  if(fresh && scr === "play" && T){ if(T.ph === "place" && deal) setTimeout(() => sfx("wedges"), 280); else if(["hand1","hand2"].includes(T.ph)) sfx("turn"); else if(T.ph === "lock") sfx("lock"); }
   musSync();
   const keep = {};
   app.querySelectorAll("input[id]").forEach(el => keep[el.id] = {v:el.value, f:document.activeElement === el});
@@ -1410,7 +1402,7 @@ function render(){
   if(scr === "lobby") drawQR();
   if(scr === "intro" && !UI.sceneOn){ UI.sceneOn = true; if(G.again){ UI.introDone = true; const n = $("#scnav"); if(n) n.innerHTML = navHTML(); const rb = $("#readybox"); if(rb) rb.innerHTML = readyBox(); } else ADOcchio.show({game:"Termometro", sound:i => sfx("attn", i), onDone:sceneTick}); }
   if(scr === "play" && T && T.ph === "reveal" && !UI.revealed[T.key]) revealAnim(T);
-  if(scr === "end" && fresh){ setTimeout(() => sfx("fanfare"), 400); setTimeout(confetti, 500); }
+  if(scr === "end" && fresh){ if(G.teams.length === 1){ setTimeout(() => sfx("land"), 450); setTimeout(() => sfx("fanfare"), 700); } setTimeout(confetti, 500); }
   if(G && G.teams && scr === "play") G.teams.forEach((t, i) => { const k = (T ? T.key : "") + i; if(lastPts[i] !== undefined && t.pts > lastPts[i]){ const el = app.querySelector(`[data-team="${i}"]`); if(el){ el.classList.add("bump"); } } lastPts[i] = t.pts; });
   ADSquadre.sync(app);
   if(UI.sheet) showSheet(UI.sheet);
