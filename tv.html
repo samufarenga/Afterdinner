@@ -115,6 +115,7 @@ body:not(.corsa) #stage canvas#fondo,body:not(.corsa) #stage canvas#auto{display
   <button id="indietro" aria-label="Indietro" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
   <button id="snd" aria-label="Audio"></button>
 </div>
+<script src="lib/pin.js?v=2212t"></script>
 <script src="lib/corse-auto.js?v=1"></script>
 <script>
 "use strict";
@@ -122,8 +123,8 @@ var $ = function(s){ return document.querySelector(s); };
 var esc = function(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); };
 var LOGO = '<div class="logo"><span class="dots"><i></i><i></i><i></i></span>AfterDinner</div>';
 var LOCAL = /[?&]local\b/.test(location.search);
-var PREFIX = "afterdinner-corse-v1-", NOME = "Giro di tavola", MAX = 12, GIRI = 5;
-var COL = AUTO.col, LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = 62, SC = .74, VERS = 7, VOL = 6, // SC = grandezza delle auto
+var PREFIX = "afterdinner-corse-v1-", NOME = "Racing", MAX = 12, GIRI = 5;
+var COL = AUTO.col, LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = 62, SC = .74, VERS = 8, VOL = 7, // SC = grandezza delle auto
     BOTN = ["Tappo", "Briciola", "Moka", "Grissino", "Oliva", "Zenzero", "Limone", "Nocciola", "Cannella", "Cedro", "Mirtillo"].map(function(n){ return "Bot " + n; });
 
 /* ---------- riquadro 16:9 e disegno ---------- */
@@ -191,7 +192,10 @@ function disegnaPista(){
 var P = [], fase = "avvio", CODE = "", tempo = 0, via = 0, fine = 0, traccia = 0;
 function byId(id){ for(var i = 0; i < P.length; i++) if(P[i].id === id) return P[i]; return null; }
 function umani(){ return P.filter(function(p){ return !p.bot; }); }
-function capo(){ var pro = umani().filter(function(p){ return p.pro && !p.off; })[0]; return pro || umani().filter(function(p){ return !p.off; })[0] || umani()[0]; }
+/* comanda solo un telefono sbloccato col PIN: quello di Samu, altrimenti un tester. Senza, si entra ma nessuno può dare il via (Samu, 22/12) */
+var HOST_HASH = "318aee3fed8c9d040d35a7fc1fa776fb31303833aa2de885354ddf3d44d8fb69"; // come PIN_HASH in index.html
+function grado(k){ return k === HOST_HASH ? 2 : typeof adPinOk === "function" && adPinOk(k, HOST_HASH) ? 1 : 0; }
+function capo(){ return umani().filter(function(p){ return p.pro && !p.off; }).sort(function(a, b){ return b.pro - a.pro; })[0] || null; }
 function colLibero(){ for(var i = 0; i < COL.length; i++) if(!P.some(function(p){ return p.c === i; })) return i; return 0; }
 /* un colore è di una persona sola; un bot invece cede il suo */
 function auto(p, c, m){
@@ -213,7 +217,7 @@ function ricevi(id, m){
         if(P.length >= MAX){ manda(id, {t:"full"}); return; }
         p = nuovo(id, pulisci(m.name)); auto(p, m.c, m.m); p.wait = fase === "luci" || fase === "gara"; suono("entra");
       } else if(fase === "attesa" || fase === "fine") p.name = nomeUnico(pulisci(m.name), id);
-      if(m.pro) byId(id).pro = true;
+      byId(id).pro = grado(m.k);
       if(titolo && !titoloT) apriSala();
       cambia(); break;
     case "i": // comandi: [numero, sterzo -100..100, gas, freno]; i messaggi arrivati fuori ordine si buttano
@@ -391,7 +395,7 @@ function link(){ return location.href.replace(/[?#].*$/, "").replace(/tv(\.html)
 function pannello(){
   var pan = $("#pan"), h = capo(), h2 = "", i, p; pan.hidden = false; $("#hud").hidden = true;
   var manca = umani().filter(function(q){ return q !== h && !q.ready && !q.off; }).map(function(q){ return q.name; });
-  var giu = !h ? "Inquadrate il QR col telefono: il primo che entra comanda la gara" : manca.length ? "Mancano: " + esc(manca.join(", ")) : esc(h.name) + " può dare il via dal telefono";
+  var giu = !h ? (umani().length ? "Per dare il via serve il telefono di chi ospita, sbloccato col PIN" : "Inquadrate il QR col telefono") : manca.length ? "Mancano: " + esc(manca.join(", ")) : esc(h.name) + " può dare il via dal telefono";
   if(fase === "attesa"){
     for(i = 0; i < MAX; i++){ p = P[i]; h2 += p ? '<div class="posto"><canvas data-i="' + i + '" width="256" height="192"></canvas>' + esc(p.name) + (p.off ? "<em>scollegato</em>" : p.bot || p === h || p.ready ? '<em class="ok">' + (p === h ? "dà il via" : "pronto") + "</em>" : "<em>si prepara</em>") + "</div>" : '<div class="posto vuoto">Posto libero</div>'; }
     pan.innerHTML = LOGO + "<h1>" + NOME + '</h1><div class="due"><div class="qr">' + QRS + '</div><div class="codice">' + CODE + '</div><div class="posti">' + h2 + '</div></div><p class="giu">' + giu + '</p><p class="cod">' + (P.length ? "Scegliete colore e macchina dal telefono, poi provate a sterzare" : "Chi non riesce a leggerlo apre AfterDinner, tocca «Entra in una partita» e scrive il codice") + "</p>";
@@ -472,7 +476,8 @@ function gesto(e){
   var fermo = !AC || AC.state !== "running"; if(fermo) sblocca();
   if(Date.now() - titoloT < 700) return; // lo stesso tasto può arrivare due volte, come tasto e come clic
   if(titolo){ pieno(); apriSala(); return; }
-  if(pausa && !pausa.t && pausa.id === "tv"){ pausa.t = 3; titoloT = Date.now(); mostraPausa(); avvisa(); return; }
+  var chiP = pausa && byId(pausa.id); // se chi ha messo in pausa è uscito, si riprende dal telecomando
+  if(pausa && !pausa.t && (!chiP || chiP.off)){ pausa.t = 3; titoloT = Date.now(); mostraPausa(); avvisa(); return; }
   if(e.type !== "click") return;
   pieno();
   if(!fermo && t.closest("#snd")){ muto = !muto; try{ localStorage.setItem("ad.tv.muto", muto ? "1" : "0"); }catch(x){} icona(); musica(); }

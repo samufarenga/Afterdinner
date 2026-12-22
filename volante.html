@@ -97,14 +97,13 @@ let ROOM = (QS.get("room") || "").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 
 const ss = (k, v) => { try{ return v === undefined ? sessionStorage.getItem(k) : sessionStorage.setItem(k, v); }catch(_){ return null; } };
 const ls = (k, v) => { try{ return v === undefined ? localStorage.getItem(k) : localStorage.setItem(k, v); }catch(_){ return null; } };
 const ME = ss("ad.co.id") || Math.random().toString(36).slice(2, 12); ss("ad.co.id", ME); // per scheda: chi ricarica riprende la sua auto
-const HOST_HASH = "318aee3fed8c9d040d35a7fc1fa776fb31303833aa2de885354ddf3d44d8fb69"; // come PIN_HASH in index.html: il telefono di Samu comanda anche se non entra per primo
 let nome = ls("ad.co.nome") || "", stato = "entra", G = null, tasti = ls("ad.co.tasti") === "1", zitto = false;
 
 /* ---------- sterzo: il telefono si tiene in orizzontale e si gira come un volante.
    Conta solo quanto pende di lato rispetto a terra (gravità), quindi va bene sia dritto sia un po' sdraiato.
    presa = di quanto è ruotato il telefono in mano: 90 (parte alta a sinistra) o 270 (parte alta a destra); la si capisce
    da soli mentre si aspetta e si blocca durante la gara. ---------- */
-const VERS = 6; // stesso numero di VERS in tv.html: se la TV è più nuova, il telefono si ricarica
+const VERS = 7; // stesso numero di VERS in tv.html: se la TV è più nuova, il telefono si ricarica
 const T = {on:false, v:0, need:typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function"};
 const PIENO = 38, MORTO = 3; // gradi: tutto sterzo, zona ferma
 let presa = 90;
@@ -140,7 +139,7 @@ function ruota(){ // in sala la propria macchina gira col telefono: si vede subi
 let peer = null, conn = null, bc = null, ritenta = 0, visto = 0, giro = 0;
 let da = 0, manda = () => {}; // da: quando si è perso il collegamento
 const load = src => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
-const ciao = () => { manda({t:"hello", pid:ME, name:nome, pro:ls("ad.host") === HOST_HASH, c:+(ls("ad.co.col") ?? -1), m:+(ls("ad.co.mod") ?? -1)}); seq = Math.max(seq, 1); };
+const ciao = () => { manda({t:"hello", pid:ME, name:nome, k:ls("ad.host") || "", c:+(ls("ad.co.col") ?? -1), m:+(ls("ad.co.mod") ?? -1)}); seq = Math.max(seq, 1); };
 async function collega(){
   clearTimeout(ritenta); const mio = ++giro;
   if(LOCAL){ if(!bc){ bc = new BroadcastChannel("adcorse-" + ROOM); bc.onmessage = e => { if(e.data.to === ME) ricevi(e.data.m); }; manda = m => bc.postMessage({to:"tv", from:ME, m}); } ciao(); return; }
@@ -186,7 +185,7 @@ function vista(){
   raddrizza();
   if(stato === "entra"){
     if(!ROOM){ a.innerHTML = `<div class="screen">${LOGO}<div class="grow"></div><h1>Codice della TV</h1><p>Le 4 lettere scritte sulla televisione</p><input class="field" id="cod" maxlength="4" autocapitalize="characters" autocomplete="off" aria-label="Codice"><div class="grow"></div><button class="btn" data-a="cod">Avanti</button></div>`; return; }
-    a.innerHTML = INGRESSO.view({cls:"screen", color:"#ffa41b", logo:LOGO, emblem:VOL.replace("<svg", '<svg style="color:#ffa41b"'), game:"Giro di tavola", tag:"La gara è sulla TV, il telefono è il volante: poi tienilo in orizzontale.", room:ROOM, note:"",
+    a.innerHTML = INGRESSO.view({cls:"screen", color:"#ffa41b", logo:LOGO, emblem:VOL.replace("<svg", '<svg style="color:#ffa41b"'), game:"Racing", tag:"La gara è sulla TV, il telefono è il volante: poi tienilo in orizzontale.", room:ROOM, note:"",
       input:`<input class="field" data-ing="name" id="nome" maxlength="12" value="${esc(INGRESSO.val(nome))}" placeholder="Come ti chiami?" aria-label="Il tuo nome" autocomplete="off" enterkeyhint="go">`, btn:`<button class="btn" data-a="entra">Entro</button>`}); return; }
   if(stato === "collego"){ a.innerHTML = msg("Mi collego alla TV", "Se ci mette tanto, mettiti sullo stesso Wi-Fi della TV."); return; }
   if(stato === "assente"){ a.innerHTML = msg("Stanza non trovata", "Il QR è vecchio: inquadra quello che c'è adesso sulla TV.", `<button class="btn" data-a="riprova">Riprova</button>`); return; }
@@ -212,11 +211,11 @@ function vista(){
     <div class="mods">${AUTO.modelli.map((n, i) => `<button data-m="${i}" class="${i === G.m ? "on" : ""}" aria-label="${n}"></button>`).join("")}</div>
     <div class="seg"><button class="${tasti ? "" : "on"}" data-a="incl">Giro il telefono</button><button class="${tasti ? "on" : ""}" data-a="tasti">Uso le frecce</button></div>
     ${G.h ? `<div class="fila"><button class="btn g" data-a="bot" ${G.pieno ? "disabled" : ""}>+ Bot</button><button class="btn g" data-a="host">Comandi host</button></div><button class="btn" data-a="go">${G.no.length ? "Parti lo stesso" : ultima ? "Rivincita" : "Via alla gara"}</button>`
-    : `<button class="btn ${G.r ? "g" : ""}" data-a="pronto">${G.r ? "Pronto. Tocca per annullare" : "Sono pronto"}</button><p>${G.r ? "Aspettiamo il via di" : "Il via lo dà"} ${esc(G.ch)}</p>`}</div></div>`;
+    : `<button class="btn ${G.r ? "g" : ""}" data-a="pronto">${G.r ? "Pronto. Tocca per annullare" : "Sono pronto"}</button><p>${G.ch ? `${G.r ? "Aspettiamo il via di" : "Il via lo dà"} ${esc(G.ch)}` : "Il via lo dà chi ha il PIN, entrando dall'app AfterDinner"}</p>`}</div></div>`;
   document.querySelectorAll("[data-m]").forEach(b => { const s = AUTO.fa(+b.dataset.m, G.ci, 3), c = document.createElement("canvas"); c.width = s.width; c.height = s.height; c.getContext("2d").drawImage(s, 0, 0); b.append(c); });
   ruota();
 }
-/* i comandi in più di chi ospita (il telefono sbloccato col PIN, o il primo entrato) */
+/* i comandi in più di chi ospita (il telefono sbloccato col PIN: lo controlla la TV) */
 function host(corsa){
   const v = ["Calma", "Normale", "Turbo"];
   return `<div class="oriz host"><h2>Comandi host</h2>
