@@ -798,9 +798,9 @@ function topbar(){
     <div class="tools"><button class="ib" data-a="snd" aria-label="${sndOn() ? "Spegni musica ed effetti" : "Accendi musica ed effetti"}">${sndOn() ? SPK_ON : SPK_OFF}</button>${host ? `<button class="ib" data-a="menu" aria-label="Menu dell'host">${I.more}</button>` : ""}</div></header>`;
 }
 const chips = (cls = id => "") => `<div class="waits">${G.players.map(p => `<span class="wt ${online(p) ? "" : "off"} ${cls(p.id)}">${av(p.id)}${p.id === NET.me ? "Tu" : esc(p.name)}</span>`).join("")}</div>`;
-/* stima della durata con persone vere, in secondi per manche: guardare la parola, un giro di indizi (8 a testa), discussione 90, voto, rivelazione e commenti 60;
+/* stima della durata con persone vere, in secondi per manche: guardare la parola, un giro di indizi (12 a testa, ci si pensa), discussione 150, voto, rivelazione e commenti 60;
    in più 3 minuti per entrare e leggere le regole. Da tarare con una partita vera */
-const estMin = () => { const n = G.players.length; return Math.round(G.rn * (150 + n * (G.one ? 32 : 8) + (G.one ? 0 : 35)) / 60 + 3); };
+const estMin = () => { const n = G.players.length; return Math.round(G.rn * (210 + n * (G.one ? 38 : 12) + (G.one ? 0 : 35)) / 60 + 3); };
 const VIEWS = {
   boot: () => `<div class="screen"></div>`,
   opening: () => `<div class="screen center"><div class="in">${LOGO}</div><h2 class="in" style="--d:1">Apro la stanza${WD}</h2></div>`,

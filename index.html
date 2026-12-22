@@ -1096,7 +1096,7 @@ const CATALOG = [
   {id:"edil", name:"Edil", icon:"bricks", color:"#2ee6c8", ready:true, players:"1", mins:"5-15", phones:"one", desc:"Sgancia i piani dalla gru e tira su il palazzo più alto, senza farlo crollare."},
   {id:"lampo", name:"Lampo", icon:"bolt", color:"#ffa41b", ready:false, players:"3-10", mins:"20-40", phones:"one", desc:"Mima, descrivi o disegna la parola prima che scada il tempo."},
   {id:"senzadire", name:"Senza dire", icon:"nosay", color:"#B8916A", ready:true, players:"4-12", mins:"10-40", phones:"all", desc:"A squadre: fai indovinare la parola senza dire le cinque vietate. Il vigile controlla."},
-  {id:"intruso", name:"L'Intruso", icon:"mask", color:"#8f63ff", ready:true, players:"4-10", mins:"10-30", phones:"both", desc:"Tutti sanno la parola segreta, tranne uno. Scovatelo prima che la capisca."},
+  {id:"intruso", name:"L'Intruso", icon:"mask", color:"#8f63ff", ready:true, players:"4-10", mins:"15-40", phones:"both", desc:"Tutti sanno la parola segreta, tranne uno. Scovatelo prima che la capisca."},
   {id:"catena", name:"Disegno a catena", icon:"pencil", color:"#14d494", players:"4-10", mins:"15-20", phones:"all", desc:"Frase, disegno, frase: guarda come si deforma il messaggio."},
   {id:"bomba", name:"Miccia", icon:"bomb", color:"#ff7a2e", ready:true, players:"3-12", mins:"10-25", phones:"all", desc:"Una sillaba, una parola detta al volo, un tocco: la bomba passa al prossimo prima che esploda."},
   {id:"fronte", name:"Fronte", icon:"head", color:"#3d8bff", players:"3-10", mins:"10-15", phones:"one", desc:"Telefono sulla fronte: gli altri ti aiutano a indovinare."},
@@ -2108,7 +2108,7 @@ function copyLink(u){
   return navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(u).catch(old) : old();
 }
 /* versione dell'app: lib/aggiorna.js la confronta con quella online e mostra «Nuova versione · tocca», anche in partita */
-const APP_VERSION = "22.12 · 01:18";
+const APP_VERSION = "22.12 · 01:20";
 function hardReload(){ AGGIORNA.reload({resume:false}); } // «trascina giù» nella home
 /* nella home, senza partita né finestre aperte, si aggiorna da sola; altrimenti la pillola in alto */
 const busyGame = () => !!NET.role || !!(S.game && !S.game.over && ["pass","play","who","result","board"].includes(S.screen));
