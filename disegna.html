@@ -77,11 +77,12 @@ p{margin:0;color:#cfc6ff;line-height:1.4}
 <script src="lib/foto.js"></script>
 <script src="lib/ingresso.js"></script>
 <script src="lib/disegno-tv.js?v=1"></script>
+<script src="lib/tv-avviso.js?v=1"></script>
 <script>
 "use strict";
 const $ = s => document.querySelector(s), esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const QS = new URLSearchParams(location.search), LOCAL = QS.has("local"), PREFIX = "afterdinner-od-v1-";
-const VERS = 1; // stesso numero di VERS in tv-disegno.html: se la TV è più nuova, il telefono si ricarica
+const VERS = 2; // stesso numero di VERS in tv-disegno.html: se la TV è più nuova, il telefono si ricarica
 let ROOM = (QS.get("room") || "").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 4);
 const ss = (k, v) => { try{ return v === undefined ? sessionStorage.getItem(k) : sessionStorage.setItem(k, v); }catch(_){ return null; } };
 const ls = (k, v) => { try{ return v === undefined ? localStorage.getItem(k) : localStorage.setItem(k, v); }catch(_){ return null; } };
@@ -115,6 +116,7 @@ setInterval(() => { if(stato !== "dentro") return; manda({t:"pg"}); if(Date.now(
 function ricevi(m){
   visto = Date.now();
   if(m.t === "chi") return ciao();
+  if(m.t === "tv") return TVAVVISO.abbina(m.id);
   if(m.t === "fuori"){ stato = "tolto"; G = null; giro++; try{ peer && peer.destroy(); }catch(_){} return vista(true); }
   if(m.t === "full"){ stato = "pieno"; giro++; return vista(true); }
   if(m.t === "dx"){ inviati = {i:0, o:0}; manda({t:"du", n:G && G.q, k:0}); return; }
@@ -262,7 +264,8 @@ let lock = null; async function sveglio(){ try{ if(!lock || lock.released) lock 
 document.addEventListener("visibilitychange", () => { if(!document.hidden && (stato === "dentro" || stato === "perso")){ sveglio(); if(Date.now() - visto > 3000 || !LOCAL && !(conn && conn.open)) perso(giro); } });
 /* il gesto indietro in partita non deve buttare fuori */
 history.pushState({c:1}, ""); addEventListener("popstate", () => { if(stato === "dentro") history.pushState({c:1}, ""); else history.back(); });
-vista(true);
+if(nome && ROOM && QS.has("subito")){ stato = "collego"; vista(true); collega(); sveglio(); } // dall'avviso «è sulla TV» nella home: dentro subito
+else vista(true);
 </script>
 </body>
 </html>

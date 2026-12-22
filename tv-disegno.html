@@ -113,7 +113,7 @@ var $ = function(s){ return document.querySelector(s); };
 var esc = function(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); };
 var LOGO = '<div class="logo"><span class="dots"><i></i><i></i><i></i></span>AfterDinner</div>', PUNTINI = '<span class="w"><i></i><i></i><i></i></span>';
 var LOCAL = false; try{ LOCAL = /[?&]local\b/.test(parent.location.search); }catch(e){}
-var PREFIX = "afterdinner-od-v1-", NOME = "Colpo d'occhio", MIN = 3, MAX = 8, VERS = 1; // VERS: alzarlo qui e in disegna.html a ogni modifica
+var PREFIX = "afterdinner-od-v1-", NOME = "Colpo d'occhio", MIN = 3, MAX = 8, VERS = 2; // VERS: alzarlo qui e in disegna.html a ogni modifica
 var COL = TELA.gente, BOTN = ["Tappo", "Briciola", "Moka", "Grissino", "Oliva", "Zenzero", "Limone", "Nocciola"];
 function mem(k, v){ try{ if(v === undefined) return JSON.parse(localStorage.getItem(k) || "null"); localStorage.setItem(k, JSON.stringify(v)); }catch(e){ return null; } }
 function sess(k, v){ try{ if(v === undefined) return JSON.parse(sessionStorage.getItem(k) || "null"); sessionStorage.setItem(k, JSON.stringify(v)); }catch(e){ return null; } }
@@ -171,7 +171,7 @@ function ricevi(id, m){
         if(P.length >= MAX){ manda(id, {t:"full"}); return; }
         p = nuovo(id, pulisci(m.name)); suono("entra");
       } else if(ferma()) p.name = nomeUnico(pulisci(m.name), id);
-      p.pro = grado(m.k);
+      p.pro = grado(m.k); if(p.pro === 2 && parent.TVQUI) manda(id, {t:"tv", id:parent.TVQUI.id}); // il telefono di Samu si ricorda di questa TV
       cambia(); break;
     case "pg": manda(id, p ? {t:"po"} : {t:"chi"}); break;
     case "bye": if(p){ if(ferma()) P.splice(P.indexOf(p), 1); else p.off = true; cambia(); } break;
@@ -384,6 +384,8 @@ var conns = {}, bc = null, manda = function(){}, peer = null;
 function carica(src, ok){ var s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = function(){ errore("Non riesco a caricare il gioco", "Controlla che la TV sia collegata a internet. Riprovo da solo tra poco.", true); }; document.head.appendChild(s); }
 function codice(){ var a = "ABCDEFGHJKLMNPRSTUVZ", s = ""; for(var i = 0; i < 4; i++) s += a.charAt(Math.floor(Math.random() * a.length)); return s; }
 function pronta(){ var q = qrcode(0, "L"); q.addData(location.href.split(/[?#]/)[0].replace(/[^\/]*$/, "") + "disegna.html?room=" + CODE + (LOCAL ? "&local" : "")); q.make(); QRS = q.createSvgTag({cellSize:6, margin:0, scalable:true}); if(!riprendi()) vai("attesa"); }
+/* letto da tv.html per l'avviso nella home di Samu (lib/tv-annuncio.js) */
+function annuncio(){ return fase === "avvio" || fase === "errore" ? null : {page:"disegna.html", nome:NOME, code:CODE, n:umani().filter(function(p){ return !p.off; }).length, corso:!ferma()}; }
 function apri(tenta){
   var vecchio = sess("ad.od.code"); CODE = tenta < 3 && vecchio || codice(); sess("ad.od.code", CODE); // se la pagina si ricarica la stanza resta la stessa
   if(LOCAL){ bc = new BroadcastChannel("adod-" + CODE); bc.onmessage = function(e){ if(e.data.to === "tv") ricevi(e.data.from, e.data.m); }; manda = function(id, m){ bc.postMessage({to:id, m:m}); }; pronta(); return; }

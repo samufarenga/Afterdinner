@@ -1043,6 +1043,7 @@ html.gwaitmode .iconbtn{background:rgba(20,23,63,.35);border-color:rgba(255,255,
 <script src="lib/entra.js?v=2212c"></script>
 <script src="lib/pin.js?v=2212t"></script>
 <script src="lib/aggiorna.js?v=1312w"></script>
+<script src="lib/tv-avviso.js?v=1"></script>
 <script src="lib/stats.js?v=2212t"></script>
 <script>
 (() => {
@@ -2181,7 +2182,7 @@ function copyLink(u){
   return navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(u).catch(old) : old();
 }
 /* versione dell'app: lib/aggiorna.js la confronta con quella online e mostra «Nuova versione · tocca», anche in partita */
-const APP_VERSION = "22.12 · 12:56";
+const APP_VERSION = "22.12 · 12:57";
 function hardReload(){ AGGIORNA.reload({resume:false}); } // «trascina giù» nella home
 /* nella home, senza partita né finestre aperte, si aggiorna da sola; altrimenti la pillola in alto */
 const busyGame = () => !!NET.role || !!(S.game && !S.game.over && ["pass","play","who","result","board"].includes(S.screen));
@@ -4058,6 +4059,8 @@ view.addEventListener("submit", async e => {
   else { $("#pin-msg").textContent = "PIN sbagliato."; $("#pin").value = ""; }
 });
 
+/* un gioco è aperto sulla TV: avviso nella home, solo sul telefono col PIN di Samu, mai tester né ospiti */
+TVAVVISO.init({vai:goPage, quando:() => { try{ return S.screen === "home" && !NET.role && !document.getElementById("splash") && localStorage.getItem("ad.host") === PIN_HASH; }catch(e){ return false; } }});
 
 window.claude?.hot?.snapshot?.(() => S);
 const start = data => { if(data && data.players) S = data; const room = QS.get("room"); if(room) mpGuestBoot(room); else if(LOCK_ON && !isUnlocked()){ S.screen="locked"; document.getElementById("splash")?.remove(); document.body.classList.add("guest"); } else if(S.screen==="mp" || S.screen==="locked") S.screen="home"; render();

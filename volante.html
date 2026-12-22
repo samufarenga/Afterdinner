@@ -98,6 +98,7 @@ p{margin:0;color:#cfc6ff;line-height:1.4}
 <div id="sonda"></div><div id="app"></div>
 <script src="lib/ingresso.js?v=7"></script>
 <script src="lib/corse-auto.js?v=1"></script>
+<script src="lib/tv-avviso.js?v=1"></script>
 <script src="lib/stats.js?v=2212r"></script>
 <script>
 "use strict";
@@ -113,7 +114,7 @@ const TORNA = QS.has("torna"), APP = navigator.standalone === true || matchMedia
 let salvata = 0; const salva = () => { if(Date.now() - salvata > 4000){ salvata = Date.now(); mem("ad.co.sala", JSON.stringify({r:ROOM, t:salvata})); } };
 const scorda = () => { salvata = 0; mem("ad.co.sala", ""); };
 const eroQui = () => { try{ const s = JSON.parse(mem("ad.co.sala")); return s.r === ROOM && Date.now() - s.t < 6 * 3600e3; }catch(_){ return false; } };
-let nome = ls("ad.co.nome") || "", stato = "entra", G = null, tasti = ls("ad.co.tasti") === "1", zitto = false;
+let nome = ls("ad.co.nome") || ls("ad.od.nome") || "", stato = "entra", G = null, tasti = ls("ad.co.tasti") === "1", zitto = false;
 
 /* ---------- sterzo: il telefono si tiene in orizzontale e si gira come un volante.
    Conta solo quanto pende di lato rispetto a terra (gravità), quindi va bene sia dritto sia un po' sdraiato.
@@ -194,6 +195,7 @@ function ricevi(m){
   if(m.t === "fuori"){ scorda(); stato = "tolto"; G = null; giro++; try{ peer && peer.destroy(); }catch(_){} vista(); return; }
   if(m.t === "st" && m.vers > VERS && ss("ad.co.ric") !== String(m.vers)){ ss("ad.co.ric", String(m.vers)); const f = () => location.reload(); fetch(location.href, {cache:"reload"}).then(f, f); return; }
   if(m.t === "chi"){ ciao(); return; }
+  if(m.t === "tv"){ TVAVVISO.abbina(m.id); return; }
   if(m.t === "full"){ stato = "pieno"; giro++; vista(); return; }
   if(m.t === "st"){ salva(); const k = JSON.stringify(m); if(stato === "dentro" && k === ricevi.k) return; ricevi.k = k; G = m; stato = "dentro"; conta(); da = 0; clearTimeout(ritenta); vista(); }
 }
@@ -229,7 +231,7 @@ function vista(){
     a.innerHTML = INGRESSO.view({cls:"screen", color:"#ffa41b", logo:LOGO, emblem:VOL.replace("<svg", '<svg style="color:#ffa41b"'), game:"GRAN PREMIO DI·VANO", tag:"La gara è sulla TV, il telefono è il volante: poi tienilo in orizzontale.", room:ROOM, note:"",
       input:`<input class="field" data-ing="name" id="nome" maxlength="12" value="${esc(INGRESSO.val(nome))}" placeholder="Come ti chiami?" aria-label="Il tuo nome" autocomplete="off" enterkeyhint="go">`, btn:`<button class="btn" data-a="entra">Entro</button>`}); return; }
   const casa = TORNA || APP ? `<button class="btn g" data-a="casa">Vai alla home</button>` : "";
-  if(stato === "torna"){ a.innerHTML = msg("Riprendi la gara", "La tua auto ti aspetta.", `<button class="btn" data-a="torna">Rientra</button>${casa}`); return; }
+  if(stato === "torna"){ const pr = !eroQui(); a.innerHTML = msg(pr ? "La gara ti aspetta" : "Riprendi la gara", pr ? "Un tocco e il telefono diventa il volante." : "La tua auto ti aspetta.", `<button class="btn" data-a="torna">${pr ? "Entra" : "Rientra"}</button>${casa}`); return; }
   if(stato === "altrove"){ a.innerHTML = msg("Il gioco è aperto in un'altra scheda", "Puoi giocare da una sola alla volta.", `<button class="btn" data-a="riprova">Gioca qui</button>`); return; }
   if(stato === "collego"){ a.innerHTML = msg("Mi collego alla TV", "Se ci mette tanto, mettiti sullo stesso Wi-Fi della TV."); return; }
   if(stato === "assente"){ a.innerHTML = msg("Stanza non trovata", "Il QR è vecchio: inquadra quello che c'è adesso sulla TV.", `<button class="btn" data-a="riprova">Riprova</button>${casa}`); return; }
@@ -343,7 +345,7 @@ addEventListener("online", () => { if(stato === "perso" && !document.hidden) ria
 /* il gesto indietro in gara non deve buttare fuori */
 history.pushState({c:1}, ""); addEventListener("popstate", () => { if(stato === "dentro" || G) history.pushState({c:1}, ""); else history.back(); });
 /* riaperta la pagina di una stanza in cui si era già: dentro da soli. Su iPhone, se i sensori vanno richiesti, serve un tocco */
-if(nome && ROOM && eroQui()){
+if(nome && ROOM && (eroQui() || QS.has("subito"))){ // ?subito: dall'avviso «è sulla TV» nella home (lib/tv-avviso.js)
   stato = "torna"; vista();
   const da_solo = () => { if(stato !== "torna") return; riparti(); sveglio(); document.addEventListener("click", schermo, {once:true}); };
   if(!TORNA){ if(!T.need || tasti) da_solo(); else DeviceOrientationEvent.requestPermission().then(r => { if(r === "granted") da_solo(); }).catch(() => {});
