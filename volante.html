@@ -32,7 +32,7 @@ p{margin:0;color:#cfc6ff;line-height:1.4}
 .grow{flex:1}
 .link{font-size:.92rem;color:#cfc6ff;text-decoration:underline;text-underline-offset:3px;min-height:40px;padding:0 4px}
 /* ---- da qui il telefono sta in orizzontale: .oriz riempie #app, che viene girato da raddrizza() ---- */
-.oriz #fmsg{left:21%;top:44px} /* avviso di lib/foto.js: tra logo e macchina, mai sopra i tasti */
+.oriz #fmsg{left:21%;top:60px;white-space:normal;width:max-content;max-width:38%;border-radius:15px;text-align:center;line-height:1.25} /* avviso di lib/foto.js: tra logo e macchina, mai sopra i tasti */
 .oriz{touch-action:none;width:100%;height:100%;position:relative;overflow:hidden;background:radial-gradient(closest-side,var(--c),var(--cm) 52%,var(--cb)) var(--cb);color:var(--t);display:grid;padding:var(--sv,12px) var(--sb,12px)} /* margini uguali sui due lati, calcolati da raddrizza() */
 #sonda{position:fixed;left:0;top:0;width:0;height:100vh;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);box-sizing:content-box}
 .oriz .btn{min-height:46px;border-radius:14px;font-size:1.05rem}
@@ -178,7 +178,7 @@ html.corta,html.corta body{overflow:visible} /* iPhone: con overflow:hidden il f
 <body>
 <div id="sonda"></div><div id="app"></div>
 <script src="lib/ingresso.js?v=10"></script>
-<script src="lib/foto.js?v=8"></script>
+<script src="lib/foto.js?v=9"></script>
 <script src="lib/corse-auto.js?v=6"></script>
 <script src="lib/corse-rombi.js?v=2"></script>
 <script src="lib/corse-3d.js?v=6"></script>
@@ -206,7 +206,7 @@ if(tondo) tasti = true; // tasti: lo sterzo si tocca sullo schermo (frecce, o vo
    Conta solo quanto pende di lato rispetto a terra (gravità), quindi va bene sia dritto sia un po' sdraiato.
    presa = di quanto è ruotato il telefono in mano: 90 (parte alta a sinistra) o 270 (parte alta a destra); la si capisce
    da soli mentre si aspetta e si blocca durante la gara. ---------- */
-const VERS = 61; // stesso numero di VERS in tv.html: se la TV è più nuova, il telefono si ricarica
+const VERS = 62; // stesso numero di VERS in tv.html: se la TV è più nuova, il telefono si ricarica
 const T = {on:false, v:0, need:typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function"};
 /* sensibilità scelta da ognuno, da 1 a 10: lo sterzo cresce in proporzione ai gradi, tutto girato a 32 gradi a 10 e a 59 a 1.
    Volante, inclinazione e frecce sono alla pari: chi gira troppo non viene più frenato dalla TV (muovi in tv.html). Prove: corse/sterzo/pari.cjs */
@@ -264,6 +264,26 @@ const load = src => new Promise((ok, no) => { const s = document.createElement("
 FOTO.me = ME; FOTO.send = () => { foto(true); if(stato !== "dentro" || !$(".gioco")) vista(); };
 const foto = tolta => { const f = FOTO.mine(); if(stato === "dentro" && (f || tolta)) manda({t:"photo", img:f}); }; // il vuoto parte solo se la foto è stata tolta: chi riapriva l'app cancellava la sua dalla TV
 setInterval(() => { const f = FOTO.mine(); if(stato === "dentro" && G && G.hf !== undefined && G.f !== "gara" && f && G.hf !== f.length) foto(); }, 2000);
+/* il viso del pilota: lo prepara questo telefono dalla foto grande (lib/volto, scaricato solo da chi ha la foto), una volta sola, mentre si aspetta in sala.
+   Alla TV va il disegno finito, a pezzi da meno di 16 KB; la TV dice quale ha (G.hv) e finché non torna si rimanda */
+let viso = null, visoFa = false, visoT = 0, visoDi = ""; // viso: {k: impronta della foto, img} oppure {k, no: perché}
+const VISO = "ad.volto", LOC = new URLSearchParams(location.search).has("local"), PERCHE = {tagliata:"Volto del pilota: serve la testa intera nella foto", fronte:"Volto del pilota: serve una foto di fronte", lontano:"Volto del pilota: serve una foto più vicina", viso:"Nella foto non si vede bene il viso"};
+async function faiViso(k, g){
+  visoFa = true;
+  try{ const M = await import("./lib/volto/volto.mjs?v=1"), v = await M.volto(g); viso = v.ok ? {k, img:v.img} : {k, no:v.perche}; }
+  catch(e){ console.warn("viso", e); viso = {k, no:"errore"}; } // telefono vecchio o rete assente: il pilota tiene il casco in testa
+  visoFa = false; if(viso.no !== "errore") (LOC ? ss : ls)(VISO, JSON.stringify(viso));
+  const f = FOTO.mine(); if(!f || FOTO.impronta(f) !== k) return; if(viso.img){ visoDi = k; mandaViso(); } else if(!$(".gioco") && viso.no !== "errore") FOTO.avviso(PERCHE[viso.no]);
+}
+function mandaViso(){ visoT = Date.now(); const L = 11000, n = Math.ceil(viso.img.length / L); for(let i = 0; i < n; i++) manda({t:"volto", k:viso.k, i, n, d:viso.img.substr(i * L, L)}); }
+setInterval(() => {
+  if(stato !== "dentro" || !G || G.hv === undefined || (G.f !== "attesa" && G.f !== "fine")) return;
+  const f = FOTO.mine(); if(!f || visoFa || G.hf !== f.length) return; const k = FOTO.impronta(f);
+  if(!viso || viso.k !== k){ try{ viso = JSON.parse((LOC ? ss : ls)(VISO) || "null"); }catch(e){ viso = null; } }
+  if(!viso || viso.k !== k){ const g = FOTO.grande(); if(g) faiViso(k, g); return; }
+  if(visoDi === k && G.hv === k){ visoDi = ""; FOTO.avviso("Il tuo volto è pronto: lo vedrai in griglia"); } // solo quando la TV ce l'ha davvero
+  if(viso.img && G.hv !== k && Date.now() - visoT > 4000) mandaViso();
+}, 1000);
 const ciao = () => { manda({t:"hello", mio:window.STATS && STATS.mio() ? 1 : 0, pid:ME, name:nome, k:ls("ad.host") || "", c:+(ls("ad.co.col") ?? -1), m:+(ls("ad.co.mod") ?? -1)}); seq = Math.max(seq, 1); };
 async function collega(){
   clearTimeout(ritenta); ricevi.nq = 0; const mio = ++giro;
