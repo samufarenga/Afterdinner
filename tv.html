@@ -147,7 +147,15 @@ body:not(.corsa) #stage canvas#fondo,body:not(.corsa) #stage canvas#auto{display
 #snd{position:absolute;right:2.2rem;top:2.2rem;width:4.4rem;height:4.4rem;border-radius:50%;border:0;background:rgba(10,6,34,.7);color:#fff;outline:0}
 #snd:focus{box-shadow:0 0 0 .25rem #ffa41b}
 #snd svg{width:2.4rem;height:2.4rem;display:block;margin:0 auto}
-#nuova{position:absolute;left:32rem;width:36rem;top:2rem;height:4rem;border-radius:2rem;border:0;outline:0;background:#ffa41b;color:#14103a;font:inherit;font-weight:700;font-size:1.6rem;z-index:3}#nuova:focus{box-shadow:0 0 0 .3rem #fff}.corsa #nuova{display:none}
+/* avviso nuova versione: stesso stile della pillola del telefono (lib/aggiorna.js). Il riflesso passa 4 volte e si ferma, per non pesare sulla TV */
+#nuova{position:absolute;left:31rem;width:38rem;top:1.9rem;height:4.2rem;padding:0 1.2rem 0 .5rem;border:.2rem solid transparent;border-radius:2.1rem;outline:0;overflow:hidden;color:#fff;font:inherit;font-weight:600;font-size:1.6rem;line-height:1;white-space:nowrap;z-index:3;display:flex;align-items:center;justify-content:center;background:linear-gradient(#2b2f78,#12143c) padding-box,linear-gradient(100deg,#ffa41b,#ff3d72 52%,#14d494) border-box;box-shadow:0 .6rem 1.6rem rgba(4,5,22,.5);animation:nuova-entra .5s ease-out}
+#nuova[hidden]{display:none}#nuova:focus{box-shadow:0 0 0 .18rem rgba(255,255,255,.4),0 .6rem 1.6rem rgba(4,5,22,.5)}
+#nuova i{display:block;flex:none;width:2.7rem;height:2.7rem;margin-right:1rem;padding:.55rem;border-radius:50%;background:linear-gradient(135deg,#ffb52e,#ff3d72)}#nuova svg{display:block;width:1.6rem;height:1.6rem}
+#nuova b{margin-left:1.2rem;font-weight:600;color:#ffc94d}#nuova.va b{display:none}#nuova.va svg{animation:nuova-gira .8s linear infinite}
+#nuova:after{content:"";position:absolute;left:0;top:0;width:7rem;height:100%;opacity:0;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.28),rgba(255,255,255,0));animation:nuova-luce 5s ease-in-out .6s 4}
+@keyframes nuova-entra{from{opacity:0;transform:translateY(-2rem)}to{opacity:1;transform:none}}@keyframes nuova-gira{to{transform:rotate(360deg)}}
+@keyframes nuova-luce{0%{opacity:0;transform:translateX(-7rem)}4%{opacity:1}20%{opacity:1}24%,100%{opacity:0;transform:translateX(38rem)}}
+.corsa #nuova{display:none}
 /* scelta del gioco: le frecce (o il puntatore) spostano, il tasto centrale apre */
 #scelta{position:absolute;left:0;top:0;width:100%;height:100%;text-align:center}
 #scelta .logo{padding-top:2.8rem}#scelta h1{font-size:4rem;line-height:1;margin:3.2rem 0 3.4rem;font-weight:700}
@@ -171,7 +179,7 @@ body:not(.corsa) #stage canvas#fondo,body:not(.corsa) #stage canvas#auto{display
   <div class="pan" id="pan"></div>
   <button id="titolo" aria-label="AfterDinner. Premi il tasto centrale del telecomando per iniziare"></button>
   <div id="scelta" hidden><div class="logo"><span class="dots"><i></i><i></i><i></i></span>AfterDinner</div><h1>A cosa giocate?</h1><button data-g="corse"><i class="f"></i><b class="gp">GP DI<i>·</i>VANO</b><span class="s">Corse, fino a 12</span></button><button data-g="disegno"><i class="f"></i><b>Colpo d'occhio</b><span class="s">Disegni da indovinare, da 3 a 8</span></button></div>
-  <button id="nuova" hidden>Nuova versione · premi per aggiornare</button>
+  <button id="nuova" hidden><i><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg></i><span>Nuova versione</span><b>Premi per aggiornare</b></button>
   <button id="indietro" aria-label="Indietro" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
   <button id="snd" aria-label="Audio"></button>
   <div id="fps" hidden></div>
@@ -195,7 +203,7 @@ var LOGO = '<div class="logo"><span class="dots"><i></i><i></i><i></i></span>Aft
 var V3D = 5; // versione di lib/corse-3d.js, la stessa di volante.html
 var LOCAL = /[?&]local\b/.test(location.search);
 var PREFIX = "afterdinner-corse-v1-", NOME = '<span class="gp">GRAN PREMIO DI<i>·</i>VANO</span>', MAX = 12, GIRI = 5;
-var COL = AUTO.col, LUCIDE = COL.map(AUTO.lucida), SCRITTE = COL.map(function(c){ return AUTO.tinte(c).t; }), LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = CORSE.MURO, SC = .74, VERS = 81, VOL = 51, // SC = grandezza delle auto
+var COL = AUTO.col, LUCIDE = COL.map(AUTO.lucida), SCRITTE = COL.map(function(c){ return AUTO.tinte(c).t; }), LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = CORSE.MURO, SC = .74, VERS = 84, VOL = 53, // SC = grandezza delle auto
     BOTN = ["Tappo", "Briciola", "Moka", "Grissino", "Oliva", "Zenzero", "Limone", "Nocciola", "Cannella", "Cedro", "Mirtillo", "Pistacchio"]; // nomi dei bot, senza «Bot» davanti (Samu, 22/12): un bot si riconosce solo da p.bot. Sono 12 = MAX, così ne resta sempre uno libero
 
 /* ---------- riquadro 16:9 e disegno ---------- */
@@ -956,7 +964,7 @@ setInterval(function(){
    VERS va alzato a ogni modifica di questa pagina, altrimenti l'avviso non esce. VOL è la versione di volante.html che serve: va alzato insieme al VERS di là solo
    quando cambia il telefono, perché ricaricandosi il telefono richiede il permesso dei sensori (iPhone non lo ricorda tra una pagina e l'altra) */
 var firma = null, nuova = false;
-function ricarica(){ $("#nuova").textContent = "Aggiorno…"; var f = function(){ location.reload(); }; fetch(location.href, {cache:"reload"}).then(f, f); }
+function ricarica(){ $("#nuova span").textContent = "Aggiorno…"; $("#nuova").className = "va"; var f = function(){ location.reload(); }; fetch(location.href, {cache:"reload"}).then(f, f); }
 function banner(){ var b = $("#nuova"), v = nuova && !quadro && ferma(); if(b.hidden === !v) return; b.hidden = !v; if(v) b.focus(); }
 function controllaVersione(){
   banner(); if(LOCAL || !window.fetch || nuova) return;

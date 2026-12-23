@@ -92,11 +92,12 @@ p,.seg button:not(.on){color:#ddd6ff}
 html.corta,html.corta body{overflow:visible} /* iPhone: con overflow:hidden il fondo veniva tagliato (lib/pannelli.js) */
 </style>
 <script src="lib/pannelli.js?v=1"></script>
+<script src="lib/schermo.js?v=1"></script>
 </head>
 <body>
 <div id="app"></div>
 <script src="lib/foto.js?v=8"></script>
-<script src="lib/ingresso.js"></script>
+<script src="lib/ingresso.js?v=10"></script>
 <script src="lib/pin.js?v=2212t"></script>
 <script src="lib/stats.js?v=2212v"></script>
 <script src="lib/disegno-tv.js?v=2"></script>
@@ -226,7 +227,7 @@ function vista(forza){
   const scritto = $("#ris") ? $("#ris").value : "", fuoco = document.activeElement && document.activeElement.id === "ris"; chiave = k;
   if(stato === "entra"){
     if(!ROOM){ a.innerHTML = `<div class="screen">${LOGO}<div class="mid"><h1>Codice della TV</h1><p>Le 4 lettere scritte sulla televisione</p><input class="field" id="cod" maxlength="4" autocapitalize="characters" autocomplete="off" aria-label="Codice"></div><button class="btn" data-a="cod">Avanti</button></div>`; return; }
-    a.innerHTML = INGRESSO.view({cls:"screen", color:"#ffa41b", logo:LOGO, emblem:INGRESSO.disc("scribble"), game:"Colpo d'occhio", tag:"Uno disegna, il disegno nasce sulla TV: vince chi lo indovina per primo.", room:ROOM, foto:FOTO.btn(),
+    a.innerHTML = INGRESSO.view({cls:"screen", color:"#ffa41b", logo:LOGO, emblem:INGRESSO.disc("drawtv"), game:"Colpo d'occhio", tag:"Uno disegna, il disegno nasce sulla TV: vince chi lo indovina per primo.", room:ROOM, foto:FOTO.btn(),
       input:`<input class="field" data-ing="name" id="nome" maxlength="12" value="${esc(INGRESSO.val(nome))}" placeholder="Come ti chiami?" aria-label="Il tuo nome" autocomplete="off" enterkeyhint="go">`, btn:`<button class="btn" data-a="entra">Entro</button>`}); return; }
   if(stato === "collego"){ a.innerHTML = msg("Mi collego alla TV", "Se ci mette tanto, mettiti sullo stesso Wi-Fi della TV."); return; }
   if(stato === "perso"){ a.innerHTML = msg("Mi ricollego", "Se ci mette tanto, mettiti sullo stesso Wi-Fi della TV."); return; }

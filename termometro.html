@@ -415,6 +415,16 @@ h2 .wdots i{width:10px;height:10px}
 .dots5 i.done{background:var(--sun2)}
 .dots5 i.on{width:22px;background:var(--sun)}
 @media (max-height:700px){.scene{min-height:280px;padding:12px;gap:6px}.sc-vis{height:170px}.sc-vis .gwrap{width:190px}.scene h2{font-size:1.25rem}.screen{gap:10px}.card .q{font-size:1.1rem}}
+/* «Come si gioca» sempre in uno schermo: la scena cede l'altezza che manca e il disegno si riduce con lei (23/12) */
+.intro .scene{min-height:150px;container-type:size}.intro .scene h2,.intro .scene .lead{flex:none}
+.intro .sc-vis{flex:0 1 200px;height:auto;min-height:0;container-type:size}.intro .sc-vis .gwrap{width:min(230px,max(106cqh,200cqh - 170px))}
+@media (max-height:700px){.intro .sc-vis{flex-basis:170px}.intro .sc-vis .gwrap{width:min(190px,max(106cqh,200cqh - 150px))}}
+@media (max-height:680px){.intro .sc-vis{flex-basis:136px}.intro .sc-vis .gwrap{width:min(160px,max(106cqh,200cqh - 112px))}}
+@media (max-height:680px){.screen.intro{gap:7px}}
+@container (max-height:150px){.sc-vis .sc-card{padding:7px 12px 9px}.sc-vis .sc-card .q{margin-top:5px}.sc-vis .sc-poles{margin-top:6px}.sc-vis .sc-poles .pole{padding-block:4px}}
+@container (max-height:118px){.sc-vis .sc-card .tag{display:none}.sc-vis .sc-card .q{margin-top:0}.sc-vis .sc-teams .grp{padding:6px 14px;gap:4px}.sc-vis .sc-teams .grp .av{width:32px;height:32px;font-size:.95rem}}
+@container (max-height:84px){.sc-vis .sc-card{padding:3px 12px 5px;border-radius:16px}.sc-vis .sc-card .q{font-size:.86rem}.sc-vis .sc-poles{margin-top:4px}.sc-vis .sc-poles .pole{padding-block:1px;font-size:.78rem}.sc-vis .sc-teams .grp{padding:2px 14px 4px;gap:2px}.sc-vis .sc-teams .grp .av{width:26px;height:26px;font-size:.8rem}}
+@media (max-height:600px){.screen.intro{gap:6px}.intro .howto .eyebrow,.intro #scnav .hint{display:none}.intro #readybox .hint{font-size:.8rem;margin:5px 0!important}.intro .scene{padding:8px}.intro .scene h2{font-size:1.1rem}.intro .scene .lead{font-size:.88rem;line-height:1.25}}
 @media (max-width:350px){.brand span{display:none}.tm .nm small{display:none}}
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.01ms!important}
@@ -427,6 +437,7 @@ h2 .wdots i{width:10px;height:10px}
 @media (max-height:600px){.screen.setup{gap:7px}.setup .opt{min-height:44px;padding-block:4px}.setup .lbl{margin-bottom:2px;font-size:.8rem;line-height:1.2}.setup .big{font-size:1.3rem;margin-top:0!important}.setup .eyebrow{display:none!important}.setup .temibtn{min-height:44px;padding-block:4px}.setup .stick .btn{min-height:46px}}
 </style>
 <script src="lib/pannelli.js?v=1"></script>
+<script src="lib/schermo.js?v=1"></script>
 </head>
 <body>
 <div id="bg" aria-hidden="true"><div class="blob"></div><div class="blob"></div><div class="blob"></div></div>
@@ -437,12 +448,12 @@ h2 .wdots i{width:10px;height:10px}
 <script src="lib/occhio.js?v=2"></script>
 <script src="lib/musica.js?v=2212b"></script>
 <script src="lib/foto.js?v=8"></script>
-<script src="lib/ingresso.js?v=7"></script>
+<script src="lib/ingresso.js?v=10"></script>
 <script src="lib/apertura.js?v=2212f"></script>
 <script src="lib/indietro.js?v=2212"></script>
 <script src="lib/sveglio.js?v=2212"></script>
 <script src="lib/pin.js?v=2212t"></script>
-<script src="lib/aggiorna.js?v=1312w"></script>
+<script src="lib/aggiorna.js?v=2312n"></script>
 <script src="lib/stats.js?v=2212v"></script>
 <script src="lib/squadre.js?v=2212b"></script>
 <script>
