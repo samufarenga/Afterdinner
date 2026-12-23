@@ -134,6 +134,7 @@ body:not(.corsa) #stage canvas#fondo,body:not(.corsa) #stage canvas#auto{display
 .vet .ma{position:absolute;left:44rem;top:10rem;width:50rem;height:31rem;border-radius:2rem;overflow:hidden;background:#171a52}
 #stage #mappa{position:static;display:block;width:100%;height:100%;transition:opacity .2s,transform .2s}#mappa.cambia{opacity:.15;transform:scale(.97)}
 .vet h2{position:absolute;left:0;width:100%;top:43.6rem;font-size:2.2rem;line-height:2.8rem}.vet p{position:absolute;left:0;width:100%;top:46.4rem;font-size:1.5rem;line-height:2.1rem}
+.vet .lv{margin-left:3rem;white-space:nowrap}.lv i,.lv u{display:inline-block;width:2.7rem;height:1.4rem;margin-right:.5rem;border-radius:.4rem;background:#ffa41b;background:linear-gradient(180deg,#ffd27a,#ffa41b 48%,#d97a06 54%,#f59a1c)}.lv u{background:linear-gradient(180deg,#5d6275,#2a2d39);box-shadow:inset 0 0 0 .12rem rgba(214,224,245,.35)}.lv i:first-child{margin-left:1rem}
 .vet .rp{position:absolute;left:9rem;width:82rem;top:49.4rem;height:4.4rem;font-size:0}.vet .rp p{position:static;display:inline-block;vertical-align:top;width:14.4rem;padding-top:.45rem;font-size:1.3rem;line-height:1.75rem;text-align:left}.vet .rp div{display:inline-block;vertical-align:top;width:21.8rem;height:4.4rem;margin:0 .35rem;border-radius:1.2rem;background:rgba(120,130,255,.16);line-height:4.4rem;font-size:1.25rem;text-align:left;padding:0 1.1rem;box-sizing:border-box;white-space:nowrap;overflow:hidden;color:#cfc6ff}.vet .rp .on{box-shadow:inset 0 0 0 .22rem #ffa41b;color:#fff}.vet .rp em{float:right;font-style:normal;font-weight:700;font-size:2rem;color:#ffd21f;margin-left:.7rem}.vet .rp b{font-weight:600;color:#fff;margin-left:.6rem}
 #luci{position:absolute;left:14rem;width:81.25rem;height:29.6875rem;top:13.28rem}
 #ferma{position:absolute;left:0;top:0;width:100%;height:100%;background:rgba(5,6,18,.62);text-align:center}
@@ -191,7 +192,7 @@ body:not(.corsa) #stage canvas#fondo,body:not(.corsa) #stage canvas#auto{display
 <script src="lib/corse-auto.js?v=6"></script>
 <script src="lib/corse-rombi.js?v=2"></script>
 <script src="lib/corse-linee.js?v=1"></script>
-<script src="lib/corse-piste.js?v=11"></script>
+<script src="lib/corse-piste.js?v=12"></script>
 <script src="lib/corse-scena.js?v=11"></script>
 <script src="lib/corse-moviola.js?v=7"></script>
 <script src="lib/corse-voci.js?v=7"></script>
@@ -962,8 +963,9 @@ function vetrina(){
   if(!$("#ruota")){ for(i = 0; i < PISTE.length; i++) L += "<li>" + PISTE[i].n + "</li>"; pan.innerHTML = LOGO + '<div class="vet"><div class="ru"><ul id="ruota">' + L + '</ul></div><div class="ma"><canvas id="mappa" width="1000" height="620"></canvas></div><h2 id="vn"></h2><p id="vd"></p><div class="rp" id="vr"></div></div>'; vetrina.p = -1; }
   if(vetrina.p !== pista + "," + giorno){ vetrina.p = pista + "," + giorno; $("#ruota").style.transform = "translateY(" + (14 - pista * 5) + "rem)"; var li = document.querySelectorAll("#ruota li"); for(i = 0; i < li.length; i++){ var d = Math.abs(i - pista); li[i].className = d ? "l" + Math.min(4, d) : "su"; }
     var m = $("#mappa"); m.className = "cambia"; clearTimeout(vetT); vetT = setTimeout(function(){ vetT = 0; mostraMappa(); }, 170); }
-  $("#vn").innerHTML = esc(PISTE[pista].d); var np = (PISTE[pista].ponti || "").length; $("#vd").innerHTML = (np ? (np === 1 ? "Un ponte" : np + " ponti") + " · " : "") + (giorno ? "Di giorno" : "Di notte") + " · " + (GIRI === 1 ? "Un giro" : GIRI + " giri") + " · " + FNOME[formato] + " · " + DNOME[diff] + " · circa " + durata() + " minuti con le pause";
-  $("#vr").innerHTML = "<p>Record<br>difficoltà " + DNOME[diff] + "</p>" + ["Calma", "Normale", "Turbo"].map(function(n, v){ var r = recDi(pista, v, diff); return '<div' + (v === vel ? ' class="on"' : "") + ">" + (r ? "<em>" + recTesto(r) + "</em>" : "") + n + (r ? "<b>" + esc(r[2]) + "</b>" : ": nessuno") + "</div>"; }).join("");
+  var lv = PISTE[pista].lv, ta = ""; for(i = 1; i < 6; i++) ta += i > lv ? "<u></u>" : "<i></i>";
+  $("#vn").innerHTML = esc(PISTE[pista].d) + '<span class="lv">Difficoltà pista' + ta + lv + " su 5</span>"; var np = (PISTE[pista].ponti || "").length; $("#vd").innerHTML = (np ? (np === 1 ? "Un ponte" : np + " ponti") + " · " : "") + (giorno ? "Di giorno" : "Di notte") + " · " + (GIRI === 1 ? "Un giro" : GIRI + " giri") + " · " + FNOME[formato] + " · partita " + DNOME[diff] + " · circa " + durata() + " minuti con le pause";
+  $("#vr").innerHTML = "<p>Record<br>partita " + DNOME[diff] + "</p>" + ["Calma", "Normale", "Turbo"].map(function(n, v){ var r = recDi(pista, v, diff); return '<div' + (v === vel ? ' class="on"' : "") + ">" + (r ? "<em>" + recTesto(r) + "</em>" : "") + n + (r ? "<b>" + esc(r[2]) + "</b>" : ": nessuno") + "</div>"; }).join("");
 }
 /* le macchinine della sala girano col telefono: si vede subito se i comandi rispondono */
 function volanti(forza){
