@@ -591,7 +591,7 @@ function garaV(){
     <div class="due"><div class="nastri">${Object.keys(NASTRI).map(k => `<span>${NASTRI[k].n}</span><div class="na" data-na="${k}" role="slider" aria-label="${NASTRI[k].l}"><ul></ul></div>`).join("")}</div>
     <div class="riga">Difficoltà${seg("diff", G.di, ["Facile", "Normale", "Difficile"])}</div><div class="riga">Velocità${vel()}</div>
     <div class="mezzi"><div class="riga">Scontri${seg("scontri", G.sc ? 0 : 1, ["Sì", "No"])}</div><div class="riga">Scia${seg("scia", G.sa ? 0 : 1, ["Sì", "No"])}</div></div><div class="riga">Tipo${seg("formato", G.fo, FO)}</div></div>
-    <p>${DD[G.di]} Bot: 1 principianti, 20 campioni. ${G.sc ? "Le auto si urtano." : "Le auto si attraversano."}<br>${G.sa ? "Scia: sui rettilinei, a tutta velocità, chi sta subito dietro va appena più veloce. Quel giro non fa record." : "Scia spenta: stare dietro a un'altra auto non aiuta."}<br>${FD[G.fo]} <b>Circa ${G.du} minuti con le pause</b></p><button class="btn fine" data-a="chiudi">Fatto</button></div>`;
+    <p>${DD[G.di]} Bot: 1 principianti, 20 campioni. ${G.sc ? "Le auto si urtano." : "Le auto si attraversano."}<br>${G.sa ? "Scia: sui rettilinei, a tutta velocità, chi sta subito dietro va appena più veloce. Il record vale lo stesso." : "Scia spenta: stare dietro a un'altra auto non aiuta."}<br>${FD[G.fo]} <b>Circa ${G.du} minuti con le pause</b></p><button class="btn fine" data-a="chiudi">Fatto</button></div>`;
 }
 /* le piste: a sinistra la ruota, a destra il disegno. Se la scorre chi ospita la TV la segue; per gli altri resta sul loro telefono */
 function pistaV(){
