@@ -463,11 +463,13 @@ function crono(s){ s = Math.round(s * 100) / 100; return (s >= 60 ? Math.floor(s
 /* ---------- gara ---------- */
 // griglia di partenza
 function fissaOrdine(){
+  var B = P.filter(function(p){ return p.bot; }); if(sess === FORMATI[formato][0] && !ordine || B.some(function(p){ return p.rango == null; })) B.map(function(p){ return [Math.random(), p]; }).sort(function(a, b){ return a[0] - b[0]; }).forEach(function(z, i){ z[1].rango = i; }); // rango: chi sono i bot più bravi, a sorte e gli stessi per tutto il fine settimana
   // griglia: decide la qualifica; senza, a sorte (mai sempre l'host davanti)
-  if(!ordine || sess !== "gara"){ var mischia = {}; P.forEach(function(p){ mischia[p.id] = Math.random(); }); ordine = P.slice().sort(function(a, b){ return sess === "gara" && formato && (a.q || b.q) ? (a.q || 1e6) - (b.q || 1e6) : mischia[a.id] - mischia[b.id]; }).map(function(p){ return p.id; }); }
+  var nuova = !ordine || sess !== "gara"; if(nuova){ var mischia = {}; P.forEach(function(p){ mischia[p.id] = Math.random(); }); ordine = P.slice().sort(function(a, b){ return sess === "gara" && formato && (a.q || b.q) ? (a.q || 1e6) - (b.q || 1e6) : mischia[a.id] - mischia[b.id]; }).map(function(p){ return p.id; }); }
   P.forEach(function(p){ if(ordine.indexOf(p.id) < 0) ordine.push(p.id); });
+  if(nuova && alto() && !(sess === "gara" && formato)){ var K = B.slice().sort(function(a, b){ return a.rango - b.rango; }), n = 0; ordine = ordine.map(function(id){ return B.some(function(p){ return p.id === id; }) ? K[n++].id : id; }); } // posti a sorte, ma fra i bot i più bravi stanno davanti: così il gruppo si sgrana invece di ammucchiarsi
 }
-function indole(p){ p.arte = p.bot ? arte() : 0; p.skill = p.bot ? bravo() : .9; p.linea = p.bot ? (Math.random() - .5) * 10 * (1 - p.arte) : 0; p.L = p.bot ? lineaBot(p.arte) : null; p.furbo = p.bot && Math.random() < (bravi - 7) / 8; } // com'è bravo questo bot: al via, o in pausa se cambia la bravura
+function indole(p){ p.mio = p.bot ? carattere(p) : 0; p.arte = p.bot ? arte() : 0; p.skill = p.bot ? bravo(p) * (1 - .035 * p.mio) : .9; p.linea = p.bot ? (Math.random() - .5) * 10 * (1 - p.arte) : 0; p.L = p.bot ? lineaBot(p.arte, p.mio) : null; p.furbo = p.bot && Math.random() < (bravi - 7) / 8; } // com'è bravo questo bot: al via, o in pausa se cambia la bravura
 function parti(){
   for(var rk in REC) delete REC[rk].nuovo; recDa = recDi(pista, vel, diff); velT = -1; clearTimeout(oroT); $("#oro").hidden = true; recRiga();
   sess = prossima; fantasma = sess !== "gara" || !scontri; sceglie = false;
@@ -570,7 +572,11 @@ var DIFF = [{curva:.5, frena:true, dritto:2.2, resta:.9}, {curva:.25, frena:fals
 var bravi = 5, BRAVI = 20, PASSO = [.636, .675, .706, .736, .759, .77, .781, .799, .816, .833, .859, .878, .893, .912, .925, .94, .955, .969, .985, 1],
   ARTE = [.16, .26, .36, .45, .54, .63, .7, .76, .81, .86, .9, .92, .935, .95, .96, .97, .98, .99, 1, 1];
 function arte(){ return ARTE[bravi - 1] - Math.random() * .04 * Math.min(1, (20 - bravi) / 6); }
-function bravo(){ return PASSO[bravi - 1] * (1 + (Math.random() - .5) * (bravi > 10 ? .02 : .08)); }
+function bravo(p){ return PASSO[bravi - 1] * (1 + (alto() && !p.mio ? .009 : (Math.random() - .5) * (bravi > 10 ? .02 : .08))); } // i perfetti hanno sempre la mano migliore del loro livello
+/* bot mai tutti sovrapposti (Samu, 23/12): dal livello 11, e del tutto dal 15, solo uno o due guidano alla perfezione (carattere 0). Gli altri hanno un carattere loro, da .3 a 1:
+   linea un po' diversa, staccata anticipata, qualche sbavatura leggera, e per questo si sgranano. Fino al 10 tutto come prima */
+function alto(){ return Math.max(0, Math.min(1, (bravi - 10) / 5)); }
+function carattere(p){ var n = P.filter(function(q){ return q.bot; }).length, k = n > 6 ? 2 : 1, r = (p.rango || 0) - k; return r < 0 ? 0 : alto() * (.3 + .7 * (r + 1) / (n - k)); }
 /* la traiettoria più veloce di questa pista a questa velocità, cercata al computer con la fisica del gioco (lib/corse-linee.js): o = scarto dal centro, f = velocità.
    Se una pista nuova non ce l'ha ancora si usa la linea calcolata al volo */
 function maestra(){
@@ -580,14 +586,14 @@ function maestra(){
     for(i = 0; i < N; i++){ var x = i * M / N, q = Math.floor(x), u = x - q, v = A.map(function(z){ var a = z[mod(q - 1, M)], b = z[q % M], c = z[(q + 1) % M], d = z[(q + 2) % M]; return b + .5 * u * (c - a + u * (2 * a - 5 * b + 4 * c - d + u * (3 * (b - c) + d - a))); }); m.o.push(v[0]); m.f.push(v[1]); } }
   maestra.k = k; return maestra.m = m;
 }
-/* la linea di un bot: q = 1 è quella maestra, meno di 1 usa meno strada, ondeggia un po' e frena prima */
-function lineaBot(q){
-  var L = [], i, j, m = maestra(), largo = .3 + .7 * q, A = (1 - q) * 14, k1 = Math.round(N / 90), k2 = Math.round(N / 55), f1 = Math.random() * 7, f2 = Math.random() * 7, w = 2 * Math.PI / N;
+/* la linea di un bot: q = 1 è quella maestra, meno di 1 usa meno strada, ondeggia un po' e frena prima; s = carattere: quanto si scosta dalla maestra anche chi è bravo */
+function lineaBot(q, s){
+  var L = [], i, j, m = maestra(), largo = (.3 + .7 * q) * (1 - .22 * s), A = (1 - q) * 14 + 6 * s, pr = Math.round(3 * s), k1 = Math.round(N / 90), k2 = Math.round(N / 55), f1 = Math.random() * 7, f2 = Math.random() * 7, w = 2 * Math.PI / N;
   for(i = 0; i < N; i++){ var r = R[i], o = m.o[i] * largo + A * (Math.sin(i * k1 * w + f1) + .5 * Math.sin(i * k2 * w + f2)); o = Math.max(5 - LARGA, Math.min(LARGA - 5, o)); L.push({x:r.x, y:r.y, a:r.a, c:r.c, o:o, lx:r.x - Math.sin(r.a) * o, ly:r.y + Math.cos(r.a) * o}); }
   for(i = 0; i < N; i++){ var a = L[mod(i - 3, N)], b = L[i], c = L[(i + 3) % N], l1 = Math.hypot(b.lx - a.lx, b.ly - a.ly), l2 = Math.hypot(c.lx - b.lx, c.ly - b.ly);
     b.la = Math.atan2(c.ly - a.ly, c.lx - a.lx); b.ls = giro(Math.atan2(c.ly - b.ly, c.lx - b.lx) - Math.atan2(b.ly - a.ly, b.lx - a.lx)) / ((l1 + l2) / 2); b.v = Math.min(1500, PRESA / Math.max(Math.abs(b.ls), .001)); }
   for(j = 0; j < 2; j++) for(i = N - 1; i >= 0; i--) L[i].v = Math.min(L[i].v, Math.sqrt(Math.pow(L[(i + 1) % N].v, 2) + 2 * 430 * 10));
-  for(i = 0; i < N; i++) L[i].v = Math.min(VMAX + 80, L[i].v) * (1 - q) + Math.max(120, m.f[i]) * q; L.vel = vel;
+  for(i = 0; i < N; i++) L[i].v = Math.min(VMAX + 80, L[i].v) * (1 - q) + Math.max(120, Math.min(m.f[i], m.f[(i + pr) % N])) * q; L.vel = vel;
   return L;
 }
 /* le curve vere della pista: {da, a, v: verso (1 = l'interno è dalla parte di lato() positivo)}; PROSSIMA[i] = la curva in cui si è o che arriva */
@@ -602,25 +608,27 @@ function trovaCurve(){
 var ERRORI = [.16, .15, .14, .13, .12, .105, .09, .075, .062, .05, .036, .027, .02, .014, .009, .007, .005, .004, .003, .002];
 function sbaglia(p, i){
   var c = PROSSIMA[i]; if(!c) return 1; var k = mod(i - c.da + 40, N) - 40; // punti dall'inizio della curva: prima sono negativi
-  if(p.curva !== c && k > -16){ p.curva = c; p.err = p.prog > 0 && Math.random() < ERRORI[bravi - 1] ? 1 + Math.floor(Math.random() * 3) : 0; p.gra = .6 + Math.random() * .4; }
+  if(p.curva !== c && k > -16){ p.curva = c; p.err = p.prog > 0 && Math.random() < ERRORI[bravi - 1] ? 1 + Math.floor(Math.random() * 3) : p.mio && p.prog > 0 && Math.random() < .05 * p.mio ? 4 : 0; p.gra = .6 + Math.random() * .4; }
   p.sbo = null; if(!p.err || p.curva !== c || k < -16) return 1;
   var m = k / c.n, fuori = -c.v * (LARGA - 11), g = p.gra;
   if(p.err === 1){ if(k < -9) return 1; p.sbo = fuori * g; return m < .25 ? 1.6 : 1 - .4 * g; }                    // staccata lunga: arriva forte, va largo e deve rallentare per rientrare
+  if(p.err === 4){ if(m < .3) return 1; p.sbo = fuori * g * .6; return 1 - .12 * g; }                                // sbavatura di chi è bravo: esce un po' largo e perde poco
   if(p.err === 2){ if(k < -4) return 1; p.sbo = fuori * g * .45; return 1 - .22 * g; }                             // corda mancata: gira lontano dall'interno
   p.sbo = m < .35 ? c.v * (LARGA - 25) : fuori * g; return m < .35 ? 1 : 1 - .32 * g;                                // gira troppo presto: tocca subito l'interno e in uscita scappa fuori
 }
-/* chi è bravo nel traffico: quale corsia prendere (o = dove vorrebbe stare). Mette in p.dietro la velocità di chi lo blocca, se non c'è spazio */
+/* senza scontri (e in prova) le auto si attraversano: lì ognuno si sposta solo per chi è più bravo di lui o per le persone, così non si scansano in due finendo al muro.
+   chi è bravo nel traffico: quale corsia prendere (o = dove vorrebbe stare). Mette in p.dietro la velocità di chi lo blocca, se non c'è spazio */
 function corsia(p, i, v0, o){
-  var lm = lato(p, R[i]), cu = PROSSIMA[i], vi = cu ? mod(cu.da - i, N) : 1e9, dentro = cu && (vi < 30 || vi > N - 60) ? cu.v : 0, x = o, j, z, dp, lz, max = LARGA - 13, V = [], da = null; p.dietro = 1e9;
-  for(j = 0; j < P.length; j++){ z = P[j]; if(z === p || z.wait) continue; dp = mod(z.prog - p.prog + N / 2, N) - N / 2; if(dp > 15 || dp < -10) continue; V.push([dp, lz = lato(z, R[mod(Math.round(z.prog), N)]), Math.hypot(z.vx, z.vy), z]); }
+  var lm = lato(p, R[i]), cu = PROSSIMA[i], vi = cu ? mod(cu.da - i, N) : 1e9, dentro = cu && (vi < 30 || vi > N - 60) ? cu.v : 0, x = o, j, z, dp, lz, max = LARGA - (fantasma ? 20 : 13), V = [], da = null, fi = 3 + alto(), die = 4 + 2 * alto(); p.dietro = 1e9;
+  for(j = 0; j < P.length; j++){ z = P[j]; if(z === p || z.wait || fantasma && z.bot && z.rango > p.rango) continue; dp = mod(z.prog - p.prog + N / 2, N) - N / 2; if(dp > 15 || dp < -10) continue; V.push([dp, lz = lato(z, R[mod(Math.round(z.prog), N)]), Math.hypot(z.vx, z.vy), z]); }
   V.sort(function(a, b){ return a[0] - b[0]; });
   function libera(c, no){ return Math.abs(c) <= max && !V.some(function(q){ return q !== no && q[0] > -4 && q[0] < no[0] + 5 && Math.abs(q[1] - c) < 28; }); }
-  for(j = 0; j < V.length; j++){ var q = V[j]; if(q[0] <= 3 || q[2] > v0 + 15 || Math.min(Math.abs(q[1] - x), Math.abs(q[1] - lm)) > 29) continue;
+  for(j = 0; j < V.length; j++){ var q = V[j]; if(q[0] <= fi || q[2] > v0 + 15 || Math.min(Math.abs(q[1] - x), Math.abs(q[1] - lm)) > 29) continue;
     var a = q[1] - 32, b = q[1] + 32, ca = libera(a, q) ? Math.abs(a - lm) - (dentro < 0 ? 14 : 0) - (p.passa === q[3].id + "-" ? 18 : 0) : 1e9, cb = libera(b, q) ? Math.abs(b - lm) - (dentro > 0 ? 14 : 0) - (p.passa === q[3].id + "+" ? 18 : 0) : 1e9;
-    if(ca < 1e9 || cb < 1e9){ x = ca < cb ? a : b; p.passa = q[3].id + (ca < cb ? "-" : "+"); } else p.dietro = q[2] + Math.max(0, q[0] - 4) * 7;
+    if(ca < 1e9 || cb < 1e9){ x = ca < cb ? a : b; p.passa = q[3].id + (ca < cb ? "-" : "+"); } else p.dietro = q[2] + (q[0] - die) * 7 * (q[0] > die || die > 4 ? 1 : 0);
     da = q; break; }
   if(!da && dentro && vi < 30 && vi > 6) for(j = 0; j < V.length; j++) if(V[j][0] < -2 && V[j][2] > v0 - 12 && (V[j][1] - lm) * dentro > -6){ x += dentro * 13; break; } // difesa: copre l'interno prima della staccata, una volta sola e senza zig zag
-  for(j = 0; j < V.length; j++) if(Math.abs(V[j][0]) <= 3 && Math.abs(V[j][1] - x) < 29) x = V[j][1] + (lm >= V[j][1] ? 29 : -29); // affiancato: lascia lo spazio di un'auto
+  for(j = 0; j < V.length; j++) if(Math.abs(V[j][0]) <= fi && Math.abs(V[j][1] - x) < 29) x = V[j][1] + (lm >= V[j][1] ? 29 : -29); // affiancato: lascia lo spazio di un'auto
   return Math.max(-max, Math.min(max, x));
 }
 /* scia (Samu, 22 e 23/12): opzione, spenta di base, solo in gara. Come nella realtà vale solo sui rettilinei lunghi e ad alta velocità, mai in curva: chi sta subito dietro
@@ -648,9 +656,9 @@ function muovi(p, dt){
   if(p.bot || p.fin || solo){ // i bot, e chi ha finito, seguono la strada da soli
     /* seguono la linea ideale alla velocità giusta di ogni punto. Bravi ma battibili: ognuno ha la sua mano (skill), che cambia un po' da un tratto all'altro,
        e se davanti c'è un'auto più lenta si sposta dal lato libero per superarla */
-    if(p.bot && p.L && p.L.vel !== vel) p.L = lineaBot(p.arte); // velocità cambiata in gara
+    if(p.bot && p.L && p.L.vel !== vel) p.L = lineaBot(p.arte, p.mio); // velocità cambiata in gara
     var v0 = Math.hypot(p.vx, p.vy), Q = p.bot && !p.fin && p.L && p.L.length === N ? p.L : R, av = Q[(i + 1 + Math.round(v0 * AV / 10)) % N], qui = Q[i], sc = 0, bordo = p.bot && !p.fin ? 5 + (2 - diff) * 8 : 14, osa = p.bot && !p.fin ? sbaglia(p, i) : 1;
-    if(!p.fin && !fantasma && p.furbo) sc = corsia(p, i, v0, qui.o) - qui.o;
+    if(!p.fin && p.furbo) sc = corsia(p, i, v0, qui.o) - qui.o;
     else if(!p.fin && !fantasma) for(var h = 0; h < P.length; h++){ var z = P[h], dp; if(z === p || z.wait) continue; dp = z.prog - p.prog; dp = mod(dp + N / 2, N) - N / 2;
       if(dp > 0 && dp < 11){ var lz = lato(z, R[mod(Math.round(z.prog), N)]), lm = lato(p, qui); if(Math.abs(lz - lm) < 30 && Math.hypot(z.vx, z.vy) < v0 + 25) sc = lz > 0 ? lz - 34 - qui.o : lz + 34 - qui.o; } }
     if(p.sbo != null && (!sc || p.err === 1)) sc = p.sbo - qui.o;
@@ -661,7 +669,7 @@ function muovi(p, dt){
     var o1 = Math.max(bordo - LARGA, Math.min(LARGA - bordo, qui.o + p.scarto + (p.linea || 0))), va = v0 > 30 ? Math.atan2(p.vy, p.vx) : p.a;
     var rq = R[(i + 2) % N].c, er = giro(av.la - va) * (p.fin ? 3.2 : 3.2 + (p.arte || 0) * 6.8) + Math.max(-.5, Math.min(.5, (o1 - lato(p, qui)) / 40)) * (p.fin ? 3.2 : 3.2 + (p.arte || 0) * .8), serve = v0 * av.ls + er - (p.fin ? 0 : p.arte || 0) * DIFF[diff].curva * v0 * rq;
     st = Math.max(-1, Math.min(1, serve / Math.max(.5, 3.2 * Math.min(1, v0 / 115) * (1 - .16 * Math.min(1, v0 / 330)) + (serve * rq > 0 ? .25 * v0 * Math.abs(rq) : 0)))); if(v0 < 40) st = Math.max(-1, Math.min(1, giro(qui.a - p.a) * 2));
-    var lim = Math.min(VMAX + 40, Q[(i + 2) % N].v * ((p.skill || .9) + (p.umore || 0) * (1 - (p.arte || 0) * .7)) * osa * (1 - Math.min(.15, via * .004))); if(p.furbo && !p.fin && !fantasma) lim = Math.min(lim, p.dietro); if(p.fin) lim = 120; else if(solo) lim = Math.min(lim, VMAX * .6);
+    var lim = Math.min(VMAX + 40, Q[(i + 2) % N].v * ((p.skill || .9) + (p.umore || 0) * (1 - (p.arte || 0) * .7)) * osa * (1 - (fantasma && p.mio ? Math.min(.3, via * .009) : Math.min(.15, via * .004)))); if(p.furbo && !p.fin) lim = Math.min(lim, fantasma ? Math.max(p.dietro, lim * (p.mio ? .5 : .85)) : p.dietro); /* senza scontri ci si tiene lontani lo stesso, ma nessuno resta bloccato */ if(p.fin) lim = 120; else if(solo) lim = Math.min(lim, VMAX * .6);
     gas = v0 < lim ? 1 : 0; br = v0 > lim + 30 ? 1 : 0;
   }
   var ca = Math.cos(p.a), sa = Math.sin(p.a), v = p.vx * ca + p.vy * sa, l = -p.vx * sa + p.vy * ca; // velocità in avanti e di lato
