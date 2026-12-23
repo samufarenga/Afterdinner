@@ -73,6 +73,22 @@ p{margin:0;color:#cfc6ff;line-height:1.4}
 .w{display:inline-flex;gap:8px;justify-content:center}.w i{width:11px;height:11px;border-radius:50%;background:#ffa41b;animation:hop 1.1s ease-in-out infinite}
 .w i:nth-child(2){background:#ff3d72;animation-delay:.15s}.w i:nth-child(3){background:#14d494;animation-delay:.3s}
 @keyframes hop{0%,60%,100%{transform:none}30%{transform:translateY(-8px)}}
+/* PROFONDITÀ (Samu, 23/12): come nel resto dell'app, luci colorate ferme sul fondo e riquadri di vetro. Solo sfumature, niente blur; cambiano colori e ombre, mai misure. Foglio e tavolozza non si toccano: piacciono così */
+:root{--orlo:inset 0 1.5px 0 rgba(255,255,255,.24),inset 0 0 0 1px rgba(255,255,255,.1);--ombra:0 12px 24px -10px rgba(3,4,18,.75);--vetro:linear-gradient(170deg,rgba(255,255,255,.2),rgba(255,255,255,.08) 50%,rgba(255,255,255,.11))}
+html,body{background:radial-gradient(105% 50% at 0 0,rgba(122,72,255,.54),rgba(122,72,255,.18) 52%,transparent),radial-gradient(85% 44% at 100% 24%,rgba(20,140,235,.36),rgba(20,140,235,.12) 52%,transparent),radial-gradient(90% 38% at 0 80%,rgba(20,190,150,.2),rgba(20,190,150,.06) 52%,transparent),radial-gradient(100% 42% at 90% 100%,rgba(255,61,114,.38),rgba(255,61,114,.13) 52%,transparent),linear-gradient(170deg,#171955,#0c0d34 52%,#080920) #080920}
+p,.seg button:not(.on){color:#ddd6ff}
+.opz{background:var(--vetro),rgba(9,10,40,.42);box-shadow:var(--orlo),var(--ombra)}
+.field{background:rgba(6,7,30,.5);box-shadow:inset 0 2px 5px rgba(3,4,18,.5),inset 0 0 0 1px rgba(255,255,255,.16)}
+.btn.g,.puntini,.chi button:not(.ok){background:var(--vetro),rgba(9,10,40,.3);box-shadow:var(--orlo),var(--ombra)}
+.btn:not(.g):not(.ok){background:linear-gradient(180deg,#ffc765,#ffa41b 42%,#f58d06);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.7),0 10px 22px -8px rgba(255,150,20,.55)}
+.btn.ok,.chi button.ok{background:linear-gradient(180deg,#ff6f96,#ff3d72 42%,#e01f56);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.5),0 10px 22px -8px rgba(255,61,114,.55)}
+.seg{background:rgba(6,7,30,.5);box-shadow:inset 0 2px 5px rgba(3,4,18,.55),inset 0 0 0 1px rgba(255,255,255,.1)}
+.seg .on{background:linear-gradient(180deg,#fff,#e6e0f8);box-shadow:0 3px 8px rgba(3,4,18,.45)}
+.barra{background:rgba(6,7,30,.55);box-shadow:inset 0 0 0 1px rgba(255,255,255,.13)}
+.eco div:not(.v){background:var(--vetro),rgba(9,10,40,.34);box-shadow:inset 0 1px 0 rgba(255,255,255,.16);color:#ddd6ff}
+.eco .v{background:linear-gradient(180deg,#ffc765,#ffa41b 60%)}
+#tela{box-shadow:0 18px 36px -12px rgba(3,4,18,.85),0 0 44px -10px rgba(150,120,255,.5)}
+.tondo{box-shadow:inset 0 2px 0 rgba(255,255,255,.5),0 14px 30px -10px rgba(3,4,18,.8)}
 html.corta,html.corta body{overflow:visible} /* iPhone: con overflow:hidden il fondo veniva tagliato (lib/pannelli.js) */
 </style>
 <script src="lib/pannelli.js?v=1"></script>
@@ -89,7 +105,7 @@ html.corta,html.corta body{overflow:visible} /* iPhone: con overflow:hidden il f
 "use strict";
 const $ = s => document.querySelector(s), esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const QS = new URLSearchParams(location.search), LOCAL = QS.has("local"), PREFIX = "afterdinner-od-v1-";
-const VERS = 5; // stesso numero di VERS in tv-disegno.html: se la TV è più nuova, il telefono si ricarica
+const VERS = 6; // stesso numero di VERS in tv-disegno.html: se la TV è più nuova, il telefono si ricarica
 let ROOM = (QS.get("room") || "").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 4);
 const ss = (k, v) => { try{ return v === undefined ? sessionStorage.getItem(k) : sessionStorage.setItem(k, v); }catch(_){ return null; } };
 const ls = (k, v) => { try{ return v === undefined ? localStorage.getItem(k) : localStorage.setItem(k, v); }catch(_){ return null; } };
