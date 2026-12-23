@@ -204,7 +204,7 @@ if(tondo) tasti = true; // tasti: lo sterzo si tocca sullo schermo (frecce, o vo
    Conta solo quanto pende di lato rispetto a terra (gravità), quindi va bene sia dritto sia un po' sdraiato.
    presa = di quanto è ruotato il telefono in mano: 90 (parte alta a sinistra) o 270 (parte alta a destra); la si capisce
    da soli mentre si aspetta e si blocca durante la gara. ---------- */
-const VERS = 54; // stesso numero di VERS in tv.html: se la TV è più nuova, il telefono si ricarica
+const VERS = 56; // stesso numero di VERS in tv.html: se la TV è più nuova, il telefono si ricarica
 const T = {on:false, v:0, need:typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function"};
 /* sensibilità scelta da ognuno, da 1 a 10: lo sterzo cresce in proporzione ai gradi, tutto girato a 32 gradi a 10 e a 59 a 1.
    Volante, inclinazione e frecce sono alla pari: chi gira troppo non viene più frenato dalla TV (muovi in tv.html). Prove: corse/sterzo/pari.cjs */
@@ -236,12 +236,12 @@ const K = {l:false, r:false, gas:false, br:false};
 let giraV = 0; // volante sullo schermo: gradi
 const sterzo = () => tondo ? Math.max(-1, Math.min(1, Math.abs(giraV) < 4 ? 0 : (giraV - Math.sign(giraV) * 4) / 71)) : tasti ? (K.r ? 1 : 0) - (K.l ? 1 : 0) : T.v;
 
-/* ---------- comandi: subito quando cambiano (al massimo ogni 16 ms), e comunque 12 volte al secondo ---------- */
+/* ---------- comandi: subito quando cambiano (al massimo ogni 10 ms, meno di un fotogramma: a 16 si perdevano le misure del giroscopio arrivate appena prima), e comunque 12 volte al secondo ---------- */
 let seq = 1, ultimoT = 0, ultimoV = "", rtt = 0;
 function invia(forza){
   if(stato !== "dentro" || document.hidden) return;
   const v = [Math.round(sterzo() * 100), K.gas ? 1 : 0, K.br ? 1 : 0], k = v.join(), t = performance.now();
-  if(!forza && (k === ultimoV || t - ultimoT < 16)) return;
+  if(!forza && (k === ultimoV || t - ultimoT < 10)) return;
   ultimoV = k; ultimoT = t; manda({t:"i", v:[seq++, ...v]}); ruota();
 }
 setInterval(() => invia(true), 80);
@@ -470,10 +470,10 @@ const DD = ["Facile: l'auto aiuta a curvare e a frenare.", "Normale: un piccolo 
 function garaV(){
   return `<div class="oriz host imp"><div>${LOGO}</div>
     <div class="due"><div class="riga">Giri<div class="num"><button data-a="giri" data-v="-1" aria-label="Un giro in meno">−</button><b>${G.gt0}</b><button data-a="giri" data-v="1" aria-label="Un giro in più">+</button></div></div>
-    <div class="riga">Bravura bot<div class="num"><button data-a="bot10" data-v="-1" aria-label="Bot meno bravi"${G.bv < 2 ? " disabled" : ""}>−</button><b>${G.bv}</b><button data-a="bot10" data-v="1" aria-label="Bot più bravi"${G.bv > 9 ? " disabled" : ""}>+</button></div></div>
+    <div class="riga">Bravura bot<div class="num"><button data-a="bot10" data-v="-1" aria-label="Bot meno bravi"${bravi() < 2 ? " disabled" : ""}>−</button><b id="bvn">${bravi()}</b><button data-a="bot10" data-v="1" aria-label="Bot più bravi"${bravi() >= BRAVI ? " disabled" : ""}>+</button></div></div>
     <div class="riga">Difficoltà${seg("diff", G.di, ["Facile", "Normale", "Difficile"])}</div><div class="riga">Velocità${vel()}</div>
     <div class="mezzi"><div class="riga">Scontri${seg("scontri", G.sc ? 0 : 1, ["Sì", "No"])}</div><div class="riga">Scia${seg("scia", G.sa ? 0 : 1, ["Sì", "No"])}</div></div><div class="riga">Tipo${seg("formato", G.fo, FO)}</div></div>
-    <p>${DD[G.di]} Bot: 1 principianti, 10 campioni. ${G.sc ? "Le auto si urtano." : "Le auto si attraversano."}<br>${G.sa ? "Scia: sui rettilinei, a tutta velocità, chi sta subito dietro va appena più veloce. Quel giro non fa record." : "Scia spenta: stare dietro a un'altra auto non aiuta."}<br>${FD[G.fo]} <b>Circa ${G.du} minuti con le pause</b></p><button class="btn fine" data-a="chiudi">Fatto</button></div>`;
+    <p>${DD[G.di]} Bot: 1 principianti, 20 campioni (tieni premuto +). ${G.sc ? "Le auto si urtano." : "Le auto si attraversano."}<br>${G.sa ? "Scia: sui rettilinei, a tutta velocità, chi sta subito dietro va appena più veloce. Quel giro non fa record." : "Scia spenta: stare dietro a un'altra auto non aiuta."}<br>${FD[G.fo]} <b>Circa ${G.du} minuti con le pause</b></p><button class="btn fine" data-a="chiudi">Fatto</button></div>`;
 }
 /* le piste: a sinistra la ruota, a destra il disegno. Se la scorre chi ospita la TV la segue; per gli altri resta sul loro telefono */
 function pistaV(){
@@ -559,6 +559,20 @@ const libera = () => { tenuto = 0; if(rimandata) ridisegna(); };
 document.addEventListener("pointerdown", e => { sceso = chiave(e); if(sceso && e.target.closest(".oriz")){ tenuto = performance.now() + 500; setTimeout(() => { if(performance.now() >= tenuto) libera(); }, 520); } }, true);
 ["pointerup", "pointercancel"].forEach(n => document.addEventListener(n, () => setTimeout(libera, 60), true));
 document.addEventListener("click", e => { if(e.isTrusted && e.detail && sceso !== null && e.target.closest(".oriz") && chiave(e) !== sceso){ e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+/* bravura dei bot, da 1 a 20: un tocco cambia di uno, tenendo premuto il numero scorre. Cambia subito sul telefono; alla TV va solo il valore su cui ci si ferma */
+const BRAVI = 20; let bvMio = 0, bvT = 0, bvR = 0, scorso = false; // bvMio: valore scelto e non ancora confermato dalla TV; scorso: il dito ha già fatto scorrere, il «click» finale non conta
+const bravi = () => bvMio || G.bv;
+function botVai(d){
+  const n = Math.max(1, Math.min(BRAVI, bravi() + d)), e = $("#bvn"); bvMio = n;
+  if(e){ e.textContent = n; e.previousElementSibling.disabled = n < 2; e.nextElementSibling.disabled = n >= BRAVI; }
+  clearTimeout(bvT); bvT = setTimeout(() => { manda({t:"set", k:"bot", v:n}); bvT = setTimeout(() => { bvMio = 0; if(foglio === "gara") ridisegna(); }, 1200); }, 180);
+  return n > 1 && n < BRAVI;
+}
+document.addEventListener("pointerdown", e => {
+  const b = e.target.closest("[data-a=bot10]"); clearTimeout(bvR); scorso = false; if(!b) return;
+  const passo = () => { if(foglio !== "gara") return; scorso = true; tenuto = performance.now() + 500; if(botVai(+b.dataset.v)) bvR = setTimeout(passo, 110); }; bvR = setTimeout(passo, 400);
+});
+["pointerup", "pointercancel"].forEach(n => document.addEventListener(n, () => clearTimeout(bvR)));
 /* BOX si prende appena il dito scende: con un altro dito fermo sul GAS il telefono non fa partire nessun «click» */
 document.addEventListener("pointerdown", e => { if(!e.target.closest("#box")) return; e.preventDefault(); if(G && !G.bx) manda({t:"box"}); });
 const dita = new Map();
@@ -612,7 +626,7 @@ document.addEventListener("click", e => {
   else if(a === "sens"){ sens = +b.dataset.v; ls("ad.co.sens", String(sens)); vista(); }
   else if(a === "inv"){ inv = b.dataset.v === "1"; ls("ad.co.inv", inv ? "1" : "0"); vista(); }
   else if(a === "zero"){ if(Math.abs(grezzo) < 35) zero = grezzo; b.textContent = "Ora è dritto"; setTimeout(() => { if(b.isConnected) b.textContent = "Raddrizza sterzo"; }, 1600); }
-  else if(a === "bot10") manda({t:"set", k:"bot", v:G.bv + +b.dataset.v});
+  else if(a === "bot10"){ if(!scorso) botVai(+b.dataset.v); }
   else if(a === "giri") manda({t:"set", k:"giri", v:G.gt0 + +b.dataset.v});
   else if(["vel", "vol", "diff", "formato"].includes(a)) manda({t:"set", k:a, v:+b.dataset.v});
   else if(a === "giorno") manda({t:"set", k:a, v:+b.dataset.v});
