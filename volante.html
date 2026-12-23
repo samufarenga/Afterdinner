@@ -58,6 +58,9 @@ p{margin:0;color:#cfc6ff;line-height:1.4}
 #pos{font-size:clamp(2.4rem,15vmin,4rem);line-height:1;display:block}
 .mezzo span.g{font-weight:600;font-size:1rem}
 .kmh{font-weight:600;color:var(--t);font-size:.85rem;line-height:1}.kmh b{display:block;font-size:clamp(2rem,12vmin,3.1rem);line-height:1;font-variant-numeric:tabular-nums}
+/* BOX: tra la posizione e i km/h, lontano dalla pausa e staccato dai pedali; vale solo il tocco, non il dito che ci scivola sopra */
+.box{width:92px;height:clamp(40px,13vmin,50px);flex:none;border-radius:15px;font:700 1.15rem/1 var(--display);letter-spacing:.06em;color:#fff;background:linear-gradient(180deg,#343747,#12131c 45%,#08090f);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.4),0 5px 12px rgba(0,0,0,.3)}.box[hidden]{display:none}.box:active{transform:scale(.95)}
+.box.att,.box.voce{color:#14103a;background:#ffc21a}.box.att{animation:batte 1s ease-in-out infinite}.box.pau{opacity:.42}@keyframes batte{50%{opacity:.5}}
 .alt{width:84px;height:66px;border-radius:20px;background:linear-gradient(180deg,#343747,#12131c 45%,#08090f);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.4),0 5px 12px rgba(0,0,0,.3);color:#ffc21a;display:grid;place-items:center}
 .alt svg{width:40px;height:40px}
 #app .mia .fbtn{color:var(--t)}#app .basso .mia .fbtn{width:42px;height:42px}
@@ -160,7 +163,7 @@ html.corta,html.corta body{overflow:visible} /* iPhone: con overflow:hidden il f
 <script src="lib/corse-auto.js?v=6"></script>
 <script src="lib/corse-rombi.js?v=2"></script>
 <script src="lib/corse-3d.js?v=5"></script>
-<script src="lib/corse-piste.js?v=9"></script>
+<script src="lib/corse-piste.js?v=10"></script>
 <script src="lib/tv-avviso.js?v=1"></script>
 <script src="lib/stats.js?v=2212v"></script>
 <script>
@@ -184,19 +187,20 @@ if(tondo) tasti = true; // tasti: lo sterzo si tocca sullo schermo (frecce, o vo
    Conta solo quanto pende di lato rispetto a terra (gravità), quindi va bene sia dritto sia un po' sdraiato.
    presa = di quanto è ruotato il telefono in mano: 90 (parte alta a sinistra) o 270 (parte alta a destra); la si capisce
    da soli mentre si aspetta e si blocca durante la gara. ---------- */
-const VERS = 45; // stesso numero di VERS in tv.html: se la TV è più nuova, il telefono si ricarica
+const VERS = 49; // stesso numero di VERS in tv.html: se la TV è più nuova, il telefono si ricarica
 const T = {on:false, v:0, need:typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function"};
-/* sensibilità scelta da ognuno, da 1 a 10. Due tratti: fino al «ginocchio» (sterzo 0,6: 19 gradi a 10, 43 a 1) l'auto risponde pronta;
-   oltre, lo sterzo cresce piano fino al massimo (48 gradi a 10, 66 a 1). Oltre 0,6 la TV frena l'auto: prima a 28 gradi si era già al massimo,
-   e chi girava il telefono come un volante vero perdeva velocità in ogni curva senza accorgersene. Prove: corse/sterzo/mani.cjs */
+/* sensibilità scelta da ognuno, da 1 a 10: lo sterzo cresce in proporzione ai gradi, tutto girato a 32 gradi a 10 e a 59 a 1.
+   Volante, inclinazione e frecce sono alla pari: chi gira troppo non viene più frenato dalla TV (muovi in tv.html). Prove: corse/sterzo/pari.cjs */
 let sens = Math.max(1, Math.min(10, +ls("ad.co.sens") || 10));
 /* comandi invertiti, scelto da ognuno in «Guida»: tutto allo specchio, pedali a sinistra e sterzo a destra; con l'inclinazione GAS a sinistra e FRENO a destra */
 let inv = ls("ad.co.inv") === "1";
-const MORTO = 3, ginocchio = () => 19.25 + (10 - sens) * 2.6, pieno = () => 48 + (10 - sens) * 2; // gradi: zona ferma, sterzo 0,6, tutto sterzo
+const MORTO = 2, pieno = () => 32 + (10 - sens) * 3; // gradi: zona ferma, tutto sterzo
 /* zero = i gradi che contano come «dritto». Di solito 0 (telefono in piano); ai semafori si prende da solo un piccolo scarto di chi lo tiene fermo un po' storto,
    e il tasto «Raddrizza sterzo» (in «Guida», anche in pausa) fa valere come dritto il modo in cui lo si tiene in quel momento */
 let zero = 0, grezzo = 0, prove = [];
-function sterzoDa(g){ const d = g - zero, a = Math.abs(d), k = ginocchio(), t = Math.max(0, (a - MORTO) / (k - MORTO)); return Math.sign(d) * (t < 1 ? t * (.52 + .08 * t) : Math.min(1, .6 + .4 * (a - k) / (pieno() - k))); }
+function sterzoDa(g){ const d = g - zero, a = Math.abs(d); return Math.sign(d) * Math.max(0, Math.min(1, (a - MORTO) / (pieno() - MORTO))); }
+/* il polso è più lento di un dito: lo sterzo guarda 60 millesimi avanti, secondo quanto in fretta si sta girando il telefono */
+function anticipo(g, t){ const o = anticipo, dt = Math.min(100, Math.max(5, t - (o.t || 0))), r = (g - (o.g == null ? g : o.g)) / dt; o.r = (o.r || 0) + (r - (o.r || 0)) * Math.min(1, dt / 40); o.g = g; o.t = t; return g + Math.max(-12, Math.min(12, o.r * 60)); }
 function zeroAlVia(){ if(prove.length > 8){ const mi = Math.min(...prove), ma = Math.max(...prove), m = (mi + ma) / 2; if(ma - mi < 5 && Math.abs(m) < 6) zero = m; } prove = []; }
 let presa = 90;
 const angolo = () => { const o = screen.orientation && screen.orientation.angle != null ? screen.orientation.angle : (window.orientation || 0); return ((o % 360) + 360) % 360; };
@@ -206,7 +210,7 @@ addEventListener("deviceorientation", e => {
   T.on = true;
   if(!inGara() && Math.abs(x) > .45){ const n = x > 0 ? 90 : 270; if(n !== presa){ presa = n; zero = 0; raddrizza(); } }
   // angolo del «volante» vero anche col telefono un po' sdraiato: con la sola altezza dei lati (asin) più era sdraiato meno sterzava, e certe curve erano impossibili
-  grezzo = Math.atan2(presa === 90 ? y : -y, Math.max(.5, presa === 90 ? x : -x)) / q; T.v = sterzoDa(grezzo);
+  grezzo = Math.atan2(presa === 90 ? y : -y, Math.max(.5, presa === 90 ? x : -x)) / q; T.v = sterzoDa(anticipo(grezzo, performance.now()));
   if(G && G.f === "luci" && !G.pa){ prove.push(grezzo); if(prove.length > 60) prove.shift(); }
   if(!tasti) invia();
 });
@@ -333,6 +337,9 @@ function grandi(){ // GAS e FRENO scritti uguali tra loro, grandi quanto permett
   const p = [...document.querySelectorAll($(".lat.gf") ? ".ped.gas" : ".ped")]; if(!p.length) return;
   const f = Math.min(...p.map(b => Math.min(b.clientHeight * .5, b.clientWidth * .82 / 3.35, 110))) + "px"; p.forEach(b => { b.style.fontSize = f; });
   document.querySelectorAll(".gomme").forEach(g => { const n = Math.max(1, Math.floor((g.clientHeight + 9) / 22)); if(g.childElementCount !== n) g.innerHTML = "<i></i>".repeat(n); }); }
+/* BOX: la TV dice a voce posizione, giro e giro veloce. Stato dalla TV (G.bx): -1 niente tasto, 0 libero, 1 in attesa, 2 sta parlando, 3 pausa */
+const boxC = () => "box" + (["", " att", " voce", " pau"][G.bx] || ""), BOXT = () => `<button class="${boxC()}" id="box" ${G.bx >= 0 ? "" : "hidden"} aria-label="Parla coi box">BOX</button>`;
+function boxAgg(){ const b = $("#box"); if(!b) return; b.hidden = !(G.bx >= 0); b.className = boxC(); }
 function vista(){
   const a = $("#app"), oriz = !!G && (stato === "dentro" || stato === "perso");
   const tn = G && AUTO.tinte(AUTO.col[G.ci]); if(tn) [["--c", tn.c], ["--ca", tn.a], ["--cm", tn.m], ["--cb", tn.b], ["--t", tn.t]].forEach(q => document.documentElement.style.setProperty(q[0], q[1]));
@@ -364,8 +371,8 @@ function vista(){
   if(G.f === "griglia"){ molla(); a.innerHTML = avviso(G.pos === 1 ? "Parti in pole!" : `Parti ${G.pos}°`, "La griglia è sulla TV.", G.h ? `<button class="btn" data-a="salta">Salta la presentazione</button>` : "", !G.h); return; }
   if(corsa && G.pa){ molla(); a.innerHTML = G.pt ? avviso("Si riparte", "Occhi sulla TV") : avviso("Pausa", G.pv ? "Si riparte quando rientra chi correva" : `Chiesta da ${esc(G.pa)}`, (G.pr ? `<button class="btn" data-a="riprendi">Riprendi</button>` : "") + `<button class="btn" data-a="sterzo">Cambia guida</button>` + (G.h ? `<button class="btn g" data-a="host">Comandi host</button>` : `<button class="btn g" data-a="esci">Esci</button>`), !G.pr); return; }
   if(corsa && !G.w && !G.fin){
-    const q = $("#pos"); if(q){ q.textContent = G.pos + "°"; $("#gi").textContent = giriT(); return; } // i tasti restano gli stessi: chi tiene premuto non perde il comando
-    const cen = `<div class="mezzo">${LOGO}<div><b id="pos">${G.pos}°</b><span class="g" id="gi">${giriT()}</span></div><div class="kmh"><b id="km">${kmh}</b>km/h</div><button class="alt" data-a="pausa" aria-label="Pausa">${ALT}</button></div>`;
+    const q = $("#pos"); if(q){ q.textContent = G.pos + "°"; $("#gi").textContent = giriT(); boxAgg(); return; } // i tasti restano gli stessi: chi tiene premuto non perde il comando
+    const cen = `<div class="mezzo">${LOGO}<div><b id="pos">${G.pos}°</b><span class="g" id="gi">${giriT()}</span></div>${BOXT()}<div class="kmh"><b id="km">${kmh}</b>km/h</div><button class="alt" data-a="pausa" aria-label="Pausa">${ALT}</button></div>`;
     const P = (k, t, c) => `<button class="pad ${c || ""}" data-k="${k}">${t}</button>`;
     const lati = (...x) => (inv ? x.reverse() : x).join(""), fr = P("br", ped(FRENO), "ped"), ga = P("gas", ped("<span>GAS</span>"), "ped gas");
     a.innerHTML = `<div class="oriz gioco">${tasti ? lati(tondo ? `<div class="tondo" id="tondo">${RUOTAV}</div>` : `<div class="lat f">${P("l", FR("M15 5l-7 7 7 7"))}${P("r", FR("M9 5l7 7-7 7"))}</div>`, cen, `<div class="lat gf">${fr}${ga}</div>`) : lati(fr, cen, ga)}</div>`; grandi(); return;
@@ -435,7 +442,7 @@ function garaV(){
     <div class="riga">Bravura bot<div class="num"><button data-a="bot10" data-v="-1" aria-label="Bot meno bravi"${G.bv < 2 ? " disabled" : ""}>−</button><b>${G.bv}</b><button data-a="bot10" data-v="1" aria-label="Bot più bravi"${G.bv > 9 ? " disabled" : ""}>+</button></div></div>
     <div class="riga">Difficoltà${seg("diff", G.di, ["Facile", "Normale", "Difficile"])}</div><div class="riga">Velocità${vel()}</div>
     <div class="mezzi"><div class="riga">Scontri${seg("scontri", G.sc ? 0 : 1, ["Sì", "No"])}</div><div class="riga">Scia${seg("scia", G.sa ? 0 : 1, ["Sì", "No"])}</div></div><div class="riga">Tipo${seg("formato", G.fo, FO)}</div></div>
-    <p>${DD[G.di]} Bot: 1 principianti, 10 campioni. ${G.sc ? "Le auto si urtano." : "Le auto si attraversano."}<br>${G.sa ? "Scia: in gara, chi sta subito dietro va appena più veloce, ma quel giro non fa record." : "Scia spenta: stare dietro a un'altra auto non aiuta."}<br>${FD[G.fo]} <b>Circa ${G.du} minuti con le pause</b></p><button class="btn fine" data-a="chiudi">Fatto</button></div>`;
+    <p>${DD[G.di]} Bot: 1 principianti, 10 campioni. ${G.sc ? "Le auto si urtano." : "Le auto si attraversano."}<br>${G.sa ? "Scia: sui rettilinei, a tutta velocità, chi sta subito dietro va appena più veloce. Quel giro non fa record." : "Scia spenta: stare dietro a un'altra auto non aiuta."}<br>${FD[G.fo]} <b>Circa ${G.du} minuti con le pause</b></p><button class="btn fine" data-a="chiudi">Fatto</button></div>`;
 }
 /* le piste: a sinistra la ruota, a destra il disegno. Se la scorre chi ospita la TV la segue; per gli altri resta sul loro telefono */
 function pistaV(){
@@ -505,6 +512,8 @@ const libera = () => { tenuto = 0; if(rimandata) ridisegna(); };
 document.addEventListener("pointerdown", e => { sceso = chiave(e); if(sceso && e.target.closest(".oriz")){ tenuto = performance.now() + 500; setTimeout(() => { if(performance.now() >= tenuto) libera(); }, 520); } }, true);
 ["pointerup", "pointercancel"].forEach(n => document.addEventListener(n, () => setTimeout(libera, 60), true));
 document.addEventListener("click", e => { if(e.isTrusted && e.detail && sceso !== null && e.target.closest(".oriz") && chiave(e) !== sceso){ e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+/* BOX si prende appena il dito scende: con un altro dito fermo sul GAS il telefono non fa partire nessun «click» */
+document.addEventListener("pointerdown", e => { if(!e.target.closest("#box")) return; e.preventDefault(); if(G && !G.bx) manda({t:"box"}); });
 const dita = new Map();
 const vicino = e => { if(!e.target.closest(".gioco") || e.target.closest(".mezzo")) return null; let m = null, d0 = 1e9; // il margine accanto a un tasto vale come il tasto, quello accanto al volante come il volante: prima lì si premeva il FRENO
   document.querySelectorAll(".gioco .pad,#tondo").forEach(p => { const b = p.getBoundingClientRect(), d = Math.hypot(Math.max(b.left - e.clientX, 0, e.clientX - b.right), Math.max(b.top - e.clientY, 0, e.clientY - b.bottom)); if(d < d0){ d0 = d; m = p; } }); return m; };
