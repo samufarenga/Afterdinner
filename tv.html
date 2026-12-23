@@ -221,7 +221,7 @@ body:not(.corsa) #stage canvas#fondo,body:not(.corsa) #stage canvas#auto{display
 <script src="lib/corse-moviola.js?v=8"></script>
 <script src="lib/corse-voci.js?v=7"></script>
 <script src="lib/corse-piloti.js?v=6"></script>
-<script src="lib/corse-cerimonie.js?v=31"></script>
+<script src="lib/corse-cerimonie.js?v=32"></script>
 <script src="lib/corse-campionato.js?v=2"></script>
 <script src="lib/corse-box.js?v=1"></script>
 <script src="lib/corse-bordi.js?v=3"></script>
@@ -235,7 +235,7 @@ var LOGO = '<div class="logo"><span class="dots"><i></i><i></i><i></i></span>Aft
 var V3D = 7; // versione di lib/corse-3d.js, la stessa di volante.html
 var LOCAL = /[?&]local\b/.test(location.search);
 var PREFIX = "afterdinner-corse-v1-", NOME = '<span class="gp">GRAN PREMIO DI<i>·</i>VANO</span>', MAX = 12, GIRI = 5;
-var COL = AUTO.col, LUCIDE = COL.map(AUTO.lucida), SCRITTE = COL.map(function(c){ return AUTO.tinte(c).t; }), LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = CORSE.MURO, SC = .74, VERS = 128, VOL = 72, // SC = grandezza delle auto
+var COL = AUTO.col, LUCIDE = COL.map(AUTO.lucida), SCRITTE = COL.map(function(c){ return AUTO.tinte(c).t; }), LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = CORSE.MURO, SC = .74, VERS = 129, VOL = 72, // SC = grandezza delle auto
     BOTN = ["Tappo", "Briciola", "Moka", "Grissino", "Oliva", "Zenzero", "Limone", "Nocciola", "Cannella", "Cedro", "Mirtillo", "Pistacchio"]; // nomi dei bot, senza «Bot» davanti (Samu, 22/12): un bot si riconosce solo da p.bot. Sono 12 = MAX, così ne resta sempre uno libero
 
 /* ---------- riquadro 16:9 e disegno ---------- */
@@ -1115,8 +1115,9 @@ function icona(){ var on = !muto && AC && AC.state === "running"; $("#snd").inne
 /* nelle attese canzoni e basi rap (lib/corse-attesa.js), mai in gara */
 function musica(){ var on = !muto && AC && AC.state === "running", canta = on && !pausa && !quadro && !document.hidden && (titolo || menu || fase === "attesa" || (fase === "fine" && (sess !== "gara" || (campOn && campV === "classifica")))) && window.ATTESA && ATTESA.ok;
   if(canta) ATTESA.suona(AC, USC); else if(window.ATTESA) ATTESA.ferma();
+  var mia = window.MGRI && MGRI.on; if(window.MGRI){ if(fase === "attesa") MGRI.scarica(); if(mia && fase !== "griglia" && fase !== "luci") MGRI.via(.4); MGRI.zitta(!on || !!pausa || !!quadro || document.hidden); } // presentazione della griglia: lib/corse-musica-griglia.js
   if(!window.ADMusica) return; var ult = (fase === "gara" || fase === "moviola") && sess === "gara" && inGara().some(function(p){ return p.giri >= GIRI - 1; }) && GIRI > 1; // ultimo giro: la stessa musica, più veloce
-  ADMusica.sync(!on || pausa || quadro || canta ? null : fase === "griglia" ? "corse_griglia" : fase === "luci" ? "corse_via" : fase === "gara" || fase === "moviola" ? (sess === "gara" ? "corse" : "corse_quali") : fase === "fine" && sess === "gara" ? "corse_podio" : "corse_box", {ac:function(){ return AC; }, vol:(fase === "gara" ? .6 : .7) * VOLU[volu], passo:ult ? .091 : 0}); }
+  ADMusica.sync(!on || pausa || quadro || canta ? null : mia && (fase === "griglia" || fase === "luci") ? null : fase === "griglia" ? "corse_griglia" : fase === "luci" ? "corse_via" : fase === "gara" || fase === "moviola" ? (sess === "gara" ? "corse" : "corse_quali") : fase === "fine" && sess === "gara" ? "corse_podio" : "corse_box", {ac:function(){ return AC; }, vol:(fase === "gara" ? .6 : .7) * VOLU[volu], passo:ult ? .091 : 0}); }
 setInterval(musica, 500);
 function pieno(){ var d = document.documentElement, f = d.requestFullscreen || d.webkitRequestFullscreen; if(f && !document.fullscreenElement && !document.webkitFullscreenElement) try{ var r = f.call(d); if(r && r.catch) r.catch(function(){}); }catch(x){} }
 /* schermata iniziale: il primo OK del telecomando accende audio e schermo intero e apre il QR; dopo, OK accende o spegne l'audio */
@@ -1265,7 +1266,7 @@ function controllaVersione(){
 }
 setInterval(controllaVersione, 30000); setInterval(banner, 1000); setTimeout(controllaVersione, 3000);
 usaPista(pista); addEventListener("resize", misura); misura(); icona(); sblocca();
-(function(){ var m = document.createElement("script"); m.src = "lib/musica.js?v=2212gp"; document.head.appendChild(m); var a = document.createElement("script"); a.src = "lib/corse-attesa.js?v=2"; document.head.appendChild(a); })();
+(function(){ var m = document.createElement("script"); m.src = "lib/musica.js?v=2212gp"; document.head.appendChild(m); var a = document.createElement("script"); a.src = "lib/corse-attesa.js?v=2"; document.head.appendChild(a); var g = document.createElement("script"); g.src = "lib/corse-musica-griglia.js?v=1"; document.head.appendChild(g); })();
 $("#pan").innerHTML = LOGO + '<h1 style="margin-top:12rem">' + NOME + "</h1><p>Apro la stanza…</p>";
 carica("lib/qrcode.js", function(){ LOCAL ? apri(0) : carica("lib/peerjs.tv.js", function(){ apri(0); }); });
 requestAnimationFrame(ciclo);
