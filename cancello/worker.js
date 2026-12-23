@@ -13,7 +13,8 @@ import {paginaIngresso, paginaTv, paginaApprova, paginaErrore} from "./pagine.js
 const ORA = 36e5, GIORNO = 24 * ORA;
 const DURATA = {h: 180 * GIORNO, t: 60 * GIORNO, v: 180 * GIORNO, g: 12 * ORA};
 const LIBERI = new Set(["icon-180.png", "icon-192.png", "icon-512.png", "icon.svg", "og.jpg", "manifest.webmanifest", "sw.js",
-  "lib/entra.js", "lib/jsqr.js", "lib/peerjs.min.js", "lib/qrcode.js"]); // servono alla schermata d'ingresso: niente contenuti
+  "lib/entra.js", "lib/jsqr.js", "lib/peerjs.min.js", "lib/qrcode.js", // servono alla schermata d'ingresso: niente contenuti
+  "tv.apk"]); // l'app della TV: si scarica dalla TV, che non ha ancora il permesso; dentro c'è solo l'indirizzo del sito
 const VERSIONE = "1"; // alzare se cambia «adatta»: i telefoni riscaricano le pagine
 const enc = new TextEncoder();
 
@@ -167,11 +168,25 @@ async function consegna(req, env, nome, io, extra = {}){
   if((req.headers.get("if-none-match") || "").replace(/W\//g, "").includes(tag)) return new Response(null, {status: 304, headers: h});
   return new Response(req.method === "HEAD" ? null : await adatta(env, nome, f.t, io, new URL(req.url).origin), {headers: h});
 }
-/* cosa può scaricare un amico: la pagina del suo gioco, i mazzi che quella pagina usa, le librerie comuni */
+/* il codice in lib/ che una pagina usa davvero, seguendo i richiami da una libreria all'altra: chi gioca a Stima non riceve il codice delle corse */
+const USA = new Map();
+async function librerie(env, pagina){
+  if(USA.has(pagina)) return USA.get(pagina);
+  const viste = new Set(), coda = [pagina];
+  while(coda.length){
+    const da = coda.pop(), f = await testo(env, da); if(!f) continue;
+    const trova = n => { if(!viste.has(n)){ viste.add(n); coda.push(n); } };
+    for(const m of f.t.matchAll(/lib\/[\w./-]+?\.m?js\b/g)) trova(m[0]);
+    if(da.startsWith("lib/")) for(const m of f.t.matchAll(/["'](?:\.\/)?([\w.-]+\.m?js)\b/g)) trova(da.replace(/[^/]*$/, "") + m[1]);
+  }
+  USA.set(pagina, viste); return viste;
+}
+/* cosa può scaricare un amico: la pagina del suo gioco, i mazzi e le librerie che quella pagina usa */
 async function ospitePuo(env, nome, io){
   const vive = Object.keys(io.p || {}).filter(p => io.p[p] > Date.now());
   if(nome.endsWith(".html")) return vive.includes(nome);
-  if(nome.startsWith("lib/")) return vive.length > 0;
+  if(/^lib\/.*\.m?js$/.test(nome)){ for(const p of vive) if((await librerie(env, p)).has(nome)) return true; return false; }
+  if(nome.startsWith("lib/")) return vive.length > 0; // immagini, suoni, caratteri
   for(const p of vive){ const f = await testo(env, p); if(f && f.t.includes(nome)) return true; }
   return false;
 }
@@ -247,7 +262,8 @@ export default {
       }
       if(naviga) return html(paginaIngresso({stanza: r}), r === "troppi" ? 429 : 404);
     }
-    if(naviga) return html(TV.test(nome) ? paginaTv() : paginaIngresso({}), 401);
+    if(naviga && TV.test(nome)) return html(paginaTv()); // 200 e non 401: l'app della TV scambia un errore per un guasto e copre il QR
+    if(naviga) return html(paginaIngresso({}), 401);
     return new Response("Serve un invito", {status: 403, headers: {...BASE, "Cache-Control": "no-store"}});
   }
 };

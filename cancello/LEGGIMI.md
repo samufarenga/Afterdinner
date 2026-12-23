@@ -7,4 +7,5 @@ Gira su Cloudflare (piano gratuito) davanti ai file del sito: controlla chi entr
 - Codici tester: li crea il server, si leggono nella schermata Tester. Per toglierne uno: `""` al suo posto in `lib/pin.js`.
 - Nuovo gioco col QR: basta la riga in GIOCHI di `lib/entra.js`.
 - Se cambi la funzione `adatta`, alza `VERSIONE`.
+- App della TV (`tv.apk`): apre solo l'indirizzo scritto in `app-tv/src/it/afterdinner/tv/Tv.java`. Al cambio: `SITO` = nuovo indirizzo, `CARTELLA` = `"/"`, versione 2 con la stessa firma, e reinstallarla sulla TV sopra la vecchia.
 - Prima di rendere privato il repo: verificare che Cloudflare pubblichi ancora dopo un push.
