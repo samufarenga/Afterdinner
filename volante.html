@@ -218,7 +218,7 @@ html.corta,html.corta body{overflow:visible} /* iPhone: con overflow:hidden il f
 <script src="lib/corse-rombi.js?v=2"></script>
 <script src="lib/corse-3d.js?v=7"></script>
 <script src="lib/corse-piste.js?v=14"></script>
-<script src="lib/tv-avviso.js?v=1"></script>
+<script src="lib/tv-avviso.js?v=3"></script>
 <script src="lib/stats.js?v=2212v"></script>
 <script>
 "use strict";
@@ -339,19 +339,20 @@ async function collega(){
   peer = new Peer(); conn = null;
   peer.on("open", () => { if(mio !== giro) return;
     const c = conn = peer.connect(PREFIX + ROOM, {reliable:false, serialization:"json"}); // senza ordine: un comando in ritardo non blocca i successivi
-    c.on("open", () => { if(mio === giro){ visto = Date.now(); ciao(); } });
+    c.on("open", () => { if(mio === giro){ cadute = 0; visto = Date.now(); ciao(); } });
     c.on("data", m => { if(mio === giro) ricevi(m); });
     c.on("close", () => perso(mio)); });
   peer.on("error", e => { if(mio !== giro || (conn && conn.open)) return; if(e.type === "peer-unavailable" && !G){ scorda(); stato = "assente"; giro++; vista(); } else perso(mio); });
   manda = m => { if(conn && conn.open) try{ conn.send(m); }catch(_){} };
   ritenta = setTimeout(() => { if(mio === giro && !(conn && conn.open)) perso(mio); }, 9000);
 }
+let cadute = 0;
 function perso(mio){ if(mio !== giro || ["assente", "pieno", "entra", "tolto", "uscito", "torna", "altrove"].includes(stato)) return; giro++;
   if(document.hidden){ stato = "perso"; clearTimeout(ritenta); return; } // mentre si è fuori non si riprova e non si conta il tempo: ci pensa ritorno()
-  da = da || Date.now(); if(Date.now() - da > 60000){ stato = "assente"; G = null; da = 0; vista(); return; } if(stato !== "perso" || !$(".w")){ stato = "perso"; vista(); } clearTimeout(ritenta); ritenta = setTimeout(collega, 1200); }
+  da = da || Date.now(); if(Date.now() - da > 60000){ stato = "assente"; G = null; da = 0; vista(); return; } if(stato !== "perso" || !$(".w")){ stato = "perso"; vista(); } clearTimeout(ritenta); ritenta = setTimeout(collega, Math.min(15000, 1200 * 1.7 ** cadute++)); } // sempre più di rado: chi bussa troppo spesso viene bloccato dal servizio delle stanze
 setInterval(() => { if(stato === "dentro" && !document.hidden && Date.now() - visto > 5000) perso(giro); }, 1000);
 /* si torna da un'altra app o dal blocco schermo: se il collegamento è vivo si continua, altrimenti si rifà subito */
-function riaggancia(){ da = Date.now(); stato = G ? "perso" : "collego"; vista(); collega(); }
+function riaggancia(){ cadute = 0; da = Date.now(); stato = G ? "perso" : "collego"; vista(); collega(); }
 function ritorno(){
   if(["perso", "collego", "assente", "altrove"].includes(stato)){ sveglio(); riaggancia(); return; }
   if(stato !== "dentro") return;
