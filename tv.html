@@ -141,12 +141,6 @@ body:not(.corsa) #stage canvas#fondo,body:not(.corsa) #stage canvas#auto{display
 #cam .dx small{display:block;font-size:1.25rem;font-weight:600;color:#c3cbe4;line-height:1.7rem}#cam .dx b{display:block;font-size:2.7rem;line-height:3.3rem;font-weight:700}#cam .mm{width:29.8rem;height:18.5rem;border-radius:.9rem;overflow:hidden;margin:.8rem 0 1.3rem;background:#171a52}
 #cam .st{height:2.4rem;font-size:0}#cam .st i{display:inline-block;width:2.55rem;height:2.4rem;line-height:2.4rem;margin:0 .2rem;font-style:normal;font-weight:700;font-size:1.25rem;color:#9aa4c6;border-radius:.4rem;background:rgba(5,7,20,.6);box-shadow:inset 0 0 0 .08rem rgba(214,224,245,.22)}#cam .n5 i{width:4.4rem;margin:0 .5rem}#cam .st .f{color:#17120a;background:linear-gradient(#ffd98c,#f5a92a 46%,#cf820f 54%,#eda62d)}#cam .st .o{color:#fff;box-shadow:inset 0 0 0 .18rem #ffb648}
 #cam .dx p{margin:1.7rem 0 0;font-size:1.25rem;line-height:1.7rem;color:#c3cbe4;font-weight:600}
-#cam .cup{position:absolute;left:50%;top:13.8rem;height:21.6rem;transform:translateX(-50%)}#cam.att .cup{opacity:0}#cam.nu .cup{animation:coppa .8s cubic-bezier(.2,1.1,.4,1) both}@keyframes coppa{from{opacity:0;transform:translate(-50%,2.4rem) scale(.8)}to{opacity:1;transform:translateX(-50%)}}
-#cam .tr{position:absolute;top:36.2rem;width:25rem;height:6.6rem;background:linear-gradient(rgba(226,234,255,.5) .06rem,rgba(150,164,206,.3) .12rem,rgba(112,126,168,.2) 47%,rgba(6,8,16,.42) 52%,rgba(60,70,104,.22) 97%),linear-gradient(#12162a,#12162a)}
-#cam .t1{left:36.5rem;width:27rem;background:linear-gradient(rgba(255,238,190,.85) .07rem,rgba(255,196,84,.55) .14rem,rgba(214,140,30,.45) 47%,rgba(120,70,6,.55) 52%,rgba(150,92,14,.45) 97%),linear-gradient(#1a1408,#1a1408)}#cam .t2{left:6rem}#cam .t3{left:69rem}
-#cam .tr .pi{position:absolute;width:4.6rem;line-height:6.6rem;font-size:3.4rem}#cam .tr b{position:absolute;left:6rem;top:.7rem;font-size:2rem;line-height:2.6rem}#cam .tr em{position:absolute;left:6rem;top:3.4rem;font-style:normal;font-size:1.5rem;line-height:2.2rem;color:#ffcb6b;font-weight:700}
-#cam .fo3{position:absolute;top:21.8rem;width:24rem;height:14.4rem}#cam .a2{left:6.5rem}#cam .a3{left:69.5rem}#stage #cam .fo3 canvas{position:static;width:100%;height:100%;animation:none}#stage #cam .fo3 canvas.piatta{width:60%;height:auto;margin:18% 0 0 20%}
-#cam .re{position:absolute;left:6rem;width:88.8rem;top:45.4rem}#cam .re .cr{float:left;width:28.8rem;height:2.7rem;margin:0 .8rem .4rem 0}#cam .re .cr>*{line-height:2.7rem}#cam .re .pi{font-size:1.5rem;width:3rem}#stage #cam .re canvas{left:3.7rem;top:.2rem;width:3.3rem;height:2.3rem}#cam .re .no{left:7.8rem}#cam .re .to{font-size:1.6rem}
 /* scelta della pista */
 .vet{position:absolute;left:0;top:0;width:100%;height:100%}
 .vet .ru{position:absolute;left:9rem;top:9rem;width:33rem;height:33.2rem;overflow:hidden}
@@ -219,10 +213,11 @@ body:not(.corsa) #stage canvas#fondo,body:not(.corsa) #stage canvas#auto{display
 <script src="lib/corse-piste.js?v=14"></script>
 <script src="lib/corse-scena.js?v=11"></script>
 <script src="lib/corse-moviola.js?v=8"></script>
-<script src="lib/corse-voci.js?v=7"></script>
+<script src="lib/corse-voci.js?v=8"></script>
 <script src="lib/corse-piloti.js?v=6"></script>
-<script src="lib/corse-cerimonie.js?v=34"></script>
-<script src="lib/corse-campionato.js?v=3"></script>
+<script src="lib/corse-cerimonie.js?v=35"></script>
+<script src="lib/corse-campionato.js?v=5"></script>
+<script src="lib/corse-premiazione.js?v=1"></script>
 <script src="lib/corse-box.js?v=1"></script>
 <script src="lib/corse-bordi.js?v=3"></script>
 <script src="lib/corse-cronaca.js?v=9"></script>
@@ -235,7 +230,7 @@ var LOGO = '<div class="logo"><span class="dots"><i></i><i></i><i></i></span>Aft
 var V3D = 7; // versione di lib/corse-3d.js, la stessa di volante.html
 var LOCAL = /[?&]local\b/.test(location.search);
 var PREFIX = "afterdinner-corse-v1-", NOME = '<span class="gp">GRAN PREMIO DI<i>·</i>VANO</span>', MAX = 12, GIRI = 5;
-var COL = AUTO.col, LUCIDE = COL.map(AUTO.lucida), SCRITTE = COL.map(function(c){ return AUTO.tinte(c).t; }), LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = CORSE.MURO, SC = .74, VERS = 133, VOL = 73, // SC = grandezza delle auto
+var COL = AUTO.col, LUCIDE = COL.map(AUTO.lucida), SCRITTE = COL.map(function(c){ return AUTO.tinte(c).t; }), LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = CORSE.MURO, SC = .74, VERS = 134, VOL = 74, // SC = grandezza delle auto
     BOTN = ["Tappo", "Briciola", "Moka", "Grissino", "Oliva", "Zenzero", "Limone", "Nocciola", "Cannella", "Cedro", "Mirtillo", "Pistacchio"]; // nomi dei bot, senza «Bot» davanti (Samu, 22/12): un bot si riconosce solo da p.bot. Sono 12 = MAX, così ne resta sempre uno libero
 
 /* ---------- riquadro 16:9 e disegno ---------- */
@@ -346,7 +341,7 @@ function ricevi(id, m){
           im.onload = function(){ if(im.naturalWidth === 1350 && im.naturalHeight === 390 && p.foto){ p.volto = {k:vo.k, im:im}; cambia(); } }; im.src = d;
         })(p._vo);
       } break;
-    case "salta": if(p && p === capo()){ if(fase === "moviola") finita(); else chiudiG(); } break;
+    case "salta": if(p && p === capo()){ if(PREMIO.attivo()) PREMIO.salta(); else if(fase === "moviola") finita(); else chiudiG(); } break;
     case "detto": if(VOCE.fatto && m.k === VOCE.id) VOCE.fatto(); break;
     case "esci": if(p){ var ho = p === capo(); campEsce(p); P.splice(P.indexOf(p), 1); if(pausa && pausa.id === p.id) pausa.id = "tv"; righe(true); if(ho && !umani().some(function(q){ return !q.off; }) && !titolo && !menu && !quadro){ P = []; if(campOn) campSpegni(); aSala(); apriMenu(); } else if(ferma()) cambia(); else avvisa(); } break; // esce davvero: il posto torna libero. Se esce chi ospita e non resta nessuno, la TV torna alla scelta del gioco
     case "indietro": if(p && p === capo()) aSala(); break; // chi ospita riporta la TV alla sala
@@ -1117,7 +1112,7 @@ function icona(){ var on = !muto && AC && AC.state === "running"; $("#snd").inne
    SUE: una scena con musica propria mette qui true (griglia, podio, classifica, campione, moviola) e questa parte tace */
 var ZITTA = 0, SUE = {};
 function scenaM(){ return titolo || menu ? "menu" : fase === "fine" && sess === "gara" ? (campOn ? campV : "podio") : fase; }
-function musica(){ var on = !muto && AC && AC.state === "running" && !quadro, sc = scenaM(), sua = !!SUE[sc], ok = window.ATTESA && ATTESA.ok,
+function musica(){ var on = !muto && AC && AC.state === "running" && !quadro, sc = scenaM(), sua = !!SUE[sc] || PREMIO.attivo() /* la premiazione ha la sua orchestra, poi tornano le canzoni */, ok = window.ATTESA && ATTESA.ok,
     posto = pausa ? !(pausa.t > 0) : !/^(menu|gara|luci|griglia)$/.test(sc), parla = VOCE.fino > (AC ? AC.currentTime : 0) || (sc === "podio" && Date.now() < ZITTA);
   if(on && ok && posto && !sua && !parla && !document.hidden) ATTESA.suona(AC, USC, sc === "moviola"); else if(window.ATTESA) ATTESA.ferma();
   var mia = window.MGRI && MGRI.on; if(window.MGRI){ if(fase === "attesa") MGRI.scarica(); if(mia && fase !== "griglia" && fase !== "luci") MGRI.via(.4); MGRI.zitta(!on || !!pausa || document.hidden); } // presentazione della griglia: lib/corse-musica-griglia.js
@@ -1149,7 +1144,7 @@ function tornaTitolo(){ menu = false; $("#scelta").hidden = true; titolo = true;
    Le TV lo mandano in modi diversi: come cronologia, come tasto, o uscendo dallo schermo intero. */
 function storia(){ try{ for(var i = history.state && history.state.tv || 0; i < 4; i++) history.pushState({tv:i + 1}, ""); }catch(e){} }
 var indT = 0;
-function aSala(){ spegniM(); azzittisci(); if(fase === "griglia"){ GRI.id++; zitti(); spegniG(); } sceglie = false; fase = "attesa"; pausa = null; mostraPausa(); document.body.className = ""; viaLuci(); $("#hud").hidden = $("#luci").hidden = true; applica(false); dopo = null; daCapo(); campSala(); cambia(); } // dalla sala si riparte sempre dalla prima sessione del tipo di gara scelto
+function aSala(){ spegniM(); PREMIO.ferma(); azzittisci(); if(fase === "griglia"){ GRI.id++; zitti(); spegniG(); } sceglie = false; fase = "attesa"; pausa = null; mostraPausa(); document.body.className = ""; viaLuci(); $("#hud").hidden = $("#luci").hidden = true; applica(false); dopo = null; daCapo(); campSala(); cambia(); } // dalla sala si riparte sempre dalla prima sessione del tipo di gara scelto
 function indietro(){
   if(Date.now() - indT < 700) return; indT = Date.now();
   if(titolo) return;
@@ -1177,6 +1172,7 @@ function gesto(e){
   if(pausa && !pausa.t && (!chiP || chiP.off)){ pausa.t = 3; titoloT = Date.now(); mostraPausa(); avvisa(); return; }
   if(fase === "griglia"){ titoloT = Date.now(); chiudiG(); return; } // il tasto centrale salta la presentazione
   if(fase === "moviola"){ titoloT = Date.now(); finita(); return; } // e la moviola
+  if(PREMIO.attivo() && !t.closest("#snd")){ titoloT = Date.now(); PREMIO.salta(); return; } // e la premiazione
   if(e.type !== "click") return;
   pieno();
   if(!fermo && t.closest("#snd")){ volume(muto ? volu : 0); cambia(); }
