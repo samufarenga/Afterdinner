@@ -158,7 +158,7 @@ if(tondo) tasti = true; // tasti: lo sterzo si tocca sullo schermo (frecce, o vo
    Conta solo quanto pende di lato rispetto a terra (gravità), quindi va bene sia dritto sia un po' sdraiato.
    presa = di quanto è ruotato il telefono in mano: 90 (parte alta a sinistra) o 270 (parte alta a destra); la si capisce
    da soli mentre si aspetta e si blocca durante la gara. ---------- */
-const VERS = 44; // stesso numero di VERS in tv.html: se la TV è più nuova, il telefono si ricarica
+const VERS = 45; // stesso numero di VERS in tv.html: se la TV è più nuova, il telefono si ricarica
 const T = {on:false, v:0, need:typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function"};
 /* sensibilità scelta da ognuno, da 1 a 10. Due tratti: fino al «ginocchio» (sterzo 0,6: 19 gradi a 10, 43 a 1) l'auto risponde pronta;
    oltre, lo sterzo cresce piano fino al massimo (48 gradi a 10, 66 a 1). Oltre 0,6 la TV frena l'auto: prima a 28 gradi si era già al massimo,
@@ -408,7 +408,7 @@ function garaV(){
     <div class="riga">Bravura bot<div class="num"><button data-a="bot10" data-v="-1" aria-label="Bot meno bravi"${G.bv < 2 ? " disabled" : ""}>−</button><b>${G.bv}</b><button data-a="bot10" data-v="1" aria-label="Bot più bravi"${G.bv > 9 ? " disabled" : ""}>+</button></div></div>
     <div class="riga">Difficoltà${seg("diff", G.di, ["Facile", "Normale", "Difficile"])}</div><div class="riga">Velocità${vel()}</div>
     <div class="mezzi"><div class="riga">Scontri${seg("scontri", G.sc ? 0 : 1, ["Sì", "No"])}</div><div class="riga">Scia${seg("scia", G.sa ? 0 : 1, ["Sì", "No"])}</div></div><div class="riga">Tipo${seg("formato", G.fo, FO)}</div></div>
-    <p>${DD[G.di]} Bot: 1 principianti, 10 campioni. ${G.sc ? "Le auto si urtano." : "Le auto si attraversano."}<br>${G.sa ? "Scia: in gara, chi sta subito dietro va appena più veloce, ma quel giro non fa record." : "Scia spenta: stare dietro a un'altra auto non aiuta."}<br>${FD[G.fo]} <b>Circa ${G.du} minuti con le pause</b></p><button class="btn fine" data-a="chiudi">Fatto</button></div>`;
+    <p>${DD[G.di]} Bot: 1 principianti, 10 campioni. ${G.sc ? "Le auto si urtano." : "Le auto si attraversano."}<br>${G.sa ? "Scia: sui rettilinei, a tutta velocità, chi sta subito dietro va appena più veloce. Quel giro non fa record." : "Scia spenta: stare dietro a un'altra auto non aiuta."}<br>${FD[G.fo]} <b>Circa ${G.du} minuti con le pause</b></p><button class="btn fine" data-a="chiudi">Fatto</button></div>`;
 }
 /* le piste: a sinistra la ruota, a destra il disegno. Se la scorre chi ospita la TV la segue; per gli altri resta sul loro telefono */
 function pistaV(){

@@ -183,7 +183,7 @@ body:not(.corsa) #stage canvas#fondo,body:not(.corsa) #stage canvas#auto{display
 <script src="lib/corse-voci.js?v=7"></script>
 <script src="lib/corse-piloti.js?v=2"></script>
 <script src="lib/corse-cerimonie.js?v=16"></script>
-<script src="lib/corse-cronaca.js?v=4"></script>
+<script src="lib/corse-cronaca.js?v=5"></script>
 <script src="lib/tv-annuncio.js?v=1"></script>
 <script>
 "use strict";
@@ -193,7 +193,7 @@ var LOGO = '<div class="logo"><span class="dots"><i></i><i></i><i></i></span>Aft
 var V3D = 5; // versione di lib/corse-3d.js, la stessa di volante.html
 var LOCAL = /[?&]local\b/.test(location.search);
 var PREFIX = "afterdinner-corse-v1-", NOME = '<span class="gp">GRAN PREMIO DI<i>·</i>VANO</span>', MAX = 12, GIRI = 5;
-var COL = AUTO.col, LUCIDE = COL.map(AUTO.lucida), SCRITTE = COL.map(function(c){ return AUTO.tinte(c).t; }), LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = CORSE.MURO, SC = .74, VERS = 72, VOL = 44, // SC = grandezza delle auto
+var COL = AUTO.col, LUCIDE = COL.map(AUTO.lucida), SCRITTE = COL.map(function(c){ return AUTO.tinte(c).t; }), LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = CORSE.MURO, SC = .74, VERS = 73, VOL = 45, // SC = grandezza delle auto
     BOTN = ["Tappo", "Briciola", "Moka", "Grissino", "Oliva", "Zenzero", "Limone", "Nocciola", "Cannella", "Cedro", "Mirtillo", "Pistacchio"]; // nomi dei bot, senza «Bot» davanti (Samu, 22/12): un bot si riconosce solo da p.bot. Sono 12 = MAX, così ne resta sempre uno libero
 
 /* ---------- riquadro 16:9 e disegno ---------- */
@@ -215,11 +215,14 @@ function misuraAuto(){
 /* ---------- pista: le forme stanno in lib/corse-piste.js ---------- */
 var R = [], N = 0, LARGA = CORSE.LARGA, PISTE = CORSE.piste, pista = 0;
 function usaPista(k){
-  var g = CORSE.geo(k), i, j; pista = k; R = g.R; N = g.N;
+  var g = CORSE.geo(k), i, j; pista = k; R = g.R; N = g.N; if(R[0].ret == null) rettilinei();
   if(R[0].v) return; // velocità giusta di ogni punto: quella della curva, poi all'indietro quanto serve per frenare in tempo
   for(i = 0; i < N; i++) R[i].v = Math.min(1500, PRESA / Math.max(R[i].lc, .001));
   for(j = 0; j < 2; j++) for(i = N - 1; i >= 0; i--) R[i].v = Math.min(R[i].v, Math.sqrt(Math.pow(R[(i + 1) % N].v, 2) + 2 * 430 * 10));
 }
+/* ret: il punto sta su un rettilineo lungo almeno 500 px, dove vale la scia. Ogni pista ne ha almeno uno */
+function rettilinei(){ var da = 0, i, j, n = 0; while(da < N && Math.abs(R[da].c) < .002) da++;
+  for(i = 1; i <= N; i++){ var r = R[(da + i) % N]; r.ret = false; if(Math.abs(r.c) < .002){ n++; continue; } if(n >= 50) for(j = 1; j <= n; j++) R[(da + i - j) % N].ret = true; n = 0; } }
 var PRESA = 2.6, AV = .09;
 function giro(a){ while(a > Math.PI) a -= 2 * Math.PI; while(a < -Math.PI) a += 2 * Math.PI; return a; }
 function mod(a, n){ return ((a % n) + n) % n; }
@@ -417,15 +420,16 @@ var DIFF = [{curva:.5, frena:true, dritto:2.2, resta:.9}, {curva:.25, frena:fals
 /* bravura dei bot da 1 a 10 (Samu, 22/12): cambia solo quanto forte entrano in curva, la velocità massima è quella di tutti */
 var bravi = 5;
 function bravo(){ return (bravi < 6 ? .34 + bravi * .04 : .54 + (bravi - 5) * .07) + Math.random() * .1; }
-/* scia (Samu, 22/12): opzione, spenta di base, solo in gara. Chi sta subito dietro un'altra auto, sulla stessa linea, ha fino a SCIA di velocità in più;
-   sfuma con la distanza e resta un attimo quando ci si sposta per superare. Uguale per persone, bot e modelli: qui il modello non si guarda mai */
-var scia = false, SCIA = .045;
+/* scia (Samu, 22 e 23/12): opzione, spenta di base, solo in gara. Come nella realtà vale solo sui rettilinei lunghi e ad alta velocità, mai in curva: chi sta subito dietro
+   un'altra auto, sulla stessa linea, ha fino a SCIA di velocità in più, quel poco che aiuta il sorpasso. Sfuma con la distanza, resta un attimo quando ci si sposta per superare
+   e si spegne subito quando il rettilineo finisce. Uguale per persone, bot e modelli: qui il modello non si guarda mai */
+var scia = false, SCIA = .07, SVEL = .7; // SVEL: da quale parte della velocità massima in su
 function tira(p, dt){
-  var t = 0, qui, i, z, dp, d;
-  if(scia && sess === "gara" && !p.fin && Math.hypot(p.vx, p.vy) > 140){ qui = lato(p, R[mod(Math.round(p.prog), N)]);
-    for(i = 0; i < P.length; i++){ z = P[i]; if(z === p || z.wait) continue; dp = mod(z.prog - p.prog + N / 2, N) - N / 2; if(dp < 3 || dp > 18 || Math.hypot(z.vx, z.vy) < 140) continue; // da 30 a 180 px davanti
-      d = Math.abs(lato(z, R[mod(Math.round(z.prog), N)]) - qui); t = Math.max(t, Math.min(1, (18 - dp) / 8) * Math.max(0, Math.min(1, (28 - d) / 14))); } }
-  p.scia = (p.scia || 0) + (t - (p.scia || 0)) * Math.min(1, 2.5 * dt); if(p.scia < .01) p.scia = 0; if(p.scia > .1) p.tirato = true; // quel giro non vale per il record
+  var t = 0, m = 0, r = R[mod(Math.round(p.prog), N)], ok = scia && sess === "gara" && !p.fin && r.ret && Math.hypot(p.vx, p.vy) > VMAX * SVEL && Math.abs(giro(p.a - r.a)) < .4, qui, i, z, dp, d;
+  if(ok){ qui = lato(p, r);
+    for(i = 0; i < P.length; i++){ z = P[i]; if(z === p || z.wait) continue; dp = mod(z.prog - p.prog + N / 2, N) - N / 2; if(dp < 3 || dp > 18 || !R[mod(Math.round(z.prog), N)].ret || Math.hypot(z.vx, z.vy) < VMAX * SVEL) continue; // da 30 a 180 px davanti
+      d = Math.abs(lato(z, R[mod(Math.round(z.prog), N)]) - qui); t = Math.max(t, Math.min(1, (18 - dp) / 8) * Math.max(0, Math.min(1, (28 - d) / 14))); if(t > m){ m = t; p.tra = z; } } }
+  p.scia = (p.scia || 0) + (t - (p.scia || 0)) * Math.min(1, (ok ? 2.5 : 8) * dt); if(p.scia < .01) p.scia = 0; if(p.scia > .1) p.tirato = true; // quel giro non vale per il record
   return 1 + SCIA * p.scia;
 }
 /* velocità massima scelta dall'host: calma, normale, turbo */
@@ -572,6 +576,22 @@ function vestita(p){ var k = [p.m, p.c, KA].join(), t = VESTITE[k], x, z = KA / 
   t = VESTITE[k] = document.createElement("canvas"); t.width = Math.ceil(52 * z); t.height = Math.ceil(34 * z); x = t.getContext("2d"); x.setTransform(z, 0, 0, z, 26 * z, 17 * z);
   x.fillStyle = "rgba(2,3,18,.32)"; x.beginPath(); x.ellipse(0, 0, 25, 15.5, 0, 0, 7); x.fill();
   x.drawImage(AUTO.fa(p.m, p.c, KA), -32 * SC, -22 * SC, 64 * SC, 44 * SC); return t; }
+/* aria della scia: fili sottili che si avvitano attorno a chi segue e scorrono all'indietro, corti e tenui, sempre sotto le auto: l'asfalto resta libero.
+   24 disegni fatti una volta sola prima del via: in gara costa un'immagine per auto in scia */
+var VORT = [], VKA = 0, VL = 100, VH = 50;
+function vortici(){ if(VKA === KA) return; VKA = KA; VORT = [];
+  function caso(n){ var x = Math.sin(n * 127.1) * 43758.5; return x - Math.floor(x); }
+  for(var f = 0; f < 24; f++){ var c = document.createElement("canvas"), x, j, i; c.width = Math.ceil(VL * KA); c.height = Math.ceil(VH * KA); x = c.getContext("2d"); x.setTransform(KA, 0, 0, KA, 0, VH / 2 * KA); x.lineCap = "round"; x.strokeStyle = "#e6f2ff";
+    for(j = 0; j < 30; j++){ var testa = (f / 24 + caso(j + 1)) % 1 * 1.3, lungo = .16 + .16 * caso(j + 40), r0 = .55 + .45 * caso(j + 80), a0 = j * 2.4, giri = 5.2 + 1.6 * caso(j + 120), forza = .45 + .55 * caso(j + 160), px = null, py;
+      for(i = 0; i <= 12; i++){ var q = testa - lungo * i / 12, k = a0 + q * giri, u = 1 - q, X = u * VL, Y = (4 + 18 * Math.pow(Math.max(0, q), .6)) * r0 * Math.sin(k); // q: 0 davanti, 1 dietro
+        if(q > 0 && q < 1 && px != null){ var al = Math.sin(Math.PI * i / 13) * Math.min(1, q * 3, (1 - q) * 3.5) * (.6 + .4 * Math.cos(k)) * forza;
+          x.beginPath(); x.moveTo(px, py); x.lineTo(X, Y); x.globalAlpha = al * .14; x.lineWidth = 3.6; x.stroke(); x.globalAlpha = al * .85; x.lineWidth = .7 + .5 * forza; x.stroke(); }
+        px = q > 0 && q < 1 ? X : null; py = Y; } }
+    VORT.push(c); } }
+function vortice(p){ var z = p.tra; if(!z || !(p.scia > .15) || p.fin || p.off || (CORSE.geo(pista).ponti.length && (piano(p) === 1 || piano(z) === 1))) return;
+  var av = Math.max(0, Math.min(1 / 60, resto)), a = p.a + Math.max(-.12, Math.min(.12, giro(p.a - p.a0))) * av * 60, co = Math.cos(a), si = Math.sin(a), x = p.x + p.vx * av - co * 34, y = p.y + p.vy * av - si * 34, x1 = x + co * VL, y1 = y + si * VL, m = VH / 2 + 2;
+  sporchi.push([Math.min(x, x1) - m, Math.min(y, y1) - m, Math.abs(x1 - x) + m * 2, Math.abs(y1 - y) + m * 2]);
+  ax.save(); ax.globalAlpha = Math.min(.75, (p.scia - .15) * 1.5); ax.translate(x, y); ax.rotate(a); ax.drawImage(VORT[Math.floor((tempo + av) * 60) % 24], 0, -VH / 2, VL, VH); ax.restore(); }
 /* la gara va a passi di 1/60 s, lo schermo no (50, 59,94 o 60 volte al secondo e mai precise): disegnando l'ultimo passo, certi fotogrammi restavano fermi e altri saltavano doppio,
    con gli fps perfetti. Qui ogni auto si disegna dov'è adesso: ultimo passo più il tempo avanzato (resto), con la sua velocità e la sua rotazione. Nessun ritardo in più; la gara non cambia */
 function disegna(){
@@ -588,11 +608,11 @@ function disegna(){
     if(t){ ax.font = "600 17px Fredoka,sans-serif"; ax.lineWidth = 5; ax.strokeStyle = "#120d2b"; var ty = p.sotto ? y + 29 : y - 27; ax.strokeText(t, x, ty); ax.fillStyle = "#fff"; ax.fillText(t, x, ty); }
     ax.globalAlpha = 1;
   }
-  var geo = CORSE.geo(pista); if(!geo.ponti.length){ inGara().forEach(una); return; }
+  var geo = CORSE.geo(pista); if(scia) vortici(); if(!geo.ponti.length){ if(scia) inGara().forEach(vortice); inGara().forEach(una); return; }
   // coi ponti: prima chi è sotto, poi i ponti che li coprono, poi tutti gli altri
   var sotto = inGara().filter(function(p){ return piano(p) === 1; }), kf = fondo.width / W; sotto.forEach(una);
   geo.ponti.forEach(function(b){ if(!sotto.some(function(p){ return p.po === b; })) return; /* il ponte lascia intravedere chi passa sotto */ ax.save(); SCENA.ponte(ax, geo, b); ax.clip(); ax.globalAlpha = .68; ax.drawImage(fondo, b.x * kf, b.y * kf, b.w * kf, b.h * kf, b.x, b.y, b.w, b.h); ax.restore(); sporchi.push([b.x, b.y, b.w, b.h]); });
-  var sopra = inGara().filter(function(p){ return sotto.indexOf(p) < 0; }); sopra.forEach(una);
+  var sopra = inGara().filter(function(p){ return sotto.indexOf(p) < 0; }); if(scia) sopra.forEach(vortice); sopra.forEach(una);
 }
 /* ---------- ciclo: gara a passi fissi di 1/60 s, qualunque sia la velocità della TV ---------- */
 var mostraFps = false; try{ mostraFps = localStorage.getItem("ad.tv.fps") === "1"; }catch(e){} $("#fps").hidden = !mostraFps;
