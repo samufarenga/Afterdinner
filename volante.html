@@ -206,7 +206,7 @@ if(tondo) tasti = true; // tasti: lo sterzo si tocca sullo schermo (frecce, o vo
    Conta solo quanto pende di lato rispetto a terra (gravità), quindi va bene sia dritto sia un po' sdraiato.
    presa = di quanto è ruotato il telefono in mano: 90 (parte alta a sinistra) o 270 (parte alta a destra); la si capisce
    da soli mentre si aspetta e si blocca durante la gara. ---------- */
-const VERS = 63; // stesso numero di VERS in tv.html: se la TV è più nuova, il telefono si ricarica
+const VERS = 64; // stesso numero di VERS in tv.html: se la TV è più nuova, il telefono si ricarica
 const T = {on:false, v:0, need:typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function"};
 /* sensibilità scelta da ognuno, da 1 a 10: lo sterzo cresce in proporzione ai gradi, tutto girato a 32 gradi a 10 e a 59 a 1.
    Volante, inclinazione e frecce sono alla pari: chi gira troppo non viene più frenato dalla TV (muovi in tv.html). Prove: corse/sterzo/pari.cjs */
@@ -289,7 +289,9 @@ setInterval(() => {
   if(visoDi === k && G.hv === k){ visoDi = ""; FOTO.avviso("Il tuo volto è pronto: lo vedrai in griglia"); } // solo quando la TV ce l'ha davvero
   if(viso.img && G.hv !== k && Date.now() - visoT > 4000) mandaViso();
 }, 1000);
-const ciao = () => { manda({t:"hello", mio:window.STATS && STATS.mio() ? 1 : 0, pid:ME, name:nome, k:ls("ad.host") || "", c:+(ls("ad.co.col") ?? -1), m:+(ls("ad.co.mod") ?? -1)}); seq = Math.max(seq, 1); };
+/* le scelte della partita (pista, giri, bot...) le tiene la TV: il telefono di chi ospita ne conserva una copia e la riporta quando entra */
+const scelte = () => { try{ return JSON.parse(mem("ad.co.gara")); }catch(_){ return null; } };
+const ciao = () => { manda({t:"hello", mio:window.STATS && STATS.mio() ? 1 : 0, pid:ME, name:nome, k:ls("ad.host") || "", c:+(ls("ad.co.col") ?? -1), m:+(ls("ad.co.mod") ?? -1), g:scelte()}); seq = Math.max(seq, 1); };
 async function collega(){
   clearTimeout(ritenta); ricevi.nq = 0; const mio = ++giro;
   if(LOCAL){ if(!bc){ bc = new BroadcastChannel("adcorse-" + ROOM); bc.onmessage = e => { if(e.data.to === ME) ricevi(e.data.m); }; manda = m => bc.postMessage({to:"tv", from:ME, m}); } ciao(); return; }
@@ -332,7 +334,7 @@ function ricevi(m){
   if(m.t === "tv"){ TVAVVISO.abbina(m.id); return; }
   if(m.t === "full"){ stato = "pieno"; giro++; vista(); return; }
   if(m.t === "st" && m.nq){ if(m.nq < ricevi.nq) return; ricevi.nq = m.nq; delete m.nq; } // il canale non tiene l'ordine: una schermata vecchia arrivata in ritardo non deve coprire quella giusta
-  if(m.t === "st"){ salva(); const k = JSON.stringify(m); if(stato === "dentro" && k === ricevi.k) return; ricevi.k = k; if(G && G.f === "luci" && m.f === "gara") zeroAlVia(); if(m.f !== "gara") kmh = 0; G = m; stato = "dentro"; conta(); da = 0; clearTimeout(ritenta); ridisegna(); }
+  if(m.t === "st"){ salva(); const k = JSON.stringify(m); if(stato === "dentro" && k === ricevi.k) return; ricevi.k = k; if(G && G.f === "luci" && m.f === "gara") zeroAlVia(); if(m.f !== "gara") kmh = 0; G = m; stato = "dentro"; if(m.h && m.ri) mem("ad.co.gara", JSON.stringify(m.ri)); conta(); da = 0; clearTimeout(ritenta); ridisegna(); }
 }
 
 /* ---------- statistiche: la TV calcola la gara ma non è un telefono e non manda nulla di suo. Dice lei se la partita conta

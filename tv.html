@@ -206,7 +206,7 @@ var LOGO = '<div class="logo"><span class="dots"><i></i><i></i><i></i></span>Aft
 var V3D = 6; // versione di lib/corse-3d.js, la stessa di volante.html
 var LOCAL = /[?&]local\b/.test(location.search);
 var PREFIX = "afterdinner-corse-v1-", NOME = '<span class="gp">GRAN PREMIO DI<i>·</i>VANO</span>', MAX = 12, GIRI = 5;
-var COL = AUTO.col, LUCIDE = COL.map(AUTO.lucida), SCRITTE = COL.map(function(c){ return AUTO.tinte(c).t; }), LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = CORSE.MURO, SC = .74, VERS = 110, VOL = 63, // SC = grandezza delle auto
+var COL = AUTO.col, LUCIDE = COL.map(AUTO.lucida), SCRITTE = COL.map(function(c){ return AUTO.tinte(c).t; }), LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = CORSE.MURO, SC = .74, VERS = 111, VOL = 64, // SC = grandezza delle auto
     BOTN = ["Tappo", "Briciola", "Moka", "Grissino", "Oliva", "Zenzero", "Limone", "Nocciola", "Cannella", "Cedro", "Mirtillo", "Pistacchio"]; // nomi dei bot, senza «Bot» davanti (Samu, 22/12): un bot si riconosce solo da p.bot. Sono 12 = MAX, così ne resta sempre uno libero
 
 /* ---------- riquadro 16:9 e disegno ---------- */
@@ -287,6 +287,7 @@ function ricevi(id, m){
       } else if(fase === "attesa" || fase === "fine") p.name = nomeUnico(pulisci(m.name), id);
       byId(id).rk = false; byId(id).pro = grado(m.k); byId(id).mio = !!m.mio || grado(m.k) === 2; byId(id).seq = 0; // la pagina riaperta riconta i comandi da capo
       if(grado(m.k) === 2 && window.TVQUI) manda(id, {t:"tv", id:TVQUI.id}); // il telefono di Samu si ricorda di questa TV
+      if(m.g && fase === "attesa" && byId(id) === capo() && m.g.t > (ricordo ? ricordo.t : 0)){ if(riprendiScelte(m.g)) usaPista(pista); daCapo(); scriviScelte(); } // la copia delle scelte tenuta dal telefono di chi ospita è più recente
       if(titolo && !titoloT) apriSala();
       cambia(); break;
     case "i": // comandi: [numero, sterzo -100..100, gas, freno]; i messaggi arrivati fuori ordine si buttano
@@ -319,7 +320,7 @@ function ricevi(id, m){
           P = P.filter(function(q){ return via.indexOf(q) < 0; }); for(var ib = P.length - umani().length; ib < nb; ib++) nuovo("bot" + Date.now() + "-" + ib, botLibero(), true); }
         else if(m.v > 0 && P.length < MAX) nuovo("bot" + Date.now(), botLibero(), true);
         else if(m.v < 0) P = P.filter(function(q){ return !q.bot; });
-        cambia(); } break;
+        contaBot(); cambia(); } break;
     case "car": if(p && (ferma() || p.wait)){ auto(p, m.c, m.m); sceltaT = Date.now(); cambia(); } break;
     case "box": if(p) BOX.chiedi(p); break; // «parla coi box»: la TV gli dice a voce com'è messo
     case "pausa": if(p && !p.wait && (fase === "gara" || fase === "luci") && !pausa){ pausa = {id:id, name:p.name, t:0}; suono("pausa"); mostraPausa(); avvisa(); } break;
@@ -330,13 +331,13 @@ function ricevi(id, m){
     case "agg": if(p && p === capo() && ferma()) ricarica(); break;
     case "set": if(p && p === capo()){ if(m.k === "bot" && ferma()) bravi = Math.max(1, Math.min(BRAVI, m.v | 0)); if(m.k === "giri" && ferma()) GIRI = Math.max(1, Math.min(15, m.v | 0));
         if(m.k === "pista" && ferma() && PISTE[m.v] && m.v !== pista){ usaPista(m.v); daCapo(); suono("tic"); } if(m.k === "giorno" && ferma() && !!m.v !== giorno){ giorno = !!m.v; suono("tic"); } if(m.k === "formato" && ferma() && FORMATI[m.v] && m.v !== formato){ formato = m.v; daCapo(); } if(m.k === "vel" && VEL[m.v] && m.v !== vel){ vel = m.v; VMAX = VEL[vel]; if(fase === "gara") velT = tempo; recDa = recDi(pista, vel, diff); recRiga(); } if(m.k === "diff" && DIFF[m.v] && ferma()) diff = m.v; if(m.k === "scontri"){ scontri = !!m.v; if(sess === "gara") fantasma = !scontri; } if(m.k === "scia" && ferma()) scia = !!m.v; if(m.k === "vol") volume(m.v); if(m.k === "fps") accendiFps(!!m.v); ricorda(); cambia(); } break;
-    case "togli": var z = byId(m.id); if(p && p === capo() && z && z !== p){ if(!z.bot) manda(z.id, {t:"fuori"}); P.splice(P.indexOf(z), 1); if(pausa && pausa.id === m.id) pausa.id = p.id; righe(true); cambia(); } break;
+    case "togli": var z = byId(m.id); if(p && p === capo() && z && z !== p){ if(!z.bot) manda(z.id, {t:"fuori"}); P.splice(P.indexOf(z), 1); if(z.bot && ferma()) contaBot(); if(pausa && pausa.id === m.id) pausa.id = p.id; righe(true); cambia(); } break;
   }
 }
 /* riparte chi ha chiesto la pausa o chi comanda; se chi l'ha chiesta è uscito, chiunque */
 function puoRipartire(p){ var c = pausa && byId(pausa.id); return !!pausa && pausa.id !== "vuota" && (pausa.id === p.id || p === capo() || (pausa.id !== "tv" && (!c || c.off))); }
 function ferma(){ return fase === "attesa" || fase === "fine"; }
-function cambia(){ preparaVoci(); avvisa(); if(ferma()){ pannello(); if(!titolo && P.length) PILOTI.prepara(P.filter(function(p){ return !p.wait; }).sort(function(a, b){ return a.bot - b.bot; }).map(pilota), ferma); } }
+function cambia(){ mettiBot(); preparaVoci(); avvisa(); if(ferma()){ pannello(); if(!titolo && P.length) PILOTI.prepara(P.filter(function(p){ return !p.wait; }).sort(function(a, b){ return a.bot - b.bot; }).map(pilota), ferma); } }
 /* a ogni telefono solo quello che deve mostrare */
 var numSt = Date.now(); // numero crescente anche se la TV si ricarica: il telefono scarta gli aggiornamenti arrivati fuori ordine
 function avvisa(){
@@ -344,7 +345,7 @@ function avvisa(){
   umani().forEach(function(p){
     manda(p.id, {t:"st", nq:numSt, f:fase, n:p.name, c:COL[p.c], h:p === h, ch:h ? h.name : "", r:p.ready, w:p.wait, bots:P.filter(function(q){ return q.bot; }).length, pieno:P.length >= MAX,
       no:umani().filter(function(q){ return q !== h && !q.ready && !q.off; }).map(function(q){ return q.name; }), pos:fase === "griglia" ? ordine.filter(function(z){ var y = byId(z); return y && !y.wait; }).indexOf(p.id) + 1 : cl.indexOf(p) + 1, tot:cl.length, g:Math.min(giriS(), p.giri + 1), gt:giriS(), fin:p.fin ? (sess === "gara" ? orario(p.fin) : crono(p.best)) : "", se:sess, pn:prossima, fo:formato, pi:pista, gi:giorno, sg:sceglie, du:durata(), au:!muto && !!AC && AC.state === "running", ci:p.c, m:p.m, hf:p.foto ? p.foto.length : 0, hv:p.volto ? p.volto.k : "", occ:umani().filter(function(q){ return q !== p; }).map(function(q){ return q.c; }),
-      pa:pausa ? pausa.name : "", pr:puoRipartire(p), pv:!!pausa && pausa.id === "vuota", pt:pausa ? pausa.t > 0 : false, vel:vel, di:diff, bv:bravi, sc:scontri, sa:scia, vo:muto ? 0 : volu, fp:mostraFps, gt0:GIRI, vers:VOL, rv:recV, rk:!!p.rk, cv:vera(), bx:BOX.stato(p), ga:gara && gara.da === p.id ? gara.n : "", agg:nuova, altri:p === h ? P.filter(function(q){ return q !== p; }).map(function(q){ return [q.id, q.name]; }) : []});
+      pa:pausa ? pausa.name : "", pr:puoRipartire(p), pv:!!pausa && pausa.id === "vuota", pt:pausa ? pausa.t > 0 : false, vel:vel, di:diff, bv:bravi, sc:scontri, sa:scia, vo:muto ? 0 : volu, fp:mostraFps, gt0:GIRI, vers:VOL, rv:recV, rk:!!p.rk, cv:vera(), bx:BOX.stato(p), ga:gara && gara.da === p.id ? gara.n : "", agg:nuova, ri:p === h ? ricordo : null, altri:p === h ? P.filter(function(q){ return q !== p; }).map(function(q){ return [q.id, q.name]; }) : []});
   });
 }
 
@@ -364,8 +365,29 @@ function inoltra(q){ // un telefono che non raggiunge GoatCounter passa da qui (
 /* ---------- fine settimana: solo gara, qualifica e gara, oppure prove libere, qualifica e gara ---------- */
 var FORMATI = [["gara"], ["quali", "gara"], ["prove", "quali", "gara"]], FNOME = ["solo gara", "qualifica e gara", "prove libere, qualifica e gara"], formato = 0, sess = "gara", prossima = "gara", ordine = null, sceglie = false;
 var SNOME = {prove:"Prove libere", quali:"Qualifica", gara:"Gara"}, GP = {prove:2, quali:3}; // giri cronometrati
-(function(){ try{ var m = JSON.parse(localStorage.getItem("ad.tv.gara") || "{}"); PISTE.forEach(function(q, i){ if(q.n === m.pn) pista = i; }); if(m.g >= 1 && m.g <= 15) GIRI = m.g | 0; if(FORMATI[m.f]){ formato = m.f; prossima = FORMATI[formato][0]; } if(m.v >= 0 && m.v < 3) window.velScelta = m.v; giorno = m.o === 1; window.gSalvata = m; }catch(e){} })();
-function ricorda(){ try{ localStorage.setItem("ad.tv.gara", JSON.stringify({pn:PISTE[pista].n, g:GIRI, f:formato, v:vel, d:diff, s:scontri ? 1 : 0, b:bravi, w:scia ? 1 : 0, o:giorno ? 1 : 0})); }catch(e){} }
+/* ---------- le scelte di chi ospita restano da una partita all'altra (Samu, 23/12). Le tiene la TV; il telefono di chi ospita ne ha una copia (st.ri) e la riporta
+   quando entra (hello.g): vale la più recente (t), così si ritrovano anche se la TV ha perso i dati o su un'altra TV ---------- */
+var voluti = 0, ricordo = null; // voluti: quanti bot ha scelto chi ospita. In pista ce ne stanno meno se le persone occupano i posti
+function riprendiScelte(m){ // m può arrivare da un telefono: si prende solo quello che è valido. Dice se la pista è cambiata
+  if(!m || typeof m !== "object") return false; var k = pista;
+  function num(v, a, b){ return typeof v === "number" && v % 1 === 0 && v >= a && v <= b; }
+  PISTE.forEach(function(q, i){ if(q.n === m.pn) k = i; });
+  if(num(m.g, 1, 15)) GIRI = m.g; if(num(m.f, 0, FORMATI.length - 1)){ formato = m.f; prossima = FORMATI[formato][0]; }
+  if(num(m.v, 0, VEL.length - 1)){ vel = m.v; VMAX = VEL[vel]; } if(num(m.d, 0, DIFF.length - 1)) diff = m.d;
+  if(num(m.b, 1, BRAVI)) bravi = m.b; if(num(m.n, 0, MAX - 1)) voluti = m.n;
+  scontri = m.s !== 0; scia = m.w === 1; giorno = m.o === 1;
+  if(num(m.t, 1, 1e14)) ricordo = {pn:PISTE[k].n, g:GIRI, f:formato, v:vel, d:diff, s:scontri ? 1 : 0, b:bravi, w:scia ? 1 : 0, o:giorno ? 1 : 0, n:voluti, t:m.t};
+  var c = k !== pista; pista = k; return c;
+}
+function scriviScelte(){ try{ localStorage.setItem("ad.tv.gara", JSON.stringify(ricordo)); }catch(e){} }
+function ricorda(){ ricordo = {pn:PISTE[pista].n, g:GIRI, f:formato, v:vel, d:diff, s:scontri ? 1 : 0, b:bravi, w:scia ? 1 : 0, o:giorno ? 1 : 0, n:voluti, t:Math.max(Date.now(), (ricordo ? ricordo.t : 0) + 1)}; scriviScelte(); }
+function contaBot(){ voluti = P.filter(function(q){ return q.bot; }).length; ricorda(); } // chi ospita ha appena cambiato i bot
+/* in sala i bot scelti ci sono sempre, nei posti lasciati liberi dalle persone: tornano quando rientra chi ospita o quando si libera un posto */
+function mettiBot(){
+  if(fase !== "attesa" || !capo()) return; var nb = Math.min(voluti, MAX - umani().length), via = P.filter(function(q){ return q.bot; }).slice(Math.max(0, nb));
+  if(via.length) P = P.filter(function(q){ return via.indexOf(q) < 0; });
+  for(var i = P.length - umani().length; i < nb; i++) nuovo("bot" + Date.now() + "-" + i, botLibero(), true);
+}
 /* ---------- record della pista: il giro più veloce di una persona (mai un bot), uno per pista, velocità e difficoltà (Samu, 23/12).
    REC["Labirinto|1|2"] (pista, velocità, difficoltà) = [impronta del tracciato, centesimi, nome]. Sta in questa TV; il telefono di chi ospita ne tiene una copia e la riporta se la TV ha perso i dati, o su un'altra TV.
    I record di prima del 23/12 non dicono la difficoltà («Labirinto|1»): valgono in facile, dove l'auto aiuta di più, così non bloccano normale e difficile. L'impronta comprende la velocità in numeri: se si ritocca, si riparte da zero. ---------- */
@@ -553,7 +575,8 @@ function tira(p, dt){
 /* velocità massima scelta dall'host: calma, normale, turbo */
 var fantasma = false; // prove e qualifica, o scontri spenti: le auto non si toccano
 function lato(p, r){ return -(p.x - r.x) * Math.sin(r.a) + (p.y - r.y) * Math.cos(r.a); }
-var VEL = [260, 330, 410], vel = 1, VMAX = VEL[1]; if(window.velScelta != null){ vel = velScelta; VMAX = VEL[vel]; } if(window.gSalvata){ if(DIFF[gSalvata.d]) diff = gSalvata.d; scontri = gSalvata.s !== 0; scia = gSalvata.w === 1; if(gSalvata.b >= 1 && gSalvata.b <= BRAVI) bravi = gSalvata.b | 0; }
+var VEL = [260, 330, 410], vel = 1, VMAX = VEL[1];
+try{ (function(m){ if(m && !m.t) m.t = 1; riprendiScelte(m); })(JSON.parse(localStorage.getItem("ad.tv.gara") || "null")); }catch(e){} // t = 1: scelte salvate prima del 23/12 sera
 try{ recUnisci(JSON.parse(localStorage.getItem("ad.tv.record") || "{}")); }catch(e){}
 function muovi(p, dt){
   p.a0 = p.a; // com'era girata un passo fa: serve a disegna()
