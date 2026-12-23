@@ -140,7 +140,9 @@ body:not(.corsa) #stage canvas#fondo,body:not(.corsa) #stage canvas#auto{display
 #ferma div{position:absolute;left:30rem;width:40rem;top:15rem;height:26rem;border-radius:3rem;background:#0d0f2e}
 #ferma svg{width:9rem;height:9rem;display:block;margin:2.6rem auto 1rem}#ferma h1{font-size:5rem;line-height:1.1}#ferma p{font-size:2rem;color:#cfc6ff;margin-top:.6rem}#ferma b{font-size:16rem;line-height:26rem}
 /* 3, 2, 1: solo il numero sopra la pista, senza riquadro né velo (Samu, 22/12) */
-#ferma.conta{background:none}#ferma.conta div{left:9.25rem;width:90.75rem;background:none}#ferma.conta b{font-size:20rem;color:#fff;text-shadow:.5rem .5rem 0 #ff3d72,0 0 2.4rem rgba(6,7,26,.95)}
+#ferma.conta{background:none}#ferma.conta div{left:0;top:0;width:19.792rem;height:22.917rem;border-radius:0;background:none;will-change:transform}
+#ferma.conta i{position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;background:0 0/100% 100% no-repeat}#ferma.conta i.si{opacity:1;animation:conta .22s ease-out}@keyframes conta{from{opacity:0;transform:scale(1.18)}to{opacity:1;transform:none}}
+#ferma.conta i b{font-size:16rem;line-height:21.4rem;color:#e6eaf4}
 #indietro{position:absolute;left:2.2rem;top:2.2rem;width:4.4rem;height:4.4rem;border-radius:50%;border:0;background:rgba(10,6,34,.7);color:#fff;outline:0}#indietro:focus{box-shadow:0 0 0 .25rem #ffa41b}#indietro svg{width:2.3rem;height:2.3rem;display:block;margin:0 auto}
 .corsa #indietro,.corsa #snd{display:none} /* in gara lo schermo è solo della gara: volume e uscita stanno sul telefono */
 #snd{position:absolute;right:2.2rem;top:2.2rem;width:4.4rem;height:4.4rem;border-radius:50%;border:0;background:rgba(10,6,34,.7);color:#fff;outline:0}
@@ -206,7 +208,7 @@ var LOGO = '<div class="logo"><span class="dots"><i></i><i></i><i></i></span>Aft
 var V3D = 6; // versione di lib/corse-3d.js, la stessa di volante.html
 var LOCAL = /[?&]local\b/.test(location.search);
 var PREFIX = "afterdinner-corse-v1-", NOME = '<span class="gp">GRAN PREMIO DI<i>·</i>VANO</span>', MAX = 12, GIRI = 5;
-var COL = AUTO.col, LUCIDE = COL.map(AUTO.lucida), SCRITTE = COL.map(function(c){ return AUTO.tinte(c).t; }), LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = CORSE.MURO, SC = .74, VERS = 110, VOL = 63, // SC = grandezza delle auto
+var COL = AUTO.col, LUCIDE = COL.map(AUTO.lucida), SCRITTE = COL.map(function(c){ return AUTO.tinte(c).t; }), LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = CORSE.MURO, SC = .74, VERS = 111, VOL = 63, // SC = grandezza delle auto
     BOTN = ["Tappo", "Briciola", "Moka", "Grissino", "Oliva", "Zenzero", "Limone", "Nocciola", "Cannella", "Cedro", "Mirtillo", "Pistacchio"]; // nomi dei bot, senza «Bot» davanti (Samu, 22/12): un bot si riconosce solo da p.bot. Sono 12 = MAX, così ne resta sempre uno libero
 
 /* ---------- riquadro 16:9 e disegno ---------- */
@@ -426,10 +428,24 @@ function parti(){
 var passo = -1;
 /* pausa: la chiede chiunque col triangolo, riparte chi l'ha chiesta o chi comanda, con un conto di 3 secondi */
 var pausa = null;
+/* 3-2-1 della ripresa (Samu, 23/12: «Acciaio»): cifre già pronte, caricate subito. Si mettono nel posto libero dalle auto più vicino al centro, scelto una volta quando parte il conto */
+var CIFRE = [1, 2, 3].map(function(n){ var m = new Image(); m.src = "lib/conta-" + n + ".webp?v=1"; return m; });
+function postoConta(){
+  var A = inGara(), m = null, best = 1e9;
+  for(var x = 274; x <= 1474; x += 40) for(var y = 170; y <= 730; y += 40){
+    var c = Math.sqrt((x - 874) * (x - 874) + (y - 450) * (y - 450)); A.forEach(function(p){ if(Math.abs(p.x - x) < 140 && Math.abs(p.y - y) < 170) c += 5000; });
+    if(c < best){ best = c; m = [x, y]; }
+  }
+  return m;
+}
 function mostraPausa(){
   var el = $("#ferma"); el.hidden = !pausa; $("#luci").style.opacity = pausa && pausa.t > 0 ? 0 : 1; if(!pausa) return; // il conto alla rovescia dopo una pausa non si mescola col semaforo
-  var h = pausa.t > 0 ? "<b>" + Math.ceil(pausa.t) + "</b>" : '<svg viewBox="0 0 24 24" fill="none" stroke="#ffd21f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3.2 22 20.5H2z"/><path d="M12 10v5M12 17.6v.1"/></svg><h1>Pausa</h1><p>' + (pausa.id === "vuota" ? "Si riparte quando rientra chi correva" : "Chiesta da " + esc(pausa.name)) + "</p>";
-  if(mostraPausa.h !== h || !el.innerHTML){ mostraPausa.h = h; el.className = pausa.t > 0 ? "conta" : ""; el.innerHTML = "<div>" + h + "</div>"; }
+  if(pausa.t > 0){ // le tre cifre si creano una volta sola, poi cambia solo quale si vede
+    if(mostraPausa.h !== "conta" || !el.querySelector("i")){ mostraPausa.h = "conta"; mostraPausa.n = 0; el.className = "conta"; var l = postoConta(); el.innerHTML = '<div style="transform:translate(' + (l[0] / 16 - 9.896) + "rem," + (l[1] / 16 - 10.677) + 'rem)">' + CIFRE.map(function(m, j){ return m.naturalWidth ? '<i style="background-image:url(' + m.src + ')"></i>' : "<i><b>" + (j + 1) + "</b></i>"; }).join("") + "</div>"; }
+    var n = Math.min(3, Math.ceil(pausa.t)); if(n !== mostraPausa.n){ mostraPausa.n = n; [].forEach.call(el.querySelectorAll("i"), function(e, j){ e.className = j + 1 === n ? "si" : ""; }); } return;
+  }
+  var h = '<svg viewBox="0 0 24 24" fill="none" stroke="#ffd21f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3.2 22 20.5H2z"/><path d="M12 10v5M12 17.6v.1"/></svg><h1>Pausa</h1><p>' + (pausa.id === "vuota" ? "Si riparte quando rientra chi correva" : "Chiesta da " + esc(pausa.name)) + "</p>";
+  if(mostraPausa.h !== h || !el.innerHTML){ mostraPausa.h = h; el.className = ""; el.innerHTML = "<div>" + h + "</div>"; }
 }
 function luci(){ // cinque luci rosse una alla volta, poi si spengono tutte insieme dopo un attimo sempre diverso: lo spegnimento è la partenza, niente scritta (Samu, 23/12)
   var s = Math.min(5, Math.floor(tempo / .75)); if(s === passo) return; passo = s;
