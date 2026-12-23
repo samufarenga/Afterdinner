@@ -203,7 +203,7 @@ var LOGO = '<div class="logo"><span class="dots"><i></i><i></i><i></i></span>Aft
 var V3D = 5; // versione di lib/corse-3d.js, la stessa di volante.html
 var LOCAL = /[?&]local\b/.test(location.search);
 var PREFIX = "afterdinner-corse-v1-", NOME = '<span class="gp">GRAN PREMIO DI<i>·</i>VANO</span>', MAX = 12, GIRI = 5;
-var COL = AUTO.col, LUCIDE = COL.map(AUTO.lucida), SCRITTE = COL.map(function(c){ return AUTO.tinte(c).t; }), LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = CORSE.MURO, SC = .74, VERS = 86, VOL = 55, // SC = grandezza delle auto
+var COL = AUTO.col, LUCIDE = COL.map(AUTO.lucida), SCRITTE = COL.map(function(c){ return AUTO.tinte(c).t; }), LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = CORSE.MURO, SC = .74, VERS = 87, VOL = 56, // SC = grandezza delle auto
     BOTN = ["Tappo", "Briciola", "Moka", "Grissino", "Oliva", "Zenzero", "Limone", "Nocciola", "Cannella", "Cedro", "Mirtillo", "Pistacchio"]; // nomi dei bot, senza «Bot» davanti (Samu, 22/12): un bot si riconosce solo da p.bot. Sono 12 = MAX, così ne resta sempre uno libero
 
 /* ---------- riquadro 16:9 e disegno ---------- */
@@ -429,7 +429,7 @@ var finN = 0; // numero del risultato mostrato: la classifica si costruisce una 
 
 /* difficoltà scelta dall'host. La velocità massima è la stessa per tutti, bot e modelli compresi: cambia solo quanto l'auto aiuta chi guida
    (curva: quanta parte della curva fa da sola, frena: rallenta se si arriva troppo forte), quanto costa toccare il muro e quanto sono bravi i bot in curva */
-var DIFF = [{curva:.5, frena:true, dritto:2.2, resta:.9}, {curva:.25, frena:false, dritto:1.4, resta:.78}, {curva:0, frena:false, dritto:.7, resta:.66}], diff = 1, scontri = true, DNOME = ["facile", "normale", "difficile"], VNOME = ["calma", "normale", "turbo"];
+var DIFF = [{curva:.5, frena:true, dritto:2.2, resta:.9}, {curva:.25, frena:false, dritto:1.4, resta:.78}, {curva:0, frena:false, dritto:.7, resta:.66, bordo:1.5}], diff = 1, scontri = true, DNOME = ["facile", "normale", "difficile"], VNOME = ["calma", "normale", "turbo"];
 /* bravura dei bot da 1 a 10 (Samu, 22/12): cambia solo quanto forte entrano in curva, la velocità massima è quella di tutti */
 var bravi = 5;
 function bravo(){ return (bravi < 6 ? .34 + bravi * .04 : .54 + (bravi - 5) * .07) + Math.random() * .1; }
@@ -496,6 +496,12 @@ function muovi(p, dt){
     p.a += D.curva * v * rc * dt;
     if(Math.abs(st) < .12 && Math.abs(rc) < .002) p.a += dr * Math.min(1, D.dritto * dt); // volante dritto sul rettilineo: l'auto va dritta
     if(D.frena && v > R[mod(i + 3, N)].v * .95) v -= (v - R[mod(i + 3, N)].v * .95) * Math.min(1, 4 * dt);
+  }
+  /* a «difficile» chi sta per finire sul muro viene girato un po' verso la strada, con tutti e tre i comandi: chi tiene il telefono storto di 2 gradi, che lì nessuno raddrizza,
+     toccava i muri 2-4 volte a giro. Al volante e alle frecce, che i muri non li toccano, non cambia il tempo. Prove: corse/sterzo/tab.py */
+  if(mano && D.bordo && strada && v > 60 && Math.abs(dr) < .9){
+    var fra = lato(p, qr) + Math.sin(giro(Math.atan2(p.vy, p.vx) - R[mod(i + 2, N)].a)) * v * .2, oltre = Math.abs(fra) - 45; // dove sarà fra due decimi, e di quanto è oltre il bordo
+    if(oltre > 0) p.a -= (fra > 0 ? 1 : -1) * Math.min(1, oltre / 20) * D.bordo * dt;
   }
   if(p.contro > .7 && v > 0) p.a += (dr > 0 ? 1 : -1) * 2.6 * dt; // contromano: l'auto si rigira da sola
   p.a += st * (3.2 * Math.max(-1, Math.min(1, v / 115)) * (1 - .16 * Math.min(1, Math.abs(v) / 330)) + (st * rc > 0 && v > 0 ? .25 * v * Math.abs(rc) : 0)) * dt;
