@@ -189,6 +189,7 @@ html,body{background:radial-gradient(90% 46% at 0 0,rgba(122,72,255,.5),rgba(122
 .acc .oriz .chi button:not(.ok),.acc .oriz .mods button:not(.on),.acc .oriz .rec div{background:linear-gradient(180deg,#5d6275,#444859 44%,#2a2d39 54%,#3c404f);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.45),inset 0 0 0 1px rgba(214,224,245,.25),0 3px 7px rgba(3,4,18,.45)}
 .acc .oriz .seg .on{background:linear-gradient(180deg,#f6f8fd,#ccd2de 46%,#a4abbb 54%,#d5dae5);box-shadow:inset 0 1px 0 #fff,0 3px 7px rgba(3,4,18,.5)}
 .acc .oriz .dieci button.on{background:linear-gradient(180deg,#ffd27a,#f5a92a 46%,#d98a12 54%,#f0a62c)}
+.acc #adfull{background:var(--a-anello) 50% 60%/125% 125% no-repeat;box-shadow:0 4px 8px rgba(3,4,18,.5)}
 .oriz.pau{gap:0;align-content:space-evenly}.pm{display:grid;grid-template-columns:1fr 1.15fr;gap:16px;align-items:center;width:min(100%,700px)}.pe{display:grid;justify-items:center;gap:8px;min-width:0}
 .pau p{font:700 min(1.15rem,5vmin)/1.2 var(--display);opacity:1;color:#fff}
 .par{display:grid;grid-template-columns:1fr 1fr;gap:min(2vmin,8px) 18px;padding:min(3.4vmin,14px) 16px;border-radius:20px;background:var(--vetro),rgba(9,10,40,.46);box-shadow:var(--orlo),0 14px 30px -10px rgba(3,4,18,.75);font:600 min(.98rem,4.3vmin)/1.25 var(--display);color:#cfc9ee;min-width:0}
@@ -205,6 +206,7 @@ html.corta,html.corta body{overflow:visible} /* iPhone: con overflow:hidden il f
 <body>
 <div id="sonda"></div><div id="app"></div>
 <script src="lib/ingresso.js?v=10"></script>
+<script src="lib/acciaio/ingresso.js?v=1"></script>
 <script src="lib/foto.js?v=9"></script>
 <script src="lib/corse-auto.js?v=6"></script>
 <script src="lib/corse-rombi.js?v=2"></script>
@@ -399,7 +401,8 @@ const RUOTAV = `<svg viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradi
 const FR = (d, w) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w || 3}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 const ALT = FR("M12 3.4 21.6 20H2.4zM12 10v4.4M12 17.2v.1", 2.2);
 const IC = Object.fromEntries(Object.entries({guida:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.4"/><path d="M3.2 11h6.4M14.4 11h6.4M12 14.4V21"/>', pista:'<path d="M6 19.5h11.5a3.5 3.5 0 0 0 0-7H14a2 2 0 0 1 0-4h2.500a2.500 2.500 0 0 0 0-5H7a4 4 0 0 0-4 4v9a3 3 0 0 0 3 3zM9.500 17.500v4"/>', gara:'<path d="M5 21V4h14v10H5M5 9h14M9.7 4v10M14.4 4v10"/>', host:'<path d="M5 21v-7M5 9V3M12 21v-9M12 7V3M19 21v-4M19 12V3M2.500 14h5M9.500 7h5M16.500 17h5"/>'}).map(([k, p]) => [k, `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`]));
-const msg = (h, p, b) => `<div class="screen">${LOGO}<div class="grow"></div><h2>${h}</h2><p>${p}</p>${b ? "" : W3}<div class="grow"></div>${b || ""}</div>`;
+const RUO = RUOTAV.replace("<svg", '<svg class="ruo"'); // volante in metallo nelle schermate d'ingresso
+const msg = (h, p, b) => `<div class="screen gpa">${LOGO}<div class="grow"></div><h2>${h}</h2><p>${p}</p>${b ? "" : W3}<div class="grow"></div>${b || ""}</div>`;
 const avviso = (h, p, b, att) => `<div class="oriz avv">${intero()}${LOGO}<h2>${h}</h2><p>${p}</p>${att ? W3 : ""}${b ? `<div class="fila">${b}</div>` : ""}</div>`;
 const due = (a, t) => `<button class="btn g" data-a="${a}" data-due>${t}</button>`; // serve un secondo tocco
 let kmh = 0; // ultima velocità arrivata dalla TV
@@ -443,8 +446,8 @@ function vista(){
   document.querySelector("meta[name=theme-color]").content = tinta; document.documentElement.style.background = document.body.style.background = oriz ? tinta : "";
   raddrizza();
   if(stato === "entra"){
-    if(!ROOM){ a.innerHTML = `<div class="screen">${LOGO}<div class="grow"></div><h1>Codice della TV</h1><p>Le 4 lettere scritte sulla televisione</p><input class="field" id="cod" maxlength="4" autocapitalize="characters" autocomplete="off" aria-label="Codice"><div class="grow"></div><button class="btn" data-a="cod">Avanti</button></div>`; return; }
-    a.innerHTML = INGRESSO.view({cls:"screen", color:"#ffa41b", logo:LOGO, emblem:VOL.replace("<svg", '<svg style="color:#ffa41b"'), game:"GRAN PREMIO DI·VANO", tag:"La gara è sulla TV, il telefono è il volante: poi tienilo in orizzontale.", room:ROOM, foto:FOTO.btn(),
+    if(!ROOM){ a.innerHTML = `<div class="screen gpa ing">${LOGO}<div class="ing-hero"><div class="ing-em">${RUO}</div><h1>Codice della TV</h1><p>Le 4 lettere scritte sulla televisione</p><div class="foglio"><input class="field" id="cod" maxlength="4" autocapitalize="characters" autocorrect="off" spellcheck="false" autocomplete="off" enterkeyhint="go" aria-label="Codice della TV, 4 lettere"></div></div><div class="ing-go"><button class="btn" data-a="cod">Avanti</button></div></div>`; GPA.caselle($("#cod")); return; }
+    a.innerHTML = INGRESSO.view({cls:"screen gpa", color:"#ffa41b", logo:LOGO, emblem:RUO, game:"GRAN PREMIO DI·VANO", tag:"La gara è sulla TV, il telefono è il volante: poi tienilo in orizzontale.", room:ROOM, foto:FOTO.btn(),
       input:`<input class="field" data-ing="name" id="nome" maxlength="12" value="${esc(INGRESSO.val(nome))}" placeholder="Come ti chiami?" aria-label="Il tuo nome" autocomplete="off" enterkeyhint="go">`, btn:`<button class="btn" data-a="entra">Entro</button>`}); return; }
   const casa = TORNA || APP ? `<button class="btn g" data-a="casa">Vai alla home</button>` : "";
   if(stato === "torna"){ const pr = !eroQui(); a.innerHTML = msg(pr ? "La gara ti aspetta" : "Riprendi la gara", pr ? "Un tocco e il telefono diventa il volante." : "La tua auto ti aspetta.", `<button class="btn" data-a="torna">${pr ? "Entra" : "Rientra"}</button>${casa}`); return; }
@@ -729,7 +732,7 @@ document.addEventListener("click", e => {
   else if(a === "togli") manda({t:"togli", id:b.dataset.id});
   else if(a === "agg") manda({t:"agg"});
 });
-document.addEventListener("keydown", e => { if(e.key === "Enter" && e.target.id === "nome") entra(); });
+document.addEventListener("keydown", e => { if(e.key === "Enter" && e.target.id === "nome") entra(); if(e.key === "Enter" && e.target.id === "cod") $("[data-a=cod]").click(); });
 
 /* dopo l'ingresso la pagina è sempre orizzontale rispetto a come si tiene il telefono, anche se la rotazione è bloccata
    o se lo schermo prova a girarsi mentre si sterza */

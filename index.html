@@ -1045,7 +1045,8 @@ html.gwaitmode .iconbtn{background:rgba(20,23,63,.35);border-color:rgba(255,255,
 <script src="lib/musica.js?v=2212b"></script>
 <script src="lib/foto.js?v=9"></script>
 <script src="lib/ingresso.js?v=10"></script>
-<script src="lib/entra.js?v=2212f"></script>
+<script src="lib/acciaio/ingresso.js?v=1"></script>
+<script src="lib/entra.js?v=2312a"></script>
 <script src="lib/pin.js?v=2212t"></script>
 <script src="lib/aggiorna.js?v=2312v"></script>
 <script src="lib/tv-avviso.js?v=2"></script>
@@ -1807,14 +1808,15 @@ function goPage(f){ ADMusica.chiudi(.1); try{ sessionStorage.setItem("ad.fromHom
 /* giochi sulla TV: prima si chiede se c'è una smart TV, poi i passi per aprirla e l'ingresso col QR */
 function openTv(g){
   document.getElementById("preview")?.remove(); if($("#tvask")) return;
-  const m = document.createElement("div"); m.id = "tvask"; m.className = "modal preview"; m.setAttribute("role","dialog"); m.setAttribute("aria-modal","true"); m.setAttribute("aria-label", g.name);
+  const m = document.createElement("div"); m.id = "tvask"; const gp = g.id === "racing"; if(gp) GPA.accendi(); m.className = "modal preview" + (gp ? " gpa" : ""); // GP DI·VANO: stile «Acciaio» (lib/acciaio/ingresso.js)
+  m.setAttribute("role","dialog"); m.setAttribute("aria-modal","true"); m.setAttribute("aria-label", g.name);
   m.innerHTML = `<div class="sheet"><span class="gicon" style="--c:${g.color}">${ICONS[g.icon]}</span><h2>Hai una smart TV a disposizione adesso?</h2>
     <p class="lead" style="margin:0">${g.name} si gioca sulla televisione, ${g.tvp}.</p>
     <div class="row"><button class="btn ghost" data-close>No</button><button class="btn" data-si>Sì</button></div></div>`;
   document.body.appendChild(m);
   m.addEventListener("click", e => {
     if(e.target === m || e.target.closest("[data-close]")) return m.remove();
-    if(e.target.closest("[data-qr]")){ m.remove(); ENTRA.open(goPage); return; }
+    if(e.target.closest("[data-qr]")){ m.remove(); ENTRA.open(goPage, gp); return; }
     if(e.target.closest("[data-si]")) m.querySelector(".sheet").innerHTML = `<button class="xclose" data-close aria-label="Chiudi">${GLY.x}</button><h2>Accendi ${g.html || g.name} sulla TV</h2>
       <ol class="tvpassi"><li>Sulla TV apri il <b>browser</b>, l'app per navigare in internet.</li>
       <li>Scrivi questo indirizzo, con la <b>A maiuscola</b>:<span class="tvurl">samufarenga.github.io<wbr>/Afterdinner/tv</span></li>
