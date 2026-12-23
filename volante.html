@@ -45,7 +45,8 @@ p{margin:0;color:#cfc6ff;line-height:1.4}
 .pad svg{width:46px;height:46px}
 .pad small{font-size:1.1rem;font-weight:600;line-height:1} /* «retro» sotto FRENO: tenendolo premuto da fermi l'auto va indietro */
 .lat{display:grid;gap:10px;min-height:0}
-.lat.f{grid-template-columns:1fr 1fr}.lat.gf{grid-template-columns:1fr 1fr}.lat.gf.vo{grid-template-columns:1fr 1.3fr}.lat.gf.vo.inv{grid-template-columns:1.3fr 1fr} /* col volante il GAS è un po' più largo del FRENO (Samu, 22/12) */
+.lat.f{grid-template-columns:1fr 1fr}.lat.gf{grid-template-rows:clamp(58px,20%,84px) minmax(0,1fr)} /* volante e frecce: FRENO piccolo in alto, GAS grande sotto (Samu, 23/12) */
+.lat.gf .ped:not(.gas){flex-direction:row;align-items:center;gap:12px;padding:0 14px;border-radius:20px}.lat.gf .ped:not(.gas) .gomme{height:35px;flex:1 1 0}.lat.gf .ped:not(.gas) .et{margin:0;font-size:min(1.6rem,.8em);gap:2px}.lat.gf .ped:not(.gas) small{font-size:.9rem}
 /* FRENO e GAS: pedali in trasparenza, coi toni del colore dell'auto; le strisce sono le gomme antiscivolo, quante ne entrano (grandi()) */
 .ped{--g:linear-gradient(180deg,var(--ca),var(--c) 35%,var(--cb));display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:10px;padding:14px;border-radius:24px;overflow:hidden;text-align:center}.ped.gas{--g:linear-gradient(180deg,#050609,#1b1d27 60%,#4a4e60)}
 .ped.giu{--g:linear-gradient(180deg,#050609,#1b1d27 60%,#4a4e60);transform:scale(.97)}
@@ -157,7 +158,7 @@ if(tondo) tasti = true; // tasti: lo sterzo si tocca sullo schermo (frecce, o vo
    Conta solo quanto pende di lato rispetto a terra (gravità), quindi va bene sia dritto sia un po' sdraiato.
    presa = di quanto è ruotato il telefono in mano: 90 (parte alta a sinistra) o 270 (parte alta a destra); la si capisce
    da soli mentre si aspetta e si blocca durante la gara. ---------- */
-const VERS = 42; // stesso numero di VERS in tv.html: se la TV è più nuova, il telefono si ricarica
+const VERS = 43; // stesso numero di VERS in tv.html: se la TV è più nuova, il telefono si ricarica
 const T = {on:false, v:0, need:typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function"};
 /* sensibilità scelta da ognuno, da 1 a 10. Due tratti: fino al «ginocchio» (sterzo 0,6: 19 gradi a 10, 43 a 1) l'auto risponde pronta;
    oltre, lo sterzo cresce piano fino al massimo (48 gradi a 10, 66 a 1). Oltre 0,6 la TV frena l'auto: prima a 28 gradi si era già al massimo,
@@ -302,8 +303,8 @@ let foglio = false; // comandi dell'host aperti
 const giriT = () => G.g === G.gt && G.gt > 1 && G.se === "gara" ? "ultimo giro" : `giro ${G.g}/${G.gt}`;
 const FRENO = "<span>FRENO</span><small>retro</small>";
 const ped = t => `<span class="gomme"></span><span class="et">${t}</span><span class="gomme"></span>`;
-function grandi(){ // GAS e FRENO scritti uguali tra loro, grandi quanto permette il più stretto dei due
-  const p = [...document.querySelectorAll(".ped")]; if(!p.length) return;
+function grandi(){ // GAS e FRENO scritti uguali tra loro, grandi quanto permette il più stretto dei due; uno sopra l'altro comanda il GAS e il FRENO sta più piccolo
+  const p = [...document.querySelectorAll($(".lat.gf") ? ".ped.gas" : ".ped")]; if(!p.length) return;
   const f = Math.min(...p.map(b => Math.min(b.clientHeight * .5, b.clientWidth * .82 / 3.35, 110))) + "px"; p.forEach(b => { b.style.fontSize = f; });
   document.querySelectorAll(".gomme").forEach(g => { const n = Math.max(1, Math.floor((g.clientHeight + 9) / 22)); if(g.childElementCount !== n) g.innerHTML = "<i></i>".repeat(n); }); }
 function vista(){
@@ -340,7 +341,7 @@ function vista(){
     const cen = `<div class="mezzo">${LOGO}<div><b id="pos">${G.pos}°</b><span class="g" id="gi">${giriT()}</span></div><div class="kmh"><b id="km">${kmh}</b>km/h</div><button class="alt" data-a="pausa" aria-label="Pausa">${ALT}</button></div>`;
     const P = (k, t, c) => `<button class="pad ${c || ""}" data-k="${k}">${t}</button>`;
     const lati = (...x) => (inv ? x.reverse() : x).join(""), fr = P("br", ped(FRENO), "ped"), ga = P("gas", ped("<span>GAS</span>"), "ped gas");
-    a.innerHTML = `<div class="oriz gioco">${tasti ? lati(tondo ? `<div class="tondo" id="tondo">${RUOTAV}</div>` : `<div class="lat f">${P("l", FR("M15 5l-7 7 7 7"))}${P("r", FR("M9 5l7 7-7 7"))}</div>`, cen, `<div class="lat gf ${tondo ? "vo" : ""} ${inv ? "inv" : ""}">${lati(fr, ga)}</div>`) : lati(fr, cen, ga)}</div>`; grandi(); return;
+    a.innerHTML = `<div class="oriz gioco">${tasti ? lati(tondo ? `<div class="tondo" id="tondo">${RUOTAV}</div>` : `<div class="lat f">${P("l", FR("M15 5l-7 7 7 7"))}${P("r", FR("M9 5l7 7-7 7"))}</div>`, cen, `<div class="lat gf">${fr}${ga}</div>`) : lati(fr, cen, ga)}</div>`; grandi(); return;
   }
   molla();
   if(corsa){ a.innerHTML = avviso(G.w ? "Gara in corso" : G.se === "gara" ? `Arrivato ${G.pos}°` : "Giri finiti", G.w ? "Entri alla prossima, guarda la TV." : `${G.se === "gara" ? "Tempo" : "Il tuo giro migliore:"} ${G.fin}. Aspettiamo gli altri.`, G.h ? `<button class="btn g" data-a="host">Comandi host</button>` : "", true); return; }
@@ -461,7 +462,7 @@ addEventListener("wheel", e => { if(!$("#ru")) return; rv = 0; meta(Math.max(0, 
 let presoV = null, tornaV = 0;
 const giraDis = () => { const v = $("#tondo svg"); if(v) v.style.transform = `rotate(${giraV}deg)`; invia(); };
 const angV = e => { const b = $("#tondo").getBoundingClientRect(); return Math.atan2(e.clientY - b.top - b.height / 2, e.clientX - b.left - b.width / 2) * 180 / Math.PI; };
-document.addEventListener("pointerdown", e => { if(presoV || !e.target.closest("#tondo")) return; e.preventDefault(); cancelAnimationFrame(tornaV); presoV = {id:e.pointerId, a:angV(e)}; });
+document.addEventListener("pointerdown", e => { if(presoV || !$("#tondo") || (vicino(e) || 0).id !== "tondo") return; e.preventDefault(); cancelAnimationFrame(tornaV); presoV = {id:e.pointerId, a:angV(e)}; });
 document.addEventListener("pointermove", e => { if(!presoV || e.pointerId !== presoV.id || !$("#tondo")) return; const a = angV(e), d = ((a - presoV.a + 540) % 360) - 180; presoV.a = a; giraV = Math.max(-100, Math.min(100, giraV + Math.max(-45, Math.min(45, d)))); giraDis(); });
 ["pointerup", "pointercancel"].forEach(n => document.addEventListener(n, e => { if(!presoV || e.pointerId !== presoV.id) return; presoV = null; const giu = () => { if(presoV) return; giraV *= .72; if(Math.abs(giraV) < 2) giraV = 0; giraDis(); if(giraV) tornaV = requestAnimationFrame(giu); }; giu(); }));
 function molla(){ presoV = null; giraV = 0; K.l = K.r = K.gas = K.br = false; }
@@ -477,13 +478,14 @@ document.addEventListener("pointerdown", e => { sceso = chiave(e); if(sceso && e
 ["pointerup", "pointercancel"].forEach(n => document.addEventListener(n, () => setTimeout(libera, 60), true));
 document.addEventListener("click", e => { if(e.isTrusted && e.detail && sceso !== null && e.target.closest(".oriz") && chiave(e) !== sceso){ e.preventDefault(); e.stopImmediatePropagation(); } }, true);
 const dita = new Map();
-const vicino = e => { if(!e.target.closest(".gioco") || e.target.closest(".mezzo,.tondo")) return null; let m = null, d0 = 1e9; // il margine accanto a un tasto vale come il tasto
-  document.querySelectorAll(".pad").forEach(p => { const b = p.getBoundingClientRect(), d = Math.hypot(Math.max(b.left - e.clientX, 0, e.clientX - b.right), Math.max(b.top - e.clientY, 0, e.clientY - b.bottom)); if(d < d0){ d0 = d; m = p; } }); return m; };
+const vicino = e => { if(!e.target.closest(".gioco") || e.target.closest(".mezzo")) return null; let m = null, d0 = 1e9; // il margine accanto a un tasto vale come il tasto, quello accanto al volante come il volante: prima lì si premeva il FRENO
+  document.querySelectorAll(".gioco .pad,#tondo").forEach(p => { const b = p.getBoundingClientRect(), d = Math.hypot(Math.max(b.left - e.clientX, 0, e.clientX - b.right), Math.max(b.top - e.clientY, 0, e.clientY - b.bottom)); if(d < d0){ d0 = d; m = p; } }); return m; };
 const premi = (el, on) => { K[el.dataset.k] = on; el.classList.toggle("giu", on); invia(true); };
-document.addEventListener("pointerdown", e => { const p = e.target.closest(".pad") || vicino(e); if(!p) return; e.preventDefault(); dita.set(e.pointerId, p); premi(p, true); });
+document.addEventListener("pointerdown", e => { const p = e.target.closest(".pad") || vicino(e); if(!p || p.id === "tondo") return; e.preventDefault(); dita.set(e.pointerId, p); premi(p, true); });
 ["pointerup", "pointercancel"].forEach(n => document.addEventListener(n, e => { const p = dita.get(e.pointerId); if(!p) return; dita.delete(e.pointerId); if(![...dita.values()].includes(p)) premi(p, false); }));
-/* il dito può scivolare da un tasto all'altro (GAS e FRENO, o le due frecce) senza staccarsi */
-document.addEventListener("pointermove", e => { const p = dita.get(e.pointerId); if(!p) return; const el = document.elementFromPoint(e.clientX, e.clientY), q = el && el.closest(".pad"); if(!q || q === p) return; dita.set(e.pointerId, q); if(![...dita.values()].includes(p)) premi(p, false); premi(q, true); });
+/* il dito può scivolare da un tasto all'altro (GAS e FRENO, o le due frecce) senza staccarsi. Dal GAS al FRENO serve entrarci per quasi metà: il pollice che si sposta da solo non deve far perdere il gas */
+const sfiora = (e, p, q) => { if(q.dataset.k !== "br") return false; const a = p.getBoundingClientRect(), b = q.getBoundingClientRect(), fuori = Math.hypot(Math.max(a.left - e.clientX, 0, e.clientX - a.right), Math.max(a.top - e.clientY, 0, e.clientY - a.bottom)); return fuori < 10 + Math.min(b.width, b.height, 84) * .4; };
+document.addEventListener("pointermove", e => { const p = dita.get(e.pointerId); if(!p) return; const el = document.elementFromPoint(e.clientX, e.clientY), q = el && el.closest(".pad"); if(!q || q === p || sfiora(e, p, q)) return; dita.set(e.pointerId, q); if(![...dita.values()].includes(p)) premi(p, false); premi(q, true); });
 document.addEventListener("contextmenu", e => e.preventDefault());
 document.addEventListener("touchmove", e => { if($(".oriz")) e.preventDefault(); }, {passive:false}); // la pagina non deve scorrere né ingrandirsi: i tasti non sarebbero più dove si vedono
 document.addEventListener("gesturestart", e => e.preventDefault());
