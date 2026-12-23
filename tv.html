@@ -203,7 +203,7 @@ var LOGO = '<div class="logo"><span class="dots"><i></i><i></i><i></i></span>Aft
 var V3D = 5; // versione di lib/corse-3d.js, la stessa di volante.html
 var LOCAL = /[?&]local\b/.test(location.search);
 var PREFIX = "afterdinner-corse-v1-", NOME = '<span class="gp">GRAN PREMIO DI<i>·</i>VANO</span>', MAX = 12, GIRI = 5;
-var COL = AUTO.col, LUCIDE = COL.map(AUTO.lucida), SCRITTE = COL.map(function(c){ return AUTO.tinte(c).t; }), LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = CORSE.MURO, SC = .74, VERS = 87, VOL = 56, // SC = grandezza delle auto
+var COL = AUTO.col, LUCIDE = COL.map(AUTO.lucida), SCRITTE = COL.map(function(c){ return AUTO.tinte(c).t; }), LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = CORSE.MURO, SC = .74, VERS = 88, VOL = 57, // SC = grandezza delle auto
     BOTN = ["Tappo", "Briciola", "Moka", "Grissino", "Oliva", "Zenzero", "Limone", "Nocciola", "Cannella", "Cedro", "Mirtillo", "Pistacchio"]; // nomi dei bot, senza «Bot» davanti (Samu, 22/12): un bot si riconosce solo da p.bot. Sono 12 = MAX, così ne resta sempre uno libero
 
 /* ---------- riquadro 16:9 e disegno ---------- */
@@ -313,7 +313,7 @@ function ricevi(id, m){
     case "stop": if(p && p === capo() && (fase === "gara" || fase === "luci")) finita(); break;
     case "rifai": if(p && p === capo() && (fase === "gara" || fase === "luci")) parti(); break;
     case "agg": if(p && p === capo() && ferma()) ricarica(); break;
-    case "set": if(p && p === capo()){ if(m.k === "bot" && ferma()) bravi = Math.max(1, Math.min(10, m.v | 0)); if(m.k === "giri" && ferma()) GIRI = Math.max(1, Math.min(15, m.v | 0));
+    case "set": if(p && p === capo()){ if(m.k === "bot" && ferma()) bravi = Math.max(1, Math.min(BRAVI, m.v | 0)); if(m.k === "giri" && ferma()) GIRI = Math.max(1, Math.min(15, m.v | 0));
         if(m.k === "pista" && ferma() && PISTE[m.v] && m.v !== pista){ usaPista(m.v); daCapo(); suono("tic"); } if(m.k === "giorno" && ferma() && !!m.v !== giorno){ giorno = !!m.v; suono("tic"); } if(m.k === "formato" && ferma() && FORMATI[m.v] && m.v !== formato){ formato = m.v; daCapo(); } if(m.k === "vel" && VEL[m.v] && m.v !== vel){ vel = m.v; VMAX = VEL[vel]; if(fase === "gara") velT = tempo; recDa = recDi(pista, vel, diff); recRiga(); } if(m.k === "diff" && DIFF[m.v] && ferma()) diff = m.v; if(m.k === "scontri"){ scontri = !!m.v; if(sess === "gara") fantasma = !scontri; } if(m.k === "scia" && ferma()) scia = !!m.v; if(m.k === "vol") volume(m.v); if(m.k === "fps") accendiFps(!!m.v); ricorda(); cambia(); } break;
     case "togli": var z = byId(m.id); if(p && p === capo() && z && z !== p){ if(!z.bot) manda(z.id, {t:"fuori"}); P.splice(P.indexOf(z), 1); if(pausa && pausa.id === m.id) pausa.id = p.id; righe(true); cambia(); } break;
   }
@@ -404,7 +404,7 @@ function parti(){
   disegnaPista();
   inGara().sort(function(a, b){ return ordine.indexOf(a.id) - ordine.indexOf(b.id); }).forEach(function(p, i){ // griglia due a due, dietro la linea
     var k = -3 - i * 4, r = R[mod(k, N)], l = i % 2 ? 20 : -20;
-    p.x = r.x - Math.sin(r.a) * l; p.y = r.y + Math.cos(r.a) * l; p.a = p.a0 = r.a; p.vx = p.vy = 0; p.prog = k; p.fuori = 0; p.fin = 0; p.scint = 0; p.lampo = 0; p.botta = 0; p.muro = 0; p.best = 0; p.lapT = 0; p.giri = 0; p.contro = 0; p.sotto = l > 0; p.skill = p.bot ? bravo() : .9; p.linea = p.bot ? (Math.random() - .5) * 10 : 0; p.scarto = 0; p.umore = 0; p.lanciato = false; p.auto = p.tirato = false; p.scia = 0; p.kmh = p.punta = 0; p.dis = null; p.segnoG = -1; p.settore = -1;
+    p.x = r.x - Math.sin(r.a) * l; p.y = r.y + Math.cos(r.a) * l; p.a = p.a0 = r.a; p.vx = p.vy = 0; p.prog = k; p.fuori = 0; p.fin = 0; p.scint = 0; p.lampo = 0; p.botta = 0; p.muro = 0; p.best = 0; p.lapT = 0; p.giri = 0; p.contro = 0; p.sotto = l > 0; p.arte = p.bot ? arte() : 0; p.skill = p.bot ? bravo(p.arte) : .9; p.linea = p.bot ? (Math.random() - .5) * 10 : 0; p.scarto = 0; p.umore = 0; p.lanciato = false; p.auto = p.tirato = false; p.scia = 0; p.kmh = p.punta = 0; p.dis = null; p.segnoG = -1; p.settore = -1;
   });
   pausa = null; mostraPausa(); ultimoG = false; SEGNI = []; segnoN = -1; CRONACA.zero(); BOX.zero(); fase = "luci"; tempo = 0; fine = 0; via = 5 * .75 + .6 + Math.random() * 1.1; passo = -1; conta = {n:0, t:0, min:999}; $("#pan").hidden = true; $("#luci").hidden = false; $("#hud").hidden = false; document.body.className = "corsa"; righe(true); avvisa();
 }
@@ -430,9 +430,12 @@ var finN = 0; // numero del risultato mostrato: la classifica si costruisce una 
 /* difficoltà scelta dall'host. La velocità massima è la stessa per tutti, bot e modelli compresi: cambia solo quanto l'auto aiuta chi guida
    (curva: quanta parte della curva fa da sola, frena: rallenta se si arriva troppo forte), quanto costa toccare il muro e quanto sono bravi i bot in curva */
 var DIFF = [{curva:.5, frena:true, dritto:2.2, resta:.9}, {curva:.25, frena:false, dritto:1.4, resta:.78}, {curva:0, frena:false, dritto:.7, resta:.66, bordo:1.5}], diff = 1, scontri = true, DNOME = ["facile", "normale", "difficile"], VNOME = ["calma", "normale", "turbo"];
-/* bravura dei bot da 1 a 10 (Samu, 22/12): cambia solo quanto forte entrano in curva, la velocità massima è quella di tutti */
-var bravi = 5;
-function bravo(){ return (bravi < 6 ? .34 + bravi * .04 : .54 + (bravi - 5) * .07) + Math.random() * .1; }
+/* bravura dei bot da 1 a 20 (Samu, 22 e 23/12): la velocità massima è sempre quella di tutti. Da 1 a 10 cambia solo quanto forte entrano in curva.
+   Da 11 a 20 cresce anche l'arte (da 0 a 1): in curva perdono sempre meno, fino ad avere la stessa tenuta delle persone (tiene, in muovi), frenano più tardi e sbagliano meno.
+   Ogni bot ha la sua, fino a poco meno di un livello sotto quello scelto: restano diversi tra loro. Prove: corse/bot/solo.cjs e gara.cjs */
+var bravi = 5, BRAVI = 20;
+function arte(){ return bravi > 10 ? Math.max(0, Math.min(10, bravi - 9.7 - Math.random()) / 10) : 0; }
+function bravo(a){ if(bravi > 10) return .94 + a * (vel === 2 ? .2 : .45); return (bravi < 6 ? .34 + bravi * .04 : .54 + (bravi - 5) * .07) + Math.random() * .1; }
 /* scia (Samu, 22 e 23/12): opzione, spenta di base, solo in gara. Come nella realtà vale solo sui rettilinei lunghi e ad alta velocità, mai in curva: chi sta subito dietro
    un'altra auto, sulla stessa linea, ha fino a SCIA di velocità in più, quel poco che aiuta il sorpasso. Sfuma con la distanza, resta un attimo quando ci si sposta per superare
    e si spegne subito quando il rettilineo finisce. Uguale per persone, bot e modelli: qui il modello non si guarda mai */
@@ -448,7 +451,7 @@ function tira(p, dt){
 /* velocità massima scelta dall'host: calma, normale, turbo */
 var fantasma = false; // prove e qualifica, o scontri spenti: le auto non si toccano
 function lato(p, r){ return -(p.x - r.x) * Math.sin(r.a) + (p.y - r.y) * Math.cos(r.a); }
-var VEL = [260, 330, 410], vel = 1, VMAX = VEL[1]; if(window.velScelta != null){ vel = velScelta; VMAX = VEL[vel]; } if(window.gSalvata){ if(DIFF[gSalvata.d]) diff = gSalvata.d; scontri = gSalvata.s !== 0; scia = gSalvata.w === 1; if(gSalvata.b >= 1 && gSalvata.b <= 10) bravi = gSalvata.b | 0; }
+var VEL = [260, 330, 410], vel = 1, VMAX = VEL[1]; if(window.velScelta != null){ vel = velScelta; VMAX = VEL[vel]; } if(window.gSalvata){ if(DIFF[gSalvata.d]) diff = gSalvata.d; scontri = gSalvata.s !== 0; scia = gSalvata.w === 1; if(gSalvata.b >= 1 && gSalvata.b <= BRAVI) bravi = gSalvata.b | 0; }
 try{ recUnisci(JSON.parse(localStorage.getItem("ad.tv.record") || "{}")); }catch(e){}
 function muovi(p, dt){
   p.a0 = p.a; // com'era girata un passo fa: serve a disegna()
@@ -461,12 +464,12 @@ function muovi(p, dt){
     if(!p.fin && !fantasma) for(var h = 0; h < P.length; h++){ var z = P[h], dp; if(z === p || z.wait) continue; dp = z.prog - p.prog; dp = mod(dp + N / 2, N) - N / 2;
       if(dp > 0 && dp < 11){ var lz = lato(z, R[mod(Math.round(z.prog), N)]), lm = lato(p, qui); if(Math.abs(lz - lm) < 30 && Math.hypot(z.vx, z.vy) < v0 + 25) sc = lz > 0 ? lz - 34 - qui.o : lz + 34 - qui.o; } }
     p.scarto = (p.scarto || 0) + (sc - (p.scarto || 0)) * Math.min(1, 3 * dt);
-    if(mod(i, 40) === 0) p.umore = (p.bot ? Math.random() : .5) * .06 - .03;
+    if(mod(i, 40) === 0) p.umore = (p.bot ? Math.random() : .5) * .06 - .03; // l'umore: chi ha più arte cambia meno
     // volante: la curva della linea in quel punto, più quanto serve per tornarci sopra
     var o1 = Math.max(14 - LARGA, Math.min(LARGA - 14, qui.o + p.scarto + (p.linea || 0))), va = v0 > 30 ? Math.atan2(p.vy, p.vx) : p.a;
     var er = giro(av.la - va) * 3.2 + Math.max(-.5, Math.min(.5, (o1 - lato(p, qui)) / 40)) * 3.2, serve = v0 * av.ls + er, rq = R[(i + 2) % N].c;
     st = Math.max(-1, Math.min(1, serve / Math.max(.5, 3.2 * Math.min(1, v0 / 115) * (1 - .16 * Math.min(1, v0 / 330)) + (serve * rq > 0 ? .25 * v0 * Math.abs(rq) : 0)))); if(v0 < 40) st = Math.max(-1, Math.min(1, giro(qui.a - p.a) * 2));
-    var lim = Math.min(VMAX + 40, R[(i + 2) % N].v * ((p.skill || .9) + (p.umore || 0))); if(p.fin) lim = 120; else if(solo) lim = Math.min(lim, VMAX * .6);
+    var lim = Math.min(VMAX + 40, R[(i + 2) % N].v * ((p.skill || .9) + (p.umore || 0) * (1 - (p.arte || 0) * .7))); if(p.fin) lim = 120; else if(solo) lim = Math.min(lim, VMAX * .6);
     gas = v0 < lim ? 1 : 0; br = v0 > lim + 30 ? 1 : 0;
   }
   var ca = Math.cos(p.a), sa = Math.sin(p.a), v = p.vx * ca + p.vy * sa, l = -p.vx * sa + p.vy * ca; // velocità in avanti e di lato
@@ -489,7 +492,7 @@ function muovi(p, dt){
   }
   var rc = R[mod(i + 2, N)].c, as = Math.abs(st), stretta = Math.max(0, as - .6) / .4;
   var tiene = gas ? 130 : 185;
-  if(umano && stretta && v > tiene){ var cm = .001; for(var q = -4; q <= 10; q += 2) cm = Math.max(cm, Math.abs(R[mod(i + q, N)].c)); tiene = Math.max(tiene, 3 / cm); } // tutto sterzo frena solo fin dove la curva lo chiede
+  if((umano || p.arte && !p.fin) && stretta && v > tiene){ var cm = .001; for(var q = -4; q <= 10; q += 2) cm = Math.max(cm, Math.abs(R[mod(i + q, N)].c)); tiene += Math.max(0, 3 / cm - tiene) * (umano ? 1 : p.arte); } // tutto sterzo frena solo fin dove la curva lo chiede; per i bot in proporzione all'arte, mai più che per una persona
   if(stretta && v > tiene) v -= (v - tiene) * stretta * (gas ? 4.2 : 1.2) * dt;
   var mano = umano, D = DIFF[diff], qr = R[i], dr = giro(qr.a - p.a);
   if(mano && v > 40 && Math.abs(dr) < .9){ // aiuti alla guida: solo a chi gioca, e solo se sta andando dalla parte giusta
