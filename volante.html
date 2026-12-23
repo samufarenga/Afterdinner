@@ -91,7 +91,7 @@ p{margin:0;color:#cfc6ff;line-height:1.4}
 .seg button{min-height:34px;border-radius:10px;font:600 .95rem var(--display);color:#cfc6ff}
 .seg .on{background:#fff;color:#14103a}
 .fila{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
-.mia{position:relative}.esc{position:absolute;left:0;top:0;width:44px;height:44px;border-radius:50%;background:#0d0f2e;color:#fff;display:grid;place-items:center}.esc svg{width:22px;height:22px}
+.mia{position:relative}.esc{position:absolute;left:0;top:0;width:44px;height:44px;border-radius:50%;background:#0d0f2e;color:#fff;display:grid;place-items:center}.esc svg{width:22px;height:22px}.esc.dx1{left:auto;right:0}.avv .esc.dx1{right:var(--sb,12px);top:var(--sv,12px)}
 .dieci{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;height:clamp(48px,17vmin,74px);align-items:end}.dieci button{border-radius:8px;background:rgba(255,255,255,.14);height:100%}.dieci button.on{background:#ffa41b}.scelte p b{color:#ffa41b;font:700 1.25rem var(--display)}
 .ster .tondo,.ster .lat{flex:1;min-height:0}.ster .pad{color:var(--t);background:linear-gradient(180deg,var(--ca),var(--c) 30%,var(--cm) 78%,var(--c))}.ster .pad.giu{background:#fff;color:#0d0f2e}
 .fila.e{grid-auto-flow:row;grid-template-columns:.45fr 1fr}.quattro .btn{font-size:.95rem;padding:0 2px}
@@ -155,6 +155,7 @@ html,body{background:radial-gradient(90% 46% at 0 0,rgba(122,72,255,.5),rgba(122
 html.corta,html.corta body{overflow:visible} /* iPhone: con overflow:hidden il fondo veniva tagliato (lib/pannelli.js) */
 </style>
 <script src="lib/pannelli.js?v=1"></script>
+<script src="lib/schermo.js?v=1"></script>
 </head>
 <body>
 <div id="sonda"></div><div id="app"></div>
@@ -187,7 +188,7 @@ if(tondo) tasti = true; // tasti: lo sterzo si tocca sullo schermo (frecce, o vo
    Conta solo quanto pende di lato rispetto a terra (gravità), quindi va bene sia dritto sia un po' sdraiato.
    presa = di quanto è ruotato il telefono in mano: 90 (parte alta a sinistra) o 270 (parte alta a destra); la si capisce
    da soli mentre si aspetta e si blocca durante la gara. ---------- */
-const VERS = 50; // stesso numero di VERS in tv.html: se la TV è più nuova, il telefono si ricarica
+const VERS = 51; // stesso numero di VERS in tv.html: se la TV è più nuova, il telefono si ricarica
 const T = {on:false, v:0, need:typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function"};
 /* sensibilità scelta da ognuno, da 1 a 10: lo sterzo cresce in proporzione ai gradi, tutto girato a 32 gradi a 10 e a 59 a 1.
    Volante, inclinazione e frecce sono alla pari: chi gira troppo non viene più frenato dalla TV (muovi in tv.html). Prove: corse/sterzo/pari.cjs */
@@ -326,7 +327,7 @@ const RUOTAV = `<svg viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradi
 const FR = (d, w) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w || 3}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 const ALT = FR("M12 3.4 21.6 20H2.4zM12 10v4.4M12 17.2v.1", 2.2);
 const msg = (h, p, b) => `<div class="screen">${LOGO}<div class="grow"></div><h2>${h}</h2><p>${p}</p>${b ? "" : W3}<div class="grow"></div>${b || ""}</div>`;
-const avviso = (h, p, b, att) => `<div class="oriz avv">${LOGO}<h2>${h}</h2><p>${p}</p>${att ? W3 : ""}${b ? `<div class="fila">${b}</div>` : ""}</div>`;
+const avviso = (h, p, b, att) => `<div class="oriz avv">${intero()}${LOGO}<h2>${h}</h2><p>${p}</p>${att ? W3 : ""}${b ? `<div class="fila">${b}</div>` : ""}</div>`;
 const due = (a, t) => `<button class="btn g" data-a="${a}" data-due>${t}</button>`; // serve un secondo tocco
 let kmh = 0; // ultima velocità arrivata dalla TV
 let foglio = false; // comandi dell'host aperti
@@ -380,7 +381,7 @@ function vista(){
   molla();
   if(corsa){ a.innerHTML = avviso(G.w ? "Gara in corso" : G.se === "gara" ? `Arrivato ${G.pos}°` : "Giri finiti", G.w ? "Entri alla prossima, guarda la TV." : `${G.se === "gara" ? "Tempo" : "Il tuo giro migliore:"} ${G.fin}. Aspettiamo gli altri.`, G.h ? `<button class="btn g" data-a="host">Comandi host</button>` : "", true); return; }
   const ultima = G.f === "fine", conEsci = b => ultima ? `<div class="fila e"><button class="btn g" data-a="esci">Esci</button>${b}</div>` : b;
-  a.innerHTML = `<div class="oriz sala"><div class="mia"><button class="esc" data-a="esci" aria-label="Esci">${FR("M15 5l-7 7 7 7", 2.8)}</button>${LOGO}<div id="mia"></div>${FOTO.btn()}<h2>${ultima && !G.w && G.pos ? ({prove:`${G.pos}° nelle prove`, quali:`Parti ${G.pos}°`}[G.se] || `Sei arrivato ${G.pos}°`) : esc(G.n)}</h2></div>
+  a.innerHTML = `<div class="oriz sala"><div class="mia"><button class="esc" data-a="esci" aria-label="Esci">${FR("M15 5l-7 7 7 7", 2.8)}</button>${intero()}${LOGO}<div id="mia"></div>${FOTO.btn()}<h2>${ultima && !G.w && G.pos ? ({prove:`${G.pos}° nelle prove`, quali:`Parti ${G.pos}°`}[G.se] || `Sei arrivato ${G.pos}°`) : esc(G.n)}</h2></div>
     <div class="scelte"><div class="cols">${AUTO.col.map((c, i) => `<button data-c="${i}" class="${i === G.ci ? "on" : ""}" style="background:${AUTO.lucida(c)}" aria-label="Auto ${AUTO.nomi[i]}" ${G.occ.includes(i) ? "disabled" : ""}></button>`).join("")}</div>
     <button class="btn g scegli" data-a="auto"><canvas data-mini="${G.m}"></canvas><span>${AUTO.modelli[G.m]}</span>Cambia auto${FR("M9 5l7 7-7 7", 2.8)}</button>
     ${G.h ? `<button class="btn g" data-a="sterzo">Guida: ${tondo ? "volante" : tasti ? "frecce" : `giro il telefono, sensibilità ${sens}`}</button>` : `<div class="fila"><button class="btn g" data-a="sterzo">Guida</button><button class="btn g" data-a="pista">Piste</button></div>`}
@@ -536,7 +537,10 @@ function entra(){
 }
 function riparti(){ stato = "collego"; vista(); collega(); }
 /* Android: schermo intero e bloccato in orizzontale; dove non si può, ci pensa raddrizza() */
-function schermo(){ const d = document.documentElement; try{ const r = d.requestFullscreen && d.requestFullscreen(); r && r.then(() => screen.orientation.lock("landscape")).catch(() => {}); }catch(_){} sveglio(); }
+function schermo(){ SCHERMO.entra().then(si => { if(si) return screen.orientation.lock("landscape"); }).catch(() => {}); sveglio(); }
+/* chi esce dallo schermo intero (o gioca dal browser e non ci è entrato) lo ritrova in sala e in pausa: mai tra i comandi mentre si corre */
+const intero = () => SCHERMO.serve() ? `<button class="esc dx1" data-a="schermo" aria-label="Schermo intero">${SCHERMO.ICONA}</button>` : "";
+["fullscreenchange", "webkitfullscreenchange"].forEach(n => document.addEventListener(n, () => { if(G && $(".sala,.avv")) ridisegna(); }));
 document.addEventListener("click", e => {
   const cm = e.target.closest("[data-c],[data-m]");
   if(cm){ const k = cm.dataset.c != null; ls(k ? "ad.co.col" : "ad.co.mod", String(k ? cm.dataset.c : cm.dataset.m)); if(!k) rombo(+cm.dataset.m); manda({t:"car", c:k ? +cm.dataset.c : G.ci, m:k ? G.m : +cm.dataset.m}); return; }
@@ -544,6 +548,7 @@ document.addEventListener("click", e => {
   if(b.dataset.due != null && !b.dataset.ok){ b.dataset.ok = 1; b.dataset.t = b.textContent; b.textContent = "Sicuro?"; b.classList.add("ok"); setTimeout(() => { if(b.isConnected){ delete b.dataset.ok; b.textContent = b.dataset.t; b.classList.remove("ok"); } }, 2500); return; }
   if(a === "entra") entra();
   else if(a === "torna"){ sensori(riparti); schermo(); }
+  else if(a === "schermo") schermo();
   else if(a === "casa"){ scorda(); location.replace("./"); }
   else if(a === "cod"){ ROOM = $("#cod").value.toUpperCase().replace(/[^A-Z]/g, ""); if(ROOM.length === 4) vista(); else ROOM = ""; }
   else if(a === "riprova"){ G = null; da = 0; riparti(); }
