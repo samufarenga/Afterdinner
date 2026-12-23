@@ -226,7 +226,7 @@ body:not(.corsa) #stage canvas#fondo,body:not(.corsa) #stage canvas#auto{display
 <script src="lib/corse-box.js?v=1"></script>
 <script src="lib/corse-bordi.js?v=3"></script>
 <script src="lib/corse-cronaca.js?v=9"></script>
-<script src="lib/tv-annuncio.js?v=1"></script>
+<script src="lib/tv-annuncio.js?v=2"></script>
 <script>
 "use strict";
 var $ = function(s){ return document.querySelector(s); };
@@ -1032,7 +1032,7 @@ function volanti(forza){
   for(var i = 0; i < cs.length; i++){ var c = cs[i], p = byId(c.getAttribute("data-g")); if(!p) continue; var a = Math.round(p.st * 60);
     if(!forza && c._a === a) continue; c._a = a; var x = c.getContext("2d"); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, 192, 192); x.translate(96, 96); x.rotate(a * Math.PI / 180); x.drawImage(AUTO.fa(p.m, p.c, 3), -77, -53, 154, 106); } // la diagonale sta tutta nel quadrato: non si taglia a nessun angolo
 }
-function errore(t, d, riprova){ fase = "errore"; $("#pan").hidden = false; $("#pan").innerHTML = LOGO + '<h1 style="font-size:3.6rem;margin:7rem 0 2rem">' + t + '</h1><p style="width:66rem;margin:0 auto">' + d + "</p>"; if(riprova) setTimeout(function(){ location.reload(); }, 15000); }
+function errore(t, d){ fase = "errore"; $("#pan").hidden = false; $("#pan").innerHTML = LOGO + '<h1 style="font-size:3.6rem;margin:7rem 0 2rem">' + t + '</h1><p style="width:66rem;margin:0 auto">' + d + "</p>"; }
 
 /* ---------- audio: solo effetti brevi; molte TV lo concedono dopo un tasto del telecomando ---------- */
 var AC = null, USC = null, volu = 3, muto = false; // USC: volume generale della TV, 1 basso, 2 medio, 3 alto (si regola dal telefono di chi ospita)
@@ -1224,7 +1224,10 @@ document.addEventListener("visibilitychange", sveglia); sveglia();
 
 /* ---------- rete ---------- */
 var conns = {}, bc = null, manda = function(){}, peer = null;
-function carica(src, ok){ var s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = function(){ errore("Non riesco a caricare il gioco", "Controlla che la TV sia collegata a internet. Riprovo da solo tra poco.", true); }; document.head.appendChild(s); }
+/* quando qualcosa non risponde si riprova qui dentro, sempre più di rado e senza mai ricaricare la pagina: il servizio delle stanze (0.peerjs.com)
+   blocca per un po' chi bussa troppo spesso (errore 429, visto il 24/12), e la ricarica continua teneva in piedi il blocco e faceva ripartire la musica */
+function attesaRete(n){ return [1500, 3000, 6000, 12000, 25000, 45000][n] || 60000; }
+function carica(src, ok, n){ n = n || 0; var s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = function(){ if(s.parentNode) s.parentNode.removeChild(s); if(n > 1) errore("Non riesco a caricare il gioco", "Controlla che la TV sia collegata a internet. Continuo a riprovare da solo."); setTimeout(function(){ carica(src, ok, n + 1); }, attesaRete(n)); }; document.head.appendChild(s); }
 function codice(){ var a = "ABCDEFGHJKLMNPRSTUVZ", s = ""; for(var i = 0; i < 4; i++) s += a.charAt(Math.floor(Math.random() * a.length)); return s; }
 function pronta(){ var q = qrcode(0, "L"); q.addData(link()); q.make(); QRS = q.createSvgTag({cellSize:6, margin:0, scalable:true}); fase = "attesa"; pannello(); }
 /* cosa c'è adesso sulla TV, per l'avviso nella home di Samu (lib/tv-annuncio.js) */
@@ -1233,16 +1236,23 @@ function annuncio(){
   var u = umani().filter(function(p){ return !p.off; }).length;
   return fase === "avvio" || fase === "errore" || (titolo || menu) && !u ? null : {page:"volante.html", nome:"GP DI·VANO", sens:true, code:CODE, n:u, corso:!ferma()};
 }
+var occupato = 0;
 function apri(tenta){
   // se la pagina si ricarica la stanza resta la stessa: i telefoni si riagganciano da soli
-  try{ CODE = tenta < 3 && sessionStorage.getItem("ad.tv.code") || codice(); sessionStorage.setItem("ad.tv.code", CODE); }catch(e){ CODE = codice(); }
+  try{ CODE = occupato < 3 && sessionStorage.getItem("ad.tv.code") || codice(); sessionStorage.setItem("ad.tv.code", CODE); }catch(e){ CODE = codice(); }
   if(LOCAL){ CODE = (location.search.match(/room=(\w+)/) || [])[1] || CODE; bc = new BroadcastChannel("adcorse-" + CODE); bc.onmessage = function(e){ if(e.data.to === "tv") ricevi(e.data.from, e.data.m); }; manda = function(id, m){ bc.postMessage({to:id, m:m}); }; pronta(); return; }
   if(!window.RTCPeerConnection || !RTCPeerConnection.prototype.createDataChannel){ errore("Questo browser non parla coi telefoni", "Il browser di questa TV non ha il collegamento diretto (WebRTC) che serve al gioco.<br>Provate con una Fire TV Stick, oppure con un computer collegato alla TV con il cavo HDMI."); return; }
-  var aperta = false; peer = new Peer(PREFIX + CODE);
-  peer.on("open", function(){ if(!aperta){ aperta = true; pronta(); if(window.TVQUI) TVQUI.avvia(annuncio); } });
-  peer.on("error", function(e){ if(aperta) return; try{ peer.destroy(); }catch(x){} if(tenta < 5) setTimeout(function(){ apri(tenta + 1); }, 1500); else errore("Non riesco ad aprire la stanza", "Controlla la connessione della TV. Riprovo da solo tra poco.", true); });
-  peer.on("disconnected", function(){ setTimeout(function(){ try{ if(!peer.destroyed && peer.disconnected && aperta) peer.reconnect(); }catch(x){} }, 1000); });
-  peer.on("connection", function(c){
+  var aperta = false, chiusa = false, cadute = 0, p = peer = new Peer(PREFIX + CODE), muta = setTimeout(function(){ fallita("timeout"); }, 20000);
+  function fallita(tipo){
+    if(aperta || chiusa) return; chiusa = true; clearTimeout(muta); try{ p.destroy(); }catch(x){}
+    if(tipo === "unavailable-id") occupato++; // stanza ancora occupata da questa stessa TV prima della ricarica: dopo tre volte codice nuovo
+    if(tenta > 1) errore("Non riesco ad aprire la stanza", (navigator.onLine === false ? "La TV non è collegata a internet." : "Il servizio che collega i telefoni non risponde.") + "<br>Continuo a riprovare da solo: lascia aperta questa schermata.<br><small style=\"opacity:.6\">" + tipo + " · " + (tenta + 1) + "</small>");
+    setTimeout(function(){ apri(tenta + 1); }, attesaRete(tenta));
+  }
+  p.on("open", function(){ if(chiusa) return; cadute = 0; clearTimeout(muta); if(!aperta){ aperta = true; pronta(); if(window.TVQUI) TVQUI.avvia(annuncio); } });
+  p.on("error", function(e){ fallita(e && e.type || "errore"); });
+  p.on("disconnected", function(){ if(aperta) setTimeout(function(){ try{ if(!p.destroyed && p.disconnected) p.reconnect(); }catch(x){} }, attesaRete(cadute++)); });
+  p.on("connection", function(c){
     c.on("data", function(m){ if(!m) return; if(m.t === "hello" && m.pid){ var v = conns[m.pid]; if(v && v !== c && v.open) try{ v.send({t:"altrove"}); }catch(x){} c._id = m.pid; conns[m.pid] = c; } if(c._id && conns[c._id] === c) ricevi(c._id, m); });
     c.on("close", function(){ if(c._id && conns[c._id] === c){ delete conns[c._id]; var p = byId(c._id); if(p){ p.off = true; cambia(); } } });
   });
@@ -1262,7 +1272,7 @@ setInterval(function(){
    quando cambia il telefono, perché ricaricandosi il telefono richiede il permesso dei sensori (iPhone non lo ricorda tra una pagina e l'altra) */
 var firma = null, nuova = false;
 function ricarica(){ $("#nuova span").textContent = "Aggiorno…"; $("#nuova").className = "va"; var f = function(){ location.reload(); }; fetch(location.href, {cache:"reload"}).then(f, f); }
-function banner(){ var b = $("#nuova"), v = nuova && !quadro && ferma(); if(b.hidden === !v) return; b.hidden = !v; document.documentElement.classList.toggle("avviso", v); if(v) b.focus(); }
+function banner(){ var b = $("#nuova"), v = nuova && !quadro && (ferma() || fase === "errore"); if(b.hidden === !v) return; b.hidden = !v; document.documentElement.classList.toggle("avviso", v); if(v) b.focus(); }
 function controllaVersione(){
   banner(); if(LOCAL || !window.fetch || nuova) return;
   var u = location.href.split(/[?#]/)[0];
