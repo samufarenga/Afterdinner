@@ -170,6 +170,7 @@ body:not(.corsa) #stage canvas#fondo,body:not(.corsa) #stage canvas#auto{display
 #indietro{position:absolute;left:2.2rem;top:2.2rem;width:4.4rem;height:4.4rem;border-radius:50%;border:0;background:rgba(10,6,34,.7);color:#fff;outline:0}#indietro:focus{box-shadow:0 0 0 .25rem #ffa41b}#indietro svg{width:2.3rem;height:2.3rem;display:block;margin:0 auto}
 .corsa #indietro,.corsa #snd{display:none} /* in gara lo schermo è solo della gara: volume e uscita stanno sul telefono */
 #snd{position:absolute;right:2.2rem;top:2.2rem;width:4.4rem;height:4.4rem;border-radius:50%;border:0;background:rgba(10,6,34,.7);color:#fff;outline:0}
+#brano{position:absolute;right:2.2rem;bottom:.5rem;font-size:1.25rem;line-height:1.2;color:#fff;opacity:.62;white-space:nowrap}
 #snd:focus{box-shadow:0 0 0 .25rem #ffa41b}
 #snd svg{width:2.4rem;height:2.4rem;display:block;margin:0 auto}
 /* avviso nuova versione: vetro trasparente come sul telefono (lib/aggiorna.js), scelto da Samu il 23/12. Solo gradienti, niente blur; prende il posto del logo */
@@ -209,6 +210,7 @@ body:not(.corsa) #stage canvas#fondo,body:not(.corsa) #stage canvas#auto{display
   <button id="indietro" aria-label="Indietro" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
   <button id="snd" aria-label="Audio"></button>
   <div id="fps" hidden></div>
+  <div id="brano" hidden></div>
 </div>
 <script src="lib/pin.js?v=2212t"></script>
 <script src="lib/corse-auto.js?v=6"></script>
@@ -219,7 +221,7 @@ body:not(.corsa) #stage canvas#fondo,body:not(.corsa) #stage canvas#auto{display
 <script src="lib/corse-moviola.js?v=8"></script>
 <script src="lib/corse-voci.js?v=7"></script>
 <script src="lib/corse-piloti.js?v=6"></script>
-<script src="lib/corse-cerimonie.js?v=30"></script>
+<script src="lib/corse-cerimonie.js?v=31"></script>
 <script src="lib/corse-campionato.js?v=1"></script>
 <script src="lib/corse-box.js?v=1"></script>
 <script src="lib/corse-bordi.js?v=3"></script>
@@ -233,7 +235,7 @@ var LOGO = '<div class="logo"><span class="dots"><i></i><i></i><i></i></span>Aft
 var V3D = 7; // versione di lib/corse-3d.js, la stessa di volante.html
 var LOCAL = /[?&]local\b/.test(location.search);
 var PREFIX = "afterdinner-corse-v1-", NOME = '<span class="gp">GRAN PREMIO DI<i>·</i>VANO</span>', MAX = 12, GIRI = 5;
-var COL = AUTO.col, LUCIDE = COL.map(AUTO.lucida), SCRITTE = COL.map(function(c){ return AUTO.tinte(c).t; }), LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = CORSE.MURO, SC = .74, VERS = 122, VOL = 69, // SC = grandezza delle auto
+var COL = AUTO.col, LUCIDE = COL.map(AUTO.lucida), SCRITTE = COL.map(function(c){ return AUTO.tinte(c).t; }), LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = CORSE.MURO, SC = .74, VERS = 123, VOL = 69, // SC = grandezza delle auto
     BOTN = ["Tappo", "Briciola", "Moka", "Grissino", "Oliva", "Zenzero", "Limone", "Nocciola", "Cannella", "Cedro", "Mirtillo", "Pistacchio"]; // nomi dei bot, senza «Bot» davanti (Samu, 22/12): un bot si riconosce solo da p.bot. Sono 12 = MAX, così ne resta sempre uno libero
 
 /* ---------- riquadro 16:9 e disegno ---------- */
@@ -1106,8 +1108,11 @@ var ultimo = {};
 function suono(n, x){ if(muto || !AC || AC.state !== "running") return; var t = Date.now(); if(t - (ultimo[n] || 0) < (n === "frena" ? 450 : n === "tic" ? 30 : n === "sorpasso" ? 900 : n === "scoppi" ? 1500 : 120)) return; ultimo[n] = t; if(window.ADMusica && {via:1, record:1, traguardo:1, vince:1, ultimo:1, pole:1, podio:1, rullo:1, griglia:1}[n]) ADMusica.duck({podio:3.2, pole:2.2, rullo:1.6, griglia:2}[n] || .9); try{ S[n](x); }catch(e){} }
 function icona(){ var on = !muto && AC && AC.state === "running"; $("#snd").innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/>' + (on ? '<path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/>' : '<path d="m17 9.5 5 5M22 9.5l-5 5"/>') + "</svg>"; }
 /* musica: i brani stanno in lib/musica.js; se il file non arriva si gioca lo stesso, solo con gli effetti */
-function musica(){ if(!window.ADMusica) return; var on = !muto && AC && AC.state === "running"; var ult = (fase === "gara" || fase === "moviola") && sess === "gara" && inGara().some(function(p){ return p.giri >= GIRI - 1; }) && GIRI > 1; // ultimo giro: la stessa musica, più veloce
-  ADMusica.sync(!on || pausa || quadro ? null : fase === "griglia" ? "corse_griglia" : fase === "luci" ? "corse_via" : fase === "gara" || fase === "moviola" ? (sess === "gara" ? "corse" : "corse_quali") : fase === "fine" && sess === "gara" ? "corse_podio" : "corse_box", {ac:function(){ return AC; }, vol:(fase === "gara" ? .6 : .7) * VOLU[volu], passo:ult ? .091 : 0}); }
+/* nelle attese canzoni e basi rap (lib/corse-attesa.js), mai in gara */
+function musica(){ var on = !muto && AC && AC.state === "running", canta = on && !pausa && !quadro && !document.hidden && (titolo || menu || fase === "attesa" || (fase === "fine" && (sess !== "gara" || (campOn && campV === "classifica")))) && window.ATTESA && ATTESA.ok;
+  if(canta) ATTESA.suona(AC, USC); else if(window.ATTESA) ATTESA.ferma();
+  if(!window.ADMusica) return; var ult = (fase === "gara" || fase === "moviola") && sess === "gara" && inGara().some(function(p){ return p.giri >= GIRI - 1; }) && GIRI > 1; // ultimo giro: la stessa musica, più veloce
+  ADMusica.sync(!on || pausa || quadro || canta ? null : fase === "griglia" ? "corse_griglia" : fase === "luci" ? "corse_via" : fase === "gara" || fase === "moviola" ? (sess === "gara" ? "corse" : "corse_quali") : fase === "fine" && sess === "gara" ? "corse_podio" : "corse_box", {ac:function(){ return AC; }, vol:(fase === "gara" ? .6 : .7) * VOLU[volu], passo:ult ? .091 : 0}); }
 setInterval(musica, 500);
 function pieno(){ var d = document.documentElement, f = d.requestFullscreen || d.webkitRequestFullscreen; if(f && !document.fullscreenElement && !document.webkitFullscreenElement) try{ var r = f.call(d); if(r && r.catch) r.catch(function(){}); }catch(x){} }
 /* schermata iniziale: il primo OK del telecomando accende audio e schermo intero e apre il QR; dopo, OK accende o spegne l'audio */
@@ -1256,7 +1261,7 @@ function controllaVersione(){
 }
 setInterval(controllaVersione, 30000); setInterval(banner, 1000); setTimeout(controllaVersione, 3000);
 usaPista(pista); addEventListener("resize", misura); misura(); icona(); sblocca();
-(function(){ var m = document.createElement("script"); m.src = "lib/musica.js?v=2212gp"; document.head.appendChild(m); })();
+(function(){ var m = document.createElement("script"); m.src = "lib/musica.js?v=2212gp"; document.head.appendChild(m); var a = document.createElement("script"); a.src = "lib/corse-attesa.js?v=1"; document.head.appendChild(a); })();
 $("#pan").innerHTML = LOGO + '<h1 style="margin-top:12rem">' + NOME + "</h1><p>Apro la stanza…</p>";
 carica("lib/qrcode.js", function(){ LOCAL ? apri(0) : carica("lib/peerjs.tv.js", function(){ apri(0); }); });
 requestAnimationFrame(ciclo);

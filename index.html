@@ -1013,6 +1013,7 @@ html.gwaitmode .iconbtn{background:rgba(20,23,63,.35);border-color:rgba(255,255,
 .gwait .sentlist li{background:rgba(20,23,63,.42)!important}
 @media (max-height:700px){.gwtitle{font-size:2.1rem}.gwait .megatime{font-size:5.2rem}.rdyscreen .big-av{width:84px;height:84px;font-size:2.4rem}.rdyscreen h1{font-size:1.9rem}.screen.pass.rdyscreen{gap:10px;padding-bottom:calc(var(--fondo,env(safe-area-inset-bottom,0px)) + 10px)}.rdyscreen .duoscale{gap:5px}.rdyscreen .duoscale span{padding:5px 7px;font-size:.72rem;white-space:nowrap}.rdyscreen .duoscale b{font-size:.9rem}}
 @media (max-height:600px){.rdyscreen .big-av{width:62px;height:62px;font-size:1.8rem}.rdyscreen h1{font-size:1.55rem}.rdyscreen .lead{font-size:.95rem}.screen.pass.rdyscreen{gap:7px}.rdyscreen .duoscale{gap:4px}.rdyscreen .duoscale span{padding:4px 5px;font-size:.66rem}}
+@media (max-height:660px){.bigcrowd{padding-top:14px!important;padding-bottom:14px!important}}
 </style>
 <script src="lib/pannelli.js?v=1"></script>
 <script src="lib/schermo.js?v=1"></script>
@@ -1759,7 +1760,7 @@ function openSettings(){
       <div class="set-row"><span class="lbl"><b>Cancella dati</b><span>Nomi dei giocatori e partita in corso</span></span><button class="iconbtn" id="set-reset">Cancella</button></div>
       <div id="reset-slot"></div>
     </div>
-    <p class="hint" style="text-align:center;margin:0">Versione ${APP_VERSION}</p>
+    <p class="hint" style="text-align:center;margin:0">Versione ${APP_VERSION} · <a href="crediti.html" style="color:inherit">Crediti musicali</a></p>
     <button class="btn" data-close style="width:100%">Fatto</button></div>`;
   document.body.appendChild(m);
   m.addEventListener("change", e => {
@@ -2199,7 +2200,7 @@ function copyLink(u){
   return navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(u).catch(old) : old();
 }
 /* versione dell'app: lib/aggiorna.js la confronta con quella online e mostra «Nuova versione · tocca», anche in partita */
-const APP_VERSION = "23.12 · 23:22";
+const APP_VERSION = "23.12 · 23:32";
 function hardReload(){ AGGIORNA.reload({resume:false}); } // «trascina giù» nella home
 /* nella home, senza partita né finestre aperte, si aggiorna da sola; altrimenti la pillola in alto */
 const busyGame = () => !!NET.role || !!(S.game && !S.game.over && ["pass","play","who","result","board"].includes(S.screen));
