@@ -89,7 +89,7 @@ html.corta,html.corta body{overflow:visible} /* iPhone: con overflow:hidden il f
 "use strict";
 const $ = s => document.querySelector(s), esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const QS = new URLSearchParams(location.search), LOCAL = QS.has("local"), PREFIX = "afterdinner-od-v1-";
-const VERS = 5; // stesso numero di VERS in tv-disegno.html: se la TV è più nuova, il telefono si ricarica
+const VERS = 6; // stesso numero di VERS in tv-disegno.html: se la TV è più nuova, il telefono si ricarica
 let ROOM = (QS.get("room") || "").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 4);
 const ss = (k, v) => { try{ return v === undefined ? sessionStorage.getItem(k) : sessionStorage.setItem(k, v); }catch(_){ return null; } };
 const ls = (k, v) => { try{ return v === undefined ? localStorage.getItem(k) : localStorage.setItem(k, v); }catch(_){ return null; } };
