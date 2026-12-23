@@ -179,7 +179,7 @@ body:not(.corsa) #stage canvas#fondo,body:not(.corsa) #stage canvas#auto{display
 <script src="lib/corse-auto.js?v=6"></script>
 <script src="lib/corse-rombi.js?v=2"></script>
 <script src="lib/corse-piste.js?v=9"></script>
-<script src="lib/corse-scena.js?v=6"></script>
+<script src="lib/corse-scena.js?v=7"></script>
 <script src="lib/corse-voci.js?v=7"></script>
 <script src="lib/corse-piloti.js?v=2"></script>
 <script src="lib/corse-cerimonie.js?v=16"></script>
@@ -213,7 +213,7 @@ function misuraAuto(){
 }
 
 /* ---------- pista: le forme stanno in lib/corse-piste.js ---------- */
-var R = [], N = 0, LARGA = CORSE.LARGA, PISTE = CORSE.piste, pista = 0;
+var R = [], N = 0, LARGA = CORSE.LARGA, PISTE = CORSE.piste, pista = 0, giorno = false; // giorno: pista col sole e l'erba, la sceglie chi ospita insieme alla pista (Samu, 23/12). Cambia solo il disegno
 function usaPista(k){
   var g = CORSE.geo(k), i, j; pista = k; R = g.R; N = g.N; if(R[0].ret == null) rettilinei();
   if(R[0].v) return; // velocità giusta di ogni punto: quella della curva, poi all'indietro quanto serve per frenare in tempo
@@ -228,7 +228,7 @@ function giro(a){ while(a > Math.PI) a -= 2 * Math.PI; while(a < -Math.PI) a += 
 function mod(a, n){ return ((a % n) + n) % n; }
 
 var pulita = ""; // pista e misura già disegnate e ancora senza strisciate: preparata durante la presentazione, al via non si ridisegna
-function disegnaPista(){ var k = pista + "," + fondo.width; if(!N || pulita === k) return; SCENA(fx, fondo.width, CORSE.geo(pista)); pulita = k; }
+function disegnaPista(){ var k = pista + "," + fondo.width + "," + giorno; if(!N || pulita === k) return; SCENA(fx, fondo.width, CORSE.geo(pista), {giorno:giorno}); pulita = k; }
 
 /* ---------- giocatori ---------- */
 /* p: {id, name, c (colore), bot, off, seen, ready, wait (entra alla prossima gara), st, gas, br, seq, ms} più lo stato dell'auto */
@@ -303,7 +303,7 @@ function ricevi(id, m){
     case "rifai": if(p && p === capo() && (fase === "gara" || fase === "luci")) parti(); break;
     case "agg": if(p && p === capo() && ferma()) ricarica(); break;
     case "set": if(p && p === capo()){ if(m.k === "bot" && ferma()) bravi = Math.max(1, Math.min(10, m.v | 0)); if(m.k === "giri" && ferma()) GIRI = Math.max(1, Math.min(15, m.v | 0));
-        if(m.k === "pista" && ferma() && PISTE[m.v] && m.v !== pista){ usaPista(m.v); daCapo(); suono("tic"); } if(m.k === "formato" && ferma() && FORMATI[m.v] && m.v !== formato){ formato = m.v; daCapo(); } if(m.k === "vel" && VEL[m.v] && m.v !== vel){ vel = m.v; VMAX = VEL[vel]; if(fase === "gara") velT = tempo; recDa = recDi(pista, vel); recRiga(); } if(m.k === "diff" && DIFF[m.v] && ferma()) diff = m.v; if(m.k === "scontri"){ scontri = !!m.v; if(sess === "gara") fantasma = !scontri; } if(m.k === "scia" && ferma()) scia = !!m.v; if(m.k === "vol") volume(m.v); if(m.k === "fps") accendiFps(!!m.v); ricorda(); cambia(); } break;
+        if(m.k === "pista" && ferma() && PISTE[m.v] && m.v !== pista){ usaPista(m.v); daCapo(); suono("tic"); } if(m.k === "giorno" && ferma() && !!m.v !== giorno){ giorno = !!m.v; suono("tic"); } if(m.k === "formato" && ferma() && FORMATI[m.v] && m.v !== formato){ formato = m.v; daCapo(); } if(m.k === "vel" && VEL[m.v] && m.v !== vel){ vel = m.v; VMAX = VEL[vel]; if(fase === "gara") velT = tempo; recDa = recDi(pista, vel); recRiga(); } if(m.k === "diff" && DIFF[m.v] && ferma()) diff = m.v; if(m.k === "scontri"){ scontri = !!m.v; if(sess === "gara") fantasma = !scontri; } if(m.k === "scia" && ferma()) scia = !!m.v; if(m.k === "vol") volume(m.v); if(m.k === "fps") accendiFps(!!m.v); ricorda(); cambia(); } break;
     case "togli": var z = byId(m.id); if(p && p === capo() && z && z !== p){ if(!z.bot) manda(z.id, {t:"fuori"}); P.splice(P.indexOf(z), 1); if(pausa && pausa.id === m.id) pausa.id = p.id; righe(true); cambia(); } break;
   }
 }
@@ -317,7 +317,7 @@ function avvisa(){
   var h = capo(), cl = classifica(); numSt++;
   umani().forEach(function(p){
     manda(p.id, {t:"st", nq:numSt, f:fase, n:p.name, c:COL[p.c], h:p === h, ch:h ? h.name : "", r:p.ready, w:p.wait, bots:P.filter(function(q){ return q.bot; }).length, pieno:P.length >= MAX,
-      no:umani().filter(function(q){ return q !== h && !q.ready && !q.off; }).map(function(q){ return q.name; }), pos:fase === "griglia" ? ordine.filter(function(z){ var y = byId(z); return y && !y.wait; }).indexOf(p.id) + 1 : cl.indexOf(p) + 1, tot:cl.length, g:Math.min(giriS(), p.giri + 1), gt:giriS(), fin:p.fin ? (sess === "gara" ? orario(p.fin) : crono(p.best)) : "", se:sess, pn:prossima, fo:formato, pi:pista, sg:sceglie, du:durata(), au:!muto && !!AC && AC.state === "running", ci:p.c, m:p.m, hf:p.foto ? p.foto.length : 0, occ:umani().filter(function(q){ return q !== p; }).map(function(q){ return q.c; }),
+      no:umani().filter(function(q){ return q !== h && !q.ready && !q.off; }).map(function(q){ return q.name; }), pos:fase === "griglia" ? ordine.filter(function(z){ var y = byId(z); return y && !y.wait; }).indexOf(p.id) + 1 : cl.indexOf(p) + 1, tot:cl.length, g:Math.min(giriS(), p.giri + 1), gt:giriS(), fin:p.fin ? (sess === "gara" ? orario(p.fin) : crono(p.best)) : "", se:sess, pn:prossima, fo:formato, pi:pista, gi:giorno, sg:sceglie, du:durata(), au:!muto && !!AC && AC.state === "running", ci:p.c, m:p.m, hf:p.foto ? p.foto.length : 0, occ:umani().filter(function(q){ return q !== p; }).map(function(q){ return q.c; }),
       pa:pausa ? pausa.name : "", pr:puoRipartire(p), pv:!!pausa && pausa.id === "vuota", pt:pausa ? pausa.t > 0 : false, vel:vel, di:diff, bv:bravi, sc:scontri, sa:scia, vo:muto ? 0 : volu, fp:mostraFps, gt0:GIRI, vers:VOL, rv:recV, rk:!!p.rk, cv:vera(), ga:gara && gara.da === p.id ? gara.n : "", agg:nuova, altri:p === h ? P.filter(function(q){ return q !== p; }).map(function(q){ return [q.id, q.name]; }) : []});
   });
 }
@@ -338,8 +338,8 @@ function inoltra(q){ // un telefono che non raggiunge GoatCounter passa da qui (
 /* ---------- fine settimana: solo gara, qualifica e gara, oppure prove libere, qualifica e gara ---------- */
 var FORMATI = [["gara"], ["quali", "gara"], ["prove", "quali", "gara"]], FNOME = ["solo gara", "qualifica e gara", "prove libere, qualifica e gara"], formato = 0, sess = "gara", prossima = "gara", ordine = null, sceglie = false;
 var SNOME = {prove:"Prove libere", quali:"Qualifica", gara:"Gara"}, GP = {prove:2, quali:3}; // giri cronometrati
-(function(){ try{ var m = JSON.parse(localStorage.getItem("ad.tv.gara") || "{}"); PISTE.forEach(function(q, i){ if(q.n === m.pn) pista = i; }); if(m.g >= 1 && m.g <= 15) GIRI = m.g | 0; if(FORMATI[m.f]){ formato = m.f; prossima = FORMATI[formato][0]; } if(m.v >= 0 && m.v < 3) window.velScelta = m.v; window.gSalvata = m; }catch(e){} })();
-function ricorda(){ try{ localStorage.setItem("ad.tv.gara", JSON.stringify({pn:PISTE[pista].n, g:GIRI, f:formato, v:vel, d:diff, s:scontri ? 1 : 0, b:bravi, w:scia ? 1 : 0})); }catch(e){} }
+(function(){ try{ var m = JSON.parse(localStorage.getItem("ad.tv.gara") || "{}"); PISTE.forEach(function(q, i){ if(q.n === m.pn) pista = i; }); if(m.g >= 1 && m.g <= 15) GIRI = m.g | 0; if(FORMATI[m.f]){ formato = m.f; prossima = FORMATI[formato][0]; } if(m.v >= 0 && m.v < 3) window.velScelta = m.v; giorno = m.o === 1; window.gSalvata = m; }catch(e){} })();
+function ricorda(){ try{ localStorage.setItem("ad.tv.gara", JSON.stringify({pn:PISTE[pista].n, g:GIRI, f:formato, v:vel, d:diff, s:scontri ? 1 : 0, b:bravi, w:scia ? 1 : 0, o:giorno ? 1 : 0})); }catch(e){} }
 /* ---------- record della pista: il giro più veloce di una persona (mai un bot), uno per pista e per velocità.
    REC["Labirinto|1"] = [impronta del tracciato, centesimi, nome]. Sta in questa TV; il telefono di chi ospita ne tiene una copia e la riporta se la TV ha perso i dati, o su un'altra TV.
    La difficoltà non conta: misurata, tra facile e difficile ballano pochi decimi. L'impronta comprende la velocità in numeri: se si ritocca, si riparte da zero. ---------- */
@@ -713,9 +713,9 @@ var vetT = 0;
 function vetrina(){
   var pan = $("#pan"), i, L = "";
   if(!$("#ruota")){ for(i = 0; i < PISTE.length; i++) L += "<li>" + PISTE[i].n + "</li>"; pan.innerHTML = LOGO + '<div class="vet"><div class="ru"><ul id="ruota">' + L + '</ul></div><div class="ma"><canvas id="mappa" width="1000" height="620"></canvas></div><h2 id="vn"></h2><p id="vd"></p><div class="rp" id="vr"></div></div>'; vetrina.p = -1; }
-  if(vetrina.p !== pista){ vetrina.p = pista; $("#ruota").style.transform = "translateY(" + (14 - pista * 5) + "rem)"; var li = document.querySelectorAll("#ruota li"); for(i = 0; i < li.length; i++){ var d = Math.abs(i - pista); li[i].className = d ? "l" + Math.min(4, d) : "su"; }
-    var m = $("#mappa"); m.className = "cambia"; clearTimeout(vetT); vetT = setTimeout(function(){ var q = $("#mappa"); if(!q) return; SCENA(q.getContext("2d"), q.width, CORSE.geo(pista), {solo:true}); q.className = ""; }, 170); }
-  $("#vn").innerHTML = esc(PISTE[pista].d); var np = (PISTE[pista].ponti || "").length; $("#vd").innerHTML = (np ? (np === 1 ? "Un ponte" : np + " ponti") + " · " : "") + (GIRI === 1 ? "Un giro" : GIRI + " giri") + " · " + FNOME[formato] + " · " + DNOME[diff] + " · circa " + durata() + " minuti con le pause";
+  if(vetrina.p !== pista + "," + giorno){ vetrina.p = pista + "," + giorno; $("#ruota").style.transform = "translateY(" + (14 - pista * 5) + "rem)"; var li = document.querySelectorAll("#ruota li"); for(i = 0; i < li.length; i++){ var d = Math.abs(i - pista); li[i].className = d ? "l" + Math.min(4, d) : "su"; }
+    var m = $("#mappa"); m.className = "cambia"; clearTimeout(vetT); vetT = setTimeout(function(){ var q = $("#mappa"); if(!q) return; SCENA(q.getContext("2d"), q.width, CORSE.geo(pista), {solo:true, giorno:giorno}); q.className = ""; }, 170); }
+  $("#vn").innerHTML = esc(PISTE[pista].d); var np = (PISTE[pista].ponti || "").length; $("#vd").innerHTML = (np ? (np === 1 ? "Un ponte" : np + " ponti") + " · " : "") + (giorno ? "Di giorno" : "Di notte") + " · " + (GIRI === 1 ? "Un giro" : GIRI + " giri") + " · " + FNOME[formato] + " · " + DNOME[diff] + " · circa " + durata() + " minuti con le pause";
   $("#vr").innerHTML = ["Record calma", "Record normale", "Record turbo"].map(function(n, v){ var r = recDi(pista, v); return '<div' + (v === vel ? ' class="on"' : "") + ">" + (r ? "<em>" + recTesto(r) + "</em>" : "") + n + (r ? "<b>" + esc(r[2]) + "</b>" : ": nessuno") + "</div>"; }).join("");
 }
 /* le macchinine della sala girano col telefono: si vede subito se i comandi rispondono */
