@@ -344,7 +344,7 @@ html.homebg .chips button[aria-pressed="false"]{background:rgba(12,14,44,.5);bor
 .ggrid{gap:26px}
 .gtile{padding-bottom:34px;background:radial-gradient(95% 75% at 50% 42%,color-mix(in srgb,var(--c) 50%,#fff) 0,color-mix(in srgb,var(--c) 88%,#fff) 48%,var(--c) 100%);
   box-shadow:inset 0 3px 1px rgba(255,255,255,.65),inset 0 -10px 0 color-mix(in srgb,var(--c) 72%,#14173f),0 16px 26px -6px rgba(4,5,22,.75),0 10px 44px -4px color-mix(in srgb,var(--c) 55%,transparent)}
-.gtile .gicon svg{filter:drop-shadow(0 3px 0 rgba(255,255,255,.35)) drop-shadow(0 16px 10px rgba(20,23,63,.38))}.gtile .gicon svg.larga{width:auto;max-width:74%}
+.gtile .gicon svg{filter:drop-shadow(0 3px 0 rgba(255,255,255,.35)) drop-shadow(0 16px 10px rgba(20,23,63,.38))}.gtile .gicon svg.larga{width:auto;max-width:74%}.gtile .gicon svg.auto{width:100%;height:100%;max-width:100%;filter:drop-shadow(0 14px 9px rgba(20,23,63,.42))}
 .gtile .gdesc{opacity:1}.gtile .gppl{opacity:.85}
 @media (max-width:370px){.gtile .gname{font-size:1.42rem}.gtile .gdesc{font-size:.94rem}}
 .zoom{position:fixed;z-index:90;border-radius:32px;pointer-events:none;display:grid;place-items:center;color:var(--ink);transition:all .45s cubic-bezier(.6,0,.2,1)}
@@ -1114,7 +1114,7 @@ const ICONS = (() => {
   return {
     bolt: w('<path d="M13 2 4 14h7l-1 8 9-12h-7z" fill="currentColor"/>'),
     tv: w('<rect x="2.5" y="5" width="19" height="12.5" rx="2"/><path d="M8.5 21h7"/>'),
-    racetv: `<svg class="larga" viewBox="0 0 64 22" fill="currentColor" aria-hidden="true"><path d="M1.6 1.6h8.2c.6 0 1 .4 1 1v1.9c0 .6-.4 1-1 1H8.9l.9 6H6.4l-.9-6H1.6c-.6 0-1-.4-1-1V2.6c0-.6.4-1 1-1z"/><path d="M5 17.6v-5.2c0-.8.5-1.4 1.3-1.6C13 9.2 19.5 6.8 25.6 3.3c.5-.3 1-.4 1.6-.4h2.3c.6 0 1 .3 1.2.9l1.3 4.7h7.2c7.5 1 14.6 3 20.6 6.3.8.4 1.1 1 1.1 1.8v1z"/><circle cx="34.7" cy="7.1" r="2.3"/><path d="M30.6 4.3h5.2c.7 0 1.3.3 1.7.8l3 3.9" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M55.6 17h6.2v-2.6c0-.5.3-.8.8-.8s.8.3.8.8v4.3c0 .5-.3.8-.8.8h-7c-.7 0-1.2-.5-1.2-1.2s.5-1.3 1.2-1.3z"/><path d="M22.5 13.7h12.8l4.5-1.6" fill="none" stroke="var(--c,#fff)" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/><g stroke="var(--c,#fff)" stroke-width="1.2"><circle cx="13.6" cy="14.9" r="6"/><circle cx="48.2" cy="15.1" r="5.8"/></g><g fill="var(--c,#fff)"><circle cx="13.6" cy="14.9" r="2"/><circle cx="48.2" cy="15.1" r="1.9"/></g></svg>`, // monoposto da Formula 1 di profilo (Samu, 22/12); la TV è già nell'etichetta «Serve la TV»
+    racetv: `<svg class="larga auto" viewBox="0 0 625 216" aria-hidden="true"><image href="lib/auto-home.webp" width="625" height="216"/></svg>`, // monoposto da Formula 1 di profilo (Samu, 22/12); la TV è già nell'etichetta «Serve la TV»
     drawtv: w('<rect x="1.5" y="3" width="21" height="14.5" rx="2.2"/><path d="M8 21h8"/><path d="M5.8 13.300c1-5 3.200-6.300 3.900-3.900s1.500 3.700 2.700.900 1.800-1.400 2.100.300"/><path d="m14.600 11.900.5-1.900 3.700-3.700 1.400 1.400-3.700 3.700z" fill="currentColor" stroke-width="1"/>'),
     nosay: w('<path d="M4 5h16v11H9l-5 4z"/><path d="m9 8 6 5M15 8l-6 5"/>'),
     mask: w('<path d="M3 7c3-2 15-2 18 0 0 6-3 10-9 10S3 13 3 7z"/><circle cx="8.5" cy="10.5" r="1.5" fill="currentColor"/><circle cx="15.5" cy="10.5" r="1.5" fill="currentColor"/>'),
@@ -2196,7 +2196,7 @@ function copyLink(u){
   return navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(u).catch(old) : old();
 }
 /* versione dell'app: lib/aggiorna.js la confronta con quella online e mostra «Nuova versione · tocca», anche in partita */
-const APP_VERSION = "23.12 · 12:48";
+const APP_VERSION = "23.12 · 12:56";
 function hardReload(){ AGGIORNA.reload({resume:false}); } // «trascina giù» nella home
 /* nella home, senza partita né finestre aperte, si aggiorna da sola; altrimenti la pillola in alto */
 const busyGame = () => !!NET.role || !!(S.game && !S.game.over && ["pass","play","who","result","board"].includes(S.screen));
