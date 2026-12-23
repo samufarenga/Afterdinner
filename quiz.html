@@ -375,8 +375,8 @@ h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;line-height:1.05;te
 @keyframes fstr2{from{transform:rotate(-2.8deg) scale(1.02)}to{transform:rotate(2.8deg) scale(1.04)}}
 .finale h1{font-size:clamp(1.7rem,8.5vw,2.3rem);overflow-wrap:anywhere}
 .finact{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:520px;box-sizing:border-box;padding:22px 16px max(14px,var(--fondo,env(safe-area-inset-bottom,0px)));background:linear-gradient(to top,var(--night) 72%,transparent);z-index:5}
-.finale{padding-bottom:96px}
-@media (max-width:370px){.finale{padding-bottom:160px}}
+.finale{padding-bottom:96px}.screen.finale.ridotta > :not(.fbody){zoom:1} /* si stringe solo la classifica: carte in primo piano e tasti fissi restano uguali */
+.finale:has(.finact .hint){padding-bottom:124px}@media (max-width:370px){.finale{padding-bottom:96px}.finale:has(.finact .hint){padding-bottom:146px}}
 .finact::after{content:"";position:absolute;left:0;right:0;top:calc(100% - 1px);height:140px;background:var(--night);pointer-events:none}
 .finact .hint{margin:0}
 .finact.rv{animation-name:finfade}
@@ -498,7 +498,7 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:100vh;z-index
 </style>
 <script src="lib/pannelli.js?v=1"></script>
 <script src="lib/schermo.js?v=1"></script>
-<script src="lib/unoschermo.js?v=1"></script>
+<script src="lib/unoschermo.js?v=2"></script>
 </head>
 <body>
 <main id="app"></main>
@@ -1571,7 +1571,7 @@ function render(){
   if(scr === "end" && $(".finale.fseq")) finSeq();
   if(G && G.teams && scr === "play") G.teams.forEach((t, i) => { if(lastPts[i] !== undefined && t.pts !== lastPts[i]){ const el = app.querySelector(`[data-team="${i}"]`); if(el){ el.classList.add("bump"); setTimeout(() => sfx("count"), 450); } } lastPts[i] = t.pts; });
   ADSquadre.sync(app);
-  ADUnoSchermo.adatta(scr === "play"); // domanda lunga, tante squadre: sempre in uno schermo (lib/unoschermo.js)
+  ADUnoSchermo.adatta(scr === "play" || scr === "end"); // domanda lunga, tante squadre, classifica finale piena: sempre in uno schermo (lib/unoschermo.js)
   if(UI.sheet) showSheet(UI.sheet);
 }
 /* il tempo scorre senza ridisegnare tutto */
