@@ -496,7 +496,7 @@ function cordoliDis(x, g){
 }
 /* la pista vera, la stessa della TV (lib/corse-scena.js, caricata solo aprendo questo pannello): si disegna una volta, a ruota ferma, sopra il disegno semplice che si vede mentre si scorre */
 let veraT = 0, scenaJs = null;
-const scenaCarica = () => scenaJs = scenaJs || new Promise(si => { const s = document.createElement("script"); s.src = "lib/corse-scena.js?v=10"; s.onload = si; s.onerror = () => { s.remove(); scenaJs = null; }; document.head.appendChild(s); });
+const scenaCarica = () => scenaJs = scenaJs || new Promise(si => { const s = document.createElement("script"); s.src = "lib/corse-scena.js?v=11"; s.onload = si; s.onerror = () => { s.remove(); scenaJs = null; }; document.head.appendChild(s); });
 const angoli = (x, w, h, r) => { x.beginPath(); x.moveTo(r, 0); x.arcTo(w, 0, w, h, r); x.arcTo(w, h, 0, h, r); x.arcTo(0, h, 0, 0, r); x.arcTo(0, 0, w, 0, r); x.closePath(); };
 function veraDis(k, gi){
   const v = $("#mapv"), c = $("#mapp"), dis = k + (gi ? "g" : "n"); if(!v || c._k !== dis || v._k === dis) return;
