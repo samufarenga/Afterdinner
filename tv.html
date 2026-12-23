@@ -135,7 +135,7 @@ body:not(.corsa) #stage canvas#fondo,body:not(.corsa) #stage canvas#auto{display
 #stage #mappa{position:static;display:block;width:100%;height:100%;transition:opacity .2s,transform .2s}#mappa.cambia{opacity:.15;transform:scale(.97)}
 .vet h2{position:absolute;left:0;width:100%;top:43.6rem;font-size:2.2rem;line-height:2.8rem}.vet p{position:absolute;left:0;width:100%;top:46.4rem;font-size:1.5rem;line-height:2.1rem}
 .vet .rp{position:absolute;left:9rem;width:82rem;top:49.4rem;height:4.4rem;font-size:0}.vet .rp p{position:static;display:inline-block;vertical-align:top;width:14.4rem;padding-top:.45rem;font-size:1.3rem;line-height:1.75rem;text-align:left}.vet .rp div{display:inline-block;vertical-align:top;width:21.8rem;height:4.4rem;margin:0 .35rem;border-radius:1.2rem;background:rgba(120,130,255,.16);line-height:4.4rem;font-size:1.25rem;text-align:left;padding:0 1.1rem;box-sizing:border-box;white-space:nowrap;overflow:hidden;color:#cfc6ff}.vet .rp .on{box-shadow:inset 0 0 0 .22rem #ffa41b;color:#fff}.vet .rp em{float:right;font-style:normal;font-weight:700;font-size:2rem;color:#ffd21f;margin-left:.7rem}.vet .rp b{font-weight:600;color:#fff;margin-left:.6rem}
-#luci{position:absolute;left:30.625rem;width:48rem;height:20.667rem;top:17.8rem}
+#luci{position:absolute;left:14rem;width:81.25rem;height:29.6875rem;top:13.28rem}
 #ferma{position:absolute;left:0;top:0;width:100%;height:100%;background:rgba(5,6,18,.62);text-align:center}
 #ferma div{position:absolute;left:9.25rem;width:90.75rem;top:10rem;height:44rem}
 #ferma img{display:block;width:33.333rem;height:30.208rem;margin:0 auto}#ferma h1{font-size:9rem;line-height:28rem}#ferma p{font-size:2.6rem;line-height:1;font-weight:700;color:#fff;margin-top:-.4rem;text-shadow:0 .15rem .2rem #000}#ferma small{display:inline-block;margin-top:1.6rem;padding:1rem 2.2rem;border-radius:1.4rem;background:rgba(8,9,24,.86);box-shadow:inset 0 0 0 .12rem rgba(214,224,245,.4);font-size:1.75rem;line-height:1.45;font-weight:600;color:#dfe3f2}#ferma p,#ferma small{font-family:"Saira Semi Condensed",Fredoka,"Trebuchet MS",sans-serif}#ferma b{font-size:16rem;line-height:26rem}
@@ -195,7 +195,7 @@ body:not(.corsa) #stage canvas#fondo,body:not(.corsa) #stage canvas#auto{display
 <script src="lib/corse-moviola.js?v=7"></script>
 <script src="lib/corse-voci.js?v=7"></script>
 <script src="lib/corse-piloti.js?v=5"></script>
-<script src="lib/corse-cerimonie.js?v=27"></script>
+<script src="lib/corse-cerimonie.js?v=28"></script>
 <script src="lib/corse-box.js?v=1"></script>
 <script src="lib/corse-bordi.js?v=2"></script>
 <script src="lib/corse-cronaca.js?v=9"></script>
@@ -208,7 +208,7 @@ var LOGO = '<div class="logo"><span class="dots"><i></i><i></i><i></i></span>Aft
 var V3D = 7; // versione di lib/corse-3d.js, la stessa di volante.html
 var LOCAL = /[?&]local\b/.test(location.search);
 var PREFIX = "afterdinner-corse-v1-", NOME = '<span class="gp">GRAN PREMIO DI<i>·</i>VANO</span>', MAX = 12, GIRI = 5;
-var COL = AUTO.col, LUCIDE = COL.map(AUTO.lucida), SCRITTE = COL.map(function(c){ return AUTO.tinte(c).t; }), LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = CORSE.MURO, SC = .74, VERS = 115, VOL = 65, // SC = grandezza delle auto
+var COL = AUTO.col, LUCIDE = COL.map(AUTO.lucida), SCRITTE = COL.map(function(c){ return AUTO.tinte(c).t; }), LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = CORSE.MURO, SC = .74, VERS = 116, VOL = 65, // SC = grandezza delle auto
     BOTN = ["Tappo", "Briciola", "Moka", "Grissino", "Oliva", "Zenzero", "Limone", "Nocciola", "Cannella", "Cedro", "Mirtillo", "Pistacchio"]; // nomi dei bot, senza «Bot» davanti (Samu, 22/12): un bot si riconosce solo da p.bot. Sono 12 = MAX, così ne resta sempre uno libero
 
 /* ---------- riquadro 16:9 e disegno ---------- */
@@ -753,7 +753,7 @@ function scarto(p, c, prima){
   return p.dis == null ? null : Math.max(prima || 0, p.dis - (c.fin || c.dis == null ? 0 : c.dis)); }
 function avanza(dt){
   tempo += dt;
-  if(fase === "luci"){ luci(); if(tempo >= via){ fase = "gara"; tempo = 0; $("#luci .sem").className += " spento"; setTimeout(function(){ if(fase !== "luci") $("#luci").hidden = true; }, 1050); suono("via"); avvisa(); } return; }
+  if(fase === "luci"){ luci(); if(tempo >= via){ fase = "gara"; tempo = 0; droniVia(); suono("via"); avvisa(); } return; }
   var ora = Date.now();
   inGara().forEach(function(p){ if(!p.bot && ora - p.seen > 600) p.gas = p.br = p.st = 0; muovi(p, dt); });
   if(!fantasma) urti();
@@ -1007,6 +1007,7 @@ function motori(){
   });
   for(var k in MOT) if(!vivi[k]){ ROMBI.spegni(MOT[k], t); delete MOT[k]; }
   continuo("gomme", stri > 0 ? .035 + stri * .1 : 0, .94 + stri * .12, 6500, parla, t); continuo("aria", aria * .05, 1, 1100, parla, t);
+  ronzio(on, t, parla);
   /* moviola: il boato del pubblico cresce verso il traguardo */
   if(film && film.T >= film.linea && !movL){ movL = true; suono("traguardo"); }
   continuo("boato", on && film ? .012 + .075 * Math.pow(Math.min(1, film.T / film.linea), 3) * (.85 + Math.random() * .3) : 0, 1, 820, 1, t);
