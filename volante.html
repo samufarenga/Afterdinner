@@ -178,7 +178,7 @@ html,body{background:radial-gradient(90% 46% at 0 0,rgba(122,72,255,.5),rgba(122
 .acc .gioco .pad,.acc .mezzo .box,.acc .mezzo b,.acc .mezzo span.g,.acc .kmh{font-weight:800}.acc .gioco .logo b{font-weight:inherit}
 .acc #pos{font-size:clamp(2.4rem,16vmin,4.1rem)}.acc .mezzo span.g{font-size:1.08rem}.acc .kmh{font-size:.95rem}.acc .kmh b{font-size:clamp(2rem,12.8vmin,3.25rem)}
 .acc .oriz .btn,.acc .box,.acc .alt{border:0 solid transparent;border-image:var(--a-targa) 72 fill/24px/6px 8px 10px 8px stretch;background:none;box-shadow:none;color:#fff;text-shadow:0 2px 2px rgba(0,0,0,.7)}
-.acc .oriz:not(.gioco) .btn{background:none;box-shadow:none}.acc .oriz .btn{gap:10px}
+.oriz .btn{gap:10px}.acc .oriz:not(.gioco) .btn{background:none;box-shadow:none}
 .acc .oriz .btn:not(.g):not(.ok),.acc .box.att,.acc .box.voce{border-image-source:var(--a-targa-ambra);color:#17120a;text-shadow:0 1px 0 rgba(255,255,255,.4)}
 .acc .oriz .btn.ok{border-image-source:var(--a-targa-rossa);color:#fff;text-shadow:0 2px 2px rgba(0,0,0,.6)}
 .acc .box{font-size:1.2rem}.acc .alt{border-image:none;background:var(--a-tasto-pausa) center/100px 82px no-repeat;border-radius:16px}.acc .alt svg{display:none}
@@ -233,7 +233,7 @@ if(tondo) tasti = true; // tasti: lo sterzo si tocca sullo schermo (frecce, o vo
    Conta solo quanto pende di lato rispetto a terra (gravità), quindi va bene sia dritto sia un po' sdraiato.
    presa = di quanto è ruotato il telefono in mano: 90 (parte alta a sinistra) o 270 (parte alta a destra); la si capisce
    da soli mentre si aspetta e si blocca durante la gara. ---------- */
-const VERS = 64; // stesso numero di VERS in tv.html: se la TV è più nuova, il telefono si ricarica
+const VERS = 65; // stesso numero di VERS in tv.html: se la TV è più nuova, il telefono si ricarica
 const T = {on:false, v:0, need:typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function"};
 /* sensibilità scelta da ognuno, da 1 a 10: lo sterzo cresce in proporzione ai gradi, tutto girato a 32 gradi a 10 e a 59 a 1.
    Volante, inclinazione e frecce sono alla pari: chi gira troppo non viene più frenato dalla TV (muovi in tv.html). Prove: corse/sterzo/pari.cjs */
