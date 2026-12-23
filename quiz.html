@@ -453,6 +453,48 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:50;width:100%
 @media (max-height:600px){.screen:has(.ans){gap:5px}.ans:not(.rev){gap:5px}.ans:not(.rev) .an{min-height:38px;padding-top:2px;padding-bottom:2px;font-size:1.02rem}.ans:not(.rev) .an .L{width:28px;height:28px}.screen:has(.ans) .qcard{padding:7px 12px 8px}.screen:has(.ans) .qcard h2{font-size:1.05rem}.screen:has(.ans) .btn{min-height:46px}.screen:has(.ans.rev) :is(.rlist,.waits){display:none}.ans.rev{gap:7px}.ans.rev .an{min-height:32px}}
 /* iPhone SE prima serie e simili: le tre modalità stanno in una schermata */
 @media (max-height:600px){.modes{gap:8px}.modes .mode{min-height:64px;padding:8px 12px;gap:10px}.modes .mode b{font-size:1.12rem}.modes .mode small{font-size:.8rem;line-height:1.22}.modes .mode .mi{width:40px;height:40px}}
+/* PROFONDITÀ (Samu, 23/12): come nel resto dell'app, luci colorate ferme sul fondo e riquadri di vetro. Solo sfumature, niente blur; qui cambiano colori e ombre, mai misure.
+   --tema è la luce in alto: viola nei menu, il colore dell'argomento mentre si gioca (lo mette render) */
+:root{--muted:#c6c9f4;--pan:#14143f;--buio:#080920;--orlo:inset 0 1.5px 0 rgba(255,255,255,.28),inset 0 0 0 1px rgba(255,255,255,.1);--ombra:0 12px 26px -10px rgba(3,4,18,.75);--vetro:linear-gradient(170deg,rgba(255,255,255,.19),rgba(255,255,255,.07) 50%,rgba(255,255,255,.1))}
+html{background:var(--buio);--luci:radial-gradient(105% 50% at 0 0,color-mix(in srgb,var(--tema,#7a48ff) 48%,transparent),color-mix(in srgb,var(--tema,#7a48ff) 20%,transparent) 52%,transparent),radial-gradient(85% 44% at 100% 26%,rgba(20,140,235,.36),rgba(20,140,235,.12) 52%,transparent),radial-gradient(90% 40% at 0 78%,rgba(122,72,255,.3),rgba(122,72,255,.1) 52%,transparent),radial-gradient(100% 42% at 90% 100%,var(--piede,rgba(255,61,114,.36)),var(--piede,rgba(255,61,114,.12)) 52%,transparent),linear-gradient(170deg,#171955,#0c0d34 52%,#080920)}body{background:none}
+html:has(.finale){--piede:transparent} /* classifica: sotto i tasti fissi il fondo è tutto scuro, senza stacco */
+html .occhio{background:var(--luci)}html .occhio::after{background:var(--buio)}
+body::before{content:"";position:fixed;left:0;right:0;top:0;height:100vh;z-index:-1;pointer-events:none;background:var(--luci)}
+.ib,.mode,.field,.wt,.hostset,.chip,.scene,.wready,.btn.ghost{border-color:rgba(255,255,255,.17);background:var(--vetro),rgba(10,11,44,.34);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.2),var(--ombra)}
+.field{background:rgba(6,7,30,.5);box-shadow:inset 0 2px 5px rgba(3,4,18,.5)}.field::placeholder{color:#a9adea}
+.wt,.hostset,.chip,.ib,.wready{box-shadow:inset 0 1px 0 rgba(255,255,255,.2)}
+.seg{background:rgba(6,7,30,.5);box-shadow:inset 0 2px 5px rgba(3,4,18,.55),inset 0 0 0 1px rgba(255,255,255,.1)}
+.opt.on,.mode.on,.wt.ok,.jolly.on{background:linear-gradient(180deg,#fff,#efe6f4)}
+.opt.on{box-shadow:0 3px 8px rgba(3,4,18,.45)}
+.mode.on{box-shadow:inset 0 2px 0 #fff,0 14px 30px -10px rgba(3,4,18,.8),0 0 34px -4px rgba(255,205,130,.38)}
+.mode .mi{background:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,.1));box-shadow:inset 0 1.5px 0 rgba(255,255,255,.3)}
+.mode.on .mi{background:linear-gradient(180deg,#ffc765,#ffa41b 45%,#f58d06)}
+.btn:not(.ghost){background:linear-gradient(180deg,#ffc765,#ffa41b 42%,#f58d06);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.7),0 5px 0 -1px #a96100,0 14px 24px -8px rgba(255,150,20,.5)}
+.btn:not(.ghost):active{box-shadow:inset 0 1.5px 0 rgba(255,255,255,.7),0 2px 0 -1px #a96100}
+.btn.red{background:linear-gradient(180deg,#ff8d8d,#ff5a5a 42%,#e23c44);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.5),0 5px 0 -1px #97222a,0 14px 24px -8px rgba(255,70,70,.5)}
+.chip.on{border-color:transparent;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 68%,#fff),var(--c) 55%);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.6),0 6px 16px -5px color-mix(in srgb,var(--c) 60%,transparent)}
+.teamcol{background:linear-gradient(180deg,color-mix(in srgb,var(--c) 26%,transparent),color-mix(in srgb,var(--c) 9%,transparent)),rgba(8,9,36,.5);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.2),var(--ombra)}
+.teams.big .teamcol .pl{background:rgba(255,255,255,.13);box-shadow:inset 0 1px 0 rgba(255,255,255,.16)}
+.teams.big .teamcol .pl.cap{background:linear-gradient(180deg,rgba(255,210,31,.26),rgba(255,210,31,.12))}
+.tm,.rl,.rk,.stats div,.podium-list li,.mid-list li,.last{background:var(--vetro),rgba(8,9,36,.42);box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+.last .lastrow{background:none;box-shadow:none}
+.rk.first,.pod-oro,.pod-argento,.pod-bronzo{box-shadow:inset 0 2px 0 rgba(255,255,255,.6),var(--ombra)!important}
+.timer .tb,.autobar{background:rgba(6,7,30,.6);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.cat{background:radial-gradient(95% 75% at 50% 40%,color-mix(in srgb,var(--c) 52%,#fff),color-mix(in srgb,var(--c) 90%,#fff) 50%,var(--c));box-shadow:inset 0 3px 1px rgba(255,255,255,.6),inset 0 -8px 0 color-mix(in srgb,var(--c) 74%,#14173f),0 18px 34px -10px rgba(3,4,18,.8),0 0 50px -6px color-mix(in srgb,var(--c) 50%,transparent)}
+.jolly:not(.on){border-color:rgba(255,246,230,.8);background:var(--vetro)}
+.qcard{background:linear-gradient(175deg,#fffaf0,#fbeedd);box-shadow:inset 0 2px 0 #fff,0 16px 32px -10px rgba(3,4,18,.8),0 0 40px -8px color-mix(in srgb,var(--c) 50%,transparent)}
+.an{background:linear-gradient(175deg,color-mix(in srgb,var(--oc) 30%,transparent),color-mix(in srgb,var(--oc) 11%,transparent)),rgba(8,9,36,.55)}
+.an .L{background:linear-gradient(180deg,color-mix(in srgb,var(--oc) 70%,#fff),var(--oc) 60%)}
+.an.pick .L{background:var(--ink)}
+.an.pick{background:linear-gradient(180deg,color-mix(in srgb,var(--oc) 74%,#fff),var(--oc) 55%)}
+.an.good{background:linear-gradient(180deg,#6cebc0,#14d494 55%)}.an.good .L{background:var(--ink)}
+.finact{background:linear-gradient(to top,var(--buio) 60%,rgba(8,9,32,.7) 82%,transparent)}.finact::after{background:var(--buio)}
+.sheet{background:radial-gradient(90% 60% at 0 0,rgba(122,72,255,.42),rgba(122,72,255,.14) 52%,transparent),radial-gradient(80% 55% at 100% 0,rgba(20,140,235,.26),rgba(20,140,235,.08) 52%,transparent),linear-gradient(180deg,#1f2064,var(--pan) 85%);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.26)}
+.sheetbg,.fs-dim{background:rgba(5,6,24,.72)}
+.fs-stage,.fs-card .bk,.fs-card .fr.plain{background:radial-gradient(90% 70% at 20% 0,rgba(122,72,255,.55),rgba(122,72,255,.16) 55%,transparent),linear-gradient(170deg,#262a78,#14143f)}
+.sc-ans span:not(.pick){background:color-mix(in srgb,var(--oc) 18%,transparent)}
+.dots5 i:not(.on,.done){background:rgba(255,255,255,.25)}
+.res.lose h1{color:#ff8f8f}
 </style>
 <script src="lib/pannelli.js?v=1"></script>
 <script src="lib/schermo.js?v=1"></script>
@@ -470,7 +512,7 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:50;width:100%
 <script src="lib/indietro.js?v=2212"></script>
 <script src="lib/sveglio.js?v=2212"></script>
 <script src="lib/pin.js?v=2212t"></script>
-<script src="lib/aggiorna.js?v=1312w"></script>
+<script src="lib/aggiorna.js?v=2312n"></script>
 <script src="lib/stats.js?v=2212v"></script>
 <script src="lib/squadre.js?v=2212b"></script>
 <script>
@@ -1493,6 +1535,7 @@ document.addEventListener("pointerup", e => { if(swX == null) return; const dx =
 /* ---------- disegno ---------- */
 let lastKey = "", lastPh = "", lastPts = {}, lastJol = "";
 function render(){
+  { const t = G && G.phase === "play" && G.Q ? AMB(G.Q.c).c : "", st = document.documentElement.style; if(st.getPropertyValue("--tema") !== t) t ? st.setProperty("--tema", t) : st.removeProperty("--tema"); } // la luce del fondo prende il colore dell'argomento
   const scr = screenName();
   if(scr === "intro" && $("#scene") && !UI.sheet){ const rb = $("#readybox"); if(rb) rb.innerHTML = readyBox(); return; }
   if(scr !== "intro" && UI.sceneOn){ UI.scene = 0; UI.introDone = false; UI.sceneOn = false; clearTimeout(sceneT); ADOcchio.hide(); }
