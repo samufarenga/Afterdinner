@@ -124,6 +124,31 @@ p{margin:0;color:#cfc6ff;line-height:1.4}
 @keyframes hop{0%,60%,100%{transform:none}30%{transform:translateY(-8px)}}
 .ing-name{letter-spacing:.03em!important;padding-left:.03em}.gp{--gs:.03em;white-space:nowrap}.gp i{display:inline-block;width:.19em;height:.19em;border-radius:50%;background:#ff3d72;font-size:1em;color:transparent!important;overflow:hidden;line-height:0;letter-spacing:0;text-indent:9em;vertical-align:.245em;margin:0 .03em 0 calc(.13em - var(--gs))}
 @media (max-width:360px),(max-height:340px){.host .seg button{font-size:.78rem;padding:0 1px}}
+/* PROFONDITÀ (Samu, 23/12): tutte le schermate fuori dalla guida hanno luci colorate sul fondo e riquadri di vetro. Solo sfumature ferme, niente blur; qui cambiano solo colori e ombre, mai misure.
+   .gioco (pedali e volante mentre si corre) resta com'è. Le luci sono viola e rosa per i comandi, del colore dell'auto dove si vede l'auto */
+:root{--orlo:inset 0 1.5px 0 rgba(255,255,255,.26),inset 0 0 0 1px rgba(255,255,255,.09);--vetro:linear-gradient(170deg,rgba(255,255,255,.17),rgba(255,255,255,.05) 46%,rgba(255,255,255,.08))}
+html,body{background:radial-gradient(90% 46% at 0 0,rgba(122,72,255,.5),rgba(122,72,255,.17) 52%,transparent),radial-gradient(85% 42% at 100% 22%,rgba(20,140,235,.3),rgba(20,140,235,.1) 52%,transparent),radial-gradient(100% 44% at 85% 100%,rgba(255,61,114,.34),rgba(255,61,114,.11) 52%,transparent),linear-gradient(170deg,#15174f,#0b0c30 52%,#06071a) #06071a}
+.oriz:not(.gioco){color:#fff}
+.oriz.host{background:radial-gradient(62% 105% at 0 0,rgba(122,72,255,.58),rgba(122,72,255,.2) 52%,transparent),radial-gradient(58% 95% at 100% 100%,rgba(255,61,114,.42),rgba(255,61,114,.14) 52%,transparent),radial-gradient(52% 85% at 100% 0,rgba(20,150,235,.36),rgba(20,150,235,.12) 52%,transparent),linear-gradient(160deg,#15174f,#0b0c30 52%,#06071a) #06071a}
+.oriz.sala{background:radial-gradient(56% 88% at 16% 100%,color-mix(in srgb,var(--c) 46%,transparent),color-mix(in srgb,var(--c) 16%,transparent) 54%,transparent),radial-gradient(60% 100% at 0 0,color-mix(in srgb,var(--c) 58%,transparent),color-mix(in srgb,var(--c) 21%,transparent) 54%,transparent),radial-gradient(58% 95% at 100% 100%,rgba(122,72,255,.46),rgba(122,72,255,.15) 52%,transparent),radial-gradient(52% 85% at 100% 0,rgba(20,150,235,.4),rgba(20,150,235,.13) 52%,transparent),linear-gradient(160deg,#15174f,#0b0c30 52%,#06071a) #06071a}
+.oriz.avv{background:radial-gradient(58% 78% at 50% 46%,color-mix(in srgb,var(--c) 60%,transparent),color-mix(in srgb,var(--c) 22%,transparent) 54%,transparent),radial-gradient(58% 95% at 0 100%,rgba(122,72,255,.42),rgba(122,72,255,.14) 52%,transparent),radial-gradient(52% 85% at 100% 0,rgba(20,150,235,.32),rgba(20,150,235,.1) 52%,transparent),linear-gradient(160deg,#15174f,#0b0c30 52%,#06071a) #06071a}
+.oriz.gio{background:radial-gradient(48% 62% at 50% 56%,color-mix(in srgb,var(--c) 46%,transparent),color-mix(in srgb,var(--c) 17%,transparent) 54%,transparent),radial-gradient(58% 95% at 0 0,rgba(122,72,255,.46),rgba(122,72,255,.15) 52%,transparent),radial-gradient(58% 95% at 100% 100%,rgba(255,61,114,.26),rgba(255,61,114,.08) 52%,transparent),linear-gradient(160deg,#15174f,#0b0c30 52%,#06071a) #06071a}
+.oriz:not(.gioco) .logo{color:#fff}.oriz:not(.gioco) .logo b{color:#ffa41b}#app .oriz.sala .mia .fbtn{color:#fff}.mia h2{position:relative} /* sopra l'ombra del salone */
+/* vetri: riquadri grandi, un po' scuri così le scritte restano nitide su qualunque colore d'auto */
+.scelte,.ru{background:var(--vetro),rgba(9,10,40,.46);box-shadow:var(--orlo),0 14px 30px -10px rgba(3,4,18,.75)}
+#mia{background:radial-gradient(70% 58% at 50% 62%,rgba(190,205,255,.26),rgba(120,140,255,.08) 55%,transparent),linear-gradient(180deg,rgba(9,10,40,.5),rgba(5,6,24,.74));box-shadow:var(--orlo),0 14px 30px -10px rgba(3,4,18,.75)}
+.oriz:not(.gioco) .esc{background:var(--vetro),rgba(9,10,40,.5);box-shadow:var(--orlo)}
+.field,.btn.g,.oriz.avv .btn.g,.mods button,.chi button,.rec div{background:linear-gradient(180deg,rgba(255,255,255,.21),rgba(255,255,255,.1));box-shadow:var(--orlo),0 5px 12px -3px rgba(3,4,18,.5);color:#fff}
+.rec div{background:linear-gradient(180deg,rgba(255,255,255,.15),rgba(255,255,255,.07)),rgba(9,10,40,.34)}
+.mods .on{background:linear-gradient(180deg,rgba(255,255,255,.44),rgba(255,255,255,.26))}
+/* scanalature: fondo incavato, la scelta attiva è in rilievo */
+.seg,.num{background:rgba(5,6,26,.5);box-shadow:inset 0 2px 5px rgba(3,4,18,.55),inset 0 0 0 1px rgba(255,255,255,.1)}
+.seg .on{background:linear-gradient(180deg,#fff,#dcd9f6);box-shadow:0 3px 8px rgba(3,4,18,.45)}
+.dieci button{background:rgba(255,255,255,.15);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.2)}
+.btn:not(.g),.oriz.avv .btn:not(.g),.dieci button.on{background:linear-gradient(180deg,#ffc765,#ffa41b 42%,#f58d06);color:#14103a;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.7),0 8px 20px -6px rgba(255,150,20,.5)}
+.host .btn.ok{background:linear-gradient(180deg,#ff6f96,#ff3d72 42%,#e01f56);color:#fff;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.5),0 8px 20px -6px rgba(255,61,114,.5)}
+.cols button{box-shadow:inset 0 1.5px 0 rgba(255,255,255,.45),0 4px 9px -2px rgba(3,4,18,.55)}.cols .on{box-shadow:0 0 0 2px #0d0f2e,0 0 0 5px #fff}
+.oriz.host p,.oriz.sala p,.oriz.gio p{color:#ddd6ff}.rec span,.rec small,.seg button:not(.on){color:#ddd6ff}
 html.corta,html.corta body{overflow:visible} /* iPhone: con overflow:hidden il fondo veniva tagliato (lib/pannelli.js) */
 </style>
 <script src="lib/pannelli.js?v=1"></script>
@@ -312,7 +337,8 @@ function vista(){
   const a = $("#app"), oriz = !!G && (stato === "dentro" || stato === "perso");
   const tn = G && AUTO.tinte(AUTO.col[G.ci]); if(tn) [["--c", tn.c], ["--ca", tn.a], ["--cm", tn.m], ["--cb", tn.b], ["--t", tn.t]].forEach(q => document.documentElement.style.setProperty(q[0], q[1]));
   /* lo stesso colore anche dietro: sull'iPhone la barra di stato e il fondo si vedono oltre la pagina */
-  const tinta = !oriz || (stato === "dentro" && foglio && !["sterzo", "esci"].includes(foglio)) ? "#0d0f2e" : tn.b;
+  const guida = oriz && stato === "dentro" && (G.f === "luci" || G.f === "gara") && !G.pa && !G.w && !G.fin; // mentre si corre il fondo è dell'auto, altrove è notte
+  const tinta = guida ? tn.b : "#0b0c30";
   document.querySelector("meta[name=theme-color]").content = tinta; document.documentElement.style.background = document.body.style.background = oriz ? tinta : "";
   raddrizza();
   if(stato === "entra"){
