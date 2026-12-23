@@ -21,9 +21,7 @@ html,body{height:100%;overflow:hidden;background:#06071a;color:#fff;font-family:
 #cielo:after{content:"";position:absolute;left:0;top:0;width:100%;height:100%;background:radial-gradient(48% 78% at 50% -12%,rgba(255,240,205,0.1050) 0%,rgba(255,240,205,0.1017) 8%,rgba(255,240,205,0.0925) 17%,rgba(255,240,205,0.0790) 25%,rgba(255,240,205,0.0632) 33%,rgba(255,240,205,0.0474) 42%,rgba(255,240,205,0.0333) 50%,rgba(255,240,205,0.0218) 58%,rgba(255,240,205,0.0132) 67%,rgba(255,240,205,0.0073) 75%,rgba(255,240,205,0.0035) 83%,rgba(255,240,205,0.0012) 92%,rgba(255,240,205,0.0000) 100%),radial-gradient(100% 92% at 50% -14%,rgba(255,240,205,0.0600) 0%,rgba(255,240,205,0.0581) 8%,rgba(255,240,205,0.0529) 17%,rgba(255,240,205,0.0451) 25%,rgba(255,240,205,0.0361) 33%,rgba(255,240,205,0.0271) 42%,rgba(255,240,205,0.0190) 50%,rgba(255,240,205,0.0124) 58%,rgba(255,240,205,0.0075) 67%,rgba(255,240,205,0.0042) 75%,rgba(255,240,205,0.0020) 83%,rgba(255,240,205,0.0007) 92%,rgba(255,240,205,0.0000) 100%)}
 #cielo i,#cielo b{position:absolute;display:block}
 #cielo b{width:100%;height:100%;border-radius:50%}
-#cielo i{animation:vaX ease-in-out infinite alternate}#cielo b{animation:vaY ease-in-out infinite alternate}
-@keyframes vaX{from{transform:translateX(-22%)}to{transform:translateX(22%)}}
-@keyframes vaY{from{transform:translateY(-18%)}to{transform:translateY(18%)}}
+#cielo i{will-change:transform}#cielo i,#cielo b{animation:none!important} /* le muove sfere(), 10 volte al secondo */
 .corsa #cielo{display:none}
 #cielo.sala i{opacity:.13!important}
 /* schermata iniziale: solo il logo, si va avanti con OK */
@@ -192,7 +190,7 @@ var LOGO = '<div class="logo"><span class="dots"><i></i><i></i><i></i></span>Aft
 var V3D = 5; // versione di lib/corse-3d.js, la stessa di volante.html
 var LOCAL = /[?&]local\b/.test(location.search);
 var PREFIX = "afterdinner-corse-v1-", NOME = '<span class="gp">GRAN PREMIO DI<i>·</i>VANO</span>', MAX = 12, GIRI = 5;
-var COL = AUTO.col, LUCIDE = COL.map(AUTO.lucida), SCRITTE = COL.map(function(c){ return AUTO.tinte(c).t; }), LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = CORSE.MURO, SC = .74, VERS = 66, VOL = 42, // SC = grandezza delle auto
+var COL = AUTO.col, LUCIDE = COL.map(AUTO.lucida), SCRITTE = COL.map(function(c){ return AUTO.tinte(c).t; }), LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = CORSE.MURO, SC = .74, VERS = 67, VOL = 42, // SC = grandezza delle auto
     BOTN = ["Tappo", "Briciola", "Moka", "Grissino", "Oliva", "Zenzero", "Limone", "Nocciola", "Cannella", "Cedro", "Mirtillo", "Pistacchio"]; // nomi dei bot, senza «Bot» davanti (Samu, 22/12): un bot si riconosce solo da p.bot. Sono 12 = MAX, così ne resta sempre uno libero
 
 /* ---------- riquadro 16:9 e disegno ---------- */
@@ -859,6 +857,14 @@ function faccine(){
   });
 }
 setTimeout(function(){ faccine(); setInterval(faccine, 11000); }, 6500);
+/* sfere dello sfondo: vanno a 10-15 px al secondo, spostarle 60 volte al secondo non si vedeva e faceva ridisegnare tutto lo schermo a ogni fotogramma (quasi tutto il lavoro grafico di menu e sala, 23/12). In gara sono spente */
+(function(){
+  var S = [].map.call(document.querySelectorAll("#cielo i"), function(e){ var b = e.firstChild.style; return {e:e, dx:parseFloat(e.style.animationDuration), rx:-parseFloat(e.style.animationDelay), dy:parseFloat(b.animationDuration), ry:-parseFloat(b.animationDelay)}; }), t0 = Date.now();
+  function onda(t, d){ return -Math.cos(Math.PI * t / d); } // da -1 a 1 e ritorno, dolce agli estremi
+  function sfere(){ if(document.hidden || fase === "gara" || fase === "luci" || $("#cielo").style.display === "none") return; var t = (Date.now() - t0) / 1000;
+    S.forEach(function(q){ q.e.style.transform = "translate(" + (22 * onda(t + q.rx, q.dx)).toFixed(2) + "%," + (18 * onda(t + q.ry, q.dy)).toFixed(2) + "%)"; }); }
+  sfere(); setInterval(sfere, 100);
+})();
 $("#titolo").focus();
 /* la TV non deve andare in salvaschermo mentre si gioca coi telefoni (dove il browser lo permette) */
 function sveglia(){ if(navigator.wakeLock && document.visibilityState === "visible") navigator.wakeLock.request("screen").catch(function(){}); }
