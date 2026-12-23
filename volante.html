@@ -204,7 +204,7 @@ if(tondo) tasti = true; // tasti: lo sterzo si tocca sullo schermo (frecce, o vo
    Conta solo quanto pende di lato rispetto a terra (gravità), quindi va bene sia dritto sia un po' sdraiato.
    presa = di quanto è ruotato il telefono in mano: 90 (parte alta a sinistra) o 270 (parte alta a destra); la si capisce
    da soli mentre si aspetta e si blocca durante la gara. ---------- */
-const VERS = 57; // stesso numero di VERS in tv.html: se la TV è più nuova, il telefono si ricarica
+const VERS = 58; // stesso numero di VERS in tv.html: se la TV è più nuova, il telefono si ricarica
 const T = {on:false, v:0, need:typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function"};
 /* sensibilità scelta da ognuno, da 1 a 10: lo sterzo cresce in proporzione ai gradi, tutto girato a 32 gradi a 10 e a 59 a 1.
    Volante, inclinazione e frecce sono alla pari: chi gira troppo non viene più frenato dalla TV (muovi in tv.html). Prove: corse/sterzo/pari.cjs */
@@ -495,7 +495,7 @@ function cordoliDis(x, g){
 }
 /* la pista vera, la stessa della TV (lib/corse-scena.js, caricata solo aprendo questo pannello): si disegna una volta, a ruota ferma, sopra il disegno semplice che si vede mentre si scorre */
 let veraT = 0, scenaJs = null;
-const scenaCarica = () => scenaJs = scenaJs || new Promise(si => { const s = document.createElement("script"); s.src = "lib/corse-scena.js?v=8"; s.onload = si; s.onerror = () => { s.remove(); scenaJs = null; }; document.head.appendChild(s); });
+const scenaCarica = () => scenaJs = scenaJs || new Promise(si => { const s = document.createElement("script"); s.src = "lib/corse-scena.js?v=9"; s.onload = si; s.onerror = () => { s.remove(); scenaJs = null; }; document.head.appendChild(s); });
 const angoli = (x, w, h, r) => { x.beginPath(); x.moveTo(r, 0); x.arcTo(w, 0, w, h, r); x.arcTo(w, h, 0, h, r); x.arcTo(0, h, 0, 0, r); x.arcTo(0, 0, w, 0, r); x.closePath(); };
 function veraDis(k, gi){
   const v = $("#mapv"), c = $("#mapp"), dis = k + (gi ? "g" : "n"); if(!v || c._k !== dis || v._k === dis) return;
