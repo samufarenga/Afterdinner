@@ -160,8 +160,11 @@ body:not(.corsa) #stage canvas#fondo,body:not(.corsa) #stage canvas#auto{display
 /* scelta del gioco: le frecce (o il puntatore) spostano, il tasto centrale apre */
 #scelta{position:absolute;left:0;top:0;width:100%;height:100%;text-align:center}
 #scelta .logo{padding-top:2.8rem}#scelta h1{font-size:4rem;line-height:1;margin:3.2rem 0 3.4rem;font-weight:700}
-#scelta button{display:inline-block;vertical-align:top;width:33rem;height:29rem;margin:0 1.5rem;border-radius:3rem;border:0;outline:0;background:#080a22 center/cover no-repeat;box-shadow:inset 0 0 0 .1rem rgba(255,255,255,.16);color:#fff;font:inherit;text-align:center}
-#scelta button[data-g=corse]{background-image:url(lib/tessera-corse.jpg)}#scelta button[data-g=disegno]{background-image:url(lib/tessera-colpo.jpg)} /* immagini ferme già pronte (Samu 23/12, «1 · Studio»): leggere, niente 3D dal vivo */
+#scelta button{display:inline-block;vertical-align:top;width:33rem;height:29rem;margin:0 1.5rem;border-radius:3rem;border:0;outline:0;position:relative;color:#fff;font:inherit;text-align:center}
+/* immagini ferme già pronte (Samu 23/12, «1 · Studio»): leggere, niente 3D dal vivo. Stanno già nella pagina e decoding=sync le fa comparire insieme al menu; se la rete è lenta, sotto c'è una sfumatura con gli stessi colori */
+#scelta button[data-g=corse]{background:radial-gradient(60% 34% at 46% 30%,rgba(122,69,79,.75),rgba(122,69,79,0)),linear-gradient(#081a5c,#33245e 30%,#26122f 55%,#05061a 78%)}#scelta button[data-g=disegno]{background:radial-gradient(52% 38% at 45% 28%,rgba(140,150,195,.8),rgba(140,150,195,0)),linear-gradient(#030a30,#0a1a55 28%,#101538 55%,#05071b 80%)}
+#scelta button img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;border-radius:3rem}#scelta button i.f,#scelta button b,#scelta button span.s{position:relative}
+#scelta button:after{content:"";position:absolute;left:0;top:0;width:100%;height:100%;border-radius:3rem;box-shadow:inset 0 0 0 .1rem rgba(255,255,255,.16)}#scelta button.on:after{display:none}
 #scelta button.on{box-shadow:0 0 0 .4rem #ffa41b}
 #scelta button i.f{display:block;height:15.4rem;margin:0 0 1.4rem}#scelta b{display:block;font-size:3rem;font-weight:700;line-height:1.2}#scelta span.s{display:block;font-size:1.6rem;color:#cfc6ff;font-weight:500;margin-top:.4rem}
 #quadro{position:fixed;left:0;top:0;width:100%;height:100%;border:0;background:transparent}
@@ -178,7 +181,7 @@ body:not(.corsa) #stage canvas#fondo,body:not(.corsa) #stage canvas#auto{display
   <div id="griglia" hidden></div>
   <div class="pan" id="pan"></div>
   <button id="titolo" aria-label="AfterDinner. Premi il tasto centrale del telecomando per iniziare"></button>
-  <div id="scelta" hidden><div class="logo"><span class="dots"><i></i><i></i><i></i></span>AfterDinner</div><h1>A cosa giocate?</h1><button data-g="corse"><i class="f"></i><b class="gp">GP DI<i>·</i>VANO</b><span class="s">Corse, fino a 12</span></button><button data-g="disegno"><i class="f"></i><b>Colpo d'occhio</b><span class="s">Disegni da indovinare, da 3 a 8</span></button></div>
+  <div id="scelta" hidden><div class="logo"><span class="dots"><i></i><i></i><i></i></span>AfterDinner</div><h1>A cosa giocate?</h1><button data-g="corse"><img src="lib/tessera-corse.jpg" alt="" decoding="sync"><i class="f"></i><b class="gp">GP DI<i>·</i>VANO</b><span class="s">Corse, fino a 12</span></button><button data-g="disegno"><img src="lib/tessera-colpo.jpg" alt="" decoding="sync"><i class="f"></i><b>Colpo d'occhio</b><span class="s">Disegni da indovinare, da 3 a 8</span></button></div>
   <button id="nuova" hidden><i><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg></i><span>Nuova versione</span><b>Premi per aggiornare</b></button>
   <button id="indietro" aria-label="Indietro" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
   <button id="snd" aria-label="Audio"></button>
@@ -206,7 +209,7 @@ var LOGO = '<div class="logo"><span class="dots"><i></i><i></i><i></i></span>Aft
 var V3D = 6; // versione di lib/corse-3d.js, la stessa di volante.html
 var LOCAL = /[?&]local\b/.test(location.search);
 var PREFIX = "afterdinner-corse-v1-", NOME = '<span class="gp">GRAN PREMIO DI<i>·</i>VANO</span>', MAX = 12, GIRI = 5;
-var COL = AUTO.col, LUCIDE = COL.map(AUTO.lucida), SCRITTE = COL.map(function(c){ return AUTO.tinte(c).t; }), LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = CORSE.MURO, SC = .74, VERS = 100, VOL = 59, // SC = grandezza delle auto
+var COL = AUTO.col, LUCIDE = COL.map(AUTO.lucida), SCRITTE = COL.map(function(c){ return AUTO.tinte(c).t; }), LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = CORSE.MURO, SC = .74, VERS = 101, VOL = 59, // SC = grandezza delle auto
     BOTN = ["Tappo", "Briciola", "Moka", "Grissino", "Oliva", "Zenzero", "Limone", "Nocciola", "Cannella", "Cedro", "Mirtillo", "Pistacchio"]; // nomi dei bot, senza «Bot» davanti (Samu, 22/12): un bot si riconosce solo da p.bot. Sono 12 = MAX, così ne resta sempre uno libero
 
 /* ---------- riquadro 16:9 e disegno ---------- */
@@ -950,7 +953,6 @@ function apriSala(){ if(!titolo) return; titolo = false; titoloT = Date.now(); $
 /* scelta del gioco: iniziale -> scelta -> sala delle corse, oppure l'altro gioco in un riquadro a tutto schermo
    (lo schermo intero e l'audio già concessi restano validi). Il gioco nel riquadro chiama chiudiGioco() per tornare qui. */
 var menu = false, scelto = 0, quadro = null;
-["corse", "colpo"].forEach(function(n){ new Image().src = "lib/tessera-" + n + ".jpg"; }); // pronte prima di aprire il menu
 function segna(i){ scelto = i; var b = document.querySelectorAll("#scelta button"); for(var k = 0; k < b.length; k++) b[k].className = k === i ? "on" : ""; }
 function apriMenu(){ titolo = false; menu = true; titoloT = Date.now(); $("#cielo").className = "sala"; $("#titolo").hidden = true; $("#pan").style.visibility = "hidden"; $("#snd").hidden = $("#indietro").hidden = false; $("#scelta").hidden = false; if(document.activeElement) document.activeElement.blur(); segna(scelto); storia(); suono("entra"); }
 function scegli(i){ segna(i); titoloT = Date.now(); if(i === 1){ apriGioco("tv-disegno.html"); return; } menu = false; $("#scelta").hidden = true; titolo = true; apriSala(); }
