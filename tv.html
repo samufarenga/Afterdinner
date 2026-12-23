@@ -188,7 +188,7 @@ body:not(.corsa) #stage canvas#fondo,body:not(.corsa) #stage canvas#auto{display
 <script src="lib/corse-auto.js?v=6"></script>
 <script src="lib/corse-rombi.js?v=2"></script>
 <script src="lib/corse-linee.js?v=1"></script>
-<script src="lib/corse-piste.js?v=10"></script>
+<script src="lib/corse-piste.js?v=11"></script>
 <script src="lib/corse-scena.js?v=11"></script>
 <script src="lib/corse-moviola.js?v=6"></script>
 <script src="lib/corse-voci.js?v=7"></script>
@@ -448,7 +448,7 @@ var mov = 0, movN = 0, movP = null, movO = null, movL = false;
 function spegniM(){ mov = 0; movN++; movP = movO = null; if(window.MOVIOLA && MOVIOLA.attiva()) MOVIOLA.chiudi(); }
 var posM = null, posK = "", chiaveM = "", chiaveT = 0, fineT = 0;
 var sceltaT = 0; // ultima volta che un telefono stava scegliendo l'auto: finché si sceglie la moviola aspetta, preparandola a ogni auto la TV andava a scatti (Samu, 23/12)
-function calmaM(){ return !titolo && !menu && !quadro && (Date.now() - sceltaT > 2500 || fase === "griglia") && (fase === "attesa" || fase === "griglia" || fase === "fine" && Date.now() - fineT > 9000); } // a gara finita prima si lascia finire il podio
+function calmaM(){ return !titolo && !menu && !quadro && !sceglie && (Date.now() - sceltaT > 2500 || fase === "griglia") && (fase === "attesa" || fase === "griglia" || fase === "fine" && Date.now() - fineT > 9000); } // a gara finita prima si lascia finire il podio
 function oggettoM(){ return {box:$("#stage"), chiave:pista + "," + giorno, n:pista, pista:CORSE.geo(pista), posto:posK === pista + "," + giorno ? posM : SCENA.posto, auto:P.filter(function(p){ return !p.wait || ferma(); }).map(function(p){ return {id:p.id, m:p.m, c:COL[p.c], nome:p.name, bot:p.bot}; }), larga:1280, libero:calmaM,
   officina:"lib/corse-3d.js?v=" + V3D, qui:document.querySelector('script[src*="corse-moviola"]').src, piste:document.querySelector('script[src*="corse-piste"]').src}; }
 function anticipaM(){
@@ -831,6 +831,7 @@ function pannello(){
   var manca = umani().filter(function(q){ return q !== h && !q.ready && !q.off; }).map(function(q){ return q.name; });
   var giu = !h ? "" : manca.length ? "Mancano: " + esc(manca.join(", ")) : fase === "fine" ? "" : esc(h.name) + " può dare il via dal telefono";
   if(sceglie && !h) sceglie = false;
+  if(ferma()) anteprime();
   if(sceglie){ vetrina(); return; }
   if(fase === "attesa"){
     if(!$("#posti")){ SALA = {}; pan.innerHTML = LOGO + '<div class="sala"><h1>' + NOME + '</h1><div class="invito" id="invito">' + invito() + '</div></div><div class="due"><div class="qr">' + QRS + '</div><div class="codice">' + CODE + '</div><div id="posti"><div class="altri"></div></div></div><p class="giu"></p><p class="cod"></p>'; }
@@ -860,11 +861,30 @@ function posti(h){
 }
 /* scelta della pista: la ruota dei nomi segue il dito di chi ospita, a destra la pista vera */
 var vetT = 0;
+/* le anteprime le disegna un Worker (lib/corse-scena-operaio.js), una alla volta: prima quella scelta, poi le due vicine, così scorrendo sono già pronte; poi calcola la forma di tutte le altre piste.
+   Comincia in sala, appena c'è qualcuno, e si ferma quando si parte. Se il Worker non va, si fa tutto qui come prima */
+var ANTE = {f:{}, k:[], w:null, no:!(window.Worker && window.OffscreenCanvas && window.ImageBitmap), fa:false};
+function chiaveA(k){ return k + "," + (giorno ? 1 : 0); }
+function mostraMappa(){ var q = $("#mappa"), b = ANTE.f[chiaveA(pista)], x;
+  if(q && b){ x = q.getContext("2d"); x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = "source-over"; x.drawImage(b, 0, 0); q.className = ""; }
+  else if(q && ANTE.no){ SCENA(q.getContext("2d"), q.width, CORSE.geo(pista), {solo:true, giorno:giorno}); q.className = ""; }
+  anteprime(); }
+function anteprime(){ if(ANTE.no || ANTE.fa || !ferma() || !umani().length) return; var n = PISTE.length, i, k, m = null;
+  for(i = 0; i < 3 && !m; i++){ k = (pista + [0, 1, n - 1][i]) % n; if(!ANTE.f[chiaveA(k)]) m = {k:chiaveA(k), pista:k, giorno:giorno, w:1000, h:620}; }
+  for(i = 1; i < n && !m; i++){ k = (pista + (i % 2 ? (i + 1) / 2 : n - i / 2)) % n; if(!CORSE.fatta(k)) m = {pista:k}; }
+  if(!m) return;
+  function rotto(){ ANTE.no = true; ANTE.fa = false; if(!vetT) mostraMappa(); }
+  try{ if(!ANTE.w){ var js = function(n){ return document.querySelector('script[src*="' + n + '.js"]').src; };
+      ANTE.w = new Worker("lib/corse-scena-operaio.js?v=1#" + encodeURIComponent(js("corse-piste") + "|" + js("corse-scena"))); ANTE.w.onerror = rotto;
+      ANTE.w.onmessage = function(e){ var d = e.data, b; ANTE.fa = false; CORSE.metti(d.pista, d.geo);
+        if(d.img){ ANTE.f[d.k] = d.img; ANTE.k.push(d.k); if(ANTE.k.length > 8){ b = ANTE.k.shift(); ANTE.f[b].close(); delete ANTE.f[b]; } if(d.k === chiaveA(pista) && !vetT && sceglie){ mostraMappa(); return; } }
+        anteprime(); }; }
+    ANTE.fa = true; ANTE.w.postMessage(m); }catch(e){ rotto(); } }
 function vetrina(){
   var pan = $("#pan"), i, L = "";
   if(!$("#ruota")){ for(i = 0; i < PISTE.length; i++) L += "<li>" + PISTE[i].n + "</li>"; pan.innerHTML = LOGO + '<div class="vet"><div class="ru"><ul id="ruota">' + L + '</ul></div><div class="ma"><canvas id="mappa" width="1000" height="620"></canvas></div><h2 id="vn"></h2><p id="vd"></p><div class="rp" id="vr"></div></div>'; vetrina.p = -1; }
   if(vetrina.p !== pista + "," + giorno){ vetrina.p = pista + "," + giorno; $("#ruota").style.transform = "translateY(" + (14 - pista * 5) + "rem)"; var li = document.querySelectorAll("#ruota li"); for(i = 0; i < li.length; i++){ var d = Math.abs(i - pista); li[i].className = d ? "l" + Math.min(4, d) : "su"; }
-    var m = $("#mappa"); m.className = "cambia"; clearTimeout(vetT); vetT = setTimeout(function(){ var q = $("#mappa"); if(!q) return; SCENA(q.getContext("2d"), q.width, CORSE.geo(pista), {solo:true, giorno:giorno}); q.className = ""; }, 170); }
+    var m = $("#mappa"); m.className = "cambia"; clearTimeout(vetT); vetT = setTimeout(function(){ vetT = 0; mostraMappa(); }, 170); }
   $("#vn").innerHTML = esc(PISTE[pista].d); var np = (PISTE[pista].ponti || "").length; $("#vd").innerHTML = (np ? (np === 1 ? "Un ponte" : np + " ponti") + " · " : "") + (giorno ? "Di giorno" : "Di notte") + " · " + (GIRI === 1 ? "Un giro" : GIRI + " giri") + " · " + FNOME[formato] + " · " + DNOME[diff] + " · circa " + durata() + " minuti con le pause";
   $("#vr").innerHTML = "<p>Record<br>difficoltà " + DNOME[diff] + "</p>" + ["Calma", "Normale", "Turbo"].map(function(n, v){ var r = recDi(pista, v, diff); return '<div' + (v === vel ? ' class="on"' : "") + ">" + (r ? "<em>" + recTesto(r) + "</em>" : "") + n + (r ? "<b>" + esc(r[2]) + "</b>" : ": nessuno") + "</div>"; }).join("");
 }
