@@ -1,0 +1,12 @@
+// Servizio di riserva che fa incontrare TV e telefoni quando 0.peerjs.com non risponde. Separato dal sito: qui non c'è nessun file dell'app.
+{
+  "name": "afterdinner-stanze",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "vars": {"ORIGINI": "https://samufarenga.github.io"},
+  "durable_objects": {"bindings": [{"name": "INCONTRO", "class_name": "Incontro"}]},
+  "migrations": [{"tag": "v1", "new_sqlite_classes": ["Incontro"]}],
+  "observability": {"enabled": false}
+}

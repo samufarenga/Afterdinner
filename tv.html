@@ -219,7 +219,7 @@ body:not(.corsa) #stage canvas#fondo,body:not(.corsa) #stage canvas#auto{display
 <script src="lib/corse-box.js?v=1"></script>
 <script src="lib/corse-bordi.js?v=3"></script>
 <script src="lib/corse-cronaca.js?v=9"></script>
-<script src="lib/tv-annuncio.js?v=2"></script>
+<script src="lib/tv-annuncio.js?v=3"></script>
 <script>
 "use strict";
 var $ = function(s){ return document.querySelector(s); };
@@ -228,7 +228,7 @@ var LOGO = '<div class="logo"><span class="dots"><i></i><i></i><i></i></span>Aft
 var V3D = 7; // versione di lib/corse-3d.js, la stessa di volante.html
 var LOCAL = /[?&]local\b/.test(location.search);
 var PREFIX = "afterdinner-corse-v1-", NOME = '<span class="gp">GRAN PREMIO DI<i>·</i>VANO</span>', MAX = 12, GIRI = 5;
-var COL = AUTO.col, LUCIDE = COL.map(AUTO.lucida), SCRITTE = COL.map(function(c){ return AUTO.tinte(c).t; }), LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = CORSE.MURO, SC = .74, VERS = 135, VOL = 74, // SC = grandezza delle auto
+var COL = AUTO.col, LUCIDE = COL.map(AUTO.lucida), SCRITTE = COL.map(function(c){ return AUTO.tinte(c).t; }), LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = CORSE.MURO, SC = .74, VERS = 136, VOL = 74, // SC = grandezza delle auto
     BOTN = ["Tappo", "Briciola", "Moka", "Grissino", "Oliva", "Zenzero", "Limone", "Nocciola", "Cannella", "Cedro", "Mirtillo", "Pistacchio"]; // nomi dei bot, senza «Bot» davanti (Samu, 22/12): un bot si riconosce solo da p.bot. Sono 12 = MAX, così ne resta sempre uno libero
 
 /* ---------- riquadro 16:9 e disegno ---------- */
@@ -1231,16 +1231,18 @@ function annuncio(){
   return fase === "avvio" || fase === "errore" || (titolo || menu) && !u ? null : {page:"volante.html", nome:"GP DI·VANO", sens:true, code:CODE, n:u, corso:!ferma()};
 }
 var occupato = 0;
+function guaio(tipo, tenta){ errore("Non riesco ad aprire la stanza", (navigator.onLine === false ? "La TV non è collegata a internet." : "Il servizio che collega i telefoni non risponde.") + "<br>Continuo a riprovare da solo: lascia aperta questa schermata.<br><small style=\"opacity:.6\">" + tipo + " · " + (tenta + 1) + "</small>"); }
 function apri(tenta){
   // se la pagina si ricarica la stanza resta la stessa: i telefoni si riagganciano da soli
   try{ CODE = occupato < 3 && sessionStorage.getItem("ad.tv.code") || codice(); sessionStorage.setItem("ad.tv.code", CODE); }catch(e){ CODE = codice(); }
   if(LOCAL){ CODE = (location.search.match(/room=(\w+)/) || [])[1] || CODE; bc = new BroadcastChannel("adcorse-" + CODE); bc.onmessage = function(e){ if(e.data.to === "tv") ricevi(e.data.from, e.data.m); }; manda = function(id, m){ bc.postMessage({to:id, m:m}); }; pronta(); return; }
   if(!window.RTCPeerConnection || !RTCPeerConnection.prototype.createDataChannel){ errore("Questo browser non parla coi telefoni", "Il browser di questa TV non ha il collegamento diretto (WebRTC) che serve al gioco.<br>Provate con una Fire TV Stick, oppure con un computer collegato alla TV con il cavo HDMI."); return; }
-  var aperta = false, chiusa = false, cadute = 0, p = peer = new Peer(PREFIX + CODE), muta = setTimeout(function(){ fallita("timeout"); }, 20000);
+  var w = Peer.attesa ? Peer.attesa() : 0; if(w > 3000) guaio("pausa", tenta); // la pagina si è ricaricata durante una pausa del limitatore
+  var aperta = false, chiusa = false, cadute = 0, p = peer = new Peer(PREFIX + CODE), muta = setTimeout(function(){ fallita("timeout"); }, 20000 + w);
   function fallita(tipo){
     if(aperta || chiusa) return; chiusa = true; clearTimeout(muta); try{ p.destroy(); }catch(x){}
     if(tipo === "unavailable-id") occupato++; // stanza ancora occupata da questa stessa TV prima della ricarica: dopo tre volte codice nuovo
-    if(tenta > 1) errore("Non riesco ad aprire la stanza", (navigator.onLine === false ? "La TV non è collegata a internet." : "Il servizio che collega i telefoni non risponde.") + "<br>Continuo a riprovare da solo: lascia aperta questa schermata.<br><small style=\"opacity:.6\">" + tipo + " · " + (tenta + 1) + "</small>");
+    if(tenta > 1) guaio(tipo, tenta);
     setTimeout(function(){ apri(tenta + 1); }, attesaRete(tenta));
   }
   p.on("open", function(){ if(chiusa) return; cadute = 0; clearTimeout(muta); if(!aperta){ aperta = true; pronta(); if(window.TVQUI) TVQUI.avvia(annuncio); } });

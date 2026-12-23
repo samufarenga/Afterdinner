@@ -101,12 +101,12 @@ html.corta,html.corta body{overflow:visible} /* iPhone: con overflow:hidden il f
 <script src="lib/pin.js?v=2212t"></script>
 <script src="lib/stats.js?v=2212v"></script>
 <script src="lib/disegno-tv.js?v=2"></script>
-<script src="lib/tv-avviso.js?v=3"></script>
+<script src="lib/tv-avviso.js?v=4"></script>
 <script>
 "use strict";
 const $ = s => document.querySelector(s), esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const QS = new URLSearchParams(location.search), LOCAL = QS.has("local"), PREFIX = "afterdinner-od-v1-";
-const VERS = 8; // stesso numero di VERS in tv-disegno.html: se la TV è più nuova, il telefono si ricarica
+const VERS = 9; // stesso numero di VERS in tv-disegno.html: se la TV è più nuova, il telefono si ricarica
 let ROOM = (QS.get("room") || "").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 4);
 const ss = (k, v) => { try{ return v === undefined ? sessionStorage.getItem(k) : sessionStorage.setItem(k, v); }catch(_){ return null; } };
 const ls = (k, v) => { try{ return v === undefined ? localStorage.getItem(k) : localStorage.setItem(k, v); }catch(_){ return null; } };
@@ -119,24 +119,29 @@ const load = src => new Promise((ok, no) => { const s = document.createElement("
 const ciao = () => { manda({t:"hello", mio:window.STATS && STATS.mio() ? 1 : 0, pid:ME, name:nome, k:ls("ad.host") || ""}); foto(FOTO.mine()); };
 function foto(img){ if(!img){ if(foto.c) manda({t:"ph", n:0}); foto.c = 0; return; } const n = Math.ceil(img.length / 9000); foto.c = 1; for(let i = 0; i < n; i++) manda({t:"ph", i, n, s:img.slice(i * 9000, (i + 1) * 9000)}); }
 FOTO.me = ME; FOTO.send = img => { if(stato === "dentro") foto(img); vista(true); };
+let rifai = false;
 async function collega(){
   clearTimeout(ritenta); const mio = ++giro;
   if(LOCAL){ if(!bc){ bc = new BroadcastChannel("adod-" + ROOM); bc.onmessage = e => { if(e.data.to === ME) ricevi(e.data.m); }; manda = m => bc.postMessage({to:"tv", from:ME, m}); } ciao(); return; }
   try{ if(!window.Peer) await load("lib/peerjs.min.js"); }catch(_){ return perso(mio); }
   if(mio !== giro) return;
-  try{ peer && peer.destroy(); }catch(_){}
-  peer = new Peer(); conn = null;
-  peer.on("open", () => { if(mio !== giro) return;
+  // il telefono è ancora in contatto col servizio: si richiama la TV senza bussare di nuovo. Se così non risponde, la volta dopo si rifà tutto
+  const usa = !!(peer && peer.open && !peer.destroyed && !rifai); rifai = false;
+  const chiama = () => { const v = conn; conn = null; try{ v && v.close(); }catch(_){}
     const c = conn = peer.connect(PREFIX + ROOM, {reliable:true, serialization:"json"});
     c.on("open", () => { if(mio === giro){ cadute = 0; visto = Date.now(); ciao(); } });
     c.on("data", m => { if(mio === giro) ricevi(m); });
-    c.on("close", () => perso(mio)); });
-  peer.on("error", e => { if(mio !== giro || (conn && conn.open)) return; if(e.type === "peer-unavailable" && !G){ stato = "assente"; giro++; vista(true); } else perso(mio); });
+    c.on("close", () => { if(conn === c) perso(mio); }); };
+  if(usa) chiama(); else {
+    try{ peer && peer.destroy(); }catch(_){}
+    const p = peer = new Peer(); conn = null; p.on("open", () => { if(p === peer && mio === giro) chiama(); });
+    p.on("error", e => { const mio = giro; if(p !== peer || (conn && conn.open)) return; if(e.type === "peer-unavailable" && !G){ stato = "assente"; giro++; vista(true); } else perso(mio); });
+  }
   manda = m => { if(conn && conn.open) try{ conn.send(m); }catch(_){} };
-  ritenta = setTimeout(() => { if(mio === giro && !(conn && conn.open)) perso(mio); }, 9000);
+  ritenta = setTimeout(() => { if(mio === giro && !(conn && conn.open)){ rifai = true; perso(mio); } }, usa ? 6500 : 9000);
 }
 let cadute = 0;
-function perso(mio){ if(mio !== giro || ["assente", "pieno", "entra", "tolto"].includes(stato)) return; giro++; da = da || Date.now(); if(Date.now() - da > 90000){ stato = "assente"; G = null; da = 0; vista(true); return; } if(stato !== "perso"){ stato = "perso"; vista(true); } clearTimeout(ritenta); ritenta = setTimeout(collega, Math.min(15000, 1200 * 1.7 ** cadute++)); } // sempre più di rado: chi bussa troppo spesso viene bloccato dal servizio delle stanze
+function perso(mio){ if(mio !== giro || ["assente", "pieno", "entra", "tolto"].includes(stato)) return; giro++; da = da || Date.now(); if(Date.now() - da > 90000 && !(window.Peer && Peer.attesa && Peer.attesa() > 0)){ stato = "assente"; G = null; da = 0; vista(true); return; } if(stato !== "perso"){ stato = "perso"; vista(true); } clearTimeout(ritenta); ritenta = setTimeout(collega, Math.min(15000, 1200 * 1.7 ** cadute++) + Math.random() * 600); } // sempre più di rado: chi bussa troppo spesso viene bloccato dal servizio delle stanze
 setInterval(() => { if(stato !== "dentro") return; manda({t:"pg"}); if(Date.now() - visto > 6000) perso(giro); }, 1500);
 function ricevi(m){
   visto = Date.now();
@@ -308,7 +313,7 @@ function spazio(){ const s = $("#app").style; if(VV){ s.height = VV.height + "px
 if(VV){ VV.addEventListener("resize", spazio); VV.addEventListener("scroll", spazio); } addEventListener("resize", spazio); spazio();
 /* schermo acceso, e al ritorno da un'altra app ci si ricollega subito */
 let lock = null; async function sveglio(){ try{ if(!lock || lock.released) lock = await navigator.wakeLock.request("screen"); }catch(_){} }
-document.addEventListener("visibilitychange", () => { if(!document.hidden && (stato === "dentro" || stato === "perso")){ sveglio(); if(Date.now() - visto > 3000 || !LOCAL && !(conn && conn.open)) perso(giro); } });
+document.addEventListener("visibilitychange", () => { if(!document.hidden && (stato === "dentro" || stato === "perso")){ sveglio(); if(Date.now() - visto > 3000 || !LOCAL && !(conn && conn.open)){ rifai = true; perso(giro); } } });
 /* il gesto indietro in partita non deve buttare fuori */
 history.pushState({c:1}, ""); addEventListener("popstate", () => { if(stato === "dentro") history.pushState({c:1}, ""); else history.back(); });
 if(nome && ROOM && QS.has("subito")){ stato = "collego"; vista(true); collega(); sveglio(); } // dall'avviso «è sulla TV» nella home: dentro subito
