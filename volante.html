@@ -204,7 +204,7 @@ if(tondo) tasti = true; // tasti: lo sterzo si tocca sullo schermo (frecce, o vo
    Conta solo quanto pende di lato rispetto a terra (gravità), quindi va bene sia dritto sia un po' sdraiato.
    presa = di quanto è ruotato il telefono in mano: 90 (parte alta a sinistra) o 270 (parte alta a destra); la si capisce
    da soli mentre si aspetta e si blocca durante la gara. ---------- */
-const VERS = 54; // stesso numero di VERS in tv.html: se la TV è più nuova, il telefono si ricarica
+const VERS = 55; // stesso numero di VERS in tv.html: se la TV è più nuova, il telefono si ricarica
 const T = {on:false, v:0, need:typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function"};
 /* sensibilità scelta da ognuno, da 1 a 10: lo sterzo cresce in proporzione ai gradi, tutto girato a 32 gradi a 10 e a 59 a 1.
    Volante, inclinazione e frecce sono alla pari: chi gira troppo non viene più frenato dalla TV (muovi in tv.html). Prove: corse/sterzo/pari.cjs */
@@ -236,12 +236,12 @@ const K = {l:false, r:false, gas:false, br:false};
 let giraV = 0; // volante sullo schermo: gradi
 const sterzo = () => tondo ? Math.max(-1, Math.min(1, Math.abs(giraV) < 4 ? 0 : (giraV - Math.sign(giraV) * 4) / 71)) : tasti ? (K.r ? 1 : 0) - (K.l ? 1 : 0) : T.v;
 
-/* ---------- comandi: subito quando cambiano (al massimo ogni 16 ms), e comunque 12 volte al secondo ---------- */
+/* ---------- comandi: subito quando cambiano (al massimo ogni 10 ms, meno di un fotogramma: a 16 si perdevano le misure del giroscopio arrivate appena prima), e comunque 12 volte al secondo ---------- */
 let seq = 1, ultimoT = 0, ultimoV = "", rtt = 0;
 function invia(forza){
   if(stato !== "dentro" || document.hidden) return;
   const v = [Math.round(sterzo() * 100), K.gas ? 1 : 0, K.br ? 1 : 0], k = v.join(), t = performance.now();
-  if(!forza && (k === ultimoV || t - ultimoT < 16)) return;
+  if(!forza && (k === ultimoV || t - ultimoT < 10)) return;
   ultimoV = k; ultimoT = t; manda({t:"i", v:[seq++, ...v]}); ruota();
 }
 setInterval(() => invia(true), 80);
