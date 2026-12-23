@@ -295,16 +295,17 @@ const foto = tolta => { const f = FOTO.mine(); if(stato === "dentro" && (f || to
 setInterval(() => { const f = FOTO.mine(); if(stato === "dentro" && G && G.hf !== undefined && G.f !== "gara" && f && G.hf !== f.length) foto(); }, 2000);
 /* il viso del pilota: lo prepara questo telefono dalla foto grande (lib/volto, scaricato solo da chi ha la foto), una volta sola, mentre si aspetta in sala.
    Alla TV va il disegno finito, a pezzi da meno di 16 KB; la TV dice quale ha (G.hv) e finché non torna si rimanda */
+try{ localStorage.removeItem("ad.volto"); }catch(e){} // il viso della versione vecchia: si rifà
 let viso = null, visoFa = false, visoT = 0, visoDi = ""; // viso: {k: impronta della foto, img} oppure {k, no: perché}
-const VISO = "ad.volto", LOC = new URLSearchParams(location.search).has("local"), PERCHE = {tagliata:"Volto del pilota: serve la testa intera nella foto", fronte:"Volto del pilota: serve una foto di fronte", lontano:"Volto del pilota: serve una foto più vicina", viso:"Nella foto non si vede bene il viso"};
+const VISO = "ad.volto2", LOC = new URLSearchParams(location.search).has("local"), PERCHE = {tagliata:"Volto del pilota: serve la testa intera nella foto", fronte:"Volto del pilota: serve una foto di fronte", lontano:"Volto del pilota: serve una foto più vicina", viso:"Nella foto non si vede bene il viso"};
 /* il lavoro sta in un Worker: sulla pagina bloccava la schermata mentre si sceglieva l'auto (Samu, 23/12) */
 let visoQui = false; // il telefono non sa farlo nel Worker: si fa sulla pagina
-const visoFuori = g => new Promise((ok, no) => { const w = new Worker("lib/volto/operaio.js?v=2"), fine = (f, x) => { clearTimeout(t); w.terminate(); f(x); }, t = setTimeout(() => fine(no, "tempo scaduto"), 45000);
+const visoFuori = g => new Promise((ok, no) => { const w = new Worker("lib/volto/operaio.js?v=3"), fine = (f, x) => { clearTimeout(t); w.terminate(); f(x); }, t = setTimeout(() => fine(no, "tempo scaduto"), 45000);
   w.onmessage = e => e.data.guasto ? fine(no, e.data.guasto) : fine(ok, e.data); w.onerror = e => fine(no, e.message || "errore"); w.postMessage(g); });
 async function faiViso(k, g){
   visoFa = true;
   try{ let v; if(!visoQui) try{ v = await visoFuori(g); }catch(e){ console.warn("viso fuori dalla pagina", e); visoQui = true; visoFa = false; return; } // si riprova qui, appena non si sta scegliendo niente
-    else v = await (await import("./lib/volto/volto.mjs?v=2")).volto(g); viso = v.ok ? {k, img:v.img} : {k, no:v.perche}; }
+    else v = await (await import("./lib/volto/volto.mjs?v=3")).volto(g); viso = v.ok ? {k, img:v.img} : {k, no:v.perche}; }
   catch(e){ console.warn("viso", e); viso = {k, no:"errore"}; } // telefono vecchio o rete assente: il pilota tiene il casco in testa
   visoFa = false; if(viso.no !== "errore") (LOC ? ss : ls)(VISO, JSON.stringify(viso));
   const f = FOTO.mine(); if(!f || FOTO.impronta(f) !== k) return; if(viso.img){ visoDi = k; mandaViso(); } else if(!$(".gioco") && viso.no !== "errore") FOTO.avviso(PERCHE[viso.no]);
