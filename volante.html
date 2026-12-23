@@ -90,7 +90,7 @@ p{margin:0;color:#cfc6ff;line-height:1.4}
 .scelte{background:#0d0f2e;color:#fff;border-radius:22px;padding:10px 12px;display:flex;flex-direction:column;justify-content:space-between;gap:7px;min-height:0;min-width:0}
 .scelte p{font-size:.86rem;text-align:center;line-height:1.25}
 .cols{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}
-.cols button{height:clamp(28px,8.6vmin,40px);border-radius:11px;position:relative}
+.cols button{height:clamp(28px,8.6vmin,40px);border-radius:11px;position:relative;background:var(--l)}
 .cols .on{box-shadow:0 0 0 2px #0d0f2e,0 0 0 5px #fff}
 .cols [disabled]{opacity:.22}
 .cols [disabled]::after{content:"";position:absolute;left:18%;right:18%;top:calc(50% - 1.5px);height:3px;background:#0d0f2e;border-radius:2px}
@@ -170,6 +170,33 @@ html,body{background:radial-gradient(90% 46% at 0 0,rgba(122,72,255,.5),rgba(122
 .host .btn.ok{background:linear-gradient(180deg,#ff6f96,#ff3d72 42%,#e01f56);color:#fff;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.5),0 8px 20px -6px rgba(255,61,114,.5)}
 .cols button{box-shadow:inset 0 1.5px 0 rgba(255,255,255,.45),0 4px 9px -2px rgba(3,4,18,.55)}.cols .on{box-shadow:0 0 0 2px #0d0f2e,0 0 0 5px #fff}
 .oriz.host p,.oriz.sala p,.oriz.gio p{color:#ddd6ff}.rec span,.rec small,.seg button:not(.on){color:#ddd6ff}
+/* ACCIAIO (Samu, 23/12): tasti in metallo spazzolato e carattere «Cruscotto» (Oxanium, dal nostro sito) in guida, sala, pausa e in tutti i pannelli. Immagini già pronte in lib/acciaio, ferme; valgono solo con la classe acc, cioè quando sono arrivate tutte: senza, resta lo stile qui sopra.
+   Le targhe stanno in border-image con sporgenza: non cambiano le misure dei tasti e non allungano la pagina */
+@font-face{font-family:"Oxanium";font-weight:400 700;font-display:swap;src:url(lib/acciaio/oxanium-700.woff2?v=1) format("woff2")}
+@font-face{font-family:"Oxanium";font-weight:800;font-display:swap;src:url(lib/acciaio/oxanium-800.woff2?v=1) format("woff2")}
+.acc .oriz{--display:"Oxanium","Fredoka",system-ui,sans-serif}.acc .oriz .logo{--display:"Fredoka",system-ui,sans-serif}
+.acc .gioco .pad,.acc .mezzo .box,.acc .mezzo b,.acc .mezzo span.g,.acc .kmh{font-weight:800}.acc .gioco .logo b{font-weight:inherit}
+.acc #pos{font-size:clamp(2.4rem,16vmin,4.1rem)}.acc .mezzo span.g{font-size:1.08rem}.acc .kmh{font-size:.95rem}.acc .kmh b{font-size:clamp(2rem,12.8vmin,3.25rem)}
+.acc .oriz .btn,.acc .box,.acc .alt{border:0 solid transparent;border-image:var(--a-targa) 72 fill/24px/6px 8px 10px 8px stretch;background:none;box-shadow:none;color:#fff;text-shadow:0 2px 2px rgba(0,0,0,.7)}
+.acc .oriz:not(.gioco) .btn{background:none;box-shadow:none}.acc .oriz .btn{gap:10px}
+.acc .oriz .btn:not(.g):not(.ok),.acc .box.att,.acc .box.voce{border-image-source:var(--a-targa-ambra);color:#17120a;text-shadow:0 1px 0 rgba(255,255,255,.4)}
+.acc .oriz .btn.ok{border-image-source:var(--a-targa-rossa);color:#fff;text-shadow:0 2px 2px rgba(0,0,0,.6)}
+.acc .box{font-size:1.2rem}.acc .alt{border-image:none;background:var(--a-tasto-pausa) center/100px 82px no-repeat;border-radius:16px}.acc .alt svg{display:none}
+.ic{width:21px;height:21px;flex:none}.acc .ic{color:#ffc04a}
+.acc .cols button{border:0 solid transparent;border-image:var(--a-cornice) 72/24px/9px 10px 11px 10px stretch;box-shadow:none;background:var(--a-righe) 0 0/256px 64px,var(--l)}.acc .cols .on{border-image-source:var(--a-cornice-scelta);box-shadow:none}.acc .cols{gap:9px 7px}
+.acc .scelte,.acc .ru{box-shadow:inset 0 0 0 1.5px rgba(214,224,245,.45),inset 0 2px 0 rgba(255,255,255,.35),0 14px 30px -10px rgba(3,4,18,.75)}
+.acc .oriz:not(.gioco) .esc,.acc .oriz.sala .mia .fbtn:not(.on){border:0;background:var(--a-anello) 50% 60%/125% 125% no-repeat;box-shadow:0 4px 8px rgba(3,4,18,.5)}
+.acc .oriz .chi button:not(.ok),.acc .oriz .mods button:not(.on),.acc .oriz .rec div{background:linear-gradient(180deg,#5d6275,#444859 44%,#2a2d39 54%,#3c404f);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.45),inset 0 0 0 1px rgba(214,224,245,.25),0 3px 7px rgba(3,4,18,.45)}
+.acc .oriz .seg .on{background:linear-gradient(180deg,#f6f8fd,#ccd2de 46%,#a4abbb 54%,#d5dae5);box-shadow:inset 0 1px 0 #fff,0 3px 7px rgba(3,4,18,.5)}
+.acc .oriz .dieci button.on{background:linear-gradient(180deg,#ffd27a,#f5a92a 46%,#d98a12 54%,#f0a62c)}
+.oriz.pau{gap:0;align-content:space-evenly}.pm{display:grid;grid-template-columns:1fr 1.15fr;gap:16px;align-items:center;width:min(100%,700px)}.pe{display:grid;justify-items:center;gap:8px;min-width:0}
+.pau p{font:700 min(1.15rem,5vmin)/1.2 var(--display);opacity:1;color:#fff}
+.par{display:grid;grid-template-columns:1fr 1fr;gap:min(2vmin,8px) 18px;padding:min(3.4vmin,14px) 16px;border-radius:20px;background:var(--vetro),rgba(9,10,40,.46);box-shadow:var(--orlo),0 14px 30px -10px rgba(3,4,18,.75);font:600 min(.98rem,4.3vmin)/1.25 var(--display);color:#cfc9ee;min-width:0}
+.par b{grid-column:1/-1;color:#ffc04a;font-size:1.12em}.par span{display:flex;justify-content:space-between;gap:6px;white-space:nowrap;padding-top:min(1.6vmin,6px);border-top:1px solid rgba(214,224,245,.16)}.par i{font-style:normal;color:#fff}
+.acc .par{box-shadow:inset 0 0 0 1.5px rgba(214,224,245,.45),inset 0 2px 0 rgba(255,255,255,.35),0 14px 30px -10px rgba(3,4,18,.75)}
+.acc .pau h2{height:min(48vmin,200px);width:min(53vmin,221px);margin:-1.5vmin 0 -2vmin;font-size:0;background:var(--a-pausa) center/contain no-repeat}
+.acc .sala .btn{font-size:min(1.05rem,4.5vmin);white-space:nowrap;gap:min(10px,2.2vmin)}.acc .sala .tre3 .btn{font-size:min(.95rem,4vmin)}
+@media (max-width:360px),(max-height:360px){.pm{gap:10px;grid-template-columns:1fr 1.35fr}.par{padding:9px 11px;column-gap:12px;font-size:.78rem}.acc .oriz.host .seg button{font-size:.72rem}.acc .sala .tre3 .ic{width:15px;height:15px}.acc .sala .tre3 .btn{gap:5px}}
 html.corta,html.corta body{overflow:visible} /* iPhone: con overflow:hidden il fondo veniva tagliato (lib/pannelli.js) */
 </style>
 <script src="lib/pannelli.js?v=1"></script>
@@ -371,6 +398,7 @@ const VOL = `<svg viewBox="0 0 120 120" aria-hidden="true"><g fill="none" stroke
 const RUOTAV = `<svg viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="vP" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#5b5f70"/><stop offset=".28" stop-color="#262833"/><stop offset=".7" stop-color="#12131a"/><stop offset="1" stop-color="#2a2c38"/></linearGradient><linearGradient id="vM" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffffff"/><stop offset=".3" stop-color="#b9bdc9"/><stop offset=".48" stop-color="#6f7484"/><stop offset=".56" stop-color="#e6e8ef"/><stop offset="1" stop-color="#5d6170"/></linearGradient><linearGradient id="vC" x1="0" y1="0" x2="0" y2="1"><stop stop-color="var(--ca)"/><stop offset=".4" stop-color="var(--c)"/><stop offset="1" stop-color="var(--cb)"/></linearGradient></defs><path class="bo" d="M72 176Q61.7 176 50.7 168A84 84 0 1 1 149.3 168Q138.3 176 128 176Z" fill="none" stroke="#fff" stroke-width="32"/><g stroke="#07080d" stroke-width="5" stroke-linejoin="round" fill="url(#vM)"><path d="M28 88Q62 92 78 80H122Q138 92 172 88V108Q140 112 124 126L115 172H85L76 126Q60 112 28 108Z"/></g><g fill="#07080d"><path d="M94 136h12l-3 26h-6z"/><rect x="36" y="94" width="26" height="8" rx="4"/><rect x="138" y="94" width="26" height="8" rx="4"/></g><g fill="none"><path d="M72 176Q61.7 176 50.7 168A84 84 0 1 1 149.3 168Q138.3 176 128 176Z" stroke="#07080d" stroke-width="29"/><path d="M72 176Q61.7 176 50.7 168A84 84 0 1 1 149.3 168Q138.3 176 128 176Z" stroke="url(#vP)" stroke-width="22"/><path d="M171.2 55.5A84 84 0 0 1 171.2 144.5M28.8 144.5A84 84 0 0 1 28.8 55.5" stroke="#07080d" stroke-width="22"/><path d="M176.8 59.2A87 87 0 0 1 176.8 140.8M23.2 140.8A87 87 0 0 1 23.2 59.2" stroke="#8a90a4" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="0 6.5"/><path d="M45.8 43.9A78 78 0 0 1 81.1 24.3M118.9 24.3A78 78 0 0 1 154.2 43.9M168.9 63.4A78 78 0 0 1 168.9 136.6M31.1 136.6A78 78 0 0 1 31.1 63.4" stroke="var(--ca)" stroke-width="2.6" stroke-dasharray="5 3.5"/><path d="M34.5 36.8A91 91 0 0 1 81.1 11.0M118.9 11.0A91 91 0 0 1 165.5 36.8" stroke="#fff" stroke-opacity=".3" stroke-width="3" stroke-linecap="round"/><path d="M89.8 16.6A84 84 0 0 1 110.2 16.6" stroke="#fff" stroke-width="22"/></g><circle cx="100" cy="103" r="30" fill="#07080d"/><circle cx="100" cy="103" r="25.5" fill="url(#vM)"/><circle cx="100" cy="103" r="21.5" fill="url(#vC)"/><path d="M85.3 91.5A17 17 0 0 1 114.7 91.5" transform="translate(0 3)" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="3" stroke-linecap="round"/><text x="100" y="111" text-anchor="middle" font-size="20" font-weight="700" fill="var(--t)" style="font-family:var(--display)">GP</text></svg>`; // volante sportivo: cuciture e centro del colore dell'auto; la fascia bianca in alto dice dov'è il dritto
 const FR = (d, w) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w || 3}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 const ALT = FR("M12 3.4 21.6 20H2.4zM12 10v4.4M12 17.2v.1", 2.2);
+const IC = Object.fromEntries(Object.entries({guida:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.4"/><path d="M3.2 11h6.4M14.4 11h6.4M12 14.4V21"/>', pista:'<path d="M6 19.5h11.5a3.5 3.5 0 0 0 0-7H14a2 2 0 0 1 0-4h2.500a2.500 2.500 0 0 0 0-5H7a4 4 0 0 0-4 4v9a3 3 0 0 0 3 3zM9.500 17.500v4"/>', gara:'<path d="M5 21V4h14v10H5M5 9h14M9.7 4v10M14.4 4v10"/>', host:'<path d="M5 21v-7M5 9V3M12 21v-9M12 7V3M19 21v-4M19 12V3M2.500 14h5M9.500 7h5M16.500 17h5"/>'}).map(([k, p]) => [k, `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`]));
 const msg = (h, p, b) => `<div class="screen">${LOGO}<div class="grow"></div><h2>${h}</h2><p>${p}</p>${b ? "" : W3}<div class="grow"></div>${b || ""}</div>`;
 const avviso = (h, p, b, att) => `<div class="oriz avv">${intero()}${LOGO}<h2>${h}</h2><p>${p}</p>${att ? W3 : ""}${b ? `<div class="fila">${b}</div>` : ""}</div>`;
 const due = (a, t) => `<button class="btn g" data-a="${a}" data-due>${t}</button>`; // serve un secondo tocco
@@ -379,7 +407,7 @@ let foglio = false; // comandi dell'host aperti
 const giriT = () => G.g === G.gt && G.gt > 1 && G.se === "gara" ? "ultimo giro" : `giro ${G.g}/${G.gt}`;
 /* comandi 3D: si scaricano una volta (circa 140 KB, solo il proprio colore) appena si sa il colore, restano in memoria e si accendono tutti insieme; se la rete non li dà si guida con quelli disegnati e si riprova più tardi */
 const pezzi3 = {}; let col3 = -1, prova3 = 0;
-const pezzo = n => pezzi3[n] || (pezzi3[n] = fetch("lib/comandi/" + n + ".webp?v=1").then(r => { if(!r.ok) throw 0; return r.blob(); }).then(b => { const i = new Image(), u = URL.createObjectURL(b); i.src = u; return i.decode().then(() => ({u, i})); }).catch(e => { delete pezzi3[n]; throw e; }));
+const pezzo = (n, dir) => pezzi3[n] || (pezzi3[n] = fetch("lib/" + (dir || "comandi") + "/" + n + ".webp?v=2").then(r => { if(!r.ok) throw 0; return r.blob(); }).then(b => { const i = new Image(), u = URL.createObjectURL(b); i.src = u; return i.decode().then(() => ({u, i})); }).catch(e => { delete pezzi3[n]; throw e; }));
 function comandi3(ci){
   if(ci === col3 || !AUTO.col[ci]) return; col3 = ci; const h = document.documentElement; h.classList.remove("c3d"); clearTimeout(prova3);
   const N = {telaio:"telaio", "telaio-basso":"telaio-basso", carbonio:"carbonio", righe:"righe", gomma:"gomma", barra:"barra-" + ci, freccia:"freccia-" + ci, volante:"volante-" + ci}, k = Object.keys(N);
@@ -387,6 +415,12 @@ function comandi3(ci){
     vol3 = p[k.indexOf("volante")].u; const v = $("#tondo .vol"); if(v) v.src = vol3; h.classList.add("c3d"); grandi(); })
     .catch(() => { if(col3 !== ci) return; col3 = -1; prova3 = setTimeout(() => { if(G) comandi3(G.ci); }, 8000); });
 }
+/* targhe e tasti in acciaio: si scaricano una volta (circa 130 KB col carattere) e si accendono tutti insieme */
+function acciaio(){
+  const N = ["targa", "targa-ambra", "targa-rossa", "cornice", "cornice-scelta", "anello", "tasto-pausa", "pausa"], h = document.documentElement;
+  Promise.all([...N.map(n => pezzo(n, "acciaio")), pezzo("righe"), document.fonts.load('700 20px "Oxanium"'), document.fonts.load('800 20px "Oxanium"')]).then(p => { [...N, "righe"].forEach((n, j) => h.style.setProperty("--a-" + n, `url(${p[j].u})`)); h.classList.add("acc"); grandi(); }).catch(() => setTimeout(acciaio, 8000));
+}
+acciaio();
 let vol3 = "";
 const ruotaV = () => `${RUOTAV}<img class="vol" alt="" draggable="false"${vol3 ? ` src="${vol3}"` : ""}>`;
 const FRE = `<i class="fre"></i>`;
@@ -430,7 +464,7 @@ function vista(){
   if(foglio){ molla(); if(foglio === "gara") garaAgg(a); else a.innerHTML = host(corsa); return; }
   if(G.f === "griglia"){ molla(); a.innerHTML = avviso(G.pos === 1 ? "Parti in pole!" : `Parti ${G.pos}°`, "La griglia è sulla TV.", G.h ? `<button class="btn" data-a="salta">Salta la presentazione</button>` : "", !G.h); return; }
   if(G.f === "moviola"){ molla(); a.innerHTML = avviso("Moviola", "L'arrivo si rivede sulla TV.", G.h ? `<button class="btn" data-a="salta">Salta la moviola</button>` : "", !G.h); return; }
-  if(corsa && G.pa){ molla(); a.innerHTML = G.pt ? avviso("Si riparte", "Occhi sulla TV") : avviso("Pausa", G.pv ? "Si riparte quando rientra chi correva" : `Chiesta da ${esc(G.pa)}`, (G.pr ? `<button class="btn" data-a="riprendi">Riprendi</button>` : "") + `<button class="btn" data-a="sterzo">Cambia guida</button>` + (G.h ? `<button class="btn g" data-a="host">Comandi host</button>` : `<button class="btn g" data-a="esci">Esci</button>`), !G.pr); return; }
+  if(corsa && G.pa){ molla(); a.innerHTML = G.pt ? avviso("Si riparte", "Occhi sulla TV") : pausaV(); return; }
   if(corsa && !G.w && !G.fin){
     const q = $("#pos"); if(q){ q.textContent = G.pos + "°"; $("#gi").textContent = giriT(); boxAgg(); return; } // i tasti restano gli stessi: chi tiene premuto non perde il comando
     const cen = `<div class="mezzo">${LOGO}<div><b id="pos">${G.pos}°</b><span class="g" id="gi">${giriT()}</span></div>${BOXT()}<div class="kmh"><b id="km">${kmh}</b>km/h</div><button class="alt" data-a="pausa" aria-label="Pausa">${ALT}</button></div>`;
@@ -442,10 +476,10 @@ function vista(){
   if(corsa){ a.innerHTML = avviso(G.w ? "Gara in corso" : G.se === "gara" ? `Arrivato ${G.pos}°` : "Giri finiti", G.w ? "Entri alla prossima, guarda la TV." : `${G.se === "gara" ? "Tempo" : "Il tuo giro migliore:"} ${G.fin}. Aspettiamo gli altri.`, G.h ? `<button class="btn g" data-a="host">Comandi host</button>` : "", true); return; }
   const ultima = G.f === "fine", conEsci = b => ultima ? `<div class="fila e"><button class="btn g" data-a="esci">Esci</button>${b}</div>` : b;
   a.innerHTML = `<div class="oriz sala"><div class="mia"><button class="esc" data-a="esci" aria-label="Esci">${FR("M15 5l-7 7 7 7", 2.8)}</button>${intero()}${LOGO}<div id="mia"></div>${FOTO.btn()}<h2>${ultima && !G.w && G.pos ? ({prove:`${G.pos}° nelle prove`, quali:`Parti ${G.pos}°`}[G.se] || `Sei arrivato ${G.pos}°`) : esc(G.n)}</h2></div>
-    <div class="scelte"><div class="cols">${AUTO.col.map((c, i) => `<button data-c="${i}" class="${i === G.ci ? "on" : ""}" style="background:${AUTO.lucida(c)}" aria-label="Auto ${AUTO.nomi[i]}" ${G.occ.includes(i) ? "disabled" : ""}></button>`).join("")}</div>
+    <div class="scelte"><div class="cols">${AUTO.col.map((c, i) => `<button data-c="${i}" class="${i === G.ci ? "on" : ""}" style="--l:${AUTO.lucida(c)}" aria-label="Auto ${AUTO.nomi[i]}" ${G.occ.includes(i) ? "disabled" : ""}></button>`).join("")}</div>
     <button class="btn g scegli" data-a="auto"><canvas data-mini="${G.m}"></canvas><span>${AUTO.modelli[G.m]}</span>Cambia auto${FR("M9 5l7 7-7 7", 2.8)}</button>
-    ${G.h ? `<button class="btn g" data-a="sterzo">Guida: ${tondo ? "volante" : tasti ? "frecce" : `giro il telefono, sensibilità ${sens}`}</button>` : `<div class="fila"><button class="btn g" data-a="sterzo">Guida</button><button class="btn g" data-a="pista">Piste</button></div>`}
-    ${G.h ? `<div class="fila tre3"><button class="btn g" data-a="pista">Pista</button><button class="btn g" data-a="gara">Gara e bot</button><button class="btn g" data-a="host">Comandi</button></div>${conEsci(`<button class="btn" data-a="go">${G.no.length ? "Parti lo stesso" : ultima && G.se === "gara" ? "Rivincita" : {prove:"Via alle prove libere", quali:"Via alla qualifica", gara:"Via alla gara"}[G.pn]}</button>`)}`
+    ${G.h ? `<button class="btn g" data-a="sterzo">${IC.guida}<span>Guida: ${tondo ? "volante" : tasti ? "frecce" : `giro il telefono, sensibilità ${sens}`}</span></button>` : `<div class="fila"><button class="btn g" data-a="sterzo">${IC.guida}Guida</button><button class="btn g" data-a="pista">${IC.pista}Piste</button></div>`}
+    ${G.h ? `<div class="fila tre3"><button class="btn g" data-a="pista">${IC.pista}Pista</button><button class="btn g" data-a="gara">${IC.gara}Gara e bot</button><button class="btn g" data-a="host">${IC.host}Comandi</button></div>${conEsci(`<button class="btn" data-a="go">${G.no.length ? "Parti lo stesso" : ultima && G.se === "gara" ? "Rivincita" : {prove:"Via alle prove libere", quali:"Via alla qualifica", gara:"Via alla gara"}[G.pn]}</button>`)}`
     : `${conEsci(`<button class="btn ${G.r ? "g" : ""}" data-a="pronto">${G.r ? "Pronto. Tocca per annullare" : "Sono pronto"}</button>`)}<p>${G.ch ? `${G.r ? "Aspettiamo il via di" : "Il via lo dà"} ${esc(G.ch)}` : "Il via lo dà chi ospita, dal suo telefono"}</p>`}</div></div>`;
   miniature();
   ruota();
@@ -476,6 +510,12 @@ function autoV(){
     <button class="btn" data-a="chiudi">Fatto</button></div></div>`;
 }
 function miniature(){ document.querySelectorAll("[data-mini]").forEach(c => { const s = AUTO.fa(+c.dataset.mini, G.ci, 3); c.width = s.width; c.height = s.height; c.getContext("2d").drawImage(s, 0, 0); }); }
+/* pausa: a destra si rivedono le impostazioni della gara in corso, solo da leggere e per tutti (Samu, 23/12) */
+function pausaV(){
+  const si = v => v ? "Sì" : "No", R = [["Giri", G.gt0], ["Bot", G.bots || "Nessuno"], ["Bravura bot", `${G.bv} su 20`], ["Difficoltà", ["Facile", "Normale", "Difficile"][G.di]], ["Velocità", ["Calma", "Normale", "Turbo"][G.vel]], ["Scontri", si(G.sc)], ["Scia", si(G.sa)], ["Tipo", FO[G.fo]]], pi = CORSE.piste[G.pi];
+  return `<div class="oriz avv pau">${intero()}${LOGO}<div class="pm"><div class="pe"><h2>Pausa</h2><p>${G.pv ? "Si riparte quando rientra chi correva" : `Chiesta da ${esc(G.pa)}`}</p>${G.pr ? "" : W3}</div><div class="par"><b>${pi ? pi.n : ""} · ${G.gi ? "giorno" : "notte"}</b>${R.map(x => `<span>${x[0]}<i>${x[1]}</i></span>`).join("")}</div></div>
+    <div class="fila">${G.pr ? `<button class="btn" data-a="riprendi">Riprendi</button>` : ""}<button class="btn${G.pr ? " g" : ""}" data-a="sterzo">Cambia guida</button>${G.h ? `<button class="btn g" data-a="host">Comandi host</button>` : `<button class="btn g" data-a="esci">Esci</button>`}</div></div>`;
+}
 /* come si sterza: ognuno per sé, anche in pausa. L'auto a sinistra gira mentre si prova */
 function sterzoV(){
   return `<div class="oriz sala ster"><div class="mia">${LOGO}<div id="mia"></div><h2>Prova qui</h2></div><div class="scelte"><div class="seg tre"><button class="${tasti ? "" : "on"}" data-a="incl">Giro il telefono</button><button class="${tondo ? "on" : ""}" data-a="tondo">Volante</button><button class="${tasti && !tondo ? "on" : ""}" data-a="tasti">Frecce</button></div>

@@ -136,9 +136,9 @@ body:not(.corsa) #stage canvas#fondo,body:not(.corsa) #stage canvas#auto{display
 .vet h2{position:absolute;left:0;width:100%;top:43.6rem;font-size:2.2rem;line-height:2.8rem}.vet p{position:absolute;left:0;width:100%;top:46.4rem;font-size:1.5rem;line-height:2.1rem}
 .vet .rp{position:absolute;left:9rem;width:82rem;top:49.4rem;height:4.4rem;font-size:0}.vet .rp p{position:static;display:inline-block;vertical-align:top;width:14.4rem;padding-top:.45rem;font-size:1.3rem;line-height:1.75rem;text-align:left}.vet .rp div{display:inline-block;vertical-align:top;width:21.8rem;height:4.4rem;margin:0 .35rem;border-radius:1.2rem;background:rgba(120,130,255,.16);line-height:4.4rem;font-size:1.25rem;text-align:left;padding:0 1.1rem;box-sizing:border-box;white-space:nowrap;overflow:hidden;color:#cfc6ff}.vet .rp .on{box-shadow:inset 0 0 0 .22rem #ffa41b;color:#fff}.vet .rp em{float:right;font-style:normal;font-weight:700;font-size:2rem;color:#ffd21f;margin-left:.7rem}.vet .rp b{font-weight:600;color:#fff;margin-left:.6rem}
 #luci{position:absolute;left:30.625rem;width:48rem;height:20.667rem;top:17.8rem}
-#ferma{position:absolute;left:0;top:0;width:100%;height:100%;background:rgba(6,7,26,.72);text-align:center}
-#ferma div{position:absolute;left:30rem;width:40rem;top:15rem;height:26rem;border-radius:3rem;background:#0d0f2e}
-#ferma svg{width:9rem;height:9rem;display:block;margin:2.6rem auto 1rem}#ferma h1{font-size:5rem;line-height:1.1}#ferma p{font-size:2rem;color:#cfc6ff;margin-top:.6rem}#ferma b{font-size:16rem;line-height:26rem}
+#ferma{position:absolute;left:0;top:0;width:100%;height:100%;background:rgba(5,6,18,.62);text-align:center}
+#ferma div{position:absolute;left:9.25rem;width:90.75rem;top:10rem;height:44rem}
+#ferma img{display:block;width:33.333rem;height:30.208rem;margin:0 auto}#ferma h1{font-size:9rem;line-height:28rem}#ferma p{font-size:2.6rem;line-height:1;font-weight:700;color:#fff;margin-top:-.4rem;text-shadow:0 .15rem .2rem #000}#ferma small{display:inline-block;margin-top:1.6rem;padding:1rem 2.2rem;border-radius:1.4rem;background:rgba(8,9,24,.86);box-shadow:inset 0 0 0 .12rem rgba(214,224,245,.4);font-size:1.75rem;line-height:1.45;font-weight:600;color:#dfe3f2}#ferma p,#ferma small{font-family:"Saira Semi Condensed",Fredoka,"Trebuchet MS",sans-serif}#ferma b{font-size:16rem;line-height:26rem}
 /* 3, 2, 1: solo il numero sopra la pista, senza riquadro né velo (Samu, 22/12) */
 #ferma.conta{background:none}#ferma.conta div{left:0;top:0;width:19.792rem;height:22.917rem;border-radius:0;background:none;will-change:transform}
 #ferma.conta i{position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;background:0 0/100% 100% no-repeat}#ferma.conta i.si{opacity:1;animation:conta .22s ease-out}@keyframes conta{from{opacity:0;transform:scale(1.18)}to{opacity:1;transform:none}}
@@ -343,6 +343,7 @@ function cambia(){ mettiBot(); preparaVoci(); avvisa(); if(ferma()){ pannello();
 /* a ogni telefono solo quello che deve mostrare */
 var numSt = Date.now(); // numero crescente anche se la TV si ricarica: il telefono scarta gli aggiornamenti arrivati fuori ordine
 function avvisa(){
+  if(pausa && !pausa.t) mostraPausa(); // velocità o bot cambiati dai comandi: la schermata resta vera
   var h = capo(), cl = classifica(); numSt++;
   umani().forEach(function(p){
     manda(p.id, {t:"st", nq:numSt, f:fase, n:p.name, c:COL[p.c], h:p === h, ch:h ? h.name : "", r:p.ready, w:p.wait, bots:P.filter(function(q){ return q.bot; }).length, pieno:P.length >= MAX,
@@ -448,9 +449,15 @@ function parti(){
   pausa = null; mostraPausa(); ultimoG = false; viaLuci(); SEGNI = []; segnoN = -1; STRISCE = []; CRONACA.zero(); BOX.zero(); spegniM(); if(window.MOVIOLA) MOVIOLA.zero(); fase = "luci"; tempo = 0; fine = 0; via = 5 * .75 + .6 + Math.random() * 1.1; passo = -1; conta = {n:0, t:0, min:999}; $("#pan").hidden = true; $("#luci").hidden = false; $("#hud").hidden = false; document.body.className = "corsa"; righe(true); avvisa();
 }
 var passo = -1;
+/* le impostazioni della gara in corso, da rileggere in pausa (Samu, 23/12) */
+function parametri(){
+  var b = P.filter(function(q){ return q.bot; }).length, si = function(v){ return v ? "sì" : "no"; };
+  return esc(CORSE.piste[pista].n) + " · " + (giorno ? "giorno" : "notte") + " · " + GIRI + " giri · " + FNOME[formato] + "<br>" + (b ? b + " bot, bravura " + bravi : "Nessun bot") + " · difficoltà " + DNOME[diff] + " · velocità " + VNOME[vel] + " · scontri " + si(scontri) + " · scia " + si(scia);
+}
 /* pausa: la chiede chiunque col triangolo, riparte chi l'ha chiesta o chi comanda, con un conto di 3 secondi */
 var pausa = null;
 /* 3-2-1 della ripresa (Samu, 23/12: «Acciaio»): cifre già pronte, caricate subito. Si mettono nel posto libero dalle auto più vicino al centro, scelto una volta quando parte il conto */
+var PAUSAI = new Image(); PAUSAI.src = "lib/acciaio/pausa.webp?v=2"; // triangolo e scritta in acciaio (Samu, 23/12), gli stessi del telefono
 var CIFRE = [1, 2, 3].map(function(n){ var m = new Image(); m.src = "lib/conta-" + n + ".webp?v=1"; return m; });
 function postoConta(){
   var A = inGara(), m = null, best = 1e9;
@@ -461,12 +468,12 @@ function postoConta(){
   return m;
 }
 function mostraPausa(){
-  var el = $("#ferma"); el.hidden = !pausa; $("#luci").style.opacity = pausa && pausa.t > 0 ? 0 : 1; if(!pausa) return; // il conto alla rovescia dopo una pausa non si mescola col semaforo
+  var el = $("#ferma"); el.hidden = !pausa; $("#luci").style.opacity = pausa ? 0 : 1; if(!pausa) return; // né la pausa né il conto alla rovescia si mescolano col semaforo
   if(pausa.t > 0){ // le tre cifre si creano una volta sola, poi cambia solo quale si vede
     if(mostraPausa.h !== "conta" || !el.querySelector("i")){ mostraPausa.h = "conta"; mostraPausa.n = 0; el.className = "conta"; var l = postoConta(); el.innerHTML = '<div style="transform:translate(' + (l[0] / 16 - 9.896) + "rem," + (l[1] / 16 - 10.677) + 'rem)">' + CIFRE.map(function(m, j){ return m.naturalWidth ? '<i style="background-image:url(' + m.src + ')"></i>' : "<i><b>" + (j + 1) + "</b></i>"; }).join("") + "</div>"; }
     var n = Math.min(3, Math.ceil(pausa.t)); if(n !== mostraPausa.n){ mostraPausa.n = n; [].forEach.call(el.querySelectorAll("i"), function(e, j){ e.className = j + 1 === n ? "si" : ""; }); } return;
   }
-  var h = '<svg viewBox="0 0 24 24" fill="none" stroke="#ffd21f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3.2 22 20.5H2z"/><path d="M12 10v5M12 17.6v.1"/></svg><h1>Pausa</h1><p>' + (pausa.id === "vuota" ? "Si riparte quando rientra chi correva" : "Chiesta da " + esc(pausa.name)) + "</p>";
+  var ok = PAUSAI.naturalWidth, h = (ok ? '<img src="' + PAUSAI.src + '" alt="Pausa">' : "<h1>Pausa</h1>") + "<p>" + (pausa.id === "vuota" ? "Si riparte quando rientra chi correva" : "Chiesta da " + esc(pausa.name)) + "</p><small>" + parametri() + "</small>";
   if(mostraPausa.h !== h || !el.innerHTML){ mostraPausa.h = h; el.className = ""; el.innerHTML = "<div>" + h + "</div>"; }
 }
 function luci(){ // cinque luci rosse una alla volta, poi si spengono tutte insieme dopo un attimo sempre diverso: lo spegnimento è la partenza, niente scritta (Samu, 23/12)
