@@ -179,11 +179,12 @@ body:not(.corsa) #stage canvas#fondo,body:not(.corsa) #stage canvas#auto{display
 <script src="lib/corse-auto.js?v=6"></script>
 <script src="lib/corse-rombi.js?v=2"></script>
 <script src="lib/corse-piste.js?v=9"></script>
-<script src="lib/corse-scena.js?v=6"></script>
+<script src="lib/corse-scena.js?v=7"></script>
 <script src="lib/corse-voci.js?v=7"></script>
 <script src="lib/corse-piloti.js?v=2"></script>
-<script src="lib/corse-cerimonie.js?v=16"></script>
-<script src="lib/corse-cronaca.js?v=4"></script>
+<script src="lib/corse-cerimonie.js?v=17"></script>
+<script src="lib/corse-box.js?v=1"></script>
+<script src="lib/corse-cronaca.js?v=6"></script>
 <script src="lib/tv-annuncio.js?v=1"></script>
 <script>
 "use strict";
@@ -193,7 +194,7 @@ var LOGO = '<div class="logo"><span class="dots"><i></i><i></i><i></i></span>Aft
 var V3D = 5; // versione di lib/corse-3d.js, la stessa di volante.html
 var LOCAL = /[?&]local\b/.test(location.search);
 var PREFIX = "afterdinner-corse-v1-", NOME = '<span class="gp">GRAN PREMIO DI<i>·</i>VANO</span>', MAX = 12, GIRI = 5;
-var COL = AUTO.col, LUCIDE = COL.map(AUTO.lucida), SCRITTE = COL.map(function(c){ return AUTO.tinte(c).t; }), LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = CORSE.MURO, SC = .74, VERS = 73, VOL = 45, // SC = grandezza delle auto
+var COL = AUTO.col, LUCIDE = COL.map(AUTO.lucida), SCRITTE = COL.map(function(c){ return AUTO.tinte(c).t; }), LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = CORSE.MURO, SC = .74, VERS = 76, VOL = 48, // SC = grandezza delle auto
     BOTN = ["Tappo", "Briciola", "Moka", "Grissino", "Oliva", "Zenzero", "Limone", "Nocciola", "Cannella", "Cedro", "Mirtillo", "Pistacchio"]; // nomi dei bot, senza «Bot» davanti (Samu, 22/12): un bot si riconosce solo da p.bot. Sono 12 = MAX, così ne resta sempre uno libero
 
 /* ---------- riquadro 16:9 e disegno ---------- */
@@ -213,19 +214,22 @@ function misuraAuto(){
 }
 
 /* ---------- pista: le forme stanno in lib/corse-piste.js ---------- */
-var R = [], N = 0, LARGA = CORSE.LARGA, PISTE = CORSE.piste, pista = 0;
+var R = [], N = 0, LARGA = CORSE.LARGA, PISTE = CORSE.piste, pista = 0, giorno = false; // giorno: pista col sole e l'erba, la sceglie chi ospita insieme alla pista (Samu, 23/12). Cambia solo il disegno
 function usaPista(k){
-  var g = CORSE.geo(k), i, j; pista = k; R = g.R; N = g.N;
+  var g = CORSE.geo(k), i, j; pista = k; R = g.R; N = g.N; if(R[0].ret == null) rettilinei();
   if(R[0].v) return; // velocità giusta di ogni punto: quella della curva, poi all'indietro quanto serve per frenare in tempo
   for(i = 0; i < N; i++) R[i].v = Math.min(1500, PRESA / Math.max(R[i].lc, .001));
   for(j = 0; j < 2; j++) for(i = N - 1; i >= 0; i--) R[i].v = Math.min(R[i].v, Math.sqrt(Math.pow(R[(i + 1) % N].v, 2) + 2 * 430 * 10));
 }
+/* ret: il punto sta su un rettilineo lungo almeno 500 px, dove vale la scia. Ogni pista ne ha almeno uno */
+function rettilinei(){ var da = 0, i, j, n = 0; while(da < N && Math.abs(R[da].c) < .002) da++;
+  for(i = 1; i <= N; i++){ var r = R[(da + i) % N]; r.ret = false; if(Math.abs(r.c) < .002){ n++; continue; } if(n >= 50) for(j = 1; j <= n; j++) R[(da + i - j) % N].ret = true; n = 0; } }
 var PRESA = 2.6, AV = .09;
 function giro(a){ while(a > Math.PI) a -= 2 * Math.PI; while(a < -Math.PI) a += 2 * Math.PI; return a; }
 function mod(a, n){ return ((a % n) + n) % n; }
 
 var pulita = ""; // pista e misura già disegnate e ancora senza strisciate: preparata durante la presentazione, al via non si ridisegna
-function disegnaPista(){ var k = pista + "," + fondo.width; if(!N || pulita === k) return; SCENA(fx, fondo.width, CORSE.geo(pista)); pulita = k; }
+function disegnaPista(){ var k = pista + "," + fondo.width + "," + giorno; if(!N || pulita === k) return; SCENA(fx, fondo.width, CORSE.geo(pista), {giorno:giorno}); pulita = k; }
 
 /* ---------- giocatori ---------- */
 /* p: {id, name, c (colore), bot, off, seen, ready, wait (entra alla prossima gara), st, gas, br, seq, ms} più lo stato dell'auto */
@@ -293,6 +297,7 @@ function ricevi(id, m){
         else if(m.v < 0) P = P.filter(function(q){ return !q.bot; });
         cambia(); } break;
     case "car": if(p && (ferma() || p.wait)){ auto(p, m.c, m.m); cambia(); } break;
+    case "box": if(p) BOX.chiedi(p); break; // «parla coi box»: la TV gli dice a voce com'è messo
     case "pausa": if(p && !p.wait && (fase === "gara" || fase === "luci") && !pausa){ pausa = {id:id, name:p.name, t:0}; suono("pausa"); mostraPausa(); avvisa(); } break;
     case "riprendi": if(p && pausa && !pausa.t && puoRipartire(p)){ pausa.t = 3; mostraPausa(); avvisa(); } break;
     // da qui in poi solo il telefono che comanda
@@ -300,7 +305,7 @@ function ricevi(id, m){
     case "rifai": if(p && p === capo() && (fase === "gara" || fase === "luci")) parti(); break;
     case "agg": if(p && p === capo() && ferma()) ricarica(); break;
     case "set": if(p && p === capo()){ if(m.k === "bot" && ferma()) bravi = Math.max(1, Math.min(10, m.v | 0)); if(m.k === "giri" && ferma()) GIRI = Math.max(1, Math.min(15, m.v | 0));
-        if(m.k === "pista" && ferma() && PISTE[m.v] && m.v !== pista){ usaPista(m.v); daCapo(); suono("tic"); } if(m.k === "formato" && ferma() && FORMATI[m.v] && m.v !== formato){ formato = m.v; daCapo(); } if(m.k === "vel" && VEL[m.v] && m.v !== vel){ vel = m.v; VMAX = VEL[vel]; if(fase === "gara") velT = tempo; recDa = recDi(pista, vel); recRiga(); } if(m.k === "diff" && DIFF[m.v] && ferma()) diff = m.v; if(m.k === "scontri"){ scontri = !!m.v; if(sess === "gara") fantasma = !scontri; } if(m.k === "scia" && ferma()) scia = !!m.v; if(m.k === "vol") volume(m.v); if(m.k === "fps") accendiFps(!!m.v); ricorda(); cambia(); } break;
+        if(m.k === "pista" && ferma() && PISTE[m.v] && m.v !== pista){ usaPista(m.v); daCapo(); suono("tic"); } if(m.k === "giorno" && ferma() && !!m.v !== giorno){ giorno = !!m.v; suono("tic"); } if(m.k === "formato" && ferma() && FORMATI[m.v] && m.v !== formato){ formato = m.v; daCapo(); } if(m.k === "vel" && VEL[m.v] && m.v !== vel){ vel = m.v; VMAX = VEL[vel]; if(fase === "gara") velT = tempo; recDa = recDi(pista, vel); recRiga(); } if(m.k === "diff" && DIFF[m.v] && ferma()) diff = m.v; if(m.k === "scontri"){ scontri = !!m.v; if(sess === "gara") fantasma = !scontri; } if(m.k === "scia" && ferma()) scia = !!m.v; if(m.k === "vol") volume(m.v); if(m.k === "fps") accendiFps(!!m.v); ricorda(); cambia(); } break;
     case "togli": var z = byId(m.id); if(p && p === capo() && z && z !== p){ if(!z.bot) manda(z.id, {t:"fuori"}); P.splice(P.indexOf(z), 1); if(pausa && pausa.id === m.id) pausa.id = p.id; righe(true); cambia(); } break;
   }
 }
@@ -314,8 +319,8 @@ function avvisa(){
   var h = capo(), cl = classifica(); numSt++;
   umani().forEach(function(p){
     manda(p.id, {t:"st", nq:numSt, f:fase, n:p.name, c:COL[p.c], h:p === h, ch:h ? h.name : "", r:p.ready, w:p.wait, bots:P.filter(function(q){ return q.bot; }).length, pieno:P.length >= MAX,
-      no:umani().filter(function(q){ return q !== h && !q.ready && !q.off; }).map(function(q){ return q.name; }), pos:fase === "griglia" ? ordine.filter(function(z){ var y = byId(z); return y && !y.wait; }).indexOf(p.id) + 1 : cl.indexOf(p) + 1, tot:cl.length, g:Math.min(giriS(), p.giri + 1), gt:giriS(), fin:p.fin ? (sess === "gara" ? orario(p.fin) : crono(p.best)) : "", se:sess, pn:prossima, fo:formato, pi:pista, sg:sceglie, du:durata(), au:!muto && !!AC && AC.state === "running", ci:p.c, m:p.m, hf:p.foto ? p.foto.length : 0, occ:umani().filter(function(q){ return q !== p; }).map(function(q){ return q.c; }),
-      pa:pausa ? pausa.name : "", pr:puoRipartire(p), pv:!!pausa && pausa.id === "vuota", pt:pausa ? pausa.t > 0 : false, vel:vel, di:diff, bv:bravi, sc:scontri, sa:scia, vo:muto ? 0 : volu, fp:mostraFps, gt0:GIRI, vers:VOL, rv:recV, rk:!!p.rk, cv:vera(), ga:gara && gara.da === p.id ? gara.n : "", agg:nuova, altri:p === h ? P.filter(function(q){ return q !== p; }).map(function(q){ return [q.id, q.name]; }) : []});
+      no:umani().filter(function(q){ return q !== h && !q.ready && !q.off; }).map(function(q){ return q.name; }), pos:fase === "griglia" ? ordine.filter(function(z){ var y = byId(z); return y && !y.wait; }).indexOf(p.id) + 1 : cl.indexOf(p) + 1, tot:cl.length, g:Math.min(giriS(), p.giri + 1), gt:giriS(), fin:p.fin ? (sess === "gara" ? orario(p.fin) : crono(p.best)) : "", se:sess, pn:prossima, fo:formato, pi:pista, gi:giorno, sg:sceglie, du:durata(), au:!muto && !!AC && AC.state === "running", ci:p.c, m:p.m, hf:p.foto ? p.foto.length : 0, occ:umani().filter(function(q){ return q !== p; }).map(function(q){ return q.c; }),
+      pa:pausa ? pausa.name : "", pr:puoRipartire(p), pv:!!pausa && pausa.id === "vuota", pt:pausa ? pausa.t > 0 : false, vel:vel, di:diff, bv:bravi, sc:scontri, sa:scia, vo:muto ? 0 : volu, fp:mostraFps, gt0:GIRI, vers:VOL, rv:recV, rk:!!p.rk, cv:vera(), bx:BOX.stato(p), ga:gara && gara.da === p.id ? gara.n : "", agg:nuova, altri:p === h ? P.filter(function(q){ return q !== p; }).map(function(q){ return [q.id, q.name]; }) : []});
   });
 }
 
@@ -335,8 +340,8 @@ function inoltra(q){ // un telefono che non raggiunge GoatCounter passa da qui (
 /* ---------- fine settimana: solo gara, qualifica e gara, oppure prove libere, qualifica e gara ---------- */
 var FORMATI = [["gara"], ["quali", "gara"], ["prove", "quali", "gara"]], FNOME = ["solo gara", "qualifica e gara", "prove libere, qualifica e gara"], formato = 0, sess = "gara", prossima = "gara", ordine = null, sceglie = false;
 var SNOME = {prove:"Prove libere", quali:"Qualifica", gara:"Gara"}, GP = {prove:2, quali:3}; // giri cronometrati
-(function(){ try{ var m = JSON.parse(localStorage.getItem("ad.tv.gara") || "{}"); PISTE.forEach(function(q, i){ if(q.n === m.pn) pista = i; }); if(m.g >= 1 && m.g <= 15) GIRI = m.g | 0; if(FORMATI[m.f]){ formato = m.f; prossima = FORMATI[formato][0]; } if(m.v >= 0 && m.v < 3) window.velScelta = m.v; window.gSalvata = m; }catch(e){} })();
-function ricorda(){ try{ localStorage.setItem("ad.tv.gara", JSON.stringify({pn:PISTE[pista].n, g:GIRI, f:formato, v:vel, d:diff, s:scontri ? 1 : 0, b:bravi, w:scia ? 1 : 0})); }catch(e){} }
+(function(){ try{ var m = JSON.parse(localStorage.getItem("ad.tv.gara") || "{}"); PISTE.forEach(function(q, i){ if(q.n === m.pn) pista = i; }); if(m.g >= 1 && m.g <= 15) GIRI = m.g | 0; if(FORMATI[m.f]){ formato = m.f; prossima = FORMATI[formato][0]; } if(m.v >= 0 && m.v < 3) window.velScelta = m.v; giorno = m.o === 1; window.gSalvata = m; }catch(e){} })();
+function ricorda(){ try{ localStorage.setItem("ad.tv.gara", JSON.stringify({pn:PISTE[pista].n, g:GIRI, f:formato, v:vel, d:diff, s:scontri ? 1 : 0, b:bravi, w:scia ? 1 : 0, o:giorno ? 1 : 0})); }catch(e){} }
 /* ---------- record della pista: il giro più veloce di una persona (mai un bot), uno per pista e per velocità.
    REC["Labirinto|1"] = [impronta del tracciato, centesimi, nome]. Sta in questa TV; il telefono di chi ospita ne tiene una copia e la riporta se la TV ha perso i dati, o su un'altra TV.
    La difficoltà non conta: misurata, tra facile e difficile ballano pochi decimi. L'impronta comprende la velocità in numeri: se si ritocca, si riparte da zero. ---------- */
@@ -390,7 +395,7 @@ function parti(){
     var k = -3 - i * 4, r = R[mod(k, N)], l = i % 2 ? 20 : -20;
     p.x = r.x - Math.sin(r.a) * l; p.y = r.y + Math.cos(r.a) * l; p.a = p.a0 = r.a; p.vx = p.vy = 0; p.prog = k; p.fuori = 0; p.fin = 0; p.scint = 0; p.lampo = 0; p.botta = 0; p.muro = 0; p.best = 0; p.lapT = 0; p.giri = 0; p.contro = 0; p.sotto = l > 0; p.skill = p.bot ? bravo() : .9; p.linea = p.bot ? (Math.random() - .5) * 10 : 0; p.scarto = 0; p.umore = 0; p.lanciato = false; p.auto = p.tirato = false; p.scia = 0; p.kmh = p.punta = 0; p.dis = null; p.segnoG = -1; p.settore = -1;
   });
-  pausa = null; mostraPausa(); ultimoG = false; SEGNI = []; segnoN = -1; CRONACA.zero(); fase = "luci"; tempo = 0; fine = 0; via = 5 * .75 + .6 + Math.random() * 1.1; passo = -1; conta = {n:0, t:0, min:999}; $("#pan").hidden = true; $("#luci").hidden = false; $("#hud").hidden = false; document.body.className = "corsa"; righe(true); avvisa();
+  pausa = null; mostraPausa(); ultimoG = false; SEGNI = []; segnoN = -1; CRONACA.zero(); BOX.zero(); fase = "luci"; tempo = 0; fine = 0; via = 5 * .75 + .6 + Math.random() * 1.1; passo = -1; conta = {n:0, t:0, min:999}; $("#pan").hidden = true; $("#luci").hidden = false; $("#hud").hidden = false; document.body.className = "corsa"; righe(true); avvisa();
 }
 var passo = -1;
 /* pausa: la chiede chiunque col triangolo, riparte chi l'ha chiesta o chi comanda, con un conto di 3 secondi */
@@ -417,15 +422,16 @@ var DIFF = [{curva:.5, frena:true, dritto:2.2, resta:.9}, {curva:.25, frena:fals
 /* bravura dei bot da 1 a 10 (Samu, 22/12): cambia solo quanto forte entrano in curva, la velocità massima è quella di tutti */
 var bravi = 5;
 function bravo(){ return (bravi < 6 ? .34 + bravi * .04 : .54 + (bravi - 5) * .07) + Math.random() * .1; }
-/* scia (Samu, 22/12): opzione, spenta di base, solo in gara. Chi sta subito dietro un'altra auto, sulla stessa linea, ha fino a SCIA di velocità in più;
-   sfuma con la distanza e resta un attimo quando ci si sposta per superare. Uguale per persone, bot e modelli: qui il modello non si guarda mai */
-var scia = false, SCIA = .045;
+/* scia (Samu, 22 e 23/12): opzione, spenta di base, solo in gara. Come nella realtà vale solo sui rettilinei lunghi e ad alta velocità, mai in curva: chi sta subito dietro
+   un'altra auto, sulla stessa linea, ha fino a SCIA di velocità in più, quel poco che aiuta il sorpasso. Sfuma con la distanza, resta un attimo quando ci si sposta per superare
+   e si spegne subito quando il rettilineo finisce. Uguale per persone, bot e modelli: qui il modello non si guarda mai */
+var scia = false, SCIA = .07, SVEL = .7; // SVEL: da quale parte della velocità massima in su
 function tira(p, dt){
-  var t = 0, qui, i, z, dp, d;
-  if(scia && sess === "gara" && !p.fin && Math.hypot(p.vx, p.vy) > 140){ qui = lato(p, R[mod(Math.round(p.prog), N)]);
-    for(i = 0; i < P.length; i++){ z = P[i]; if(z === p || z.wait) continue; dp = mod(z.prog - p.prog + N / 2, N) - N / 2; if(dp < 3 || dp > 18 || Math.hypot(z.vx, z.vy) < 140) continue; // da 30 a 180 px davanti
-      d = Math.abs(lato(z, R[mod(Math.round(z.prog), N)]) - qui); t = Math.max(t, Math.min(1, (18 - dp) / 8) * Math.max(0, Math.min(1, (28 - d) / 14))); } }
-  p.scia = (p.scia || 0) + (t - (p.scia || 0)) * Math.min(1, 2.5 * dt); if(p.scia < .01) p.scia = 0; if(p.scia > .1) p.tirato = true; // quel giro non vale per il record
+  var t = 0, m = 0, r = R[mod(Math.round(p.prog), N)], ok = scia && sess === "gara" && !p.fin && r.ret && Math.hypot(p.vx, p.vy) > VMAX * SVEL && Math.abs(giro(p.a - r.a)) < .4, qui, i, z, dp, d;
+  if(ok){ qui = lato(p, r);
+    for(i = 0; i < P.length; i++){ z = P[i]; if(z === p || z.wait) continue; dp = mod(z.prog - p.prog + N / 2, N) - N / 2; if(dp < 3 || dp > 18 || !R[mod(Math.round(z.prog), N)].ret || Math.hypot(z.vx, z.vy) < VMAX * SVEL) continue; // da 30 a 180 px davanti
+      d = Math.abs(lato(z, R[mod(Math.round(z.prog), N)]) - qui); t = Math.max(t, Math.min(1, (18 - dp) / 8) * Math.max(0, Math.min(1, (28 - d) / 14))); if(t > m){ m = t; p.tra = z; } } }
+  p.scia = (p.scia || 0) + (t - (p.scia || 0)) * Math.min(1, (ok ? 2.5 : 8) * dt); if(p.scia < .01) p.scia = 0; if(p.scia > .1) p.tirato = true; // quel giro non vale per il record
   return 1 + SCIA * p.scia;
 }
 /* velocità massima scelta dall'host: calma, normale, turbo */
@@ -572,7 +578,7 @@ function avanza(dt){
   inGara().forEach(function(p){ if(!p.bot && ora - p.seen > 600) p.gas = p.br = p.st = 0; muovi(p, dt); });
   if(!fantasma) urti();
   inGara().forEach(tachimetro); if(sess === "gara") distacchi(); mandaVel(dt);
-  CRONACA.guarda(dt);
+  BOX.passo(); CRONACA.guarda(dt);
   var u = inGara().filter(function(p){ return !p.bot && !p.off; });
   if((fine && tempo > fine) || (u.length ? u.every(function(p){ return p.fin; }) && tempo > Math.max.apply(null, u.map(function(p){ return p.fin; })) + (CRONACA.finisce() ? 8 : 2) : tempo > 5 && !P.some(function(p){ return p.bot; }))) finita();
 }
@@ -584,6 +590,22 @@ function vestita(p){ var k = [p.m, p.c, KA].join(), t = VESTITE[k], x, z = KA / 
   t = VESTITE[k] = document.createElement("canvas"); t.width = Math.ceil(52 * z); t.height = Math.ceil(34 * z); x = t.getContext("2d"); x.setTransform(z, 0, 0, z, 26 * z, 17 * z);
   x.fillStyle = "rgba(2,3,18,.32)"; x.beginPath(); x.ellipse(0, 0, 25, 15.5, 0, 0, 7); x.fill();
   x.drawImage(AUTO.fa(p.m, p.c, KA), -32 * SC, -22 * SC, 64 * SC, 44 * SC); return t; }
+/* aria della scia: fili sottili che si avvitano attorno a chi segue e scorrono all'indietro, corti e tenui, sempre sotto le auto: l'asfalto resta libero.
+   24 disegni fatti una volta sola prima del via: in gara costa un'immagine per auto in scia */
+var VORT = [], VKA = 0, VL = 100, VH = 50;
+function vortici(){ if(VKA === KA) return; VKA = KA; VORT = [];
+  function caso(n){ var x = Math.sin(n * 127.1) * 43758.5; return x - Math.floor(x); }
+  for(var f = 0; f < 24; f++){ var c = document.createElement("canvas"), x, j, i; c.width = Math.ceil(VL * KA); c.height = Math.ceil(VH * KA); x = c.getContext("2d"); x.setTransform(KA, 0, 0, KA, 0, VH / 2 * KA); x.lineCap = "round"; x.strokeStyle = "#e6f2ff";
+    for(j = 0; j < 30; j++){ var testa = (f / 24 + caso(j + 1)) % 1 * 1.3, lungo = .16 + .16 * caso(j + 40), r0 = .55 + .45 * caso(j + 80), a0 = j * 2.4, giri = 5.2 + 1.6 * caso(j + 120), forza = .45 + .55 * caso(j + 160), px = null, py;
+      for(i = 0; i <= 12; i++){ var q = testa - lungo * i / 12, k = a0 + q * giri, u = 1 - q, X = u * VL, Y = (4 + 18 * Math.pow(Math.max(0, q), .6)) * r0 * Math.sin(k); // q: 0 davanti, 1 dietro
+        if(q > 0 && q < 1 && px != null){ var al = Math.sin(Math.PI * i / 13) * Math.min(1, q * 3, (1 - q) * 3.5) * (.6 + .4 * Math.cos(k)) * forza;
+          x.beginPath(); x.moveTo(px, py); x.lineTo(X, Y); x.globalAlpha = al * .14; x.lineWidth = 3.6; x.stroke(); x.globalAlpha = al * .85; x.lineWidth = .7 + .5 * forza; x.stroke(); }
+        px = q > 0 && q < 1 ? X : null; py = Y; } }
+    VORT.push(c); } }
+function vortice(p){ var z = p.tra; if(!z || !(p.scia > .15) || p.fin || p.off || (CORSE.geo(pista).ponti.length && (piano(p) === 1 || piano(z) === 1))) return;
+  var av = Math.max(0, Math.min(1 / 60, resto)), a = p.a + Math.max(-.12, Math.min(.12, giro(p.a - p.a0))) * av * 60, co = Math.cos(a), si = Math.sin(a), x = p.x + p.vx * av - co * 34, y = p.y + p.vy * av - si * 34, x1 = x + co * VL, y1 = y + si * VL, m = VH / 2 + 2;
+  sporchi.push([Math.min(x, x1) - m, Math.min(y, y1) - m, Math.abs(x1 - x) + m * 2, Math.abs(y1 - y) + m * 2]);
+  ax.save(); ax.globalAlpha = Math.min(.75, (p.scia - .15) * 1.5); ax.translate(x, y); ax.rotate(a); ax.drawImage(VORT[Math.floor((tempo + av) * 60) % 24], 0, -VH / 2, VL, VH); ax.restore(); }
 /* la gara va a passi di 1/60 s, lo schermo no (50, 59,94 o 60 volte al secondo e mai precise): disegnando l'ultimo passo, certi fotogrammi restavano fermi e altri saltavano doppio,
    con gli fps perfetti. Qui ogni auto si disegna dov'è adesso: ultimo passo più il tempo avanzato (resto), con la sua velocità e la sua rotazione. Nessun ritardo in più; la gara non cambia */
 function disegna(){
@@ -600,11 +622,11 @@ function disegna(){
     if(t){ ax.font = "600 17px Fredoka,sans-serif"; ax.lineWidth = 5; ax.strokeStyle = "#120d2b"; var ty = p.sotto ? y + 29 : y - 27; ax.strokeText(t, x, ty); ax.fillStyle = "#fff"; ax.fillText(t, x, ty); }
     ax.globalAlpha = 1;
   }
-  var geo = CORSE.geo(pista); if(!geo.ponti.length){ inGara().forEach(una); return; }
+  var geo = CORSE.geo(pista); if(scia) vortici(); if(!geo.ponti.length){ if(scia) inGara().forEach(vortice); inGara().forEach(una); return; }
   // coi ponti: prima chi è sotto, poi i ponti che li coprono, poi tutti gli altri
   var sotto = inGara().filter(function(p){ return piano(p) === 1; }), kf = fondo.width / W; sotto.forEach(una);
   geo.ponti.forEach(function(b){ if(!sotto.some(function(p){ return p.po === b; })) return; /* il ponte lascia intravedere chi passa sotto */ ax.save(); SCENA.ponte(ax, geo, b); ax.clip(); ax.globalAlpha = .68; ax.drawImage(fondo, b.x * kf, b.y * kf, b.w * kf, b.h * kf, b.x, b.y, b.w, b.h); ax.restore(); sporchi.push([b.x, b.y, b.w, b.h]); });
-  var sopra = inGara().filter(function(p){ return sotto.indexOf(p) < 0; }); sopra.forEach(una);
+  var sopra = inGara().filter(function(p){ return sotto.indexOf(p) < 0; }); if(scia) sopra.forEach(vortice); sopra.forEach(una);
 }
 /* ---------- ciclo: gara a passi fissi di 1/60 s, qualunque sia la velocità della TV ---------- */
 var mostraFps = false; try{ mostraFps = localStorage.getItem("ad.tv.fps") === "1"; }catch(e){} $("#fps").hidden = !mostraFps;
@@ -705,9 +727,9 @@ var vetT = 0;
 function vetrina(){
   var pan = $("#pan"), i, L = "";
   if(!$("#ruota")){ for(i = 0; i < PISTE.length; i++) L += "<li>" + PISTE[i].n + "</li>"; pan.innerHTML = LOGO + '<div class="vet"><div class="ru"><ul id="ruota">' + L + '</ul></div><div class="ma"><canvas id="mappa" width="1000" height="620"></canvas></div><h2 id="vn"></h2><p id="vd"></p><div class="rp" id="vr"></div></div>'; vetrina.p = -1; }
-  if(vetrina.p !== pista){ vetrina.p = pista; $("#ruota").style.transform = "translateY(" + (14 - pista * 5) + "rem)"; var li = document.querySelectorAll("#ruota li"); for(i = 0; i < li.length; i++){ var d = Math.abs(i - pista); li[i].className = d ? "l" + Math.min(4, d) : "su"; }
-    var m = $("#mappa"); m.className = "cambia"; clearTimeout(vetT); vetT = setTimeout(function(){ var q = $("#mappa"); if(!q) return; SCENA(q.getContext("2d"), q.width, CORSE.geo(pista), {solo:true}); q.className = ""; }, 170); }
-  $("#vn").innerHTML = esc(PISTE[pista].d); var np = (PISTE[pista].ponti || "").length; $("#vd").innerHTML = (np ? (np === 1 ? "Un ponte" : np + " ponti") + " · " : "") + (GIRI === 1 ? "Un giro" : GIRI + " giri") + " · " + FNOME[formato] + " · " + DNOME[diff] + " · circa " + durata() + " minuti con le pause";
+  if(vetrina.p !== pista + "," + giorno){ vetrina.p = pista + "," + giorno; $("#ruota").style.transform = "translateY(" + (14 - pista * 5) + "rem)"; var li = document.querySelectorAll("#ruota li"); for(i = 0; i < li.length; i++){ var d = Math.abs(i - pista); li[i].className = d ? "l" + Math.min(4, d) : "su"; }
+    var m = $("#mappa"); m.className = "cambia"; clearTimeout(vetT); vetT = setTimeout(function(){ var q = $("#mappa"); if(!q) return; SCENA(q.getContext("2d"), q.width, CORSE.geo(pista), {solo:true, giorno:giorno}); q.className = ""; }, 170); }
+  $("#vn").innerHTML = esc(PISTE[pista].d); var np = (PISTE[pista].ponti || "").length; $("#vd").innerHTML = (np ? (np === 1 ? "Un ponte" : np + " ponti") + " · " : "") + (giorno ? "Di giorno" : "Di notte") + " · " + (GIRI === 1 ? "Un giro" : GIRI + " giri") + " · " + FNOME[formato] + " · " + DNOME[diff] + " · circa " + durata() + " minuti con le pause";
   $("#vr").innerHTML = ["Record calma", "Record normale", "Record turbo"].map(function(n, v){ var r = recDi(pista, v); return '<div' + (v === vel ? ' class="on"' : "") + ">" + (r ? "<em>" + recTesto(r) + "</em>" : "") + n + (r ? "<b>" + esc(r[2]) + "</b>" : ": nessuno") + "</div>"; }).join("");
 }
 /* le macchinine della sala girano col telefono: si vede subito se i comandi rispondono */
@@ -744,7 +766,7 @@ function ottoni(ff, at, d, g){ var t = AC.currentTime + at, f = AC.createBiquadF
 function timpano(at, g, f0){ var t = AC.currentTime + at, o = AC.createOscillator(), v = AC.createGain(); o.frequency.setValueAtTime(f0 || 118, t); o.frequency.exponentialRampToValueAtTime((f0 || 118) * .55, t + .35); v.gain.setValueAtTime(g, t); v.gain.exponentialRampToValueAtTime(.0001, t + .6); o.connect(v); v.connect(eco()); o.start(t); o.stop(t + .65); fruscio(at, .07, g * .5, 420, 150); }
 function piatto(at, d, g){ var t = AC.currentTime + at, s = nastro(t, d), f = AC.createBiquadFilter(), v = AC.createGain(); f.type = "highpass"; f.frequency.value = 4200; v.gain.setValueAtTime(g, t); v.gain.exponentialRampToValueAtTime(.0001, t + d); s.connect(f); f.connect(v); v.connect(USC); }
 function salita(at, d, g){ var t = AC.currentTime + at, s = nastro(t, d), f = AC.createBiquadFilter(), v = AC.createGain(); f.type = "bandpass"; f.Q.value = 1.4; f.frequency.setValueAtTime(300, t); f.frequency.exponentialRampToValueAtTime(5200, t + d); v.gain.setValueAtTime(.0001, t); v.gain.exponentialRampToValueAtTime(g, t + d * .92); v.gain.linearRampToValueAtTime(.0001, t + d); s.connect(f); f.connect(v); v.connect(USC); }
-var S = { posto:function(x){ var k = Math.pow(2, Math.round((x || 0) * 7) / 12); fruscio(0, .24, .12, 500, 3000); timpano(.12, .5); ottoni([147 * k, 220 * k, 294 * k], .12, .42, .055); }, // a ogni posto l'accordo sale di un gradino
+var S = { box:function(){ nota(988, 0, .07, .09, "square"); nota(1319, .09, .12, .09, "square"); }, posto:function(x){ var k = Math.pow(2, Math.round((x || 0) * 7) / 12); fruscio(0, .24, .12, 500, 3000); timpano(.12, .5); ottoni([147 * k, 220 * k, 294 * k], .12, .42, .055); }, // a ogni posto l'accordo sale di un gradino
   pole:function(){ for(var i = 0; i < 9; i++) timpano(i * .055, .1 + i * .035, 100); salita(0, .5, .16); timpano(.52, .75, 98); piatto(.52, 2.4, .16); ottoni([294, 370, 440, 587], .52, .3, .06); ottoni([330, 392, 494, 659], .86, .26, .06); ottoni([294, 440, 587, 740], 1.16, 1.5, .07); timpano(1.16, .7, 98); },
   griglia:function(){ salita(0, .9, .1); ottoni([147, 220, 294], .1, .7, .05); ottoni([175, 262, 349], .9, .7, .05); ottoni([196, 294, 392], 1.7, 1.1, .055); [.1, .9, 1.7].forEach(function(t){ timpano(t, .45); }); },
   riga:function(){ fruscio(0, .1, .07, 900, 2600); nota(330, .01, .07, .05, "triangle"); }, rullo:function(){ for(var i = 0; i < 22; i++) timpano(i * .055, .05 + i * .018, 92); salita(0, 1.22, .15); },
