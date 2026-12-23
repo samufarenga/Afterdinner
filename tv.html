@@ -210,7 +210,7 @@ var LOGO = '<div class="logo"><span class="dots"><i></i><i></i><i></i></span>Aft
 var V3D = 7; // versione di lib/corse-3d.js, la stessa di volante.html
 var LOCAL = /[?&]local\b/.test(location.search);
 var PREFIX = "afterdinner-corse-v1-", NOME = '<span class="gp">GRAN PREMIO DI<i>·</i>VANO</span>', MAX = 12, GIRI = 5;
-var COL = AUTO.col, LUCIDE = COL.map(AUTO.lucida), SCRITTE = COL.map(function(c){ return AUTO.tinte(c).t; }), LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = CORSE.MURO, SC = .74, VERS = 120, VOL = 67, // SC = grandezza delle auto
+var COL = AUTO.col, LUCIDE = COL.map(AUTO.lucida), SCRITTE = COL.map(function(c){ return AUTO.tinte(c).t; }), LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = CORSE.MURO, SC = .74, VERS = 121, VOL = 68, // SC = grandezza delle auto
     BOTN = ["Tappo", "Briciola", "Moka", "Grissino", "Oliva", "Zenzero", "Limone", "Nocciola", "Cannella", "Cedro", "Mirtillo", "Pistacchio"]; // nomi dei bot, senza «Bot» davanti (Samu, 22/12): un bot si riconosce solo da p.bot. Sono 12 = MAX, così ne resta sempre uno libero
 
 /* ---------- riquadro 16:9 e disegno ---------- */
@@ -438,8 +438,8 @@ function recUnisci(x){ // prende solo tempi validi e migliori: vale per la memor
 }
 function recSalva(){ try{ localStorage.setItem("ad.tv.record", JSON.stringify(REC)); }catch(e){} }
 function recTesto(r){ return crono(r[1] / 100); }
-function recGiro(p, lt, da){ // giro finito: vale solo se guidato tutto da una persona, senza aiuto della scia e tutto alla stessa velocità massima
-  var pulito = !p.bot && !p.auto && !p.tirato && da >= velT, h = recDi(pista, vel, diff), c = Math.round(lt * 100); p.auto = p.tirato = false;
+function recGiro(p, lt, da){ // giro finito: vale solo se guidato tutto da una persona e tutto alla stessa velocità massima; la scia presa non conta (scelta di Samu)
+  var pulito = !p.bot && !p.auto && da >= velT, h = recDi(pista, vel, diff), c = Math.round(lt * 100); p.auto = false;
   if(!pulito || (h && c >= h[1])) return false;
   REC[recNome(pista, vel, diff)] = [recFirma(pista, vel), c, p.name]; recV = Date.now(); recSalva(); recRiga();
   if(!recDa) return false; // il primo tempo su una pista mai corsa non «batte» niente: si scrive e basta
@@ -478,7 +478,7 @@ function parti(){
   disegnaPista(); trovaCurve();
   inGara().sort(function(a, b){ return ordine.indexOf(a.id) - ordine.indexOf(b.id); }).forEach(function(p, i){ // griglia due a due, dietro la linea
     var k = -3 - i * 4, r = R[mod(k, N)], l = i % 2 ? 20 : -20;
-    p.x = r.x - Math.sin(r.a) * l; p.y = r.y + Math.cos(r.a) * l; p.a = p.a0 = r.a; p.vx = p.vy = 0; p.prog = k; p.fuori = 0; p.fin = 0; p.scint = 0; p.lampo = 0; p.botta = 0; p.muro = 0; p.best = 0; p.lapT = 0; p.giri = 0; p.contro = 0; p.sotto = l > 0; indole(p); p.curva = null; p.err = 0; p.sbo = null; p.dietro = 1e9; p.passa = ""; p.dove = 0; p.scarto = 0; p.umore = 0; p.lanciato = false; p.auto = p.tirato = false; p.scia = 0; p.kmh = p.punta = 0; p.dis = null; p.segnoG = -1; p.settore = -1;
+    p.x = r.x - Math.sin(r.a) * l; p.y = r.y + Math.cos(r.a) * l; p.a = p.a0 = r.a; p.vx = p.vy = 0; p.prog = k; p.fuori = 0; p.fin = 0; p.scint = 0; p.lampo = 0; p.botta = 0; p.muro = 0; p.best = 0; p.lapT = 0; p.giri = 0; p.contro = 0; p.sotto = l > 0; indole(p); p.curva = null; p.err = 0; p.sbo = null; p.dietro = 1e9; p.passa = ""; p.dove = 0; p.scarto = 0; p.umore = 0; p.lanciato = false; p.auto = false; p.scia = 0; p.kmh = p.punta = 0; p.dis = null; p.segnoG = -1; p.settore = -1;
   });
   pausa = null; mostraPausa(); ultimoG = false; viaLuci(); SEGNI = []; segnoN = -1; STRISCE = []; CRONACA.zero(); BOX.zero(); spegniM(); if(window.MOVIOLA) MOVIOLA.zero(); fase = "luci"; tempo = 0; fine = 0; via = 5 * .75 + .6 + Math.random() * 1.1; passo = -1; conta = {n:0, t:0, min:999}; $("#pan").hidden = true; $("#luci").hidden = false; $("#hud").hidden = false; document.body.className = "corsa"; righe(true); avvisa();
 }
@@ -632,7 +632,7 @@ function tira(p, dt){
   if(ok){ qui = lato(p, r);
     for(i = 0; i < P.length; i++){ z = P[i]; if(z === p || z.wait) continue; dp = mod(z.prog - p.prog + N / 2, N) - N / 2; if(dp < 3 || dp > 18 || !R[mod(Math.round(z.prog), N)].ret || Math.hypot(z.vx, z.vy) < VMAX * SVEL) continue; // da 30 a 180 px davanti
       d = Math.abs(lato(z, R[mod(Math.round(z.prog), N)]) - qui); t = Math.max(t, Math.min(1, (18 - dp) / 8) * Math.max(0, Math.min(1, (28 - d) / 14))); if(t > m){ m = t; p.tra = z; } } }
-  p.scia = (p.scia || 0) + (t - (p.scia || 0)) * Math.min(1, (ok ? 2.5 : 8) * dt); if(p.scia < .01) p.scia = 0; if(p.scia > .1) p.tirato = true; // quel giro non vale per il record
+  p.scia = (p.scia || 0) + (t - (p.scia || 0)) * Math.min(1, (ok ? 2.5 : 8) * dt); if(p.scia < .01) p.scia = 0;
   return 1 + SCIA * p.scia;
 }
 /* velocità massima scelta dall'host: calma, normale, turbo */
