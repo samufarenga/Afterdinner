@@ -513,7 +513,7 @@ body.paused{background-color:#E9B98A;transition:background-color .4s}
 .rk.win .rk-pos{background:var(--yel);color:var(--ink)}
 .rk-name{flex:1;min-width:0;display:flex;align-items:center;gap:6px;font:800 1.5rem var(--display);line-height:1.05;color:var(--c)}
 .rk.win .rk-name{color:#fff}
-.rk-name span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rk-name span{overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere;text-wrap:balance}
 .rk-name .crown{width:30px;height:30px;flex:none;color:var(--yel);filter:drop-shadow(0 2px 0 var(--ink));transform:scale(0);transition:transform .5s cubic-bezier(.3,1.8,.5,1) .1s}
 .rk-name .crown .ic{width:100%;height:100%}
 .rk.done .rk-name .crown{transform:scale(1)}
@@ -549,6 +549,7 @@ body.paused{background-color:#E9B98A;transition:background-color .4s}
 </style>
 <script src="lib/pannelli.js?v=1"></script>
 <script src="lib/schermo.js?v=1"></script>
+<script src="lib/unoschermo.js?v=1"></script>
 </head>
 <body>
 <main id="app"></main>
@@ -1294,7 +1295,7 @@ function endAnim(){
     requestAnimationFrame(step); };
   setTimeout(() => { UI.endStep = 1; flip(1); }, 900);
   setTimeout(() => { UI.endStep = 2; flip(0); }, 2700);
-  setTimeout(() => { UI.endStep = 3; document.querySelectorAll(".rank .rk").forEach(e => e.classList.add("done")); const t = $("#endt"); if(t) t.innerHTML = t.dataset.final; const w = $(".awards"); if(w) w.classList.remove("hide"); sfx("fanfare"); }, 4100);
+  setTimeout(() => { UI.endStep = 3; document.querySelectorAll(".rank .rk").forEach(e => e.classList.add("done")); const t = $("#endt"); if(t){ t.innerHTML = t.dataset.final; ADUnoSchermo.misura(); } const w = $(".awards"); if(w) w.classList.remove("hide"); sfx("fanfare"); }, 4100);
 }
 function endView(){
   const [a, b] = G.teams, win = a.pts === b.pts ? -1 : a.pts > b.pts ? 0 : 1;
@@ -1413,6 +1414,7 @@ function render(){
   
   if(G && G.teams && scr === "play") G.teams.forEach((t, i) => { if(lastPts[i] !== undefined && t.pts !== lastPts[i]){ const el = app.querySelector(`[data-team="${i}"]`); if(el) el.classList.add("bump"); } lastPts[i] = t.pts; });
   ADSquadre.sync(app);
+  ADUnoSchermo.adatta(scr === "end" || (scr === "play" && T && T.ph === "recap"), scr === "end" ? si => { const r = $(".rank"); if(r) r.classList.toggle("many", si || G.teams.some(t => t.ids.length > 3)); } : null); // classifica e riepilogo sempre in uno schermo (lib/unoschermo.js)
   if(UI.sheet) showSheet(UI.sheet);
 }
 /* il tempo scorre senza ridisegnare tutto */

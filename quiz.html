@@ -498,6 +498,7 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:100vh;z-index
 </style>
 <script src="lib/pannelli.js?v=1"></script>
 <script src="lib/schermo.js?v=1"></script>
+<script src="lib/unoschermo.js?v=1"></script>
 </head>
 <body>
 <main id="app"></main>
@@ -1570,6 +1571,7 @@ function render(){
   if(scr === "end" && $(".finale.fseq")) finSeq();
   if(G && G.teams && scr === "play") G.teams.forEach((t, i) => { if(lastPts[i] !== undefined && t.pts !== lastPts[i]){ const el = app.querySelector(`[data-team="${i}"]`); if(el){ el.classList.add("bump"); setTimeout(() => sfx("count"), 450); } } lastPts[i] = t.pts; });
   ADSquadre.sync(app);
+  ADUnoSchermo.adatta(scr === "play"); // domanda lunga, tante squadre: sempre in uno schermo (lib/unoschermo.js)
   if(UI.sheet) showSheet(UI.sheet);
 }
 /* il tempo scorre senza ridisegnare tutto */
