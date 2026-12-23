@@ -492,7 +492,7 @@ function crono(s){ s = Math.round(s * 100) / 100; return (s >= 60 ? Math.floor(s
 function fissaOrdine(){
   var B = P.filter(function(p){ return p.bot; }); if(campOn) campRango(B); else if(sess === FORMATI[formato][0] && !ordine || B.some(function(p){ return p.rango == null; })) B.map(function(p){ return [Math.random(), p]; }).sort(function(a, b){ return a[0] - b[0]; }).forEach(function(z, i){ z[1].rango = i; }); // rango: chi sono i bot più bravi, a sorte e gli stessi per tutto il fine settimana
   // griglia: decide la qualifica; senza, a sorte (mai sempre l'host davanti)
-  var nuova = !ordine || sess !== "gara"; if(nuova){ var mischia = {}; P.forEach(function(p){ mischia[p.id] = Math.random(); }); ordine = P.slice().sort(function(a, b){ return sess === "gara" && formato && (a.q || b.q) ? (a.q || 1e6) - (b.q || 1e6) : mischia[a.id] - mischia[b.id]; }).map(function(p){ return p.id; }); }
+  var nuova = !ordine || sess !== "gara"; if(nuova){ var mischia = {}; P.forEach(function(p){ mischia[p.id] = Math.random(); }); ordine = P.slice().sort(function(a, b){ return sess === "gara" && formato && (a.q || b.q) ? primaChi(a.q, a.qt, b.q, b.qt) : mischia[a.id] - mischia[b.id]; }).map(function(p){ return p.id; }); }
   P.forEach(function(p){ if(ordine.indexOf(p.id) < 0) ordine.push(p.id); });
   if(nuova && alto() && !(sess === "gara" && formato)){ var K = B.slice().sort(function(a, b){ return a.rango - b.rango; }), n = 0; ordine = ordine.map(function(id){ return B.some(function(p){ return p.id === id; }) ? K[n++].id : id; }); } // posti a sorte, ma fra i bot i più bravi stanno davanti: così il gruppo si sgrana invece di ammucchiarsi
 }
@@ -508,7 +508,7 @@ function parti(){
   disegnaPista(); trovaCurve();
   inGara().sort(function(a, b){ return ordine.indexOf(a.id) - ordine.indexOf(b.id); }).forEach(function(p, i){ // griglia due a due, dietro la linea
     var k = -3 - i * 4, r = R[mod(k, N)], l = i % 2 ? 20 : -20;
-    p.x = r.x - Math.sin(r.a) * l; p.y = r.y + Math.cos(r.a) * l; p.a = p.a0 = r.a; p.vx = p.vy = 0; p.prog = k; p.fuori = 0; p.fin = 0; p.scint = 0; p.lampo = 0; p.botta = 0; p.muro = 0; p.best = 0; p.lapT = 0; p.giri = 0; p.contro = 0; p.sotto = l > 0; indole(p); p.curva = null; p.err = 0; p.sbo = null; p.dietro = 1e9; p.passa = ""; p.dove = 0; p.scarto = 0; p.umore = 0; p.lanciato = false; p.auto = false; p.scia = 0; p.kmh = p.punta = 0; p.dis = null; p.segnoG = -1; p.settore = -1;
+    p.x = r.x - Math.sin(r.a) * l; p.y = r.y + Math.cos(r.a) * l; p.a = p.a0 = r.a; p.vx = p.vy = 0; p.prog = k; p.fuori = 0; p.fin = 0; p.scint = 0; p.lampo = 0; p.botta = 0; p.muro = 0; p.best = 0; p.quando = 0; p.lapT = 0; p.giri = 0; p.contro = 0; p.sotto = l > 0; indole(p); p.curva = null; p.err = 0; p.sbo = null; p.dietro = 1e9; p.passa = ""; p.dove = 0; p.scarto = 0; p.umore = 0; p.lanciato = false; p.auto = false; p.scia = 0; p.kmh = p.punta = 0; p.dis = null; p.segnoG = -1; p.settore = -1;
   });
   pausa = null; mostraPausa(); ultimoG = false; viaLuci(); SEGNI = []; segnoN = -1; STRISCE = []; CRONACA.zero(); BOX.zero(); spegniM(); if(window.MOVIOLA) MOVIOLA.zero(); fase = "luci"; tempo = 0; fine = 0; via = 5 * .75 + .6 + Math.random() * 1.1; passo = -1; conta = {n:0, t:0, min:999}; $("#pan").hidden = true; $("#luci").hidden = false; $("#hud").hidden = false; document.body.className = "corsa"; righe(true); avvisa();
 }
@@ -552,7 +552,11 @@ function luci(){ // cinque luci rosse una alla volta, poi si spengono tutte insi
 }
 function orario(s){ s = Math.round(s * 10) / 10; var m = Math.floor(s / 60), r = (s - m * 60).toFixed(1).replace(".", ","); return m + ":" + (r.length < 4 ? "0" : "") + r; }
 function inGara(){ return P.filter(function(p){ return !p.wait; }); }
-function classifica(){ if(sess !== "gara") return inGara().sort(function(a, b){ return (a.best || 1e6) - (b.best || 1e6) || b.prog - a.prog; }); return inGara().sort(function(a, b){ return a.fin && b.fin ? a.fin - b.fin : a.fin ? -1 : b.fin ? 1 : b.prog - a.prog; }); }
+/* prove e qualifica (Samu, 23/12): a parità di tempo, così come si legge sullo schermo, sta davanti chi l'ha fatto per primo. quando = momento del giro migliore, q e qt = tempo e momento della qualifica */
+function cent(s){ return Math.round(s * 100); }
+function meglio(a, b){ return sess === "gara" ? a < b : cent(a) < cent(b); }
+function primaChi(a, ta, b, tb){ return a && b ? cent(a) - cent(b) || ta - tb : a ? -1 : b ? 1 : 0; }
+function classifica(){ if(sess !== "gara") return inGara().sort(function(a, b){ return primaChi(a.best, a.quando, b.best, b.quando) || b.prog - a.prog; }); return inGara().sort(function(a, b){ return a.fin && b.fin ? a.fin - b.fin : a.fin ? -1 : b.fin ? 1 : b.prog - a.prog; }); }
 /* la moviola dell'arrivo (Samu, 23/12; lib/corse-moviola.js): solo a gara finita per TUTTE le persone, prima del podio. L'arrivo di chi vince resta nel nastro (si ferma 1 s dopo il primo traguardo)
    e mentre qualcuno guida non si prepara niente: il lavoro pesante si fa prima, in sala, a piccoli passi (anticipaM). Se non è pronta in tempo,
    se manca il WebGL o se la TV non la regge si va dritti al podio, come prima. mov: 0 niente, 2 pronta, 3 niente da fare.
@@ -585,7 +589,7 @@ function arrivati(){ // gara finita: moviola se c'è, altrimenti subito il podio
   if(fase === "gara") scena3(); var io = movN, poi = function(){ if(io === movN && fase === "moviola") finita(); }; // la gara è ferma: i fotogrammi nascosti non fanno scattare niente
   MOVIOLA.prepara(movO, function(ok){ if(io === movN && fase === "moviola"){ if(ok) MOVIOLA.vai(poi); else poi(); } });
 }
-function finita(){ if(campOn && sess === "gara"){ campV = "podio"; if(!campFatta) return aSala(); /* interrotta: niente punti, si rifà */ } smaltisci(true); dopoM = fase === "moviola" ? 1.1 : 0; spegniM(); fineT = Date.now(); azzittisci(); if(sess === "quali") P.forEach(function(p){ p.q = p.wait ? 0 : p.best; }); if(sess !== "gara") ordine = null; var fo = FORMATI[formato], qi = fo.indexOf(sess); prossima = fo[(qi + 1) % fo.length]; fase = "fine"; pausa = null; mostraPausa(); document.body.className = ""; viaLuci(); P.forEach(function(p){ p.ready = false; }); $("#hud").hidden = true; $("#luci").hidden = true; finN++; if(sess !== "gara") suono("vince"); cambia(); if(dopo){ applica(false); cambia(); } }
+function finita(){ if(campOn && sess === "gara"){ campV = "podio"; if(!campFatta) return aSala(); /* interrotta: niente punti, si rifà */ } smaltisci(true); dopoM = fase === "moviola" ? 1.1 : 0; spegniM(); fineT = Date.now(); azzittisci(); if(sess === "quali") P.forEach(function(p){ p.q = p.wait ? 0 : p.best; p.qt = p.quando; }); if(sess !== "gara") ordine = null; var fo = FORMATI[formato], qi = fo.indexOf(sess); prossima = fo[(qi + 1) % fo.length]; fase = "fine"; pausa = null; mostraPausa(); document.body.className = ""; viaLuci(); P.forEach(function(p){ p.ready = false; }); $("#hud").hidden = true; $("#luci").hidden = true; finN++; if(sess !== "gara") suono("vince"); cambia(); if(dopo){ applica(false); cambia(); } }
 var finN = 0; // numero del risultato mostrato: la classifica si costruisce una volta, poi cambiano solo i «pronto»
 
 /* difficoltà scelta dall'host. La velocità massima è la stessa per tutti, bot e modelli compresi: cambia solo quanto l'auto aiuta chi guida
@@ -774,7 +778,7 @@ function muovi(p, dt){
   if(p.lampo > 0) p.lampo -= dt;
   var g = Math.floor(p.prog / N); // giri finiti: all'inizio -1, perché si parte dietro la linea
   if(sess !== "gara" && !p.lanciato && g >= 0){ p.lanciato = true; p.lapT = tempo; p.auto = false; } // in prova il tempo parte dalla linea, uguale per tutti
-  if(!p.fin && g > p.giri){ p.giri = g; var lt = tempo - p.lapT, rec = recGiro(p, lt, p.lapT); p.lapT = tempo; if(!p.best || lt < p.best){ p.best = lt; if(inGara().every(function(q){ return q === p || !q.best || q.best > lt; }) && (sess !== "gara" || g > 1)){ lampeggia(p, "vel"); if(!rec) suono("veloce"); luceDopo("veloce", 6.2); CRONACA.veloce(p); } } // giro migliore di tutti: riga viola, come in TV
+  if(!p.fin && g > p.giri){ p.giri = g; var lt = tempo - p.lapT, rec = recGiro(p, lt, p.lapT); p.lapT = tempo; if(!p.best || meglio(lt, p.best)){ p.best = lt; p.quando = tempo - (p.prog - g * N) * 1e-4; /* nello stesso istante: chi è più avanti oltre la linea */ if(inGara().every(function(q){ return q === p || !q.best || meglio(lt, q.best); }) && (sess !== "gara" || g > 1)){ lampeggia(p, "vel"); if(!rec) suono("veloce"); luceDopo("veloce", 6.2); CRONACA.veloce(p); } } // giro migliore di tutti: riga viola, come in TV
     if(rec){ recFesta(p, g >= giriS() - 1); if(CRONACA.record) CRONACA.record(p); } // può arrivare anche senza veloce(p): un bot può aver girato più forte
     if(g >= giriS()){ p.fin = tempo; if(sess === "gara"){ lampeggia(p, "arrivo"); CRONACA.arrivo(p); } if(!fine) fine = tempo + 25; suono("traguardo"); } else if(!p.bot && !rec) suono("giro"); avvisa(); }
   if(!leggero && strada && Math.abs(-p.vx * sa + p.vy * ca) > 70 && ++traccia % 2){ segno(p, ca, sa); if(!p.bot) suono("frena"); }
