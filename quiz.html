@@ -39,8 +39,8 @@ input{-webkit-user-select:text;user-select:text}
 button{font:inherit;color:inherit;cursor:pointer}
 h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;line-height:1.05;text-wrap:balance}
 [hidden]{display:none!important}
-#app{position:relative;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;max-width:520px;margin:0 auto;
-  padding:calc(env(safe-area-inset-top,0px) + 10px) var(--g) calc(env(safe-area-inset-bottom,0px) + 16px)}
+#app{position:relative;min-height:100vh;min-height:var(--alto,100dvh);display:flex;flex-direction:column;max-width:520px;margin:0 auto;
+  padding:calc(env(safe-area-inset-top,0px) + 10px) var(--g) calc(var(--fondo,env(safe-area-inset-bottom,0px)) + 16px)}
 .screen{flex:1;display:flex;flex-direction:column;gap:12px;min-height:0}
 .center{justify-content:center;text-align:center}
 .grow{flex:1}
@@ -374,13 +374,15 @@ h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;line-height:1.05;te
 @keyframes fstr{from{transform:rotate(-1.4deg)}to{transform:rotate(1.4deg)}}
 @keyframes fstr2{from{transform:rotate(-2.8deg) scale(1.02)}to{transform:rotate(2.8deg) scale(1.04)}}
 .finale h1{font-size:clamp(1.7rem,8.5vw,2.3rem);overflow-wrap:anywhere}
-.finact{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:520px;box-sizing:border-box;padding:22px 16px max(14px,env(safe-area-inset-bottom,0px));background:linear-gradient(to top,var(--night) 72%,transparent);z-index:5}
-.finale{padding-bottom:96px}
-@media (max-width:370px){.finale{padding-bottom:160px}}
+.finact{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:520px;box-sizing:border-box;padding:22px 16px max(14px,var(--fondo,env(safe-area-inset-bottom,0px)));background:linear-gradient(to top,var(--night) 72%,transparent);z-index:5}
+.finale{padding-bottom:96px}.screen.finale.ridotta > :not(.fbody){zoom:1} /* si stringe solo la classifica: carte in primo piano e tasti fissi restano uguali */
+.finale:has(.finact .hint){padding-bottom:124px}@media (max-width:370px){.finale{padding-bottom:96px}.finale:has(.finact .hint){padding-bottom:146px}}
 .finact::after{content:"";position:absolute;left:0;right:0;top:calc(100% - 1px);height:140px;background:var(--night);pointer-events:none}
 .finact .hint{margin:0}
 .finact.rv{animation-name:finfade}
 @keyframes finfade{from{opacity:0}to{opacity:1}} /* fisso in basso: compare senza scivolare fuori dallo schermo */
+@media (max-height:860px){.finale{gap:8px}.fbody{gap:9px}.finale h1{font-size:1.65rem;margin:0}.podium-list,.mid-list{gap:7px}.fbody .podium-list li{padding:10px 14px}.mid-list li{padding:6px 14px}.last{padding:10px 14px;gap:5px}.last .quip{font-size:1rem;line-height:1.2}}
+@media (max-height:700px){.finale{gap:5px}.fbody{gap:6px}.finale h1{font-size:1.4rem}.podium-list,.mid-list{gap:5px}.fbody .podium-list li{padding:5px 12px}.mid-list li{padding:3px 12px}.finale .av{width:32px;height:32px;font-size:.95rem}.pod-oro .pname{font-size:1.3rem!important}.podium-list .pnum{font-size:1.3rem}.last{padding:7px 12px;gap:3px}.last .quip{font-size:.92rem}}
 canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:50;width:100%;height:100%}
 
 .finale .top{position:relative;z-index:2}
@@ -408,11 +410,9 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:50;width:100%
 
 /* fogli */
 .sheetbg{position:fixed;inset:0;z-index:40;background:rgba(8,10,30,.6);display:flex;align-items:flex-end;justify-content:center;animation:fade .25s both}
-/* iPhone, app installata: lo strato fisso può fermarsi prima del bordo fisico. 100vh lo porta in fondo, ::after riempie quel che resta col colore del pannello */
-.sheetbg::after{content:"";position:absolute;left:50%;top:calc(100% - 1px);width:100%;max-width:520px;height:140px;transform:translateX(-50%);background:var(--night-2);pointer-events:none}
-@media (display-mode:standalone){.sheetbg{bottom:auto;height:100vh}}
+:root{--pan:var(--night-2)} /* fondo dei pannelli su iPhone: lib/pannelli.js */
 @keyframes fade{from{opacity:0}}
-.sheet{width:100%;max-width:520px;max-height:86vh;overflow:auto;border-radius:26px 26px 0 0;padding:22px var(--g) calc(env(safe-area-inset-bottom,0px) + 20px);background:var(--night-2);animation:up .35s cubic-bezier(.2,.9,.2,1) both;display:flex;flex-direction:column;gap:10px}
+.sheet{width:100%;max-width:520px;max-height:min(86vh,calc(var(--alto) - env(safe-area-inset-top,0px) - 24px));overflow:auto;border-radius:26px 26px 0 0;padding:22px var(--g) calc(var(--fondo,env(safe-area-inset-bottom,0px)) + 20px);background:var(--night-2);animation:up .35s cubic-bezier(.2,.9,.2,1) both;display:flex;flex-direction:column;gap:10px}
 @keyframes up{from{transform:translateY(100%)}}
 .sheet h2{font-size:1.7rem}
 .sheet p,.sheet li{font-size:.95rem}
@@ -445,25 +445,75 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:50;width:100%
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.01ms!important}}
 /* domanda e soluzione in uno schermo anche con 4 e più giocatori; i nomi non coprono la spunta (22/12) */
 .ans.rev .an:has(.mark) .who{right:44px}.ans.rev .an .who{bottom:-12px}
-@media (max-height:860px){.screen:has(.ans.rev){gap:8px}.screen:has(.ans.rev) .wt{padding:3px 9px;font-size:.8rem}.ans.rev .an{min-height:44px}.ans.rev{gap:9px}}
+@media (max-height:900px){.screen:has(.ans.rev){gap:8px}.screen:has(.ans.rev) .wt{padding:3px 9px;font-size:.8rem}.ans.rev .an{min-height:44px}.ans.rev{gap:9px}}
+@media (max-height:900px){.screen:has(.ans.rev){gap:6px}.screen:has(.ans.rev) .res h1{font-size:1.7rem}.ans.rev{gap:8px;flex:none}.ans.rev .an{min-height:42px;flex:none;padding-top:2px;padding-bottom:2px}.screen:has(.ans.rev) .nxbox{gap:5px}.screen:has(.ans.rev) .wready{min-height:44px;padding-block:4px}.screen:has(.ans.rev) .rlist{gap:4px}.screen:has(.ans.rev) .rlist:has(.rl:nth-child(4)) .rl{padding:2px 6px;font-size:.72rem;gap:4px}} /* iPhone in app: 812 meno la barra di stato */
+@media (max-height:700px){.screen:has(.ans.rev){gap:4px}.ans:not(.rev) .an{padding-block:2px!important}.score.few>*{padding-block:4px}.ans.rev{gap:6px}.screen:has(.ans.rev) .nxbox{gap:3px}.screen:has(.ans.rev) .nxbox .btn{min-height:46px}}
+@media (max-height:780px){.ans:not(.rev){gap:7px}.ans:not(.rev) .an{min-height:48px;padding-block:3px}.sendbox .hint{margin:0;font-size:.88rem}.ans.rev .an{min-height:38px}.screen:has(.ans.rev) .rlist:has(.rl:nth-child(4)){display:none}}
 @media (max-height:700px){.screen:has(.ans){gap:6px}.ans:not(.rev){gap:7px}.ans:not(.rev) .an{min-height:46px}.sendbox .hint{margin:0;font-size:.85rem;line-height:1.2}.screen:has(.ans.rev){gap:6px}.screen:has(.ans.rev) .res h1{font-size:1.7rem}.ans.rev .an{min-height:36px}.ans.rev .an .L{width:26px;height:26px}.screen:has(.ans.rev) .nxbox{gap:5px}.screen:has(.ans.rev) .rlist{gap:4px}.screen:has(.ans.rev) .rl{padding:2px 7px;font-size:.7rem;gap:4px}.ans:not(.rev) .an{min-height:44px}.screen:has(.ans.rev) .qcard{padding:7px 14px 9px}}
 @media (max-height:600px){.screen:has(.ans){gap:5px}.ans:not(.rev){gap:5px}.ans:not(.rev) .an{min-height:38px;padding-top:2px;padding-bottom:2px;font-size:1.02rem}.ans:not(.rev) .an .L{width:28px;height:28px}.screen:has(.ans) .qcard{padding:7px 12px 8px}.screen:has(.ans) .qcard h2{font-size:1.05rem}.screen:has(.ans) .btn{min-height:46px}.screen:has(.ans.rev) :is(.rlist,.waits){display:none}.ans.rev{gap:7px}.ans.rev .an{min-height:32px}}
+/* iPhone SE prima serie e simili: le tre modalità stanno in una schermata */
+@media (max-height:600px){.modes{gap:8px}.modes .mode{min-height:64px;padding:8px 12px;gap:10px}.modes .mode b{font-size:1.12rem}.modes .mode small{font-size:.8rem;line-height:1.22}.modes .mode .mi{width:40px;height:40px}}
+/* PROFONDITÀ (Samu, 23/12): come nel resto dell'app, luci colorate ferme sul fondo e riquadri di vetro. Solo sfumature, niente blur; qui cambiano colori e ombre, mai misure.
+   --tema è la luce in alto: viola nei menu, il colore dell'argomento mentre si gioca (lo mette render) */
+:root{--muted:#c6c9f4;--pan:#14143f;--buio:#080920;--orlo:inset 0 1.5px 0 rgba(255,255,255,.28),inset 0 0 0 1px rgba(255,255,255,.1);--ombra:0 12px 26px -10px rgba(3,4,18,.75);--vetro:linear-gradient(170deg,rgba(255,255,255,.19),rgba(255,255,255,.07) 50%,rgba(255,255,255,.1))}
+html{background:var(--buio);--luci:radial-gradient(105% 50% at 0 0,color-mix(in srgb,var(--tema,#7a48ff) 48%,transparent),color-mix(in srgb,var(--tema,#7a48ff) 20%,transparent) 52%,transparent),radial-gradient(85% 44% at 100% 26%,rgba(20,140,235,.36),rgba(20,140,235,.12) 52%,transparent),radial-gradient(90% 40% at 0 78%,rgba(122,72,255,.3),rgba(122,72,255,.1) 52%,transparent),radial-gradient(100% 42% at 90% 100%,var(--piede,rgba(255,61,114,.36)),var(--piede,rgba(255,61,114,.12)) 52%,transparent),linear-gradient(170deg,#171955,#0c0d34 52%,#080920)}body{background:none}
+html:has(.finale){--piede:transparent} /* classifica: sotto i tasti fissi il fondo è tutto scuro, senza stacco */
+html .occhio{background:var(--luci)}html .occhio::after{background:var(--buio)}
+body::before{content:"";position:fixed;left:0;right:0;top:0;height:100vh;z-index:-1;pointer-events:none;background:var(--luci)}
+.ib,.mode,.field,.wt,.hostset,.chip,.scene,.wready,.btn.ghost{border-color:rgba(255,255,255,.17);background:var(--vetro),rgba(10,11,44,.34);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.2),var(--ombra)}
+.field{background:rgba(6,7,30,.5);box-shadow:inset 0 2px 5px rgba(3,4,18,.5)}.field::placeholder{color:#a9adea}
+.wt,.hostset,.chip,.ib,.wready{box-shadow:inset 0 1px 0 rgba(255,255,255,.2)}
+.seg{background:rgba(6,7,30,.5);box-shadow:inset 0 2px 5px rgba(3,4,18,.55),inset 0 0 0 1px rgba(255,255,255,.1)}
+.opt.on,.mode.on,.wt.ok,.jolly.on{background:linear-gradient(180deg,#fff,#efe6f4)}
+.opt.on{box-shadow:0 3px 8px rgba(3,4,18,.45)}
+.mode.on{box-shadow:inset 0 2px 0 #fff,0 14px 30px -10px rgba(3,4,18,.8),0 0 34px -4px rgba(255,205,130,.38)}
+.mode .mi{background:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,.1));box-shadow:inset 0 1.5px 0 rgba(255,255,255,.3)}
+.mode.on .mi{background:linear-gradient(180deg,#ffc765,#ffa41b 45%,#f58d06)}
+.btn:not(.ghost){background:linear-gradient(180deg,#ffc765,#ffa41b 42%,#f58d06);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.7),0 5px 0 -1px #a96100,0 14px 24px -8px rgba(255,150,20,.5)}
+.btn:not(.ghost):active{box-shadow:inset 0 1.5px 0 rgba(255,255,255,.7),0 2px 0 -1px #a96100}
+.btn.red{background:linear-gradient(180deg,#ff8d8d,#ff5a5a 42%,#e23c44);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.5),0 5px 0 -1px #97222a,0 14px 24px -8px rgba(255,70,70,.5)}
+.chip.on{border-color:transparent;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 68%,#fff),var(--c) 55%);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.6),0 6px 16px -5px color-mix(in srgb,var(--c) 60%,transparent)}
+.teamcol{background:linear-gradient(180deg,color-mix(in srgb,var(--c) 26%,transparent),color-mix(in srgb,var(--c) 9%,transparent)),rgba(8,9,36,.5);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.2),var(--ombra)}
+.teams.big .teamcol .pl{background:rgba(255,255,255,.13);box-shadow:inset 0 1px 0 rgba(255,255,255,.16)}
+.teams.big .teamcol .pl.cap{background:linear-gradient(180deg,rgba(255,210,31,.26),rgba(255,210,31,.12))}
+.tm,.rl,.rk,.stats div,.podium-list li,.mid-list li,.last{background:var(--vetro),rgba(8,9,36,.42);box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+.last .lastrow{background:none;box-shadow:none}
+.rk.first,.pod-oro,.pod-argento,.pod-bronzo{box-shadow:inset 0 2px 0 rgba(255,255,255,.6),var(--ombra)!important}
+.timer .tb,.autobar{background:rgba(6,7,30,.6);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.cat{background:radial-gradient(95% 75% at 50% 40%,color-mix(in srgb,var(--c) 52%,#fff),color-mix(in srgb,var(--c) 90%,#fff) 50%,var(--c));box-shadow:inset 0 3px 1px rgba(255,255,255,.6),inset 0 -8px 0 color-mix(in srgb,var(--c) 74%,#14173f),0 18px 34px -10px rgba(3,4,18,.8),0 0 50px -6px color-mix(in srgb,var(--c) 50%,transparent)}
+.jolly:not(.on){border-color:rgba(255,246,230,.8);background:var(--vetro)}
+.qcard{background:linear-gradient(175deg,#fffaf0,#fbeedd);box-shadow:inset 0 2px 0 #fff,0 16px 32px -10px rgba(3,4,18,.8),0 0 40px -8px color-mix(in srgb,var(--c) 50%,transparent)}
+.an{background:linear-gradient(175deg,color-mix(in srgb,var(--oc) 30%,transparent),color-mix(in srgb,var(--oc) 11%,transparent)),rgba(8,9,36,.55)}
+.an .L{background:linear-gradient(180deg,color-mix(in srgb,var(--oc) 70%,#fff),var(--oc) 60%)}
+.an.pick .L{background:var(--ink)}
+.an.pick{background:linear-gradient(180deg,color-mix(in srgb,var(--oc) 74%,#fff),var(--oc) 55%)}
+.an.good{background:linear-gradient(180deg,#6cebc0,#14d494 55%)}.an.good .L{background:var(--ink)}
+.finact{background:linear-gradient(to top,var(--buio) 60%,rgba(8,9,32,.7) 82%,transparent)}.finact::after{background:var(--buio)}
+.sheet{background:radial-gradient(90% 60% at 0 0,rgba(122,72,255,.42),rgba(122,72,255,.14) 52%,transparent),radial-gradient(80% 55% at 100% 0,rgba(20,140,235,.26),rgba(20,140,235,.08) 52%,transparent),linear-gradient(180deg,#1f2064,var(--pan) 85%);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.26)}
+.sheetbg,.fs-dim{background:rgba(5,6,24,.72)}
+.fs-stage,.fs-card .bk,.fs-card .fr.plain{background:radial-gradient(90% 70% at 20% 0,rgba(122,72,255,.55),rgba(122,72,255,.16) 55%,transparent),linear-gradient(170deg,#262a78,#14143f)}
+.sc-ans span:not(.pick){background:color-mix(in srgb,var(--oc) 18%,transparent)}
+.dots5 i:not(.on,.done){background:rgba(255,255,255,.25)}
+.res.lose h1{color:#ff8f8f}
 </style>
+<script src="lib/pannelli.js?v=1"></script>
+<script src="lib/schermo.js?v=1"></script>
+<script src="lib/unoschermo.js?v=2"></script>
 </head>
 <body>
 <main id="app"></main>
 <div id="fx" aria-hidden="true"></div>
 <canvas id="confetti" aria-hidden="true"></canvas>
 <script src="quiz-domande.js"></script>
-<script src="lib/occhio.js"></script>
+<script src="lib/occhio.js?v=2"></script>
 <script src="lib/musica.js?v=2212b"></script>
-<script src="lib/foto.js?v=7"></script>
-<script src="lib/ingresso.js?v=6"></script>
-<script src="lib/apertura.js?v=2212b"></script>
+<script src="lib/foto.js?v=9"></script>
+<script src="lib/ingresso.js?v=10"></script>
+<script src="lib/apertura.js?v=2212f"></script>
 <script src="lib/indietro.js?v=2212"></script>
 <script src="lib/sveglio.js?v=2212"></script>
 <script src="lib/pin.js?v=2212t"></script>
-<script src="lib/aggiorna.js?v=1312w"></script>
+<script src="lib/aggiorna.js?v=2312v"></script>
 <script src="lib/stats.js?v=2212v"></script>
 <script src="lib/squadre.js?v=2212b"></script>
 <script>
@@ -1486,6 +1536,7 @@ document.addEventListener("pointerup", e => { if(swX == null) return; const dx =
 /* ---------- disegno ---------- */
 let lastKey = "", lastPh = "", lastPts = {}, lastJol = "";
 function render(){
+  { const t = G && G.phase === "play" && G.Q ? AMB(G.Q.c).c : "", st = document.documentElement.style; if(st.getPropertyValue("--tema") !== t) t ? st.setProperty("--tema", t) : st.removeProperty("--tema"); } // la luce del fondo prende il colore dell'argomento
   const scr = screenName();
   if(scr === "intro" && $("#scene") && !UI.sheet){ const rb = $("#readybox"); if(rb) rb.innerHTML = readyBox(); return; }
   if(scr !== "intro" && UI.sceneOn){ UI.scene = 0; UI.introDone = false; UI.sceneOn = false; clearTimeout(sceneT); ADOcchio.hide(); }
@@ -1520,6 +1571,7 @@ function render(){
   if(scr === "end" && $(".finale.fseq")) finSeq();
   if(G && G.teams && scr === "play") G.teams.forEach((t, i) => { if(lastPts[i] !== undefined && t.pts !== lastPts[i]){ const el = app.querySelector(`[data-team="${i}"]`); if(el){ el.classList.add("bump"); setTimeout(() => sfx("count"), 450); } } lastPts[i] = t.pts; });
   ADSquadre.sync(app);
+  ADUnoSchermo.adatta(scr === "play" || scr === "end"); // domanda lunga, tante squadre, classifica finale piena: sempre in uno schermo (lib/unoschermo.js)
   if(UI.sheet) showSheet(UI.sheet);
 }
 /* il tempo scorre senza ridisegnare tutto */
@@ -1550,6 +1602,11 @@ function halfNotice(h){
   const d = fxEl("halfbg", `<b>${who} ha consegnato!</b><span>Tempo dimezzato · ${voi ? "avete" : "hai"} ancora <em>${h.s}</em> secondi</span>`, {height:bh + "px"}, 2000);
   const t = $(".timer"); if(t){ t.classList.add("cut"); setTimeout(() => t.classList.remove("cut"), 2200); }
   return d;
+}
+/* copia il link: prima gli appunti moderni, poi il metodo vecchio (funziona nei browser dentro WhatsApp, Instagram…) */
+function copyLink(u){
+  const old = () => new Promise((ok, ko) => { try{ const t = document.createElement("textarea"); t.value = u; t.setAttribute("readonly", ""); t.style.cssText = "position:fixed;top:0;left:0;opacity:0"; document.body.appendChild(t); t.select(); t.setSelectionRange(0, u.length); const r = document.execCommand("copy"); t.remove(); r ? ok() : ko(); }catch(e){ ko(e); } });
+  return navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(u).catch(old) : old();
 }
 function toast(html){ fxEl("toast", html, null, 2300); }
 function confetti(){
@@ -1646,7 +1703,7 @@ document.addEventListener("click", async e => {
     case "lobby-back": closeRoom(); ls.del(SAVE_KEY); G = null; UI.scr = "setup"; render(); break;
     case "bot-add": botAdd(); break;
     case "bot-del": botRemoveAll(); break;
-    case "copy": try{ await navigator.clipboard.writeText(joinUrl()); toast("Link copiato"); }catch(_){ toast(esc(joinUrl())); } break;
+    case "copy": try{ await copyLink(joinUrl()); toast("Link copiato"); }catch(_){ toast("Copia non riuscita"); } break;
     case "share": if(navigator.share) navigator.share({title:"Quizzami", text:"Vieni a giocare a Quizzami", url:joinUrl()}).catch(() => {}); else { try{ await navigator.clipboard.writeText(joinUrl()); toast("Link copiato"); }catch(_){} } break;
     case "scene-next": goScene((UI.scene || 0) + 1); break;
     case "scene-prev": goScene((UI.scene || 0) - 1); break;

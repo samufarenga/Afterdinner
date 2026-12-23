@@ -11,13 +11,13 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Figtree:wght@400;500;700&display=swap" media="print" onload="this.media='all'">
 <!-- PROVA (22/12): il telefono come volante per il gioco di corse sulla TV (tv.html) -->
 <style>
-:root{--c:#22c4ff;--display:"Fredoka",system-ui,sans-serif;--body:"Figtree",system-ui,sans-serif}
+:root{--c:#0aa6e0;--ca:#54c1e9;--cm:#097cab;--cb:#074661;--t:#fff;--display:"Fredoka",system-ui,sans-serif;--body:"Figtree",system-ui,sans-serif}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(150% 95% at 50% -10%,#23266c,#101237 50%,#06071a) #06071a;color:#fff;font-family:var(--body);overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 input{-webkit-user-select:text;user-select:text}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
 #app{position:fixed;left:0;top:0;width:100%;height:100%;display:flex;flex-direction:column;align-items:center}
-.screen{width:100%;max-width:480px;flex:1;min-height:0;display:flex;flex-direction:column;gap:14px;padding:calc(14px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom));text-align:center}
+.screen{width:100%;max-width:480px;flex:1;min-height:0;display:flex;flex-direction:column;gap:14px;padding:calc(14px + env(safe-area-inset-top)) 18px calc(18px + var(--fondo,env(safe-area-inset-bottom,0px)));text-align:center}
 .logo{display:grid;justify-items:center;gap:3px;font:700 1.05rem/1 var(--display)}
 .logo b{color:#ffa41b;font-weight:inherit}.logo span{display:flex;gap:4px}.logo i{width:7px;height:7px;border-radius:50%;background:#ffa41b}.logo i:nth-child(2){background:#ff3d72}.logo i:nth-child(3){background:#14d494}
 h1,h2{font-family:var(--display);margin:0;line-height:1.1}
@@ -32,29 +32,61 @@ p{margin:0;color:#cfc6ff;line-height:1.4}
 .grow{flex:1}
 .link{font-size:.92rem;color:#cfc6ff;text-decoration:underline;text-underline-offset:3px;min-height:40px;padding:0 4px}
 /* ---- da qui il telefono sta in orizzontale: .oriz riempie #app, che viene girato da raddrizza() ---- */
-.oriz{width:100%;height:100%;position:relative;overflow:hidden;background:var(--c);color:#0d0f2e;display:grid;padding:var(--sv,12px) var(--sb,12px)} /* margini uguali sui due lati, calcolati da raddrizza() */
+.oriz #fmsg{left:21%;top:60px;white-space:normal;width:max-content;max-width:38%;border-radius:15px;text-align:center;line-height:1.25} /* avviso di lib/foto.js: tra logo e macchina, mai sopra i tasti */
+.oriz{touch-action:none;width:100%;height:100%;position:relative;overflow:hidden;background:radial-gradient(closest-side,var(--c),var(--cm) 52%,var(--cb)) var(--cb);color:var(--t);display:grid;padding:var(--sv,12px) var(--sb,12px)} /* margini uguali sui due lati, calcolati da raddrizza() */
 #sonda{position:fixed;left:0;top:0;width:0;height:100vh;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);box-sizing:content-box}
 .oriz .btn{min-height:46px;border-radius:14px;font-size:1.05rem}
-.oriz .logo{font-size:.95rem;color:#0d0f2e;justify-self:center}.oriz .logo b{color:inherit}.oriz.host .logo{color:#fff}.oriz.host .logo b{color:#ffa41b} /* senza riquadro dietro (Samu, 22/12): scritta scura, si legge su ogni auto */
+.oriz .logo{font-size:.95rem;color:var(--t);justify-self:center}.oriz .logo b{color:inherit}.oriz.host .logo{color:#fff}.oriz.host .logo b{color:#ffa41b} /* senza riquadro dietro (Samu, 22/12): scritta chiara o scura secondo l'auto */
 /* gara: due metà da premere coi pollici, in mezzo le cose da guardare */
 .gioco{grid-template-columns:1fr 132px 1fr;gap:10px;touch-action:none}
-.pad{border-radius:30px;font:700 1.7rem var(--display);touch-action:none;display:grid;place-items:center;align-content:center;gap:4px;background:rgba(13,15,46,.2);color:#0d0f2e;min-width:0;min-height:0}
-.pad.gas{background:rgba(255,255,255,.5)}
-.pad.giu{background:#0d0f2e;color:var(--c)}
+.pad{border-radius:30px;font:700 3rem/1 var(--display);touch-action:none;display:grid;place-items:center;align-content:center;gap:4px;color:#fff;min-width:0;min-height:0;background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,0) 30%),linear-gradient(180deg,rgba(8,9,16,.82),rgba(8,9,16,.93));box-shadow:inset 0 1.5px 0 rgba(255,255,255,.4),inset 0 0 0 1px rgba(255,255,255,.1),0 5px 12px rgba(0,0,0,.3)} /* cristallo nero: solo sfumature ferme, niente filtri (leggerezza, Samu 22/12) */
+.pad.gas{color:var(--t);background:linear-gradient(180deg,var(--ca),var(--c) 30%,var(--cm) 78%,var(--c));box-shadow:inset 0 1.5px 0 rgba(255,255,255,.75),inset 0 0 0 1px rgba(255,255,255,.16),0 5px 12px rgba(0,0,0,.34)}
+.pad.giu{color:var(--t);background:linear-gradient(180deg,var(--c),var(--ca))}
 .pad svg{width:46px;height:46px}
+.pad small{font-size:1.1rem;font-weight:600;line-height:1} /* «retro» sotto FRENO: tenendolo premuto da fermi l'auto va indietro */
 .lat{display:grid;gap:10px;min-height:0}
-.lat.f{grid-template-columns:1fr 1fr}.lat.gf{grid-template-rows:1fr 1.5fr}
+.lat.f{grid-template-columns:1fr 1fr}.lat.gf{grid-template-rows:clamp(58px,20%,84px) minmax(0,1fr)} /* volante e frecce: FRENO piccolo in alto, GAS grande sotto (Samu, 23/12) */
+.lat.gf .ped:not(.gas){flex-direction:row;align-items:center;gap:12px;padding:0 14px;border-radius:20px}.lat.gf .ped:not(.gas) .gomme{height:35px;flex:1 1 0}.lat.gf .ped:not(.gas) .et{margin:0;font-size:min(1.6rem,.8em);gap:2px}.lat.gf .ped:not(.gas) small{font-size:.9rem}
+/* FRENO e GAS: pedali in trasparenza, coi toni del colore dell'auto; le strisce sono le gomme antiscivolo, quante ne entrano (grandi()) */
+.ped{--g:linear-gradient(180deg,var(--ca),var(--c) 35%,var(--cb));display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:10px;padding:14px;border-radius:24px;overflow:hidden;text-align:center}.ped.gas{--g:linear-gradient(180deg,#050609,#1b1d27 60%,#4a4e60)}
+.ped.giu{--g:linear-gradient(180deg,#050609,#1b1d27 60%,#4a4e60);transform:scale(.97)}
+.gomme{flex:1 1 0;min-height:0;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between}.gomme i{height:13px;border-radius:7px;background:var(--g);flex:none}
+.ped .et{display:grid;justify-items:center;gap:4px;margin:0 -12px}
+.tondo{display:grid;place-items:center;touch-action:none;min-width:0;min-height:0;overflow:hidden}.tondo svg{width:100%;height:100%;max-height:320px;will-change:transform}.tondo .bo{display:none}.ster .tondo .bo{display:inline} /* solo il volante, nessun riquadro dietro (Samu, 22/12); sul pannello scuro ha un bordo bianco per staccarsi */
+/* COMANDI 3D (scelti da Samu il 23/12: volante «Carbonio», pedali e frecce uguali). Immagini già pronte in lib/comandi, mai 3D dal vivo; valgono solo con la classe c3d, cioè quando le immagini del proprio colore sono arrivate: senza, restano i comandi disegnati qui sopra */
+.tondo .vol,.pad .fre{display:none}
+.c3d .tondo svg{display:none}.c3d .tondo .vol{display:block;width:100%;height:100%;min-height:0;max-height:320px;object-fit:contain;will-change:transform;pointer-events:none}
+.c3d .ster .tondo{background:radial-gradient(circle closest-side,var(--c) 60%,transparent)} /* sul pannello scuro lo stacca una luce del colore dell'auto */
+.c3d .pad,.c3d .ster .pad{position:relative;overflow:hidden;border-radius:26px;color:#fff;background:var(--i-carbonio) 0 0/20px 20px #0b0c10;box-shadow:0 6px 14px rgba(0,0,0,.42);text-shadow:0 2px 4px rgba(0,0,0,.75)}
+.c3d .pad.gas{color:var(--t);text-shadow:var(--om);background:var(--i-righe) 0 0/256px 64px,linear-gradient(180deg,var(--cm),var(--c) 7%,var(--ca) 17%,var(--c) 32%,var(--cm) 58%,var(--cb) 80%,var(--cm) 93%,var(--c))}
+.c3d .pad::before,.c3d .pad::after{content:"";position:absolute;left:0;top:0;right:0;bottom:0;pointer-events:none}
+.c3d .pad::before{border-radius:26px;background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.03) 26%,rgba(0,0,0,.12) 50%,rgba(0,0,0,.42))}
+.c3d .pad.gas::before{background:linear-gradient(90deg,rgba(0,0,0,.28),rgba(0,0,0,0) 18%,rgba(255,255,255,.12) 50%,rgba(0,0,0,0) 82%,rgba(0,0,0,.28))}
+.c3d .pad::after{border:31px solid transparent;border-image:var(--i-telaio) 62 fill stretch}
+.c3d .lat.gf .ped:not(.gas)::after{border-width:28px;border-image-source:var(--i-telaio-basso)}
+.c3d .pad>*{position:relative;z-index:1}
+.c3d .pad.giu{transform:scale(.97);box-shadow:0 2px 5px rgba(0,0,0,.5)}.c3d .pad.giu::before{background:linear-gradient(180deg,rgba(0,0,0,.3),rgba(255,255,255,.14) 30%,rgba(255,255,255,.3))}
+.c3d .ped{padding:20px 33px}.c3d .lat.gf .ped:not(.gas){border-radius:26px;padding:0 27px;gap:8px}
+.c3d .gomme i{height:15px;border-radius:0;background:none;border:0 solid transparent;border-width:0 8px;border-image:var(--i-barra) 0 16 fill stretch}.c3d .gas .gomme i{border-image-source:var(--i-gomma)}
+.c3d .lat.f .pad svg{display:none}.c3d .pad .fre{display:block;width:90%;max-width:112px;height:119px;background:var(--i-freccia) center/contain no-repeat}.c3d .pad[data-k=r] .fre{transform:scaleX(-1)}
+.tre button{padding:0 2px}.tre{grid-template-columns:1.45fr 1fr 1fr;grid-auto-columns:auto}
 .mezzo{display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;min-height:0;font-family:var(--display)}
 #pos{font-size:clamp(2.4rem,15vmin,4rem);line-height:1;display:block}
 .mezzo span.g{font-weight:600;font-size:1rem}
-.alt{width:84px;height:66px;border-radius:20px;background:#0d0f2e;color:#ffd21f;display:grid;place-items:center}
+.kmh{font-weight:600;color:var(--t);font-size:.85rem;line-height:1}.kmh b{display:block;font-size:clamp(2rem,12vmin,3.1rem);line-height:1;font-variant-numeric:tabular-nums}
+/* BOX: tra la posizione e i km/h, lontano dalla pausa e staccato dai pedali; vale solo il tocco, non il dito che ci scivola sopra */
+.box{width:92px;height:clamp(40px,13vmin,50px);flex:none;border-radius:15px;font:700 1.15rem/1 var(--display);letter-spacing:.06em;color:#fff;background:linear-gradient(180deg,#343747,#12131c 45%,#08090f);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.4),0 5px 12px rgba(0,0,0,.3)}.box[hidden]{display:none}.box:active{transform:scale(.95)}
+.box.att,.box.voce{color:#14103a;background:#ffc21a}.box.att{animation:batte 1s ease-in-out infinite}.box.pau{opacity:.42}@keyframes batte{50%{opacity:.5}}
+.alt{width:84px;height:66px;border-radius:20px;background:linear-gradient(180deg,#343747,#12131c 45%,#08090f);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.4),0 5px 12px rgba(0,0,0,.3);color:#ffc21a;display:grid;place-items:center}
 .alt svg{width:40px;height:40px}
-#app .mia .fbtn{color:#0d0f2e}#app .basso .mia .fbtn{width:42px;height:42px}
+#app .mia .fbtn{color:var(--t)}#app .basso .mia .fbtn{width:42px;height:42px}
 /* sala: a sinistra la macchina, a destra le scelte */
 .sala{grid-template-columns:.8fr 1.2fr;gap:12px}
 .mia{display:flex;flex-direction:column;align-items:center;justify-content:space-between;min-height:0;gap:6px;text-align:center}
 .mia h2{font-size:1.35rem}
-.mia > canvas{flex:1;min-height:0;max-width:100%;object-fit:contain}
+#mia{flex:1 1 0;min-height:0;width:100%;position:relative} /* niente riquadro (Samu 23/12): auto e pedana stanno direttamente sullo sfondo */
+.esc ~ .logo{height:46px;align-content:center} /* il salone comincia sotto il tasto indietro */
+#mia canvas{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain}
 .scelte{background:#0d0f2e;color:#fff;border-radius:22px;padding:10px 12px;display:flex;flex-direction:column;justify-content:space-between;gap:7px;min-height:0;min-width:0}
 .scelte p{font-size:.86rem;text-align:center;line-height:1.25}
 .cols{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}
@@ -62,28 +94,40 @@ p{margin:0;color:#cfc6ff;line-height:1.4}
 .cols .on{box-shadow:0 0 0 2px #0d0f2e,0 0 0 5px #fff}
 .cols [disabled]{opacity:.22}
 .cols [disabled]::after{content:"";position:absolute;left:18%;right:18%;top:calc(50% - 1.5px);height:3px;background:#0d0f2e;border-radius:2px}
-.mods{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
-.mods button{height:clamp(38px,12vmin,54px);border-radius:13px;background:rgba(255,255,255,.1);display:grid;place-items:center;grid-template-rows:100%}
-.mods canvas{height:78%;max-width:90%;object-fit:contain}
+.mods{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:7px;flex:1;min-height:0} /* le 16 auto, tutte in vista */
+.mods button{min-height:0;min-width:0;border-radius:13px;background:rgba(255,255,255,.1);display:grid;place-items:center;grid-template-rows:100%;padding:0}
+.mods canvas{height:88%;max-width:94%;object-fit:contain}
+.btn.scegli{justify-content:space-between;padding:0 14px 0 8px;gap:8px}.scegli canvas{height:40px;width:58px}.scegli span{flex:1;text-align:left;white-space:nowrap}.scegli svg{width:20px;height:20px}
 .mods .on{background:rgba(255,255,255,.34)}
+/* giostra delle auto: il salone occupa tutto lo schermo */
+.gio{background:radial-gradient(60% 75% at 50% 58%,#2b3080,#0d0f2e 92%);color:#fff;grid-template-rows:auto minmax(0,1fr) auto}.oriz.gio .logo{position:relative;color:#fff;pointer-events:none}.oriz.gio .logo b{color:#ffa41b}
+#giostra{position:absolute;left:0;right:0;top:calc(var(--sv,12px) + 24px);bottom:calc(var(--sv,12px) + 94px)}#giostra canvas{position:absolute;left:0;top:0;width:100%;height:100%}
+.gio .giu{grid-row:3;position:relative;text-align:center;display:grid;justify-items:center;gap:2px}.gio .giu h2{font-size:1.45rem}.gio .giu p{font-size:.86rem;line-height:1.25;margin-bottom:5px}.tr{display:grid;grid-template-columns:64px minmax(0,240px) 64px;gap:10px;justify-content:center;width:100%}.tr svg{width:22px;height:22px}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:rgba(255,255,255,.1);border-radius:13px;padding:3px}
 .seg button{min-height:34px;border-radius:10px;font:600 .95rem var(--display);color:#cfc6ff}
 .seg .on{background:#fff;color:#14103a}
 .fila{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
+.mia{position:relative}.esc{position:absolute;left:0;top:0;width:44px;height:44px;border-radius:50%;background:#0d0f2e;color:#fff;display:grid;place-items:center}.esc svg{width:22px;height:22px}.esc.dx1{left:auto;right:0}.avv .esc.dx1{right:var(--sb,12px);top:var(--sv,12px)}
+.dieci{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;height:clamp(48px,17vmin,74px);align-items:end}.dieci button{border-radius:8px;background:rgba(255,255,255,.14);height:100%}.dieci button.on{background:#ffa41b}.scelte p b{color:#ffa41b;font:700 1.25rem var(--display)}
+.ster .tondo,.ster .lat{flex:1;min-height:0}.ster .pad{color:var(--t);background:linear-gradient(180deg,var(--ca),var(--c) 30%,var(--cm) 78%,var(--c))}.ster .pad.giu{background:#fff;color:#0d0f2e}
+.fila.e{grid-auto-flow:row;grid-template-columns:.45fr 1fr}.tre3 .btn{font-size:.95rem;padding:0 2px}
 /* avvisi e comandi dell'host */
 .avv{place-items:center;align-content:center;text-align:center;gap:14px}
 .avv .fila>:only-child{max-width:280px;justify-self:center}
-.avv h2{font-size:1.9rem}.avv p{color:#0d0f2e;opacity:.8}.avv .fila{width:min(100%,560px)}.avv .btn{background:#0d0f2e;color:#fff;padding:0 14px}.avv .btn.g{background:rgba(13,15,46,.18);color:#0d0f2e}
+.avv h2{font-size:1.9rem}.avv p{color:inherit;opacity:.85}.avv .fila{width:min(100%,560px)}.avv .btn{background:#0d0f2e;color:#fff;padding:0 14px}.avv .btn.g{background:rgba(5,6,12,.26);color:inherit}
 .host{background:#0d0f2e;color:#fff;grid-template-columns:minmax(0,660px);justify-content:center;align-content:space-evenly;gap:8px}
 .oriz.host .logo{padding:0}
-.basso .host{gap:4px}.basso .host .due{gap:7px 14px}.basso .host p{display:none}.basso .host .seg,.basso .host .num,.basso .host .num button{height:40px}.basso .host .due .btn{min-height:40px;font-size:.88rem}.basso .chi button{height:34px;font-size:.74rem}.basso .host .fine{min-height:44px}
+.basso .host{gap:4px}.basso .host .due{gap:7px 14px}.basso .host p{display:none}.basso .host .seg,.basso .host .na{height:40px}.basso .host .due .btn{min-height:40px;font-size:.88rem}.basso .chi button{height:34px;font-size:.74rem}.basso .host .fine{min-height:44px}
 .host h2{font-size:1.2rem;text-align:center;margin-top:-2px}
-.host .due{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px}
+.host .l{grid-column:1/-1}.host .due{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px}
 .host .riga{display:grid;grid-template-columns:4.4rem 1fr;gap:8px;align-items:center;font:600 .95rem var(--display);min-width:0}
-.host .seg,.num{height:44px}.host .seg button{min-height:0;font-size:.9rem;min-width:0}
+.host .seg{height:44px}.host .seg button{min-height:0;font-size:.9rem;min-width:0}
 .host .btn{min-height:44px;font-size:.95rem}.host .fine{min-height:48px;font-size:1.1rem}
-.num{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;text-align:center;background:rgba(255,255,255,.1);border-radius:13px;font:700 1.15rem var(--display)}
-.num button{height:44px;font-size:1.5rem}
+.nastri{grid-column:1/-1;display:grid;grid-template-columns:auto 1fr auto 1fr auto 1fr;gap:9px;align-items:center;font:600 .95rem var(--display)} /* giri, bot e bravura: numeri da scorrere col dito (Samu, 23/12: niente + e −) */
+.na{position:relative;height:46px;overflow:hidden;touch-action:none;border-radius:13px;cursor:grab;min-width:0}
+.na::after{content:"";position:absolute;top:0;bottom:0;left:calc(50% - 20px);width:40px;box-sizing:border-box;border:3px solid #ffa41b;border-radius:13px;pointer-events:none}
+.na ul{list-style:none;margin:0;padding:0;position:absolute;top:0;bottom:0;left:calc(50% - 17.5px);display:flex;will-change:transform}
+.na li{flex:none;width:35px;display:grid;place-items:center;font:700 1.15rem var(--display)}.na li.on{color:#ffa41b}
 .host p{font-size:.84rem;text-align:center;line-height:1.2}
 .chi{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
 .chi button{width:calc((100% - 30px)/6);background:rgba(255,255,255,.12);border-radius:11px;height:36px;padding:0 4px;font:600 .8rem var(--display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -92,21 +136,53 @@ p{margin:0;color:#cfc6ff;line-height:1.4}
 .ru::after{content:"";position:absolute;left:0;right:0;top:calc(50% - 25px);height:50px;box-sizing:border-box;border:3px solid #ffa41b;border-radius:15px;pointer-events:none}
 .ru ul{list-style:none;margin:0;padding:0;position:absolute;left:0;right:0;top:calc(50% - 23px);will-change:transform}
 .ru li{height:46px;line-height:46px;text-align:center;font:600 1.12rem/46px var(--display);white-space:nowrap}.ru li.on{color:#ffa41b}
-.dx{display:grid;align-content:space-evenly;gap:6px;min-width:0;min-height:0}.dx p{min-height:4.2em;display:block!important}.dx p b{color:#fff}.dx .seg button{font-size:.86rem!important;padding:0 2px}.dx .logo{justify-self:center}
+.dx{display:grid;align-content:space-evenly;gap:6px;min-width:0;min-height:0}.dx{grid-template-rows:auto minmax(0,1fr) auto auto auto;align-content:stretch}.mp{position:relative;min-width:0;min-height:0}.mp canvas{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain}#mapv{opacity:0}#mapv.on{opacity:1;transition:opacity .25s}.dx p{display:block!important}.host .riga.l{grid-column:1/-1}.imp .riga{grid-template-columns:5.1rem 1fr}.mezzi{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:8px;align-items:center;min-width:0}.imp .mezzi .riga{display:contents}.basso .imp .seg button{font-size:.8rem}.basso .host.imp p{display:block}.dx p b{color:#fff}.dx .seg button{font-size:.86rem!important;padding:0 2px}.dx .logo{justify-self:center}
+.rec{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px 6px}.dx .rec p{grid-column:1/-1;margin:0;font:600 .75rem/1.15 var(--display);color:#fff;text-align:center}.rec div{background:rgba(255,255,255,.1);border-radius:11px;padding:3px 4px;text-align:center;display:grid;line-height:1.15;border:2px solid transparent}.rec .on{border-color:#ffa41b}.rec span,.rec small{font:500 .7rem/1.15 var(--display);color:#cfc6ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rec b{font:700 1.05rem/1.15 var(--display);color:#ffd21f}
 .host .ok{background:#ff3d72}
+.lu{display:grid;grid-template-columns:1.25fr 1fr;gap:8px;align-items:center}.lu .seg,.lu .btn{height:48px}
 .w{display:inline-flex;gap:8px;justify-content:center}.w i{width:11px;height:11px;border-radius:50%;background:#ffa41b;animation:hop 1.1s ease-in-out infinite}
 .w i:nth-child(2){background:#ff3d72;animation-delay:.15s}.w i:nth-child(3){background:#14d494;animation-delay:.3s}
-.avv .w i{background:#0d0f2e!important}
+.avv .w i{background:currentColor!important}
 @keyframes hop{0%,60%,100%{transform:none}30%{transform:translateY(-8px)}}
 .ing-name{letter-spacing:.03em!important;padding-left:.03em}.gp{--gs:.03em;white-space:nowrap}.gp i{display:inline-block;width:.19em;height:.19em;border-radius:50%;background:#ff3d72;font-size:1em;color:transparent!important;overflow:hidden;line-height:0;letter-spacing:0;text-indent:9em;vertical-align:.245em;margin:0 .03em 0 calc(.13em - var(--gs))}
+@media (max-width:360px),(max-height:340px){.host .seg button{font-size:.78rem;padding:0 1px}}
+/* PROFONDITÀ (Samu, 23/12): tutte le schermate fuori dalla guida hanno luci colorate sul fondo e riquadri di vetro. Solo sfumature ferme, niente blur; qui cambiano solo colori e ombre, mai misure.
+   .gioco (pedali e volante mentre si corre) resta com'è. Le luci sono viola e rosa per i comandi, del colore dell'auto dove si vede l'auto */
+:root{--orlo:inset 0 1.5px 0 rgba(255,255,255,.26),inset 0 0 0 1px rgba(255,255,255,.09);--vetro:linear-gradient(170deg,rgba(255,255,255,.17),rgba(255,255,255,.05) 46%,rgba(255,255,255,.08))}
+html,body{background:radial-gradient(90% 46% at 0 0,rgba(122,72,255,.5),rgba(122,72,255,.17) 52%,transparent),radial-gradient(85% 42% at 100% 22%,rgba(20,140,235,.3),rgba(20,140,235,.1) 52%,transparent),radial-gradient(100% 44% at 85% 100%,rgba(255,61,114,.34),rgba(255,61,114,.11) 52%,transparent),linear-gradient(170deg,#15174f,#0b0c30 52%,#06071a) #06071a}
+.oriz:not(.gioco){color:#fff}
+.oriz.host{background:radial-gradient(62% 105% at 0 0,rgba(122,72,255,.58),rgba(122,72,255,.2) 52%,transparent),radial-gradient(58% 95% at 100% 100%,rgba(255,61,114,.42),rgba(255,61,114,.14) 52%,transparent),radial-gradient(52% 85% at 100% 0,rgba(20,150,235,.36),rgba(20,150,235,.12) 52%,transparent),linear-gradient(160deg,#15174f,#0b0c30 52%,#06071a) #06071a}
+.oriz.sala{background:radial-gradient(56% 88% at 16% 100%,color-mix(in srgb,var(--c) 46%,transparent),color-mix(in srgb,var(--c) 16%,transparent) 54%,transparent),radial-gradient(60% 100% at 0 0,color-mix(in srgb,var(--c) 58%,transparent),color-mix(in srgb,var(--c) 21%,transparent) 54%,transparent),radial-gradient(58% 95% at 100% 100%,rgba(122,72,255,.46),rgba(122,72,255,.15) 52%,transparent),radial-gradient(52% 85% at 100% 0,rgba(20,150,235,.4),rgba(20,150,235,.13) 52%,transparent),linear-gradient(160deg,#15174f,#0b0c30 52%,#06071a) #06071a}
+.oriz.avv{background:radial-gradient(58% 78% at 50% 46%,color-mix(in srgb,var(--c) 60%,transparent),color-mix(in srgb,var(--c) 22%,transparent) 54%,transparent),radial-gradient(58% 95% at 0 100%,rgba(122,72,255,.42),rgba(122,72,255,.14) 52%,transparent),radial-gradient(52% 85% at 100% 0,rgba(20,150,235,.32),rgba(20,150,235,.1) 52%,transparent),linear-gradient(160deg,#15174f,#0b0c30 52%,#06071a) #06071a}
+.oriz.gio{background:radial-gradient(48% 62% at 50% 56%,color-mix(in srgb,var(--c) 46%,transparent),color-mix(in srgb,var(--c) 17%,transparent) 54%,transparent),radial-gradient(58% 95% at 0 0,rgba(122,72,255,.46),rgba(122,72,255,.15) 52%,transparent),radial-gradient(58% 95% at 100% 100%,rgba(255,61,114,.26),rgba(255,61,114,.08) 52%,transparent),linear-gradient(160deg,#15174f,#0b0c30 52%,#06071a) #06071a}
+.oriz:not(.gioco) .logo{color:#fff}.oriz:not(.gioco) .logo b{color:#ffa41b}#app .oriz.sala .mia .fbtn{color:#fff}.mia h2{position:relative}
+/* vetri: riquadri grandi, un po' scuri così le scritte restano nitide su qualunque colore d'auto */
+.scelte,.ru{background:var(--vetro),rgba(9,10,40,.46);box-shadow:var(--orlo),0 14px 30px -10px rgba(3,4,18,.75)}
+.oriz:not(.gioco) .esc{background:var(--vetro),rgba(9,10,40,.5);box-shadow:var(--orlo)}
+.field,.btn.g,.oriz.avv .btn.g,.mods button,.chi button,.rec div{background:linear-gradient(180deg,rgba(255,255,255,.21),rgba(255,255,255,.1));box-shadow:var(--orlo),0 5px 12px -3px rgba(3,4,18,.5);color:#fff}
+.rec div{background:linear-gradient(180deg,rgba(255,255,255,.15),rgba(255,255,255,.07)),rgba(9,10,40,.34)}
+.mods .on{background:linear-gradient(180deg,rgba(255,255,255,.44),rgba(255,255,255,.26))}
+/* scanalature: fondo incavato, la scelta attiva è in rilievo */
+.seg,.na{background:rgba(5,6,26,.5);box-shadow:inset 0 2px 5px rgba(3,4,18,.55),inset 0 0 0 1px rgba(255,255,255,.1)}
+.seg .on{background:linear-gradient(180deg,#fff,#dcd9f6);box-shadow:0 3px 8px rgba(3,4,18,.45)}
+.dieci button{background:rgba(255,255,255,.15);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.2)}
+.btn:not(.g),.oriz.avv .btn:not(.g),.dieci button.on{background:linear-gradient(180deg,#ffc765,#ffa41b 42%,#f58d06);color:#14103a;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.7),0 8px 20px -6px rgba(255,150,20,.5)}
+.host .btn.ok{background:linear-gradient(180deg,#ff6f96,#ff3d72 42%,#e01f56);color:#fff;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.5),0 8px 20px -6px rgba(255,61,114,.5)}
+.cols button{box-shadow:inset 0 1.5px 0 rgba(255,255,255,.45),0 4px 9px -2px rgba(3,4,18,.55)}.cols .on{box-shadow:0 0 0 2px #0d0f2e,0 0 0 5px #fff}
+.oriz.host p,.oriz.sala p,.oriz.gio p{color:#ddd6ff}.rec span,.rec small,.seg button:not(.on){color:#ddd6ff}
+html.corta,html.corta body{overflow:visible} /* iPhone: con overflow:hidden il fondo veniva tagliato (lib/pannelli.js) */
 </style>
+<script src="lib/pannelli.js?v=1"></script>
+<script src="lib/schermo.js?v=1"></script>
 </head>
 <body>
 <div id="sonda"></div><div id="app"></div>
-<script src="lib/ingresso.js?v=8"></script>
-<script src="lib/foto.js?v=7"></script>
-<script src="lib/corse-auto.js?v=1"></script>
-<script src="lib/corse-piste.js?v=1"></script>
+<script src="lib/ingresso.js?v=10"></script>
+<script src="lib/foto.js?v=9"></script>
+<script src="lib/corse-auto.js?v=6"></script>
+<script src="lib/corse-rombi.js?v=2"></script>
+<script src="lib/corse-3d.js?v=6"></script>
+<script src="lib/corse-piste.js?v=10"></script>
 <script src="lib/tv-avviso.js?v=1"></script>
 <script src="lib/stats.js?v=2212v"></script>
 <script>
@@ -123,44 +199,61 @@ const TORNA = QS.has("torna"), APP = navigator.standalone === true || matchMedia
 let salvata = 0; const salva = () => { if(Date.now() - salvata > 4000){ salvata = Date.now(); mem("ad.co.sala", JSON.stringify({r:ROOM, t:salvata})); } };
 const scorda = () => { salvata = 0; mem("ad.co.sala", ""); };
 const eroQui = () => { try{ const s = JSON.parse(mem("ad.co.sala")); return s.r === ROOM && Date.now() - s.t < 6 * 3600e3; }catch(_){ return false; } };
-let nome = ls("ad.co.nome") || ls("ad.od.nome") || "", stato = "entra", G = null, tasti = ls("ad.co.tasti") === "1", zitto = false;
+let nome = ls("ad.co.nome") || ls("ad.od.nome") || "", stato = "entra", G = null, tasti = ls("ad.co.tasti") === "1", tondo = ls("ad.co.tasti") === "2", zitto = false;
+if(tondo) tasti = true; // tasti: lo sterzo si tocca sullo schermo (frecce, o volante da girare col dito se «tondo») invece di inclinare il telefono
 
 /* ---------- sterzo: il telefono si tiene in orizzontale e si gira come un volante.
    Conta solo quanto pende di lato rispetto a terra (gravità), quindi va bene sia dritto sia un po' sdraiato.
    presa = di quanto è ruotato il telefono in mano: 90 (parte alta a sinistra) o 270 (parte alta a destra); la si capisce
    da soli mentre si aspetta e si blocca durante la gara. ---------- */
-const VERS = 12; // stesso numero di VERS in tv.html: se la TV è più nuova, il telefono si ricarica
+const VERS = 62; // stesso numero di VERS in tv.html: se la TV è più nuova, il telefono si ricarica
 const T = {on:false, v:0, need:typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function"};
-const PIENO = 28, MORTO = 2; // gradi: tutto sterzo, zona ferma
+/* sensibilità scelta da ognuno, da 1 a 10: lo sterzo cresce in proporzione ai gradi, tutto girato a 32 gradi a 10 e a 59 a 1.
+   Volante, inclinazione e frecce sono alla pari: chi gira troppo non viene più frenato dalla TV (muovi in tv.html). Prove: corse/sterzo/pari.cjs */
+let sens = Math.max(1, Math.min(10, +ls("ad.co.sens") || 10));
+/* comandi invertiti, scelto da ognuno in «Guida»: tutto allo specchio, pedali a sinistra e sterzo a destra; con l'inclinazione GAS a sinistra e FRENO a destra */
+let inv = ls("ad.co.inv") === "1";
+const MORTO = 2, pieno = () => 32 + (10 - sens) * 3; // gradi: zona ferma, tutto sterzo
+/* zero = i gradi che contano come «dritto». Di solito 0 (telefono in piano); ai semafori si prende da solo un piccolo scarto di chi lo tiene fermo un po' storto,
+   e il tasto «Raddrizza sterzo» (in «Guida», anche in pausa) fa valere come dritto il modo in cui lo si tiene in quel momento */
+let zero = 0, grezzo = 0, prove = [];
+function sterzoDa(g){ const d = g - zero, a = Math.abs(d); return Math.sign(d) * Math.max(0, Math.min(1, (a - MORTO) / (pieno() - MORTO))); }
+/* il polso è più lento di un dito: lo sterzo guarda 60 millesimi avanti, secondo quanto in fretta si sta girando il telefono */
+function anticipo(g, t){ const o = anticipo, dt = Math.min(100, Math.max(5, t - (o.t || 0))), r = (g - (o.g == null ? g : o.g)) / dt; o.r = (o.r || 0) + (r - (o.r || 0)) * Math.min(1, dt / 40); o.g = g; o.t = t; return g + Math.max(-12, Math.min(12, o.r * 60)); }
+function zeroAlVia(){ if(prove.length > 8){ const mi = Math.min(...prove), ma = Math.max(...prove), m = (mi + ma) / 2; if(ma - mi < 5 && Math.abs(m) < 6) zero = m; } prove = []; }
 let presa = 90;
 const angolo = () => { const o = screen.orientation && screen.orientation.angle != null ? screen.orientation.angle : (window.orientation || 0); return ((o % 360) + 360) % 360; };
 addEventListener("deviceorientation", e => {
   if(e.beta == null || e.gamma == null) return;
   const q = Math.PI / 180, x = -Math.cos(e.beta * q) * Math.sin(e.gamma * q), y = Math.sin(e.beta * q); // «alto» del mondo visto dal telefono
   T.on = true;
-  if(!inGara() && Math.abs(x) > .45){ const n = x > 0 ? 90 : 270; if(n !== presa){ presa = n; raddrizza(); } }
+  if(!inGara() && Math.abs(x) > .45){ const n = x > 0 ? 90 : 270; if(n !== presa){ presa = n; zero = 0; raddrizza(); } }
   // angolo del «volante» vero anche col telefono un po' sdraiato: con la sola altezza dei lati (asin) più era sdraiato meno sterzava, e certe curve erano impossibili
-  const g = Math.atan2(presa === 90 ? y : -y, Math.max(.5, presa === 90 ? x : -x)) / q, a = Math.abs(g);
-  T.v = a < MORTO ? 0 : Math.sign(g) * Math.min(1, (a - MORTO) / (PIENO - MORTO));
+  grezzo = Math.atan2(presa === 90 ? y : -y, Math.max(.5, presa === 90 ? x : -x)) / q; T.v = sterzoDa(anticipo(grezzo, performance.now()));
+  if(G && G.f === "luci" && !G.pa){ prove.push(grezzo); if(prove.length > 60) prove.shift(); }
   if(!tasti) invia();
 });
 const inGara = () => stato === "dentro" && G && (G.f === "luci" || G.f === "gara") && !G.w && !G.fin && !G.pa;
 const K = {l:false, r:false, gas:false, br:false};
-const sterzo = () => tasti ? (K.r ? 1 : 0) - (K.l ? 1 : 0) : T.v;
+let giraV = 0; // volante sullo schermo: gradi
+const sterzo = () => tondo ? Math.max(-1, Math.min(1, Math.abs(giraV) < 4 ? 0 : (giraV - Math.sign(giraV) * 4) / 71)) : tasti ? (K.r ? 1 : 0) - (K.l ? 1 : 0) : T.v;
 
-/* ---------- comandi: subito quando cambiano (al massimo ogni 16 ms), e comunque 12 volte al secondo ---------- */
+/* ---------- comandi: subito quando cambiano (al massimo ogni 10 ms, meno di un fotogramma: a 16 si perdevano le misure del giroscopio arrivate appena prima), e comunque 12 volte al secondo ---------- */
 let seq = 1, ultimoT = 0, ultimoV = "", rtt = 0;
 function invia(forza){
   if(stato !== "dentro" || document.hidden) return;
   const v = [Math.round(sterzo() * 100), K.gas ? 1 : 0, K.br ? 1 : 0], k = v.join(), t = performance.now();
-  if(!forza && (k === ultimoV || t - ultimoT < 16)) return;
+  if(!forza && (k === ultimoV || t - ultimoT < 10)) return;
   ultimoV = k; ultimoT = t; manda({t:"i", v:[seq++, ...v]}); ruota();
 }
 setInterval(() => invia(true), 80);
 const ping = () => manda({t:"pg", k:performance.now(), ms:Math.round(rtt)});
 setInterval(() => { if(stato === "dentro" && !document.hidden) ping(); }, 1000);
-function ruota(){ // in sala la propria macchina gira col telefono: si vede subito se lo sterzo risponde
-  const c = $("#mia"); if(!c || !G) return; const x = c.getContext("2d"); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, 480, 360); x.translate(240, 180); x.rotate(sterzo() * 60 * Math.PI / 180 - Math.PI / 2); x.drawImage(AUTO.fa(G.m, G.ci, 6), -192, -132);
+function ruota(){ // in sala la propria auto sta in 3D su una pedana che gira piano (lib/corse-3d.js) e le ruote davanti sterzano col telefono; in «Guida» è vista da dietro e gira tutta: si vede subito se lo sterzo risponde
+  const d = $("#mia"); if(!d || !G) return;
+  if(PEDANA.va()){ PEDANA.sterza(sterzo()); if(d.firstChild || PEDANA.metti(d, G.m, AUTO.col[G.ci], foglio === "sterzo")) return; }
+  /* telefono senza 3D: l'auto vista dall'alto */
+  const c = d.firstChild || d.appendChild(document.createElement("canvas")), x = c.getContext("2d"); if(c.width !== 480) c.width = c.height = 480; x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, 480, 480); x.translate(240, 240); x.rotate(sterzo() * 60 * Math.PI / 180 - Math.PI / 2); x.drawImage(AUTO.fa(G.m, G.ci, 6), -192, -132);
 }
 
 /* ---------- rete ---------- */
@@ -168,12 +261,32 @@ let peer = null, conn = null, bc = null, ritenta = 0, visto = 0, giro = 0;
 let da = 0, manda = () => {}; // da: quando si è perso il collegamento
 const load = src => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
 /* foto facoltativa (lib/foto.js): va solo alla TV, in memoria. Il canale può perdere un messaggio: la TV dice quanto è lunga quella che ha (G.hf) e se non torna si rimanda */
-FOTO.me = ME; FOTO.send = () => { foto(); if(stato !== "dentro" || !$(".gioco")) vista(); };
-const foto = () => { if(stato === "dentro") manda({t:"photo", img:FOTO.mine()}); };
-setInterval(() => { const f = FOTO.mine(); if(stato === "dentro" && G && G.hf !== undefined && G.f !== "gara" && G.hf !== (f ? f.length : 0)) foto(); }, 2000);
+FOTO.me = ME; FOTO.send = () => { foto(true); if(stato !== "dentro" || !$(".gioco")) vista(); };
+const foto = tolta => { const f = FOTO.mine(); if(stato === "dentro" && (f || tolta)) manda({t:"photo", img:f}); }; // il vuoto parte solo se la foto è stata tolta: chi riapriva l'app cancellava la sua dalla TV
+setInterval(() => { const f = FOTO.mine(); if(stato === "dentro" && G && G.hf !== undefined && G.f !== "gara" && f && G.hf !== f.length) foto(); }, 2000);
+/* il viso del pilota: lo prepara questo telefono dalla foto grande (lib/volto, scaricato solo da chi ha la foto), una volta sola, mentre si aspetta in sala.
+   Alla TV va il disegno finito, a pezzi da meno di 16 KB; la TV dice quale ha (G.hv) e finché non torna si rimanda */
+let viso = null, visoFa = false, visoT = 0, visoDi = ""; // viso: {k: impronta della foto, img} oppure {k, no: perché}
+const VISO = "ad.volto", LOC = new URLSearchParams(location.search).has("local"), PERCHE = {tagliata:"Volto del pilota: serve la testa intera nella foto", fronte:"Volto del pilota: serve una foto di fronte", lontano:"Volto del pilota: serve una foto più vicina", viso:"Nella foto non si vede bene il viso"};
+async function faiViso(k, g){
+  visoFa = true;
+  try{ const M = await import("./lib/volto/volto.mjs?v=1"), v = await M.volto(g); viso = v.ok ? {k, img:v.img} : {k, no:v.perche}; }
+  catch(e){ console.warn("viso", e); viso = {k, no:"errore"}; } // telefono vecchio o rete assente: il pilota tiene il casco in testa
+  visoFa = false; if(viso.no !== "errore") (LOC ? ss : ls)(VISO, JSON.stringify(viso));
+  const f = FOTO.mine(); if(!f || FOTO.impronta(f) !== k) return; if(viso.img){ visoDi = k; mandaViso(); } else if(!$(".gioco") && viso.no !== "errore") FOTO.avviso(PERCHE[viso.no]);
+}
+function mandaViso(){ visoT = Date.now(); const L = 11000, n = Math.ceil(viso.img.length / L); for(let i = 0; i < n; i++) manda({t:"volto", k:viso.k, i, n, d:viso.img.substr(i * L, L)}); }
+setInterval(() => {
+  if(stato !== "dentro" || !G || G.hv === undefined || (G.f !== "attesa" && G.f !== "fine")) return;
+  const f = FOTO.mine(); if(!f || visoFa || G.hf !== f.length) return; const k = FOTO.impronta(f);
+  if(!viso || viso.k !== k){ try{ viso = JSON.parse((LOC ? ss : ls)(VISO) || "null"); }catch(e){ viso = null; } }
+  if(!viso || viso.k !== k){ const g = FOTO.grande(); if(g) faiViso(k, g); return; }
+  if(visoDi === k && G.hv === k){ visoDi = ""; FOTO.avviso("Il tuo volto è pronto: lo vedrai in griglia"); } // solo quando la TV ce l'ha davvero
+  if(viso.img && G.hv !== k && Date.now() - visoT > 4000) mandaViso();
+}, 1000);
 const ciao = () => { manda({t:"hello", mio:window.STATS && STATS.mio() ? 1 : 0, pid:ME, name:nome, k:ls("ad.host") || "", c:+(ls("ad.co.col") ?? -1), m:+(ls("ad.co.mod") ?? -1)}); seq = Math.max(seq, 1); };
 async function collega(){
-  clearTimeout(ritenta); const mio = ++giro;
+  clearTimeout(ritenta); ricevi.nq = 0; const mio = ++giro;
   if(LOCAL){ if(!bc){ bc = new BroadcastChannel("adcorse-" + ROOM); bc.onmessage = e => { if(e.data.to === ME) ricevi(e.data.m); }; manda = m => bc.postMessage({to:"tv", from:ME, m}); } ciao(); return; }
   try{ if(!window.Peer) await load("lib/peerjs.min.js"); }catch(_){ return perso(mio); }
   if(mio !== giro) return;
@@ -188,7 +301,7 @@ async function collega(){
   manda = m => { if(conn && conn.open) try{ conn.send(m); }catch(_){} };
   ritenta = setTimeout(() => { if(mio === giro && !(conn && conn.open)) perso(mio); }, 9000);
 }
-function perso(mio){ if(mio !== giro || ["assente", "pieno", "entra", "tolto", "torna", "altrove"].includes(stato)) return; giro++;
+function perso(mio){ if(mio !== giro || ["assente", "pieno", "entra", "tolto", "uscito", "torna", "altrove"].includes(stato)) return; giro++;
   if(document.hidden){ stato = "perso"; clearTimeout(ritenta); return; } // mentre si è fuori non si riprova e non si conta il tempo: ci pensa ritorno()
   da = da || Date.now(); if(Date.now() - da > 60000){ stato = "assente"; G = null; da = 0; vista(); return; } if(stato !== "perso" || !$(".w")){ stato = "perso"; vista(); } clearTimeout(ritenta); ritenta = setTimeout(collega, 1200); }
 setInterval(() => { if(stato === "dentro" && !document.hidden && Date.now() - visto > 5000) perso(giro); }, 1000);
@@ -204,14 +317,17 @@ function ritorno(){
 function ricevi(m){
   visto = Date.now();
   if(m.t === "po"){ salva(); const d = performance.now() - m.k; rtt = rtt ? rtt * .7 + d * .3 : d; return; }
+  if(m.t === "v"){ kmh = m.v | 0; const e = $("#km"); if(e) e.textContent = kmh; return; } // velocità vera dell'auto, calcolata dalla TV
   if(m.t === "altrove"){ stato = "altrove"; G = null; giro++; clearTimeout(ritenta); try{ peer && peer.destroy(); }catch(_){} vista(); return; } // stesso telefono, altra scheda
   if(m.t === "fuori"){ scorda(); stato = "tolto"; G = null; giro++; try{ peer && peer.destroy(); }catch(_){} vista(); return; }
   if(m.t === "st" && m.vers > VERS && ss("ad.co.ric") !== String(m.vers)){ ss("ad.co.ric", String(m.vers)); const f = () => location.reload(); fetch(location.href, {cache:"reload"}).then(f, f); return; }
   if(m.t === "chi"){ ciao(); return; }
+  if(m.t === "rec"){ REC = m.r || {}; recV = m.v; recCopia = -1; if(foglio === "pista") recAgg(); return; }
   if(m.t === "voce"){ dici(m.x, m.k); return; }
   if(m.t === "tv"){ TVAVVISO.abbina(m.id); return; }
   if(m.t === "full"){ stato = "pieno"; giro++; vista(); return; }
-  if(m.t === "st"){ salva(); const k = JSON.stringify(m); if(stato === "dentro" && k === ricevi.k) return; ricevi.k = k; G = m; stato = "dentro"; conta(); da = 0; clearTimeout(ritenta); vista(); }
+  if(m.t === "st" && m.nq){ if(m.nq < ricevi.nq) return; ricevi.nq = m.nq; delete m.nq; } // il canale non tiene l'ordine: una schermata vecchia arrivata in ritardo non deve coprire quella giusta
+  if(m.t === "st"){ salva(); const k = JSON.stringify(m); if(stato === "dentro" && k === ricevi.k) return; ricevi.k = k; if(G && G.f === "luci" && m.f === "gara") zeroAlVia(); if(m.f !== "gara") kmh = 0; G = m; stato = "dentro"; conta(); da = 0; clearTimeout(ritenta); ridisegna(); }
 }
 
 /* ---------- statistiche: la TV calcola la gara ma non è un telefono e non manda nulla di suo. Dice lei se la partita conta
@@ -221,6 +337,19 @@ if(window.STATS){
   STATS.rete(() => stato === "dentro" ? {role:"guest", conn, bc, toHost:m => manda(m)} : null); // se GoatCounter è bloccato passa dalla TV
   STATS.arbitro(() => !!G && (G.cv || G.ga));
 }
+/* ---------- record delle piste: li tiene la TV. Il telefono di chi ospita ne conserva una copia e la riporta alla TV quando entra;
+   tutti li ricevono per vederli mentre sfogliano le piste. I messaggi possono perdersi: si riprova finché la TV non conferma (G.rk, G.rv) ---------- */
+let REC = {}, recV = -1, recCopia = -1; // recCopia: versione già salvata su questo telefono
+setInterval(() => {
+  if(stato !== "dentro" || !G || G.rv === undefined || document.hidden || G.f === "luci" || G.f === "gara" && !G.fin) return;
+  if(G.h && !G.rk){ let r = {}; try{ r = JSON.parse(ls("ad.co.record")) || {}; }catch(_){} manda({t:"rec", r}); }
+  else if(G.rv !== recV) manda({t:"rec?"});
+  else if(G.h && recCopia !== recV){ recCopia = recV; ls("ad.co.record", JSON.stringify(REC)); }
+}, 1000);
+const crono = c => { const s = c / 100; return (s >= 60 ? Math.floor(s / 60) + ":" + (s % 60 < 10 ? "0" : "") : "") + (s % 60).toFixed(2).replace(".", ","); };
+function recAgg(){ const e = $("#dre"); if(!e) return; const k = Math.max(0, rk), p = CORSE.piste[k], f = CORSE.firma(k);
+  const h = `<p>Record, difficoltà ${["facile", "normale", "difficile"][G.di]}</p>` + ["Calma", "Normale", "Turbo"].map((t, v) => { const r = REC[p.n + "|" + v + "|" + G.di], ok = r && String(r[0]).startsWith(f); return `<div class="${v === G.vel ? "on" : ""}"><span>${t}</span><b>${ok ? crono(r[1]) : "–"}</b><small>${ok ? esc(r[2]) : "nessuno"}</small></div>`; }).join("");
+  if(e._h !== h){ e._h = h; e.innerHTML = h; } }
 function conta(){ if(!window.STATS || !G.ga || ss("ad.co.ga") === G.ga) return; ss("ad.co.ga", G.ga); STATS.partita("racing"); }
 
 /* la voce della griglia, se la TV non sa parlare: la fa il telefono di chi ospita (su iPhone serve che sia già stato toccato: lo fa il tasto del via) */
@@ -232,17 +361,44 @@ const prontaVoce = () => { if(VO && !prontaVoce.ok) try{ prontaVoce.ok = 1; cons
 const LOGO = `<div class="logo" role="img" aria-label="AfterDinner"><span aria-hidden="true"><i></i><i></i><i></i></span><div>After<b>D</b>inner</div></div>`;
 const W3 = `<span class="w" aria-hidden="true"><i></i><i></i><i></i></span>`;
 const VOL = `<svg viewBox="0 0 120 120" aria-hidden="true"><g fill="none" stroke="currentColor"><circle cx="60" cy="60" r="46" stroke-width="13"/><path d="M16 58h88M60 62v40" stroke-width="12"/><circle cx="60" cy="60" r="13" fill="currentColor" stroke="none"/></g></svg>`;
+const RUOTAV = `<svg viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="vP" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#5b5f70"/><stop offset=".28" stop-color="#262833"/><stop offset=".7" stop-color="#12131a"/><stop offset="1" stop-color="#2a2c38"/></linearGradient><linearGradient id="vM" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffffff"/><stop offset=".3" stop-color="#b9bdc9"/><stop offset=".48" stop-color="#6f7484"/><stop offset=".56" stop-color="#e6e8ef"/><stop offset="1" stop-color="#5d6170"/></linearGradient><linearGradient id="vC" x1="0" y1="0" x2="0" y2="1"><stop stop-color="var(--ca)"/><stop offset=".4" stop-color="var(--c)"/><stop offset="1" stop-color="var(--cb)"/></linearGradient></defs><path class="bo" d="M72 176Q61.7 176 50.7 168A84 84 0 1 1 149.3 168Q138.3 176 128 176Z" fill="none" stroke="#fff" stroke-width="32"/><g stroke="#07080d" stroke-width="5" stroke-linejoin="round" fill="url(#vM)"><path d="M28 88Q62 92 78 80H122Q138 92 172 88V108Q140 112 124 126L115 172H85L76 126Q60 112 28 108Z"/></g><g fill="#07080d"><path d="M94 136h12l-3 26h-6z"/><rect x="36" y="94" width="26" height="8" rx="4"/><rect x="138" y="94" width="26" height="8" rx="4"/></g><g fill="none"><path d="M72 176Q61.7 176 50.7 168A84 84 0 1 1 149.3 168Q138.3 176 128 176Z" stroke="#07080d" stroke-width="29"/><path d="M72 176Q61.7 176 50.7 168A84 84 0 1 1 149.3 168Q138.3 176 128 176Z" stroke="url(#vP)" stroke-width="22"/><path d="M171.2 55.5A84 84 0 0 1 171.2 144.5M28.8 144.5A84 84 0 0 1 28.8 55.5" stroke="#07080d" stroke-width="22"/><path d="M176.8 59.2A87 87 0 0 1 176.8 140.8M23.2 140.8A87 87 0 0 1 23.2 59.2" stroke="#8a90a4" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="0 6.5"/><path d="M45.8 43.9A78 78 0 0 1 81.1 24.3M118.9 24.3A78 78 0 0 1 154.2 43.9M168.9 63.4A78 78 0 0 1 168.9 136.6M31.1 136.6A78 78 0 0 1 31.1 63.4" stroke="var(--ca)" stroke-width="2.6" stroke-dasharray="5 3.5"/><path d="M34.5 36.8A91 91 0 0 1 81.1 11.0M118.9 11.0A91 91 0 0 1 165.5 36.8" stroke="#fff" stroke-opacity=".3" stroke-width="3" stroke-linecap="round"/><path d="M89.8 16.6A84 84 0 0 1 110.2 16.6" stroke="#fff" stroke-width="22"/></g><circle cx="100" cy="103" r="30" fill="#07080d"/><circle cx="100" cy="103" r="25.5" fill="url(#vM)"/><circle cx="100" cy="103" r="21.5" fill="url(#vC)"/><path d="M85.3 91.5A17 17 0 0 1 114.7 91.5" transform="translate(0 3)" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="3" stroke-linecap="round"/><text x="100" y="111" text-anchor="middle" font-size="20" font-weight="700" fill="var(--t)" style="font-family:var(--display)">GP</text></svg>`; // volante sportivo: cuciture e centro del colore dell'auto; la fascia bianca in alto dice dov'è il dritto
 const FR = (d, w) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w || 3}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 const ALT = FR("M12 3.4 21.6 20H2.4zM12 10v4.4M12 17.2v.1", 2.2);
 const msg = (h, p, b) => `<div class="screen">${LOGO}<div class="grow"></div><h2>${h}</h2><p>${p}</p>${b ? "" : W3}<div class="grow"></div>${b || ""}</div>`;
-const avviso = (h, p, b, att) => `<div class="oriz avv">${LOGO}<h2>${h}</h2><p>${p}</p>${att ? W3 : ""}${b ? `<div class="fila">${b}</div>` : ""}</div>`;
+const avviso = (h, p, b, att) => `<div class="oriz avv">${intero()}${LOGO}<h2>${h}</h2><p>${p}</p>${att ? W3 : ""}${b ? `<div class="fila">${b}</div>` : ""}</div>`;
 const due = (a, t) => `<button class="btn g" data-a="${a}" data-due>${t}</button>`; // serve un secondo tocco
+let kmh = 0; // ultima velocità arrivata dalla TV
 let foglio = false; // comandi dell'host aperti
+const giriT = () => G.g === G.gt && G.gt > 1 && G.se === "gara" ? "ultimo giro" : `giro ${G.g}/${G.gt}`;
+/* comandi 3D: si scaricano una volta (circa 140 KB, solo il proprio colore) appena si sa il colore, restano in memoria e si accendono tutti insieme; se la rete non li dà si guida con quelli disegnati e si riprova più tardi */
+const pezzi3 = {}; let col3 = -1, prova3 = 0;
+const pezzo = n => pezzi3[n] || (pezzi3[n] = fetch("lib/comandi/" + n + ".webp?v=1").then(r => { if(!r.ok) throw 0; return r.blob(); }).then(b => { const i = new Image(), u = URL.createObjectURL(b); i.src = u; return i.decode().then(() => ({u, i})); }).catch(e => { delete pezzi3[n]; throw e; }));
+function comandi3(ci){
+  if(ci === col3 || !AUTO.col[ci]) return; col3 = ci; const h = document.documentElement; h.classList.remove("c3d"); clearTimeout(prova3);
+  const N = {telaio:"telaio", "telaio-basso":"telaio-basso", carbonio:"carbonio", righe:"righe", gomma:"gomma", barra:"barra-" + ci, freccia:"freccia-" + ci, volante:"volante-" + ci}, k = Object.keys(N);
+  Promise.all(k.map(n => pezzo(N[n]))).then(p => { if(col3 !== ci) return; k.forEach((n, j) => h.style.setProperty("--i-" + n, `url(${p[j].u})`)); h.style.setProperty("--om", AUTO.chiaro(AUTO.col[ci]) ? "0 1px 0 rgba(255,255,255,.5)" : "0 1px 0 rgba(255,255,255,.3),0 3px 5px rgba(0,0,0,.5)");
+    vol3 = p[k.indexOf("volante")].u; const v = $("#tondo .vol"); if(v) v.src = vol3; h.classList.add("c3d"); grandi(); })
+    .catch(() => { if(col3 !== ci) return; col3 = -1; prova3 = setTimeout(() => { if(G) comandi3(G.ci); }, 8000); });
+}
+let vol3 = "";
+const ruotaV = () => `${RUOTAV}<img class="vol" alt="" draggable="false"${vol3 ? ` src="${vol3}"` : ""}>`;
+const FRE = `<i class="fre"></i>`;
+const FRENO = "<span>FRENO</span><small>retro</small>";
+const ped = t => `<span class="gomme"></span><span class="et">${t}</span><span class="gomme"></span>`;
+function grandi(){ // GAS e FRENO scritti uguali tra loro, grandi quanto permette il più stretto dei due; uno sopra l'altro comanda il GAS e il FRENO sta più piccolo
+  const p = [...document.querySelectorAll($(".lat.gf") ? ".ped.gas" : ".ped")]; if(!p.length) return;
+  const f = Math.min(...p.map(b => Math.min(b.clientHeight * .5, b.clientWidth * (document.documentElement.classList.contains("c3d") ? .72 : .82) / 3.35, 110))) + "px"; p.forEach(b => { b.style.fontSize = f; });
+  document.querySelectorAll(".gomme").forEach(g => { const n = Math.max(1, Math.floor((g.clientHeight + 9) / 22)); if(g.childElementCount !== n) g.innerHTML = "<i></i>".repeat(n); }); }
+/* BOX: la TV dice a voce posizione, giro e giro veloce. Stato dalla TV (G.bx): -1 niente tasto, 0 libero, 1 in attesa, 2 sta parlando, 3 pausa */
+const boxC = () => "box" + (["", " att", " voce", " pau"][G.bx] || ""), BOXT = () => `<button class="${boxC()}" id="box" ${G.bx >= 0 ? "" : "hidden"} aria-label="Parla coi box">BOX</button>`;
+function boxAgg(){ const b = $("#box"); if(!b) return; b.hidden = !(G.bx >= 0); b.className = boxC(); }
 function vista(){
   const a = $("#app"), oriz = !!G && (stato === "dentro" || stato === "perso");
-  if(G) document.documentElement.style.setProperty("--c", AUTO.col[G.ci]);
+  const tn = G && AUTO.tinte(AUTO.col[G.ci]); if(tn) [["--c", tn.c], ["--ca", tn.a], ["--cm", tn.m], ["--cb", tn.b], ["--t", tn.t]].forEach(q => document.documentElement.style.setProperty(q[0], q[1]));
+  if(tn) comandi3(G.ci);
   /* lo stesso colore anche dietro: sull'iPhone la barra di stato e il fondo si vedono oltre la pagina */
-  const tinta = !oriz || (stato === "dentro" && foglio && G.h) ? "#0d0f2e" : AUTO.col[G.ci];
+  const guida = oriz && stato === "dentro" && (G.f === "luci" || G.f === "gara") && !G.pa && !G.w && !G.fin; // mentre si corre il fondo è dell'auto, altrove è notte
+  const tinta = guida ? tn.b : "#0b0c30";
   document.querySelector("meta[name=theme-color]").content = tinta; document.documentElement.style.background = document.body.style.background = oriz ? tinta : "";
   raddrizza();
   if(stato === "entra"){
@@ -255,80 +411,232 @@ function vista(){
   if(stato === "collego"){ a.innerHTML = msg("Mi collego alla TV", "Se ci mette tanto, mettiti sullo stesso Wi-Fi della TV."); return; }
   if(stato === "assente"){ a.innerHTML = msg("Stanza non trovata", "Il QR è vecchio: inquadra quello che c'è adesso sulla TV.", `<button class="btn" data-a="riprova">Riprova</button>${casa}`); return; }
   if(stato === "pieno"){ a.innerHTML = msg("Pista piena", "Si gioca al massimo in 12.", `<button class="btn" data-a="riprova">Riprova</button>`); return; }
+  if(stato === "uscito"){ a.innerHTML = msg("Sei uscito dalla partita", "Grazie per aver corso.", `<button class="btn" data-a="riprova">Rientra</button>${casa}`); return; }
   if(stato === "tolto"){ a.innerHTML = msg("Sei fuori dalla gara", "Chi ospita ti ha tolto dalla partita.", `<button class="btn" data-a="riprova">Rientra</button>`); return; }
   if(stato === "perso"){ molla(); a.innerHTML = G ? avviso("Mi ricollego", "Se ci mette tanto, mettiti sullo stesso Wi-Fi della TV.", "", true) : msg("Mi ricollego", "Se ci mette tanto, mettiti sullo stesso Wi-Fi della TV."); return; }
   const corsa = G.f === "luci" || G.f === "gara";
-  if(!G.h || G.f === "griglia") foglio = false;
-  if(corsa && foglio === "pista") foglio = false;
+  if(G.f === "griglia" || G.f === "moviola" || (corsa && !G.pa && !G.w && !G.fin) || (!G.h && !["pista", "esci", "sterzo", "auto"].includes(foglio)) || (corsa && ["pista", "gara", "auto"].includes(foglio))) foglio = false; // le piste le può sfogliare chiunque, sul suo telefono
   if(foglio === "pista"){ molla(); if($("#ru")) pistaAgg(); else { a.innerHTML = pistaV(); ruotaVai(G.pi); } return; }
-  if(foglio){ molla(); a.innerHTML = host(corsa); return; }
+  if(foglio === "esci"){ molla(); a.innerHTML = avviso("Esci dalla partita?", G.h ? "Senza di te nessuno può dare il via." : "Il tuo posto torna libero.", `<button class="btn" data-a="fuori">Esci</button><button class="btn g" data-a="chiudi">Resta</button>`); return; }
+  if(foglio === "auto"){ molla(); giostraV(a); return; }
+  if(foglio === "sterzo"){ molla(); a.innerHTML = sterzoV(); ruota(); return; }
+  if(foglio){ molla(); if(foglio === "gara") garaAgg(a); else a.innerHTML = host(corsa); return; }
   if(G.f === "griglia"){ molla(); a.innerHTML = avviso(G.pos === 1 ? "Parti in pole!" : `Parti ${G.pos}°`, "La griglia è sulla TV.", G.h ? `<button class="btn" data-a="salta">Salta la presentazione</button>` : "", !G.h); return; }
-  if(corsa && G.pa){ molla(); a.innerHTML = G.pt ? avviso("Si riparte", "Occhi sulla TV") : avviso("Pausa", G.pv ? "Si riparte quando rientra chi correva" : `Chiesta da ${esc(G.pa)}`, (G.pr ? `<button class="btn" data-a="riprendi">Riprendi</button>` : "") + (G.h ? `<button class="btn g" data-a="host">Comandi host</button>` : "") , !G.pr); return; }
+  if(G.f === "moviola"){ molla(); a.innerHTML = avviso("Moviola", "L'arrivo si rivede sulla TV.", G.h ? `<button class="btn" data-a="salta">Salta la moviola</button>` : "", !G.h); return; }
+  if(corsa && G.pa){ molla(); a.innerHTML = G.pt ? avviso("Si riparte", "Occhi sulla TV") : avviso("Pausa", G.pv ? "Si riparte quando rientra chi correva" : `Chiesta da ${esc(G.pa)}`, (G.pr ? `<button class="btn" data-a="riprendi">Riprendi</button>` : "") + `<button class="btn" data-a="sterzo">Cambia guida</button>` + (G.h ? `<button class="btn g" data-a="host">Comandi host</button>` : `<button class="btn g" data-a="esci">Esci</button>`), !G.pr); return; }
   if(corsa && !G.w && !G.fin){
-    const q = $("#pos"); if(q){ q.textContent = G.pos + "°"; $("#gi").textContent = `giro ${G.g}/${G.gt}`; return; } // i tasti restano gli stessi: chi tiene premuto non perde il comando
-    const cen = `<div class="mezzo">${LOGO}<div><b id="pos">${G.pos}°</b><span class="g" id="gi">giro ${G.g}/${G.gt}</span></div><button class="alt" data-a="pausa" aria-label="Pausa">${ALT}</button></div>`;
+    const q = $("#pos"); if(q){ q.textContent = G.pos + "°"; $("#gi").textContent = giriT(); boxAgg(); return; } // i tasti restano gli stessi: chi tiene premuto non perde il comando
+    const cen = `<div class="mezzo">${LOGO}<div><b id="pos">${G.pos}°</b><span class="g" id="gi">${giriT()}</span></div>${BOXT()}<div class="kmh"><b id="km">${kmh}</b>km/h</div><button class="alt" data-a="pausa" aria-label="Pausa">${ALT}</button></div>`;
     const P = (k, t, c) => `<button class="pad ${c || ""}" data-k="${k}">${t}</button>`;
-    a.innerHTML = tasti ? `<div class="oriz gioco"><div class="lat f">${P("l", FR("M15 5l-7 7 7 7"))}${P("r", FR("M9 5l7 7-7 7"))}</div>${cen}<div class="lat gf">${P("br", "Freno")}${P("gas", "Gas", "gas")}</div></div>`
-      : `<div class="oriz gioco">${P("br", "Freno")}${cen}${P("gas", "Gas", "gas")}</div>`; return;
+    const lati = (...x) => (inv ? x.reverse() : x).join(""), fr = P("br", ped(FRENO), "ped"), ga = P("gas", ped("<span>GAS</span>"), "ped gas");
+    a.innerHTML = `<div class="oriz gioco">${tasti ? lati(tondo ? `<div class="tondo" id="tondo">${ruotaV()}</div>` : `<div class="lat f">${P("l", FR("M15 5l-7 7 7 7") + FRE)}${P("r", FR("M9 5l7 7-7 7") + FRE)}</div>`, cen, `<div class="lat gf">${fr}${ga}</div>`) : lati(fr, cen, ga)}</div>`; grandi(); return;
   }
   molla();
   if(corsa){ a.innerHTML = avviso(G.w ? "Gara in corso" : G.se === "gara" ? `Arrivato ${G.pos}°` : "Giri finiti", G.w ? "Entri alla prossima, guarda la TV." : `${G.se === "gara" ? "Tempo" : "Il tuo giro migliore:"} ${G.fin}. Aspettiamo gli altri.`, G.h ? `<button class="btn g" data-a="host">Comandi host</button>` : "", true); return; }
-  const ultima = G.f === "fine";
-  a.innerHTML = `<div class="oriz sala"><div class="mia">${LOGO}<canvas id="mia" width="480" height="360"></canvas>${FOTO.btn()}<h2>${ultima && !G.w && G.pos ? ({prove:`${G.pos}° nelle prove`, quali:`Parti ${G.pos}°`}[G.se] || `Sei arrivato ${G.pos}°`) : esc(G.n)}</h2></div>
-    <div class="scelte"><div class="cols">${AUTO.col.map((c, i) => `<button data-c="${i}" class="${i === G.ci ? "on" : ""}" style="background:${c}" aria-label="Auto ${AUTO.nomi[i]}" ${G.occ.includes(i) ? "disabled" : ""}></button>`).join("")}</div>
-    <div class="mods">${AUTO.modelli.map((n, i) => `<button data-m="${i}" class="${i === G.m ? "on" : ""}" aria-label="${n}"></button>`).join("")}</div>
-    <div class="seg"><button class="${tasti ? "" : "on"}" data-a="incl">Giro il telefono</button><button class="${tasti ? "on" : ""}" data-a="tasti">Uso le frecce</button></div>
-    ${G.h ? `<div class="fila"><button class="btn g" data-a="bot" ${G.pieno ? "disabled" : ""}>+ Bot</button><button class="btn g" data-a="pista">Pista e gara</button><button class="btn g" data-a="host">Comandi</button></div><button class="btn" data-a="go">${G.no.length ? "Parti lo stesso" : ultima && G.se === "gara" ? "Rivincita" : {prove:"Via alle prove libere", quali:"Via alla qualifica", gara:"Via alla gara"}[G.pn]}</button>`
-    : `<button class="btn ${G.r ? "g" : ""}" data-a="pronto">${G.r ? "Pronto. Tocca per annullare" : "Sono pronto"}</button><p>${G.ch ? `${G.r ? "Aspettiamo il via di" : "Il via lo dà"} ${esc(G.ch)}` : "Il via lo dà chi ha il PIN, entrando dall'app AfterDinner"}</p>`}</div></div>`;
-  document.querySelectorAll("[data-m]").forEach(b => { const s = AUTO.fa(+b.dataset.m, G.ci, 3), c = document.createElement("canvas"); c.width = s.width; c.height = s.height; c.getContext("2d").drawImage(s, 0, 0); b.append(c); });
+  const ultima = G.f === "fine", conEsci = b => ultima ? `<div class="fila e"><button class="btn g" data-a="esci">Esci</button>${b}</div>` : b;
+  a.innerHTML = `<div class="oriz sala"><div class="mia"><button class="esc" data-a="esci" aria-label="Esci">${FR("M15 5l-7 7 7 7", 2.8)}</button>${intero()}${LOGO}<div id="mia"></div>${FOTO.btn()}<h2>${ultima && !G.w && G.pos ? ({prove:`${G.pos}° nelle prove`, quali:`Parti ${G.pos}°`}[G.se] || `Sei arrivato ${G.pos}°`) : esc(G.n)}</h2></div>
+    <div class="scelte"><div class="cols">${AUTO.col.map((c, i) => `<button data-c="${i}" class="${i === G.ci ? "on" : ""}" style="background:${AUTO.lucida(c)}" aria-label="Auto ${AUTO.nomi[i]}" ${G.occ.includes(i) ? "disabled" : ""}></button>`).join("")}</div>
+    <button class="btn g scegli" data-a="auto"><canvas data-mini="${G.m}"></canvas><span>${AUTO.modelli[G.m]}</span>Cambia auto${FR("M9 5l7 7-7 7", 2.8)}</button>
+    ${G.h ? `<button class="btn g" data-a="sterzo">Guida: ${tondo ? "volante" : tasti ? "frecce" : `giro il telefono, sensibilità ${sens}`}</button>` : `<div class="fila"><button class="btn g" data-a="sterzo">Guida</button><button class="btn g" data-a="pista">Piste</button></div>`}
+    ${G.h ? `<div class="fila tre3"><button class="btn g" data-a="pista">Pista</button><button class="btn g" data-a="gara">Gara e bot</button><button class="btn g" data-a="host">Comandi</button></div>${conEsci(`<button class="btn" data-a="go">${G.no.length ? "Parti lo stesso" : ultima && G.se === "gara" ? "Rivincita" : {prove:"Via alle prove libere", quali:"Via alla qualifica", gara:"Via alla gara"}[G.pn]}</button>`)}`
+    : `${conEsci(`<button class="btn ${G.r ? "g" : ""}" data-a="pronto">${G.r ? "Pronto. Tocca per annullare" : "Sono pronto"}</button>`)}<p>${G.ch ? `${G.r ? "Aspettiamo il via di" : "Il via lo dà"} ${esc(G.ch)}` : "Il via lo dà chi ospita, dal suo telefono"}</p>`}</div></div>`;
+  miniature();
   ruota();
+}
+/* le auto: cambia solo l'aspetto. Stanno su una giostra in 3D (lib/corse-3d.js): si scorre di lato e quella davanti è la scelta; trascinando l'auto davanti la si gira */
+let aiutoG = !ls("ad.co.giostra"); // come si fa: solo la prima volta, finché non si scorre
+const sottoG = i => aiutoG ? "Scorri di lato per cambiare, trascina l'auto per girarla" : `${i + 1} di ${AUTO.modelli.length}`;
+const scriviG = i => { const h = $("#gn"); if(h){ h.textContent = AUTO.modelli[i]; $("#gs").textContent = sottoG(i); } };
+function giostraV(a){
+  ROMBI.scarica(); // le registrazioni dei motori arrivano mentre si guarda la prima auto
+  if(PEDANA.va()){
+    if(!$("#giostra")) a.innerHTML = `<div class="oriz gio"><div id="giostra"></div>${LOGO}<div class="giu"><h2 id="gn">${AUTO.modelli[G.m]}</h2><p id="gs">${sottoG(G.m)}</p><div class="tr"><button class="btn g" data-a="gprima" aria-label="Auto precedente">${FR("M15 5l-7 7 7 7", 2.8)}</button><button class="btn" data-a="chiudi">Fatto</button><button class="btn g" data-a="gdopo" aria-label="Auto successiva">${FR("M9 5l7 7-7 7", 2.8)}</button></div></div></div>`;
+    if(PEDANA.giostra($("#giostra"), G.m, AUTO.col[G.ci], i => { if(aiutoG){ aiutoG = false; ls("ad.co.giostra", "1"); } scriviG(i); rombiZitti(); scatto(); }, i => { rombo(i); prendiAuto(i); })) return;
+  }
+  a.innerHTML = autoV(); miniature(); ruota();
+}
+function prendiAuto(i){ if(i < 0 || !G || i === G.m) return; G.m = i; ls("ad.co.mod", String(i)); manda({t:"car", c:G.ci, m:i}); }
+/* il dito sulla giostra; la pagina può essere girata: si contano x e y come le vede chi guarda */
+let ditoG = null;
+const puntoG = e => { const b = $("#giostra").getBoundingClientRect(), X = e.clientX, Y = e.clientY; return giroG === 90 ? [Y - b.top, b.right - X] : giroG === 270 ? [b.bottom - Y, X - b.left] : giroG === 180 ? [b.right - X, b.bottom - Y] : [X - b.left, Y - b.top]; };
+document.addEventListener("pointerdown", e => { if(ditoG !== null || !$("#giostra") || !e.target.closest(".gio") || e.target.closest("button")) return; e.preventDefault(); ditoG = e.pointerId; PEDANA.giu(...puntoG(e)); });
+document.addEventListener("pointermove", e => { if(e.pointerId === ditoG && $("#giostra")) PEDANA.muovi(puntoG(e)[0]); });
+["pointerup", "pointercancel"].forEach(n => document.addEventListener(n, e => { if(e.pointerId !== ditoG) return; ditoG = null; PEDANA.su(); }));
+/* telefono senza 3D: la griglia con le auto viste dall'alto */
+function autoV(){
+  return `<div class="oriz sala"><div class="mia">${LOGO}<div id="mia"></div><h2>${AUTO.modelli[G.m]}</h2></div><div class="scelte">
+    <div class="mods">${AUTO.modelli.map((n, i) => `<button data-m="${i}" class="${i === G.m ? "on" : ""}" aria-label="${n}"><canvas data-mini="${i}"></canvas></button>`).join("")}</div>
+    <button class="btn" data-a="chiudi">Fatto</button></div></div>`;
+}
+function miniature(){ document.querySelectorAll("[data-mini]").forEach(c => { const s = AUTO.fa(+c.dataset.mini, G.ci, 3); c.width = s.width; c.height = s.height; c.getContext("2d").drawImage(s, 0, 0); }); }
+/* come si sterza: ognuno per sé, anche in pausa. L'auto a sinistra gira mentre si prova */
+function sterzoV(){
+  return `<div class="oriz sala ster"><div class="mia">${LOGO}<div id="mia"></div><h2>Prova qui</h2></div><div class="scelte"><div class="seg tre"><button class="${tasti ? "" : "on"}" data-a="incl">Giro il telefono</button><button class="${tondo ? "on" : ""}" data-a="tondo">Volante</button><button class="${tasti && !tondo ? "on" : ""}" data-a="tasti">Frecce</button></div>
+    ${tasti ? tondo ? `<div class="tondo" id="tondo">${ruotaV()}</div><p>Giralo col dito: se lo lasci torna dritto</p>` : `<div class="lat f"><button class="pad" data-k="l" aria-label="Sinistra">${FR("M15 5l-7 7 7 7")}${FRE}</button><button class="pad" data-k="r" aria-label="Destra">${FR("M9 5l7 7-7 7")}${FRE}</button></div>` : `<p>Sensibilità <b>${sens}</b> su 10</p><div class="dieci">${Array.from({length:10}, (_, i) => `<button data-a="sens" data-v="${i + 1}" class="${i < sens ? "on" : ""}" aria-label="Sensibilità ${i + 1}"></button>`).join("")}</div><p>${sens === 10 ? "Massima: basta poco e l'auto risponde." : "Più è bassa, più devi girare il telefono."}</p>`}
+    <div class="seg">${["destra", "sinistra"].map((t, i) => `<button data-a="inv" data-v="${i}" class="${+inv === i ? "on" : ""}">${tasti ? "Pedali" : "Gas"} a ${t}</button>`).join("")}</div>
+    <div class="fila">${tasti ? "" : `<button class="btn g" data-a="zero">Raddrizza sterzo</button>`}<button class="btn" data-a="chiudi">Fatto</button></div></div></div>`;
 }
 /* i comandi in più di chi ospita (il telefono sbloccato col PIN: lo controlla la TV) */
 function host(corsa){
   return `<div class="oriz host"><div>${LOGO}</div><h2>Comandi host</h2>
-    <div class="due">${corsa ? `<div class="riga">Velocità${vel()}</div>` : ""}<div class="riga">Misure<div class="seg"><button data-a="mis" data-v="1" class="${G.mis ? "on" : ""}">Mostra</button><button data-a="mis" data-v="0" class="${G.mis ? "" : "on"}">Nascondi</button></div></div>
-    <div class="fila">${corsa ? due("rifai", "Ricomincia") + due("stop", "Chiudi gara") : `<button class="btn g" data-a="nobot" ${G.bots ? "" : "disabled"}>Togli i bot</button>${due("agg", G.agg ? "Aggiorna la TV" : "Ricarica la TV")}`}</div></div>
+    <div class="due"><div class="riga">Audio TV<div class="seg">${["Muto", "Basso", "Medio", "Alto"].map((t, i) => `<button data-a="vol" data-v="${i}" class="${G.vo === i ? "on" : ""}">${t}</button>`).join("")}</div></div>${corsa ? `<div class="riga">Velocità${vel()}</div>` : `<div class="riga">Fps in TV${seg("fps", G.fp ? 0 : 1, ["Sì", "No"])}</div>`}
+    <div class="fila l">${corsa ? due("rifai", "Ricomincia") + due("stop", "Chiudi la gara") + due("indietro", "Torna in sala") : `<button class="btn g" data-a="nobot" ${G.bots ? "" : "disabled"}>Togli i bot</button>${due("agg", G.agg ? "Aggiorna la TV" : "Ricarica la TV")}`}</div></div>
     <p>${G.altri.length ? "Tocca un nome per toglierlo" : "Nessun altro in pista"}</p>
     ${G.altri.length ? `<div class="chi">${G.altri.map(x => `<button data-a="togli" data-id="${esc(x[0])}" data-due>${esc(x[1])}</button>`).join("")}</div>` : ""}
     <button class="btn fine" data-a="chiudi">Fatto</button></div>`;
 }
 const vel = () => `<div class="seg">${["Calma", "Normale", "Turbo"].map((t, i) => `<button data-a="vel" data-v="${i}" class="${G.vel === i ? "on" : ""}">${t}</button>`).join("")}</div>`;
 /* pista e tipo di gara: a sinistra la ruota da scorrere col dito, uno scatto per pista; la TV mostra subito quella scelta */
-const RH = 46, FO = ["Solo gara", "Qualifica", "Completa"], FD = ["Si parte a sorte e si corre.", "Due giri cronometrati: il migliore decide la griglia, poi la gara.", "Due giri di prove libere, due di qualifica, poi la gara."];
+const RH = 46, FO = ["Solo gara", "Qualifica", "Completa"], FD = ["Si parte a sorte e si corre.", "Tre giri cronometrati: il migliore decide la griglia, poi la gara.", "Due giri di prove libere, tre di qualifica, poi la gara."];
+const seg = (a, v, T) => `<div class="seg">${T.map((t, i) => `<button data-a="${a}" data-v="${i}" class="${v === i ? "on" : ""}">${t}</button>`).join("")}</div>`;
+const DD = ["Facile: l'auto aiuta a curvare e a frenare.", "Normale: un piccolo aiuto in curva.", "Difficile: nessun aiuto."];
+function garaV(){
+  return `<div class="oriz host imp"><div>${LOGO}</div>
+    <div class="due"><div class="nastri">${Object.keys(NASTRI).map(k => `<span>${NASTRI[k].n}</span><div class="na" data-na="${k}" role="slider" aria-label="${NASTRI[k].l}"><ul></ul></div>`).join("")}</div>
+    <div class="riga">Difficoltà${seg("diff", G.di, ["Facile", "Normale", "Difficile"])}</div><div class="riga">Velocità${vel()}</div>
+    <div class="mezzi"><div class="riga">Scontri${seg("scontri", G.sc ? 0 : 1, ["Sì", "No"])}</div><div class="riga">Scia${seg("scia", G.sa ? 0 : 1, ["Sì", "No"])}</div></div><div class="riga">Tipo${seg("formato", G.fo, FO)}</div></div>
+    <p>${DD[G.di]} Bot: 1 principianti, 20 campioni. ${G.sc ? "Le auto si urtano." : "Le auto si attraversano."}<br>${G.sa ? "Scia: sui rettilinei, a tutta velocità, chi sta subito dietro va appena più veloce. Quel giro non fa record." : "Scia spenta: stare dietro a un'altra auto non aiuta."}<br>${FD[G.fo]} <b>Circa ${G.du} minuti con le pause</b></p><button class="btn fine" data-a="chiudi">Fatto</button></div>`;
+}
+/* le piste: a sinistra la ruota, a destra il disegno. Se la scorre chi ospita la TV la segue; per gli altri resta sul loro telefono */
 function pistaV(){
   return `<div class="oriz host pista"><div class="ru" id="ru"><ul>${CORSE.piste.map(p => `<li>${p.n}</li>`).join("")}</ul></div>
-    <div class="dx">${LOGO}<div class="riga">Giri<div class="num"><button data-a="giri" data-v="-1" aria-label="Un giro in meno">−</button><b id="ngi">${G.gt0}</b><button data-a="giri" data-v="1" aria-label="Un giro in più">+</button></div></div>
-    <div class="riga">Velocità<div id="sve">${vel()}</div></div>
-    <div class="riga">Tipo<div class="seg" id="sfo">${FO.map((t, i) => `<button data-a="formato" data-v="${i}">${t}</button>`).join("")}</div></div>
-    <p id="dfo"></p><button class="btn fine" data-a="chiudi">Fatto</button></div></div>`;
+    <div class="dx">${LOGO}<div class="mp"><canvas id="mapp" width="800" height="496"></canvas><canvas id="mapv" width="800" height="496"></canvas></div><p id="dfo"></p><div class="rec" id="dre" aria-label="Record della pista"></div>${G.h ? `<div class="lu">${seg("giorno", G.gi ? 1 : 0, ["Notte", "Giorno"])}<button class="btn fine" data-a="chiudi">Fatto</button></div>` : `<button class="btn fine" data-a="chiudi">Fatto</button>`}</div></div>`;
 }
-function pistaAgg(){ $("#ngi").textContent = G.gt0; $("#sve").innerHTML = vel(); $("#sfo").querySelectorAll("button").forEach((b, i) => b.classList.toggle("on", i === G.fo)); $("#dfo").innerHTML = `${FD[G.fo]}<br><b>Circa ${G.du} minuti con le pause</b>`; }
+/* cordoli del disegno piccolo: stessi posti della TV, ma strisce più larghe e più lunghe perché si leggano; due soli tratti di penna, uno per colore */
+function cordoliDis(x, g){
+  const R = g.R, N = g.N, pt = (v, o) => { const a = Math.floor(v), f = v - a, r = R[(a + N) % N], q = R[(a + 1 + N) % N], n = r.a + Math.atan2(Math.sin(q.a - r.a), Math.cos(q.a - r.a)) * f; return [r.x + (q.x - r.x) * f - Math.sin(n) * o, r.y + (q.y - r.y) * f + Math.cos(n) * o]; };
+  const colori = ["#f2406f", "#f6f7ff"].map(c => [c, new Path2D()]);
+  CORSE.cordoli(g).forEach(([da, a, lato]) => {
+    const n = (a - da) * 2, L = [[...pt(da, lato * (CORSE.LARGA + 6)), 0]]; // punti lungo il cordolo, con la distanza dall'inizio
+    for(let i = 1; i <= n; i++){ const p = pt(da + i / 2, lato * (CORSE.LARGA + 6)), u = L[i - 1]; L.push([p[0], p[1], u[2] + Math.hypot(p[0] - u[0], p[1] - u[1])]); }
+    const s = L[n][2]; if(s < 60) return; const m = Math.max(3, Math.round((s / 25 - 1) / 2) * 2 + 1); // dispari: comincia e finisce col rosso
+    let i = 0; const posto = d => { while(i < n - 1 && L[i + 1][2] < d) i++; const u = L[i], v = L[i + 1], f = (d - u[2]) / ((v[2] - u[2]) || 1); return [u[0] + (v[0] - u[0]) * f, u[1] + (v[1] - u[1]) * f]; };
+    for(let j = 0; j < m; j++){ const P = colori[j % 2][1], fine = s * (j + 1) / m; P.moveTo(...posto(s * j / m)); while(i < n - 1 && L[i + 1][2] < fine){ i++; P.lineTo(L[i][0], L[i][1]); } P.lineTo(...posto(fine)); }
+  });
+  x.lineCap = "butt"; x.lineWidth = 17; colori.forEach(([c, P]) => { x.strokeStyle = c; x.stroke(P); });
+}
+/* la pista vera, la stessa della TV (lib/corse-scena.js, caricata solo aprendo questo pannello): si disegna una volta, a ruota ferma, sopra il disegno semplice che si vede mentre si scorre */
+let veraT = 0, scenaJs = null;
+const scenaCarica = () => scenaJs = scenaJs || new Promise(si => { const s = document.createElement("script"); s.src = "lib/corse-scena.js?v=11"; s.onload = si; s.onerror = () => { s.remove(); scenaJs = null; }; document.head.appendChild(s); });
+const angoli = (x, w, h, r) => { x.beginPath(); x.moveTo(r, 0); x.arcTo(w, 0, w, h, r); x.arcTo(w, h, 0, h, r); x.arcTo(0, h, 0, 0, r); x.arcTo(0, 0, w, 0, r); x.closePath(); };
+function veraDis(k, gi){
+  const v = $("#mapv"), c = $("#mapp"), dis = k + (gi ? "g" : "n"); if(!v || c._k !== dis || v._k === dis) return;
+  if(!window.SCENA){ scenaCarica().then(() => veraDis(k, gi)); return; }
+  if(rgiu || Math.abs(ry - k) > .001){ clearTimeout(veraT); veraT = setTimeout(() => veraDis(k, gi), 150); return; } // la ruota si muove ancora
+  const w = Math.max(640, Math.min(1200, Math.round(Math.min(v.clientWidth, v.clientHeight * 800 / 496) * (window.devicePixelRatio || 1)))), h = Math.round(w * .62), x = v.getContext("2d");
+  if(v.width !== w){ v.width = w; v.height = h; }
+  try{ SCENA(x, w, CORSE.geo(k), {solo:true, giorno:gi}); }catch(_){ return; } // resta il disegno semplice
+  x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = "destination-in"; angoli(x, w, h, w * .035); x.fillStyle = "#000"; x.fill(); x.globalCompositeOperation = "source-over";
+  v._k = dis; v.classList.add("on");
+}
+let pistaT = 0;
+function pistaAgg(subito){
+  const c = $("#mapp"), k = Math.max(0, rk); if(!c) return; const p = CORSE.piste[k];
+  $("#dfo").innerHTML = `<b>${p.d}</b><br>${k + 1} di ${CORSE.piste.length}${p.ponti ? `, ${p.ponti.length === 1 ? "un ponte" : p.ponti.length + " ponti"}` : ""}. ${G.h ? "La vedi anche sulla TV" : k === G.pi ? "È quella scelta sulla TV" : `Ti piace? Chiedila a ${esc(G.ch || "chi ospita")}`}`;
+  document.querySelectorAll("[data-a=giorno]").forEach(b => b.classList.toggle("on", +b.dataset.v === (G.gi ? 1 : 0))); const dis = k + (G.gi ? "g" : "n");
+  recAgg(); if(c._k === dis) return; clearTimeout(pistaT); if(rraf && c._k != null && Math.abs(ry - k) > .02 && !subito){ pistaT = setTimeout(() => pistaAgg(true), 90); return; } // mentre la ruota corre non si disegna ogni pista che passa
+  const v = $("#mapv"), stessa = v._k && parseInt(v._k) === k; c._k = dis; clearTimeout(veraT); if(!stessa){ v.classList.remove("on"); v._k = ""; } // da notte a giorno la pista vera resta finché è pronta l'altra
+  veraT = setTimeout(() => veraDis(k, !!G.gi), stessa ? 0 : 150);
+  const x = c.getContext("2d"), g = CORSE.geo(k), via = () => { x.beginPath(); g.R.forEach((r, i) => i ? x.lineTo(r.x, r.y) : x.moveTo(r.x, r.y)); x.closePath(); };
+  x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, 800, 496); x.fillStyle = G.gi ? "#86c17b" : "#121846"; angoli(x, 800, 496, 28); x.fill(); x.scale(800 / (CORSE.W - CORSE.SX), 800 / (CORSE.W - CORSE.SX)); x.translate(-CORSE.SX, 0); x.lineJoin = "round"; const strati = traccia => [[G.gi ? "#6f91d8" : "#5661d0", CORSE.MURO * 2], ["#f6f7ff", CORSE.LARGA * 2 + 6], [G.gi ? "#3a405c" : "#191c49", CORSE.LARGA * 2 - 6]].forEach((q, i) => { traccia(); x.strokeStyle = q[0]; x.lineWidth = q[1]; x.lineCap = i === 2 ? "square" : "butt"; x.stroke(); });
+  strati(via); cordoliDis(x, g); g.ponti.forEach(b => strati(() => { x.beginPath(); for(let i = b.da; i <= b.a; i++){ const r = g.R[(i + g.N) % g.N]; i > b.da ? x.lineTo(r.x, r.y) : x.moveTo(r.x, r.y); } }));
+  const t = g.R[1]; x.translate(t.x, t.y); x.rotate(t.a); x.fillStyle = "#ffa41b"; x.fillRect(-10, -CORSE.LARGA, 20, CORSE.LARGA * 2);
+}
 let ry = 0, rv = 0, rk = -1, rgiu = null, rraf = 0, rinvio = 0, giroG = 0; // ry: posizione in piste, rv: velocità
-let AT = null; function scatto(){ if(G.au) return; try{ AT = AT || new (window.AudioContext || window.webkitAudioContext)(); if(AT.state !== "running") AT.resume(); const t = AT.currentTime, o = AT.createOscillator(), g = AT.createGain(); o.type = "square"; o.frequency.value = 1500; g.gain.setValueAtTime(.12, t); g.gain.exponentialRampToValueAtTime(.0001, t + .035); o.connect(g).connect(AT.destination); o.start(t); o.stop(t + .05); }catch(_){} } // si sente dalla TV; dal telefono solo se la TV è muta
+/* rombo dell'auto scelta (lib/corse-rombi.js): esce dal telefono di chi sceglie, così ognuno sente la sua. Se l'host ha messo la TV su «Muto» tace anche questo */
+let AT = null; const apriAT = () => { AT = AT || new (window.AudioContext || window.webkitAudioContext)(); if(AT.state !== "running") AT.resume(); return AT; };
+function rombo(m){ if(!G || G.vo === 0 || document.hidden) return; try{ ROMBI.senti(apriAT(), AT.destination, m, .8); }catch(_){} }
+function rombiZitti(){ if(AT) try{ ROMBI.zitto(AT); }catch(_){} }
+document.addEventListener("visibilitychange", () => { if(document.hidden) rombiZitti(); });
+function scatto(qui){ if(qui ? G.vo === 0 : G.au && G.h) return; try{ apriAT(); const t = AT.currentTime, o = AT.createOscillator(), g = AT.createGain(); o.type = "square"; o.frequency.value = 1500; g.gain.setValueAtTime(.12, t); g.gain.exponentialRampToValueAtTime(.0001, t + .035); o.connect(g).connect(AT.destination); o.start(t); o.stop(t + .05); }catch(_){} } // si sente dalla TV; dal telefono solo se la TV è muta
 function ruotaDis(){
-  const u = $("#ru ul"); if(!u) return; const n = CORSE.piste.length, k = Math.max(0, Math.min(n - 1, Math.round(ry)));
-  u.style.transform = `translateY(${-ry * RH}px)`; [...u.children].forEach((l, i) => { const d = Math.abs(i - ry); l.style.opacity = Math.max(.08, 1 - d * .34); l.style.transform = `scale(${Math.max(.75, 1.06 - d * .09)})`; l.classList.toggle("on", i === k); });
-  if(k !== rk){ const primo = rk < 0; rk = k; if(!primo){ scatto(); clearTimeout(rinvio); rinvio = setTimeout(() => manda({t:"set", k:"pista", v:rk}), 40); } }
+  const u = $("#ru ul"); if(!u) return; const n = CORSE.piste.length, k = Math.max(0, Math.min(n - 1, Math.round(ry))), mz = u.parentNode.clientHeight / 2;
+  u.style.transform = `translateY(${-ry * RH}px)`; [...u.children].forEach((l, i) => { const d = Math.abs(i - ry); const o = Math.max(.08, 1 - d * .34) * Math.max(0, Math.min(1, (mz - d * RH - 12) / 16)); l.style.opacity = o; l.style.visibility = o ? "" : "hidden"; /* un nome che non ci sta intero non si vede: mai tagliato al bordo */ l.style.transform = `scale(${Math.max(.75, 1.06 - d * .09)})`; l.classList.toggle("on", i === k); });
+  if(k !== rk){ const primo = rk < 0; rk = k; pistaAgg(); if(!primo){ scatto(); if(G.h){ clearTimeout(rinvio); rinvio = setTimeout(() => manda({t:"set", k:"pista", v:rk}), 40); } } }
 }
 function ruotaVai(k){ ry = k; rv = 0; rk = -1; ruotaDis(); pistaAgg(); }
-function ruotaMoto(){ cancelAnimationFrame(rraf); const n = CORSE.piste.length - 1; let meta = Math.max(0, Math.min(n, Math.round(ry + rv * 9))); const passo = () => { if(rgiu || !$("#ru")) return; ry += (meta - ry) * .16; if(Math.abs(meta - ry) < .004){ ry = meta; ruotaDis(); return; } ruotaDis(); rraf = requestAnimationFrame(passo); }; passo(); }
+function ruotaMoto(){ cancelAnimationFrame(rraf); const n = CORSE.piste.length - 1; let meta = Math.max(0, Math.min(n, Math.round(ry + rv * (9 + Math.min(24, Math.abs(rv) * 40))))); const passo = () => { if(rgiu || !$("#ru")) return; ry += (meta - ry) * .16; if(Math.abs(meta - ry) < .004){ ry = meta; ruotaDis(); return; } ruotaDis(); rraf = requestAnimationFrame(passo); }; passo(); }
 const lungo = e => giroG === 90 ? -e.clientX : giroG === 270 ? e.clientX : giroG === 180 ? -e.clientY : e.clientY; // la pagina può essere girata: conta il verso in cui si vede la ruota
 document.addEventListener("pointerdown", e => { const r = e.target.closest("#ru"); if(!r) return; e.preventDefault(); cancelAnimationFrame(rraf); rgiu = {id:e.pointerId, y:lungo(e), da:lungo(e), ry}; rv = 0; });
 document.addEventListener("pointermove", e => { if(!rgiu || e.pointerId !== rgiu.id) return; const y = lungo(e), v = -(y - rgiu.y) / RH; rgiu.y = y; rv = rv * .6 + v * .4; ry = Math.max(-.4, Math.min(CORSE.piste.length - .6, ry + v)); ruotaDis(); });
 ["pointerup", "pointercancel"].forEach(n => document.addEventListener(n, e => { if(!rgiu || e.pointerId !== rgiu.id) return; const fermo = Math.abs(lungo(e) - rgiu.da) < 6; rgiu = null; if(fermo && n === "pointerup"){ const li = document.elementFromPoint(e.clientX, e.clientY), i = li && li.closest("#ru li") ? [...li.closest("ul").children].indexOf(li.closest("li")) : -1; if(i >= 0){ meta(i); return; } } ruotaMoto(); }));
 function meta(i){ cancelAnimationFrame(rraf); const passo = () => { if(rgiu || !$("#ru")) return; ry += (i - ry) * .2; if(Math.abs(i - ry) < .004) ry = i; ruotaDis(); if(ry !== i) rraf = requestAnimationFrame(passo); }; passo(); }
 addEventListener("wheel", e => { if(!$("#ru")) return; rv = 0; meta(Math.max(0, Math.min(CORSE.piste.length - 1, rk + Math.sign(e.deltaY)))); });
-function molla(){ K.l = K.r = K.gas = K.br = false; }
+/* volante da girare col dito: conta di quanto gira attorno al centro, da qualunque punto lo si prenda; lasciandolo torna dritto da solo */
+let presoV = null, tornaV = 0;
+const giraDis = () => { document.querySelectorAll("#tondo svg,#tondo .vol").forEach(v => { v.style.transform = `rotate(${giraV}deg)`; }); invia(); };
+const angV = e => { const b = $("#tondo").getBoundingClientRect(); return Math.atan2(e.clientY - b.top - b.height / 2, e.clientX - b.left - b.width / 2) * 180 / Math.PI; };
+document.addEventListener("pointerdown", e => { if(presoV || !$("#tondo") || (vicino(e) || 0).id !== "tondo") return; e.preventDefault(); cancelAnimationFrame(tornaV); presoV = {id:e.pointerId, a:angV(e)}; });
+document.addEventListener("pointermove", e => { if(!presoV || e.pointerId !== presoV.id || !$("#tondo")) return; const a = angV(e), d = ((a - presoV.a + 540) % 360) - 180; presoV.a = a; giraV = Math.max(-100, Math.min(100, giraV + Math.max(-45, Math.min(45, d)))); giraDis(); });
+["pointerup", "pointercancel"].forEach(n => document.addEventListener(n, e => { if(!presoV || e.pointerId !== presoV.id) return; presoV = null; const giu = () => { if(presoV) return; giraV *= .72; if(Math.abs(giraV) < 2) giraV = 0; giraDis(); if(giraV) tornaV = requestAnimationFrame(giu); }; giu(); }));
+function molla(){ presoV = null; giraV = 0; K.l = K.r = K.gas = K.br = false; }
 
-/* ---------- tocchi ---------- */
+/* ---------- tocchi ----------
+   Un tocco vale solo se il dito è sceso sullo stesso tasto: chi lascia il GAS mentre la schermata cambia (pausa, arrivo) non deve premere il tasto comparso lì sotto.
+   E finché il dito è giù su un tasto la schermata non si rifà (al massimo mezzo secondo), così il tocco non si perde se intanto la TV manda un aggiornamento. */
+const chiave = e => { const b = e.target.closest && e.target.closest("button,input"); return b ? [b.tagName, b.dataset.k, b.dataset.a, b.dataset.v, b.dataset.id, b.dataset.c, b.dataset.m, b.dataset.a ? "" : b.className.replace(/ ?\b(on|giu)\b/g, "")].join() : ""; };
+let sceso = null, tenuto = 0, rimandata = false; // sceso: tasto su cui è sceso l'ultimo dito; tenuto: fino a quando aspettare a ridisegnare
+function ridisegna(){ if(performance.now() < tenuto && !$(".gioco")){ rimandata = true; return; } rimandata = false; vista(); }
+const libera = () => { tenuto = 0; if(rimandata) ridisegna(); };
+document.addEventListener("pointerdown", e => { sceso = chiave(e); if(sceso && e.target.closest(".oriz")){ tenuto = performance.now() + 500; setTimeout(() => { if(performance.now() >= tenuto) libera(); }, 520); } }, true);
+["pointerup", "pointercancel"].forEach(n => document.addEventListener(n, () => setTimeout(libera, 60), true));
+document.addEventListener("click", e => { if(e.isTrusted && e.detail && sceso !== null && e.target.closest(".oriz") && chiave(e) !== sceso){ e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+/* giri, numero di bot e bravura: numeri da scorrere col dito, come la ruota delle piste ma in orizzontale. Cambiano subito sul telefono; alla TV va solo il valore su cui ci si ferma.
+   y: posizione in numeri, v: velocità, k: numero al centro, mio: valore scelto e non ancora confermato dalla TV */
+const NL = 35, NASTRI = {
+  giri:{n:"Giri", l:"Numero di giri", da:1, a:() => 15, val:() => G.gt0, invia:n => manda({t:"set", k:"giri", v:n})},
+  nbot:{n:"Bot", l:"Numero di bot", da:0, a:() => Math.max(0, 11 - G.altri.length + G.bots), val:() => G.bots, invia:n => manda({t:"bot", n})}, // 12 auto in tutto: i posti delle persone non si toccano
+  bravi:{n:"Bravura", l:"Bravura dei bot", da:1, a:() => 20, val:() => G.bv, invia:n => manda({t:"set", k:"bot", v:n})}
+};
+let ngiu = null; // il nastro sotto il dito
+const nEl = k => $(`[data-na=${k}]`), traN = (N, x) => Math.max(N.da, Math.min(N.a(), x));
+const largoX = e => giroG === 90 ? e.clientY : giroG === 270 ? -e.clientY : giroG === 180 ? -e.clientX : e.clientX; // come lungo(), ma nell'altro verso
+function nastroDis(k){
+  const N = NASTRI[k], e = nEl(k); if(!e) return; const u = e.firstChild, mz = e.clientWidth / 2, c = traN(N, Math.round(N.y));
+  if(u.childElementCount !== N.a() - N.da + 1) u.innerHTML = Array.from({length:N.a() - N.da + 1}, (_, i) => `<li>${N.da + i}</li>`).join("");
+  u.style.transform = `translateX(${(N.da - N.y) * NL}px)`;
+  [...u.children].forEach((l, i) => { const d = Math.abs(N.da + i - N.y), o = Math.max(.3, 1 - d * .3) * Math.max(0, Math.min(1, (mz - d * NL - 9) / 6)); l.style.opacity = o; l.style.visibility = o ? "" : "hidden"; l.style.transform = `scale(${Math.max(.8, 1.1 - d * .14)})`; l.classList.toggle("on", N.da + i === c); }); // mai un numero tagliato al bordo
+  if(c !== N.k){ N.k = c; e.setAttribute("aria-valuemin", N.da); e.setAttribute("aria-valuemax", N.a()); e.setAttribute("aria-valuenow", c); return true; }
+}
+function nastroMuovi(k){ if(nastroDis(k)){ scatto(true); nastroScegli(k, NASTRI[k].k); } }
+function nastroScegli(k, n){ const N = NASTRI[k]; N.mio = n; clearTimeout(N.t); N.t = setTimeout(() => nastroManda(k), 180); }
+function nastroManda(k){ const N = NASTRI[k]; clearTimeout(N.t); N.invia(N.mio); N.t = setTimeout(() => { N.mio = null; if(foglio === "gara") nastroAgg(k); }, 1200); N.inviato = N.mio; }
+function nastroVai(k, meta, mio){ // scivola fino a un numero; mio: l'ha scelto il dito, non la TV
+  const N = NASTRI[k]; cancelAnimationFrame(N.raf); N.meta = meta; N.v = 0;
+  const passo = () => { N.raf = 0; if((ngiu && ngiu.k === k) || !nEl(k)) return; N.y += (meta - N.y) * .18; const fine = Math.abs(meta - N.y) < .004; if(fine) N.y = meta; if(mio) nastroMuovi(k); else nastroDis(k); if(!fine) N.raf = requestAnimationFrame(passo); }; passo();
+}
+function nastroAgg(k){ const N = NASTRI[k]; if((ngiu && ngiu.k === k) || N.raf) return; if(N.mio == null && N.y !== N.val()) nastroVai(k, N.val()); else nastroDis(k); } // la TV ha l'ultima parola, ma non mentre si scorre
+function nastriPosa(){ Object.keys(NASTRI).forEach(k => { const N = NASTRI[k]; cancelAnimationFrame(N.raf); N.raf = 0; N.v = 0; N.k = null; N.y = N.mio ?? N.val(); nastroDis(k); }); }
+function nastriChiudi(){ ngiu = null; Object.keys(NASTRI).forEach(k => { const N = NASTRI[k]; if(N.raf && N.mio != null) N.mio = traN(N, N.meta); cancelAnimationFrame(N.raf); N.raf = 0; if(N.mio != null && N.mio !== N.inviato) nastroManda(k); }); } // «Fatto» mentre un numero corre ancora: vale quello d'arrivo
+/* il pannello Gara si aggiorna pezzo per pezzo: i nastri restano gli stessi, così un messaggio della TV non li strappa dal dito */
+function garaAgg(a){
+  if(!$(".nastri")){ a.innerHTML = garaV(); nastriPosa(); return; }
+  const t = document.createElement("template"); t.innerHTML = garaV(); const pezzi = r => [...r.querySelectorAll(".imp>:not(.due),.due>:not(.nastri)")], nu = pezzi(t.content);
+  pezzi(a).forEach((x, i) => { if(!x.isEqualNode(nu[i])) x.replaceWith(nu[i]); }); Object.keys(NASTRI).forEach(nastroAgg);
+}
+document.addEventListener("pointerdown", e => { const r = e.target.closest("[data-na]"); if(!r || ngiu) return; e.preventDefault(); const k = r.dataset.na, N = NASTRI[k], x = largoX(e); cancelAnimationFrame(N.raf); N.raf = 0; N.v = 0; try{ r.setPointerCapture(e.pointerId); }catch(_){} ngiu = {id:e.pointerId, k, x, da:x, t:performance.now()}; });
+document.addEventListener("pointermove", e => { if(!ngiu || e.pointerId !== ngiu.id) return; const N = NASTRI[ngiu.k], x = largoX(e), v = -(x - ngiu.x) / NL; ngiu.x = x; ngiu.t = performance.now(); N.v = N.v * .6 + v * .4; N.y = Math.max(N.da - .4, Math.min(N.a() + .4, N.y + v)); nastroMuovi(ngiu.k); });
+["pointerup", "pointercancel"].forEach(n => document.addEventListener(n, e => {
+  if(!ngiu || e.pointerId !== ngiu.id) return; const {k, da, t} = ngiu, N = NASTRI[k], x = largoX(e); ngiu = null; let meta = Math.round(N.y);
+  if(n === "pointerup" && Math.abs(x - da) < 6){ const p = document.elementFromPoint(e.clientX, e.clientY), li = p && p.closest(`[data-na=${k}] li`); if(li) meta = +li.textContent; }
+  else if(performance.now() - t < 80) meta = Math.round(N.y + N.v * 7); // un colpo secco scorre più numeri; se il dito si è fermato resta lì
+  nastroVai(k, traN(N, meta), true);
+}));
+addEventListener("wheel", e => { const r = e.target.closest && e.target.closest("[data-na]"); if(!r) return; const k = r.dataset.na, N = NASTRI[k]; nastroVai(k, traN(N, N.k + Math.sign(e.deltaY || e.deltaX)), true); });
+/* BOX si prende appena il dito scende: con un altro dito fermo sul GAS il telefono non fa partire nessun «click» */
+document.addEventListener("pointerdown", e => { if(!e.target.closest("#box")) return; e.preventDefault(); if(G && !G.bx) manda({t:"box"}); });
 const dita = new Map();
-const vicino = e => { if(!e.target.closest(".gioco") || e.target.closest(".mezzo")) return null; let m = null, d0 = 1e9; // il margine accanto a un tasto vale come il tasto
-  document.querySelectorAll(".pad").forEach(p => { const b = p.getBoundingClientRect(), d = Math.hypot(Math.max(b.left - e.clientX, 0, e.clientX - b.right), Math.max(b.top - e.clientY, 0, e.clientY - b.bottom)); if(d < d0){ d0 = d; m = p; } }); return m; };
+const vicino = e => { if(!e.target.closest(".gioco") || e.target.closest(".mezzo")) return null; let m = null, d0 = 1e9; // il margine accanto a un tasto vale come il tasto, quello accanto al volante come il volante: prima lì si premeva il FRENO
+  document.querySelectorAll(".gioco .pad,#tondo").forEach(p => { const b = p.getBoundingClientRect(), d = Math.hypot(Math.max(b.left - e.clientX, 0, e.clientX - b.right), Math.max(b.top - e.clientY, 0, e.clientY - b.bottom)); if(d < d0){ d0 = d; m = p; } }); return m; };
 const premi = (el, on) => { K[el.dataset.k] = on; el.classList.toggle("giu", on); invia(true); };
-document.addEventListener("pointerdown", e => { const p = e.target.closest(".pad") || vicino(e); if(!p) return; e.preventDefault(); dita.set(e.pointerId, p); premi(p, true); });
+document.addEventListener("pointerdown", e => { const p = e.target.closest(".pad") || vicino(e); if(!p || p.id === "tondo") return; e.preventDefault(); dita.set(e.pointerId, p); premi(p, true); });
 ["pointerup", "pointercancel"].forEach(n => document.addEventListener(n, e => { const p = dita.get(e.pointerId); if(!p) return; dita.delete(e.pointerId); if(![...dita.values()].includes(p)) premi(p, false); }));
+/* il dito può scivolare da un tasto all'altro (GAS e FRENO, o le due frecce) senza staccarsi. Dal GAS al FRENO serve entrarci per quasi metà: il pollice che si sposta da solo non deve far perdere il gas */
+const sfiora = (e, p, q) => { if(q.dataset.k !== "br") return false; const a = p.getBoundingClientRect(), b = q.getBoundingClientRect(), fuori = Math.hypot(Math.max(a.left - e.clientX, 0, e.clientX - a.right), Math.max(a.top - e.clientY, 0, e.clientY - a.bottom)); return fuori < 10 + Math.min(b.width, b.height, 84) * .4; };
+document.addEventListener("pointermove", e => { const p = dita.get(e.pointerId); if(!p) return; const el = document.elementFromPoint(e.clientX, e.clientY), q = el && el.closest(".pad"); if(!q || q === p || sfiora(e, p, q)) return; dita.set(e.pointerId, q); if(![...dita.values()].includes(p)) premi(p, false); premi(q, true); });
 document.addEventListener("contextmenu", e => e.preventDefault());
-document.addEventListener("touchmove", e => { if($(".gioco") || $("#ru")) e.preventDefault(); }, {passive:false});
+document.addEventListener("touchmove", e => { if($(".oriz")) e.preventDefault(); }, {passive:false}); // la pagina non deve scorrere né ingrandirsi: i tasti non sarebbero più dove si vedono
+document.addEventListener("gesturestart", e => e.preventDefault());
 /* iPhone: il permesso per i sensori si può chiedere solo da un tocco */
 function sensori(poi){ if(!T.need || T.on || tasti) return poi(); DeviceOrientationEvent.requestPermission().then(r => { if(r !== "granted") tasti = true; }).catch(() => { tasti = true; }).then(poi); }
 function entra(){
@@ -339,29 +647,38 @@ function entra(){
 }
 function riparti(){ stato = "collego"; vista(); collega(); }
 /* Android: schermo intero e bloccato in orizzontale; dove non si può, ci pensa raddrizza() */
-function schermo(){ const d = document.documentElement; try{ const r = d.requestFullscreen && d.requestFullscreen(); r && r.then(() => screen.orientation.lock("landscape")).catch(() => {}); }catch(_){} sveglio(); }
+function schermo(){ SCHERMO.entra().then(si => { if(si) return screen.orientation.lock("landscape"); }).catch(() => {}); sveglio(); }
+/* chi esce dallo schermo intero (o gioca dal browser e non ci è entrato) lo ritrova in sala e in pausa: mai tra i comandi mentre si corre */
+const intero = () => SCHERMO.serve() ? `<button class="esc dx1" data-a="schermo" aria-label="Schermo intero">${SCHERMO.ICONA}</button>` : "";
+["fullscreenchange", "webkitfullscreenchange"].forEach(n => document.addEventListener(n, () => { if(G && $(".sala,.avv")) ridisegna(); }));
 document.addEventListener("click", e => {
   const cm = e.target.closest("[data-c],[data-m]");
-  if(cm){ const k = cm.dataset.c != null; ls(k ? "ad.co.col" : "ad.co.mod", String(k ? cm.dataset.c : cm.dataset.m)); manda({t:"car", c:k ? +cm.dataset.c : G.ci, m:k ? G.m : +cm.dataset.m}); return; }
+  if(cm){ const k = cm.dataset.c != null; ls(k ? "ad.co.col" : "ad.co.mod", String(k ? cm.dataset.c : cm.dataset.m)); if(!k) rombo(+cm.dataset.m); manda({t:"car", c:k ? +cm.dataset.c : G.ci, m:k ? G.m : +cm.dataset.m}); return; }
   const b = e.target.closest("[data-a]"); if(!b) return; const a = b.dataset.a;
   if(b.dataset.due != null && !b.dataset.ok){ b.dataset.ok = 1; b.dataset.t = b.textContent; b.textContent = "Sicuro?"; b.classList.add("ok"); setTimeout(() => { if(b.isConnected){ delete b.dataset.ok; b.textContent = b.dataset.t; b.classList.remove("ok"); } }, 2500); return; }
   if(a === "entra") entra();
   else if(a === "torna"){ sensori(riparti); schermo(); }
+  else if(a === "schermo") schermo();
   else if(a === "casa"){ scorda(); location.replace("./"); }
   else if(a === "cod"){ ROOM = $("#cod").value.toUpperCase().replace(/[^A-Z]/g, ""); if(ROOM.length === 4) vista(); else ROOM = ""; }
   else if(a === "riprova"){ G = null; da = 0; riparti(); }
-  else if(a === "incl"){ tasti = false; sensori(() => { ls("ad.co.tasti", tasti ? "1" : "0"); vista(); }); }
-  else if(a === "tasti"){ tasti = true; ls("ad.co.tasti", "1"); vista(); invia(true); }
+  else if(a === "incl"){ tasti = tondo = false; sensori(() => { ls("ad.co.tasti", tasti ? "1" : "0"); vista(); }); }
+  else if(a === "tasti" || a === "tondo"){ tasti = true; tondo = a === "tondo"; giraV = 0; ls("ad.co.tasti", tondo ? "2" : "1"); vista(); invia(true); }
   else if(a === "pronto") manda({t:"ready", v:!G.r});
   else if(a === "go"){ prontaVoce(); manda({t:"go"}); }
   else if(a === "salta") manda({t:"salta"});
-  else if(a === "bot") manda({t:"bot", v:1});
   else if(a === "nobot") manda({t:"bot", v:-1});
   else if(a === "pausa" || a === "riprendi") manda({t:a});
-  else if(a === "host" || a === "pista" || a === "chiudi"){ if(a === "pista" || foglio === "pista"){ if(foglio === "pista"){ clearTimeout(rinvio); manda({t:"set", k:"pista", v:rk}); } manda({t:"scegli", v:a === "pista"}); } foglio = a === "chiudi" ? false : a; $("#app").innerHTML = ""; vista(); }
-  else if(a === "giri") manda({t:"set", k:"giri", v:G.gt0 + +b.dataset.v});
-  else if(a === "vel" || a === "mis" || a === "formato") manda({t:"set", k:a, v:+b.dataset.v});
-  else if(a === "stop" || a === "rifai"){ foglio = false; manda({t:a}); vista(); }
+  else if(a === "gprima" || a === "gdopo") PEDANA.vai(a === "gdopo" ? 1 : -1);
+  else if(["host", "pista", "gara", "esci", "sterzo", "auto", "chiudi"].includes(a)){ if(foglio === "gara") nastriChiudi(); if(a === "chiudi" && $("#giostra")) prendiAuto(PEDANA.davanti()); if(G.h && (a === "pista" || foglio === "pista")){ if(foglio === "pista"){ clearTimeout(rinvio); manda({t:"set", k:"pista", v:rk}); } manda({t:"scegli", v:a === "pista"}); } if(a === "auto") rombo(G.m); else rombiZitti(); foglio = a === "chiudi" ? false : a; $("#app").innerHTML = ""; vista(); }
+  else if(a === "fuori"){ manda({t:"esci"}); const casa = TORNA || APP || G.h; scorda(); foglio = false; stato = "uscito"; G = null; giro++; setTimeout(() => { try{ peer && peer.destroy(); }catch(_){} if(casa) location.replace("./"); }, 250); vista(); }
+  else if(a === "sens"){ sens = +b.dataset.v; ls("ad.co.sens", String(sens)); vista(); }
+  else if(a === "inv"){ inv = b.dataset.v === "1"; ls("ad.co.inv", inv ? "1" : "0"); vista(); }
+  else if(a === "zero"){ if(Math.abs(grezzo) < 35) zero = grezzo; b.textContent = "Ora è dritto"; setTimeout(() => { if(b.isConnected) b.textContent = "Raddrizza sterzo"; }, 1600); }
+  else if(["vel", "vol", "diff", "formato"].includes(a)) manda({t:"set", k:a, v:+b.dataset.v});
+  else if(a === "giorno") manda({t:"set", k:a, v:+b.dataset.v});
+  else if(a === "scontri" || a === "scia" || a === "fps") manda({t:"set", k:a, v:+b.dataset.v ? 0 : 1});
+  else if(a === "stop" || a === "rifai" || a === "indietro"){ foglio = false; manda({t:a}); vista(); }
   else if(a === "togli") manda({t:"togli", id:b.dataset.id});
   else if(a === "agg") manda({t:"agg"});
 });
@@ -371,9 +688,9 @@ document.addEventListener("keydown", e => { if(e.key === "Enter" && e.target.id 
    o se lo schermo prova a girarsi mentre si sterza */
 function raddrizza(){
   const oriz = !!G && (stato === "dentro" || stato === "perso"), an = angolo(), s = $("#app").style, w = innerWidth;
-  /* app sulla Home dell'iPhone: innerHeight si ferma prima del fondo, 100vh no; in alto il sistema sfuma altri ~34 px sotto la barra di stato */
+  /* app sulla Home dell'iPhone: innerHeight si ferma prima del fondo, 100vh no: ingresso e attese stanno in innerHeight (i tasti venivano tagliati), i comandi girati arrivano al bordo coi margini; in alto il sistema sfuma altri ~34 px sotto la barra di stato */
   const app = navigator.standalone === true || matchMedia("(display-mode:standalone)").matches, so = $("#sonda"), cs = getComputedStyle(so), n = k => parseFloat(cs["padding" + k]) || 0;
-  const h = app ? Math.max(innerHeight, Math.min(so.clientHeight - n("Top") - n("Bottom"), screen.height)) : innerHeight, su = n("Top") && app ? n("Top") + 34 : n("Top");
+  const h = app && oriz ? Math.max(innerHeight, Math.min(so.clientHeight - n("Top") - n("Bottom"), screen.height)) : innerHeight, su = n("Top") && app ? n("Top") + 34 : n("Top");
   const largo = (an % 180 === 0) === (w > h) && !("ontouchstart" in window && Math.min(screen.width, screen.height) < 600); // computer o tablet già orizzontali
   const g = largo ? 0 : ((oriz ? presa : 0) - an + 360) % 360, sc = g % 180 !== 0; giroG = g;
   const vert = Math.max(su, n("Bottom")), oriz2 = Math.max(n("Left"), n("Right")), px = v => Math.max(12, v) + "px";
@@ -382,10 +699,13 @@ function raddrizza(){
   s.width = (sc ? h : w) + "px"; s.height = (sc ? w : h) + "px"; s.transformOrigin = "0 0";
   s.transform = g === 90 ? `translateX(${w}px) rotate(90deg)` : g === 270 ? `translateY(${h}px) rotate(-90deg)` : g === 180 ? `translate(${w}px,${h}px) rotate(180deg)` : "none";
 }
-addEventListener("resize", raddrizza); addEventListener("orientationchange", () => setTimeout(raddrizza, 150));
+addEventListener("resize", () => { raddrizza(); grandi(); });
+/* dopo una rotazione o un ritorno all'app l'iPhone può dare le misure giuste solo dopo un po': si ricontrolla, e si toglie un eventuale scorrimento rimasto */
+const rimetti = () => [0, 150, 500, 1000].forEach(t => setTimeout(() => { if($(".oriz") && (scrollX || scrollY)) scrollTo(0, 0); raddrizza(); grandi(); }, t));
+addEventListener("orientationchange", rimetti); addEventListener("pageshow", rimetti);
 /* schermo acceso, e al ritorno da un'altra app ci si ricollega subito */
 let lock = null; async function sveglio(){ try{ if(!lock || lock.released) lock = await navigator.wakeLock.request("screen"); }catch(_){} }
-document.addEventListener("visibilitychange", () => { if(document.hidden){ molla(); if(stato === "dentro") manda({t:"via"}); } else ritorno(); });
+document.addEventListener("visibilitychange", () => { if(document.hidden){ molla(); if(stato === "dentro") manda({t:"via"}); } else { ritorno(); rimetti(); } });
 addEventListener("pagehide", () => { if(stato === "dentro") manda({t:"via"}); });
 addEventListener("online", () => { if(stato === "perso" && !document.hidden) riaggancia(); });
 /* il gesto indietro in gara non deve buttare fuori */

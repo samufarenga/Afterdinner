@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#1c4fd6">
+<meta name="theme-color" content="#2157cf">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -33,7 +33,7 @@ body{user-select:none;-webkit-user-select:none;overscroll-behavior:none}
 button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;touch-action:manipulation}
 :focus-visible{outline:3px solid #fff;outline-offset:2px}
 h1,h2{font-family:var(--display);font-weight:700;line-height:1.05;margin:0;text-wrap:balance}p{margin:0}
-#app{height:100vh;height:100dvh;max-width:520px;margin:auto;padding:calc(env(safe-area-inset-top,0px) + 10px) 16px calc(env(safe-area-inset-bottom,0px) + 16px);display:flex;flex-direction:column;gap:clamp(8px,1.8vh,18px);position:relative;z-index:1}
+#app{height:100vh;height:var(--alto,100dvh);max-width:520px;margin:auto;padding:calc(env(safe-area-inset-top,0px) + 10px) 16px calc(var(--fondo,env(safe-area-inset-bottom,0px)) + 16px);display:flex;flex-direction:column;gap:clamp(8px,1.8vh,18px);position:relative;z-index:1}
 .top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:46px;flex:none}
 .top>:last-child{justify-self:end}
 .logo{display:grid;justify-items:center;gap:3px;font:700 1.05rem/1 var(--display)}
@@ -72,10 +72,10 @@ html.play,body.play{background:#fff;color:var(--navy)}body.play #app{color:var(-
 body.ok,body.ok #lv{background:var(--ok)}body.no,body.no #lv{background:var(--no)}
 body.play .top{position:relative;z-index:2;pointer-events:none}body.play .ib{pointer-events:auto;background:rgba(11,31,92,.1)}
 .sec{font:700 2.4rem/1 var(--display);font-variant-numeric:tabular-nums}
-.word{position:fixed;inset:calc(env(safe-area-inset-top,0px) + 84px) 14px calc(env(safe-area-inset-bottom,0px) + 58px);display:grid;place-items:center;text-align:center;font:700 80px/1.02 var(--display);z-index:1;pointer-events:none}
+.word{position:fixed;inset:calc(env(safe-area-inset-top,0px) + 84px) 14px calc(var(--fondo,env(safe-area-inset-bottom,0px)) + 58px);display:grid;place-items:center;text-align:center;font:700 80px/1.02 var(--display);z-index:1;pointer-events:none}
 .word span{white-space:pre}
 .hit{position:fixed;left:0;right:0;background:none;z-index:0;display:flex;justify-content:center;font:600 1rem var(--display);color:var(--navy);padding:0}
-.hit.u{top:0;height:50%;align-items:flex-start;padding-top:calc(env(safe-area-inset-top,0px) + 64px)}.hit.d{top:50%;bottom:0;align-items:flex-end;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 18px)}
+.hit.u{top:0;height:50%;align-items:flex-start;padding-top:calc(env(safe-area-inset-top,0px) + 64px)}.hit.d{top:50%;bottom:0;align-items:flex-end;padding-bottom:calc(var(--fondo,env(safe-area-inset-bottom,0px)) + 18px)}
 .hit:focus-visible{outline-offset:-6px;outline-color:var(--navy)}
 .cd{font:700 min(52vw,260px)/1 var(--display);animation:pop .4s}
 @keyframes pop{from{transform:scale(.6);opacity:0}}
@@ -112,19 +112,44 @@ body.play .top{position:relative;z-index:2;pointer-events:none}body.play .ib{poi
 .wait b{font:700 clamp(2.8rem,15vw,5rem)/1 var(--display)}.wait span{font-weight:700;font-size:1.05rem}
 .tapall{position:fixed;inset:0;background:none;z-index:0}
 .ov .btn.g{min-height:50px;font-size:1.05rem}.ov p{max-width:30ch;margin:auto;color:var(--soft)}
-@media(display-mode:standalone){#lv,.ov{bottom:auto;height:100vh}}
+@media(display-mode:standalone){#lv{bottom:auto;height:100vh}}
+.ov{box-shadow:0 140px 0 var(--navy)}
+/* iPhone (lib/pannelli.js): senza overflow:hidden i colori arrivano in fondo; i tasti restano nella parte sicura */
+html.corta,html.corta body{overflow:visible}html.corta #app{height:var(--alto);overflow:hidden}
+html.corta.play{background:var(--sole)}html.corta:has(body.ok){background:var(--ok)}html.corta:has(body.no){background:var(--no)}
 @media(max-height:600px){.cats button{min-height:42px}}
+/* PROFONDITÀ (Samu, 23/12): come nel resto dell'app, luci colorate ferme sul fondo e riquadri di vetro, qui nei blu di Fronte. Solo sfumature, niente blur; cambiano colori e ombre, mai misure.
+   Le schermate del turno (classe play: bianco, giallo, verde, arancio) restano com'erano: si leggono da lontano */
+:root{--soft:#dce6ff;--fondo-b:#081245;--orlo:inset 0 1.5px 0 rgba(255,255,255,.28),inset 0 0 0 1px rgba(255,255,255,.1);--ombra:0 12px 24px -10px rgba(2,6,32,.7);--vetro:linear-gradient(170deg,rgba(255,255,255,.22),rgba(255,255,255,.08) 50%,rgba(255,255,255,.12));
+--luci:radial-gradient(105% 50% at 0 0,rgba(58,140,255,.85),rgba(58,140,255,.3) 52%,transparent),radial-gradient(85% 46% at 100% 22%,rgba(122,72,255,.5),rgba(122,72,255,.17) 52%,transparent),radial-gradient(90% 40% at 0 80%,rgba(20,190,220,.3),rgba(20,190,220,.09) 52%,transparent),radial-gradient(100% 42% at 90% 100%,rgba(122,72,255,.46),rgba(122,72,255,.15) 52%,transparent),linear-gradient(170deg,#1c49c4,#10287f 50%,#081245)}
+html:not(.play),html:not(.play) body{background:var(--luci) var(--fondo-b)}html .occhio{background:var(--luci) var(--fondo-b)}html .occhio::after{background:var(--fondo-b)}
+html:not(.play) .ib,.n,.team,.steps>div,.cats button,.rk div:not(.w),.ws button:not(.y),.add{background:var(--vetro),rgba(7,16,66,.3);box-shadow:var(--orlo),var(--ombra)}
+.n:focus-within{box-shadow:0 0 0 2px #fff}
+.n button:not(.fkey){box-shadow:0 0 0 1.5px rgba(255,255,255,.45)}
+.add{border-color:rgba(255,255,255,.42);box-shadow:none}
+.team button{background:rgba(255,255,255,.15);box-shadow:inset 0 1px 0 rgba(255,255,255,.2)}
+.seg{background:rgba(5,11,50,.46);box-shadow:inset 0 2px 5px rgba(2,6,32,.5),inset 0 0 0 1px rgba(255,255,255,.12)}
+.seg button[aria-pressed=true]{background:linear-gradient(180deg,#fff,#dfe7fb);box-shadow:0 3px 8px rgba(2,6,32,.4)}
+.btn{background:linear-gradient(180deg,#ffe878,#ffd21f 42%,#f7bd00);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.8),0 4px 0 #b98c00,0 14px 24px -8px rgba(255,205,30,.5)}
+.btn:active{box-shadow:inset 0 1.5px 0 rgba(255,255,255,.8),0 1px 0 #b98c00}
+.btn.g{background:var(--vetro),rgba(7,16,66,.4);box-shadow:var(--orlo),0 4px 0 rgba(3,8,40,.55),var(--ombra)}
+.cats button[aria-pressed=true],.rk div.w{background:linear-gradient(180deg,#ffe878,#ffd21f 50%,#f9c40a);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.75),0 12px 26px -8px rgba(255,205,30,.45)}
+.ws button.y{background:linear-gradient(180deg,#7df2cb,#2fe0a5 55%);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.6),var(--ombra)}
+svg.pic>circle:first-of-type{fill:rgba(130,180,255,.26);stroke:rgba(255,255,255,.2);stroke-width:2}
+.ov{background:radial-gradient(105% 50% at 0 0,rgba(58,140,255,.5),rgba(58,140,255,.17) 52%,transparent),radial-gradient(85% 46% at 100% 26%,rgba(122,72,255,.42),rgba(122,72,255,.14) 52%,transparent),linear-gradient(170deg,#12297f,#0a1753 55%,var(--navy))}
 </style>
+<script src="lib/pannelli.js?v=1"></script>
+<script src="lib/schermo.js?v=1"></script>
 </head>
 <body>
 <div id="lv" hidden></div><main id="app"></main>
 <script src="fronte-parole.js"></script>
-<script src="lib/occhio.js"></script>
+<script src="lib/occhio.js?v=2"></script>
 <script src="lib/musica.js?v=2212d"></script>
-<script src="lib/foto.js?v=7"></script>
+<script src="lib/foto.js?v=9"></script>
 <script src="lib/indietro.js?v=2212"></script>
 <script src="lib/pin.js?v=2212t"></script>
-<script src="lib/aggiorna.js?v=1312w"></script>
+<script src="lib/aggiorna.js?v=2312v"></script>
 <script src="lib/stats.js?v=2212v"></script>
 <script src="lib/squadre.js?v=2212"></script>
 <script>
