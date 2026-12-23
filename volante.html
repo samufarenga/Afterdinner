@@ -207,7 +207,8 @@ html.corta,html.corta body{overflow:visible} /* iPhone: con overflow:hidden il f
 <div id="sonda"></div><div id="app"></div>
 <script src="lib/ingresso.js?v=10"></script>
 <script src="lib/acciaio/ingresso.js?v=1"></script>
-<script src="lib/foto.js?v=9"></script>
+<script src="lib/foto.js?v=10"></script>
+<script src="lib/ovale.js?v=1"></script>
 <script src="lib/corse-auto.js?v=6"></script>
 <script src="lib/corse-rombi.js?v=2"></script>
 <script src="lib/corse-3d.js?v=7"></script>
@@ -300,12 +301,14 @@ let viso = null, visoFa = false, visoT = 0, visoDi = ""; // viso: {k: impronta d
 const VISO = "ad.volto2", LOC = new URLSearchParams(location.search).has("local"), PERCHE = {tagliata:"Volto del pilota: serve la testa intera nella foto", fronte:"Volto del pilota: serve una foto di fronte", lontano:"Volto del pilota: serve una foto più vicina", viso:"Nella foto non si vede bene il viso"};
 /* il lavoro sta in un Worker: sulla pagina bloccava la schermata mentre si sceglieva l'auto (Samu, 23/12) */
 let visoQui = false; // il telefono non sa farlo nel Worker: si fa sulla pagina
-const visoFuori = g => new Promise((ok, no) => { const w = new Worker("lib/volto/operaio.js?v=3"), fine = (f, x) => { clearTimeout(t); w.terminate(); f(x); }, t = setTimeout(() => fine(no, "tempo scaduto"), 45000);
-  w.onmessage = e => e.data.guasto ? fine(no, e.data.guasto) : fine(ok, e.data); w.onerror = e => fine(no, e.message || "errore"); w.postMessage(g); });
+const visoFuori = (g, dai) => new Promise((ok, no) => { const w = new Worker("lib/volto/operaio.js?v=4"), fine = (f, x) => { clearTimeout(t); w.terminate(); f(x); }, t = setTimeout(() => fine(no, "tempo scaduto"), 45000);
+  w.onmessage = e => e.data && e.data.guasto ? fine(no, e.data.guasto) : fine(ok, e.data); w.onerror = e => fine(no, e.message || "errore"); if(dai) dai(() => { clearTimeout(t); w.terminate(); }); w.postMessage(g); });
+/* la foto appena fatta passa dall'ovale (lib/ovale.js), col viso già centrato se il telefono lo trova */
+OVALE.prepara({logo:() => LOGO, giro:() => giroG, trova:g => { let ferma; const via = visoFuori({trova:g}, f => { ferma = f; }); return {via, ferma}; }}); FOTO.lato = 1600; FOTO.ritocco = (g, fatto, rifai) => OVALE.apri(g, fatto, rifai);
 async function faiViso(k, g){
   visoFa = true;
   try{ let v; if(!visoQui) try{ v = await visoFuori(g); }catch(e){ console.warn("viso fuori dalla pagina", e); visoQui = true; visoFa = false; return; } // si riprova qui, appena non si sta scegliendo niente
-    else v = await (await import("./lib/volto/volto.mjs?v=3")).volto(g); viso = v.ok ? {k, img:v.img} : {k, no:v.perche}; }
+    else v = await (await import("./lib/volto/volto.mjs?v=4")).volto(g); viso = v.ok ? {k, img:v.img} : {k, no:v.perche}; }
   catch(e){ console.warn("viso", e); viso = {k, no:"errore"}; } // telefono vecchio o rete assente: il pilota tiene il casco in testa
   visoFa = false; if(viso.no !== "errore") (LOC ? ss : ls)(VISO, JSON.stringify(viso));
   const f = FOTO.mine(); if(!f || FOTO.impronta(f) !== k) return; if(viso.img){ visoDi = k; mandaViso(); } else if(!$(".gioco") && viso.no !== "errore") FOTO.avviso(PERCHE[viso.no]);
@@ -459,7 +462,7 @@ function vista(){
   if(stato === "uscito"){ a.innerHTML = msg("Sei uscito dalla partita", "Grazie per aver corso.", `<button class="btn" data-a="riprova">Rientra</button>${casa}`); return; }
   if(stato === "tolto"){ a.innerHTML = msg("Sei fuori dalla gara", "Chi ospita ti ha tolto dalla partita.", `<button class="btn" data-a="riprova">Rientra</button>`); return; }
   if(stato === "perso"){ molla(); a.innerHTML = G ? avviso("Mi ricollego", "Se ci mette tanto, mettiti sullo stesso Wi-Fi della TV.", "", true) : msg("Mi ricollego", "Se ci mette tanto, mettiti sullo stesso Wi-Fi della TV."); return; }
-  const corsa = G.f === "luci" || G.f === "gara";
+  const corsa = G.f === "luci" || G.f === "gara"; if(OVALE.aperto() && (inGara() || G.f === "griglia")) OVALE.conferma(); // si parte: vale la foto com'è, il volante non resta coperto
   if(G.f === "griglia" || G.f === "moviola" || (corsa && !G.pa && !G.w && !G.fin) || (!G.h && !["pista", "esci", "sterzo", "auto"].includes(foglio)) || (corsa && ["pista", "gara", "auto"].includes(foglio))) foglio = false; // le piste le può sfogliare chiunque, sul suo telefono
   if(foglio === "pista"){ molla(); if($("#ru")) pistaAgg(); else { a.innerHTML = pistaV(); ruotaVai(G.pi); } return; }
   if(foglio === "esci"){ molla(); a.innerHTML = avviso("Esci dalla partita?", G.h ? "Senza di te nessuno può dare il via." : "Il tuo posto torna libero.", `<button class="btn" data-a="fuori">Esci</button><button class="btn g" data-a="chiudi">Resta</button>`); return; }
@@ -749,6 +752,7 @@ function raddrizza(){
   $("#app").classList.toggle("basso", oriz && (sc ? w : h) < 370);
   s.width = (sc ? h : w) + "px"; s.height = (sc ? w : h) + "px"; s.transformOrigin = "0 0";
   s.transform = g === 90 ? `translateX(${w}px) rotate(90deg)` : g === 270 ? `translateY(${h}px) rotate(-90deg)` : g === 180 ? `translate(${w}px,${h}px) rotate(180deg)` : "none";
+  OVALE.misura();
 }
 addEventListener("resize", () => { raddrizza(); grandi(); });
 /* dopo una rotazione o un ritorno all'app l'iPhone può dare le misure giuste solo dopo un po': si ricontrolla, e si toglie un eventuale scorrimento rimasto */
