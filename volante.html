@@ -158,19 +158,20 @@ if(tondo) tasti = true; // tasti: lo sterzo si tocca sullo schermo (frecce, o vo
    Conta solo quanto pende di lato rispetto a terra (gravità), quindi va bene sia dritto sia un po' sdraiato.
    presa = di quanto è ruotato il telefono in mano: 90 (parte alta a sinistra) o 270 (parte alta a destra); la si capisce
    da soli mentre si aspetta e si blocca durante la gara. ---------- */
-const VERS = 44; // stesso numero di VERS in tv.html: se la TV è più nuova, il telefono si ricarica
+const VERS = 45; // stesso numero di VERS in tv.html: se la TV è più nuova, il telefono si ricarica
 const T = {on:false, v:0, need:typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function"};
-/* sensibilità scelta da ognuno, da 1 a 10. Due tratti: fino al «ginocchio» (sterzo 0,6: 19 gradi a 10, 43 a 1) l'auto risponde pronta;
-   oltre, lo sterzo cresce piano fino al massimo (48 gradi a 10, 66 a 1). Oltre 0,6 la TV frena l'auto: prima a 28 gradi si era già al massimo,
-   e chi girava il telefono come un volante vero perdeva velocità in ogni curva senza accorgersene. Prove: corse/sterzo/mani.cjs */
+/* sensibilità scelta da ognuno, da 1 a 10: lo sterzo cresce in proporzione ai gradi, tutto girato a 32 gradi a 10 e a 59 a 1.
+   Volante, inclinazione e frecce sono alla pari: chi gira troppo non viene più frenato dalla TV (muovi in tv.html). Prove: corse/sterzo/pari.cjs */
 let sens = Math.max(1, Math.min(10, +ls("ad.co.sens") || 10));
 /* comandi invertiti, scelto da ognuno in «Guida»: tutto allo specchio, pedali a sinistra e sterzo a destra; con l'inclinazione GAS a sinistra e FRENO a destra */
 let inv = ls("ad.co.inv") === "1";
-const MORTO = 3, ginocchio = () => 19.25 + (10 - sens) * 2.6, pieno = () => 48 + (10 - sens) * 2; // gradi: zona ferma, sterzo 0,6, tutto sterzo
+const MORTO = 2, pieno = () => 32 + (10 - sens) * 3; // gradi: zona ferma, tutto sterzo
 /* zero = i gradi che contano come «dritto». Di solito 0 (telefono in piano); ai semafori si prende da solo un piccolo scarto di chi lo tiene fermo un po' storto,
    e il tasto «Raddrizza sterzo» (in «Guida», anche in pausa) fa valere come dritto il modo in cui lo si tiene in quel momento */
 let zero = 0, grezzo = 0, prove = [];
-function sterzoDa(g){ const d = g - zero, a = Math.abs(d), k = ginocchio(), t = Math.max(0, (a - MORTO) / (k - MORTO)); return Math.sign(d) * (t < 1 ? t * (.52 + .08 * t) : Math.min(1, .6 + .4 * (a - k) / (pieno() - k))); }
+function sterzoDa(g){ const d = g - zero, a = Math.abs(d); return Math.sign(d) * Math.max(0, Math.min(1, (a - MORTO) / (pieno() - MORTO))); }
+/* il polso è più lento di un dito: lo sterzo guarda 60 millesimi avanti, secondo quanto in fretta si sta girando il telefono */
+function anticipo(g, t){ const o = anticipo, dt = Math.min(100, Math.max(5, t - (o.t || 0))), r = (g - (o.g == null ? g : o.g)) / dt; o.r = (o.r || 0) + (r - (o.r || 0)) * Math.min(1, dt / 40); o.g = g; o.t = t; return g + Math.max(-12, Math.min(12, o.r * 60)); }
 function zeroAlVia(){ if(prove.length > 8){ const mi = Math.min(...prove), ma = Math.max(...prove), m = (mi + ma) / 2; if(ma - mi < 5 && Math.abs(m) < 6) zero = m; } prove = []; }
 let presa = 90;
 const angolo = () => { const o = screen.orientation && screen.orientation.angle != null ? screen.orientation.angle : (window.orientation || 0); return ((o % 360) + 360) % 360; };
@@ -180,7 +181,7 @@ addEventListener("deviceorientation", e => {
   T.on = true;
   if(!inGara() && Math.abs(x) > .45){ const n = x > 0 ? 90 : 270; if(n !== presa){ presa = n; zero = 0; raddrizza(); } }
   // angolo del «volante» vero anche col telefono un po' sdraiato: con la sola altezza dei lati (asin) più era sdraiato meno sterzava, e certe curve erano impossibili
-  grezzo = Math.atan2(presa === 90 ? y : -y, Math.max(.5, presa === 90 ? x : -x)) / q; T.v = sterzoDa(grezzo);
+  grezzo = Math.atan2(presa === 90 ? y : -y, Math.max(.5, presa === 90 ? x : -x)) / q; T.v = sterzoDa(anticipo(grezzo, performance.now()));
   if(G && G.f === "luci" && !G.pa){ prove.push(grezzo); if(prove.length > 60) prove.shift(); }
   if(!tasti) invia();
 });
