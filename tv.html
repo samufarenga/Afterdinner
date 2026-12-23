@@ -190,7 +190,7 @@ body:not(.corsa) #stage canvas#fondo,body:not(.corsa) #stage canvas#auto{display
 <script src="lib/corse-linee.js?v=1"></script>
 <script src="lib/corse-piste.js?v=10"></script>
 <script src="lib/corse-scena.js?v=11"></script>
-<script src="lib/corse-moviola.js?v=5"></script>
+<script src="lib/corse-moviola.js?v=6"></script>
 <script src="lib/corse-voci.js?v=7"></script>
 <script src="lib/corse-piloti.js?v=5"></script>
 <script src="lib/corse-cerimonie.js?v=23"></script>
@@ -443,6 +443,7 @@ function classifica(){ if(sess !== "gara") return inGara().sort(function(a, b){ 
    e mentre qualcuno guida non si prepara niente: il lavoro pesante si fa prima, in sala, a piccoli passi (anticipaM). Se non è pronta in tempo,
    se manca il WebGL o se la TV non la regge si va dritti al podio, come prima. mov: 0 niente, 2 pronta, 3 niente da fare.
    Samu, 23/12: non ci devono MAI essere scatti. A fine gara non si prepara niente: o è già pronta o podio */
+var dopoM = 0; // dopo la moviola il podio aspetta che finisca la dissolvenza prima di animarsi e di fotografare le auto
 var mov = 0, movN = 0, movP = null, movO = null, movL = false;
 function spegniM(){ mov = 0; movN++; movP = movO = null; if(window.MOVIOLA && MOVIOLA.attiva()) MOVIOLA.chiudi(); }
 var posM = null, posK = "", chiaveM = "", chiaveT = 0, fineT = 0;
@@ -469,7 +470,7 @@ function arrivati(){ // gara finita: moviola se c'è, altrimenti subito il podio
   if(fase === "gara") scena3(); var io = movN, poi = function(){ if(io === movN && fase === "moviola") finita(); }; // la gara è ferma: i fotogrammi nascosti non fanno scattare niente
   MOVIOLA.prepara(movO, function(ok){ if(io === movN && fase === "moviola"){ if(ok) MOVIOLA.vai(poi); else poi(); } });
 }
-function finita(){ spegniM(); fineT = Date.now(); azzittisci(); if(sess === "quali") P.forEach(function(p){ p.q = p.wait ? 0 : p.best; }); if(sess !== "gara") ordine = null; var fo = FORMATI[formato], qi = fo.indexOf(sess); prossima = fo[(qi + 1) % fo.length]; fase = "fine"; pausa = null; mostraPausa(); document.body.className = ""; viaLuci(); P.forEach(function(p){ p.ready = false; }); $("#hud").hidden = true; $("#luci").hidden = true; finN++; if(sess !== "gara") suono("vince"); cambia(); }
+function finita(){ dopoM = fase === "moviola" ? 1.1 : 0; spegniM(); fineT = Date.now(); azzittisci(); if(sess === "quali") P.forEach(function(p){ p.q = p.wait ? 0 : p.best; }); if(sess !== "gara") ordine = null; var fo = FORMATI[formato], qi = fo.indexOf(sess); prossima = fo[(qi + 1) % fo.length]; fase = "fine"; pausa = null; mostraPausa(); document.body.className = ""; viaLuci(); P.forEach(function(p){ p.ready = false; }); $("#hud").hidden = true; $("#luci").hidden = true; finN++; if(sess !== "gara") suono("vince"); cambia(); }
 var finN = 0; // numero del risultato mostrato: la classifica si costruisce una volta, poi cambiano solo i «pronto»
 
 /* difficoltà scelta dall'host. La velocità massima è la stessa per tutti, bot e modelli compresi: cambia solo quanto l'auto aiuta chi guida
