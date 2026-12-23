@@ -189,7 +189,8 @@ body:not(.corsa) #stage canvas#fondo,body:not(.corsa) #stage canvas#auto{display
 <script src="lib/corse-rombi.js?v=2"></script>
 <script src="lib/corse-linee.js?v=1"></script>
 <script src="lib/corse-piste.js?v=10"></script>
-<script src="lib/corse-scena.js?v=9"></script>
+<script src="lib/corse-scena.js?v=10"></script>
+<script src="lib/corse-moviola.js?v=1"></script>
 <script src="lib/corse-voci.js?v=7"></script>
 <script src="lib/corse-piloti.js?v=2"></script>
 <script src="lib/corse-cerimonie.js?v=19"></script>
@@ -202,10 +203,10 @@ body:not(.corsa) #stage canvas#fondo,body:not(.corsa) #stage canvas#auto{display
 var $ = function(s){ return document.querySelector(s); };
 var esc = function(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); };
 var LOGO = '<div class="logo"><span class="dots"><i></i><i></i><i></i></span>AfterDinner</div>';
-var V3D = 5; // versione di lib/corse-3d.js, la stessa di volante.html
+var V3D = 6; // versione di lib/corse-3d.js, la stessa di volante.html
 var LOCAL = /[?&]local\b/.test(location.search);
 var PREFIX = "afterdinner-corse-v1-", NOME = '<span class="gp">GRAN PREMIO DI<i>·</i>VANO</span>', MAX = 12, GIRI = 5;
-var COL = AUTO.col, LUCIDE = COL.map(AUTO.lucida), SCRITTE = COL.map(function(c){ return AUTO.tinte(c).t; }), LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = CORSE.MURO, SC = .74, VERS = 95, VOL = 58, // SC = grandezza delle auto
+var COL = AUTO.col, LUCIDE = COL.map(AUTO.lucida), SCRITTE = COL.map(function(c){ return AUTO.tinte(c).t; }), LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = CORSE.MURO, SC = .74, VERS = 96, VOL = 59, // SC = grandezza delle auto
     BOTN = ["Tappo", "Briciola", "Moka", "Grissino", "Oliva", "Zenzero", "Limone", "Nocciola", "Cannella", "Cedro", "Mirtillo", "Pistacchio"]; // nomi dei bot, senza «Bot» davanti (Samu, 22/12): un bot si riconosce solo da p.bot. Sono 12 = MAX, così ne resta sempre uno libero
 
 /* ---------- riquadro 16:9 e disegno ---------- */
@@ -282,7 +283,7 @@ function ricevi(id, m){
         if(P.length >= MAX && (fase === "attesa" || fase === "fine")){ for(var i = P.length - 1; i >= 0; i--) if(P[i].bot){ P.splice(i, 1); break; } }
         if(P.length >= MAX){ var via = umani().filter(function(q){ return q.off && (ferma() || q.wait); })[0]; if(via) P.splice(P.indexOf(via), 1); } // il posto tenuto a chi è uscito si cede se serve
         if(P.length >= MAX){ manda(id, {t:"full"}); return; }
-        p = nuovo(id, pulisci(m.name)); auto(p, m.c, m.m); p.wait = fase === "luci" || fase === "gara"; if(fase === "griglia") fissaOrdine(); suono("entra"); // chi entra durante la presentazione parte ultimo
+        p = nuovo(id, pulisci(m.name)); auto(p, m.c, m.m); p.wait = fase === "luci" || fase === "gara" || fase === "moviola"; if(fase === "griglia") fissaOrdine(); suono("entra"); // chi entra durante la presentazione parte ultimo
       } else if(fase === "attesa" || fase === "fine") p.name = nomeUnico(pulisci(m.name), id);
       byId(id).rk = false; byId(id).pro = grado(m.k); byId(id).mio = !!m.mio || grado(m.k) === 2; byId(id).seq = 0; // la pagina riaperta riconta i comandi da capo
       if(grado(m.k) === 2 && window.TVQUI) manda(id, {t:"tv", id:TVQUI.id}); // il telefono di Samu si ricorda di questa TV
@@ -294,7 +295,7 @@ function ricevi(id, m){
     case "pg": if(!p){ manda(id, {t:"chi"}); return; } manda(id, {t:"po", k:m.k}); if(p && m.ms != null) p.ms = m.ms; break;
     case "photo": // foto facoltativa: piccola, solo in memoria, mai online. Si accettano solo immagini in base64
       if(p && (m.img === null || typeof m.img === "string" && m.img.length < 30000 && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(m.img))){ if(p.foto !== m.img){ p.foto = m.img; cambia(); } } break;
-    case "salta": if(p && p === capo()) chiudiG(); break;
+    case "salta": if(p && p === capo()){ if(fase === "moviola") MOVIOLA.chiudi(); else chiudiG(); } break;
     case "detto": if(VOCE.fatto && m.k === VOCE.id) VOCE.fatto(); break;
     case "esci": if(p){ var ho = p === capo(); P.splice(P.indexOf(p), 1); if(pausa && pausa.id === p.id) pausa.id = "tv"; righe(true); if(ho && !umani().some(function(q){ return !q.off; }) && !titolo && !menu && !quadro){ P = []; aSala(); apriMenu(); } else if(ferma()) cambia(); else avvisa(); } break; // esce davvero: il posto torna libero. Se esce chi ospita e non resta nessuno, la TV torna alla scelta del gioco
     case "indietro": if(p && p === capo()) aSala(); break; // chi ospita riporta la TV alla sala
@@ -409,7 +410,7 @@ function parti(){
     var k = -3 - i * 4, r = R[mod(k, N)], l = i % 2 ? 20 : -20;
     p.x = r.x - Math.sin(r.a) * l; p.y = r.y + Math.cos(r.a) * l; p.a = p.a0 = r.a; p.vx = p.vy = 0; p.prog = k; p.fuori = 0; p.fin = 0; p.scint = 0; p.lampo = 0; p.botta = 0; p.muro = 0; p.best = 0; p.lapT = 0; p.giri = 0; p.contro = 0; p.sotto = l > 0; p.arte = p.bot ? arte() : 0; p.skill = p.bot ? bravo() : .9; p.linea = p.bot ? (Math.random() - .5) * 10 * (1 - p.arte) : 0; p.L = p.bot ? lineaBot(p.arte) : null; p.furbo = p.bot && Math.random() < (bravi - 7) / 8; p.curva = null; p.err = 0; p.sbo = null; p.dietro = 1e9; p.passa = ""; p.dove = 0; p.scarto = 0; p.umore = 0; p.lanciato = false; p.auto = p.tirato = false; p.scia = 0; p.kmh = p.punta = 0; p.dis = null; p.segnoG = -1; p.settore = -1;
   });
-  pausa = null; mostraPausa(); ultimoG = false; viaLuci(); SEGNI = []; segnoN = -1; CRONACA.zero(); BOX.zero(); fase = "luci"; tempo = 0; fine = 0; via = 5 * .75 + .6 + Math.random() * 1.1; passo = -1; conta = {n:0, t:0, min:999}; $("#pan").hidden = true; $("#luci").hidden = false; $("#hud").hidden = false; document.body.className = "corsa"; righe(true); avvisa();
+  pausa = null; mostraPausa(); ultimoG = false; viaLuci(); SEGNI = []; segnoN = -1; CRONACA.zero(); BOX.zero(); spegniM(); if(window.MOVIOLA) MOVIOLA.zero(); fase = "luci"; tempo = 0; fine = 0; via = 5 * .75 + .6 + Math.random() * 1.1; passo = -1; conta = {n:0, t:0, min:999}; $("#pan").hidden = true; $("#luci").hidden = false; $("#hud").hidden = false; document.body.className = "corsa"; righe(true); avvisa();
 }
 var passo = -1;
 /* pausa: la chiede chiunque col triangolo, riparte chi l'ha chiesta o chi comanda, con un conto di 3 secondi */
@@ -427,7 +428,20 @@ function luci(){ // cinque luci rosse una alla volta, poi si spengono tutte insi
 function orario(s){ s = Math.round(s * 10) / 10; var m = Math.floor(s / 60), r = (s - m * 60).toFixed(1).replace(".", ","); return m + ":" + (r.length < 4 ? "0" : "") + r; }
 function inGara(){ return P.filter(function(p){ return !p.wait; }); }
 function classifica(){ if(sess !== "gara") return inGara().sort(function(a, b){ return (a.best || 1e6) - (b.best || 1e6) || b.prog - a.prog; }); return inGara().sort(function(a, b){ return a.fin && b.fin ? a.fin - b.fin : a.fin ? -1 : b.fin ? 1 : b.prog - a.prog; }); }
-function finita(){ azzittisci(); if(sess === "quali") P.forEach(function(p){ p.q = p.wait ? 0 : p.best; }); if(sess !== "gara") ordine = null; var fo = FORMATI[formato], qi = fo.indexOf(sess); prossima = fo[(qi + 1) % fo.length]; fase = "fine"; pausa = null; mostraPausa(); document.body.className = ""; viaLuci(); P.forEach(function(p){ p.ready = false; }); $("#hud").hidden = true; $("#luci").hidden = true; finN++; if(sess !== "gara") suono("vince"); cambia(); }
+/* la moviola dell'arrivo (Samu, 23/12; lib/corse-moviola.js): solo dopo la gara, prima del podio. Si prepara mentre le auto rallentano; se non è pronta in tempo,
+   se manca il WebGL o se la TV non la regge si va dritti al podio, come prima. mov: 0 niente, 1 si prepara, 2 pronta, 3 niente da fare */
+var mov = 0, movT = 0, movN = 0, movP = null, movL = false;
+function spegniM(){ mov = 0; movN++; movP = null; if(window.MOVIOLA && MOVIOLA.attiva()) MOVIOLA.chiudi(); }
+function preparaM(){
+  var v = classifica()[0], io = ++movN; mov = 3; if(!window.MOVIOLA || !v || !v.fin || MOVIOLA.lenta() || MOVIOLA.attiva()) return; mov = 1; movT = tempo; movP = v; movL = false;
+  carica3(function(){ if(io !== movN) return; MOVIOLA.prepara({box:$("#stage"), pista:CORSE.geo(pista), posto:SCENA.posto, auto:inGara().map(function(p){ return {id:p.id, m:p.m, c:COL[p.c], nome:p.name}; }), vince:v.id, arrivo:v.fin, larga:1280, scala:leggero ? .6 : 1, officina:"lib/corse-3d.js?v=" + V3D}, function(ok){ if(io === movN) mov = ok ? 2 : 3; }); });
+}
+function arrivati(){ // gara finita: moviola se c'è, altrimenti subito il podio
+  if(sess !== "gara") return finita(); if(!mov) preparaM(); if(mov === 1 && tempo - movT < 5) return;
+  if(mov !== 2 || !byId(movP.id)) return finita();
+  fase = "moviola"; azzittisci(); viaLuci(); $("#hud").hidden = true; $("#luci").hidden = true; avvisa(); var io = movN; MOVIOLA.vai(function(){ if(io === movN && fase === "moviola") finita(); });
+}
+function finita(){ spegniM(); azzittisci(); if(sess === "quali") P.forEach(function(p){ p.q = p.wait ? 0 : p.best; }); if(sess !== "gara") ordine = null; var fo = FORMATI[formato], qi = fo.indexOf(sess); prossima = fo[(qi + 1) % fo.length]; fase = "fine"; pausa = null; mostraPausa(); document.body.className = ""; viaLuci(); P.forEach(function(p){ p.ready = false; }); $("#hud").hidden = true; $("#luci").hidden = true; finN++; if(sess !== "gara") suono("vince"); cambia(); }
 var finN = 0; // numero del risultato mostrato: la classifica si costruisce una volta, poi cambiano solo i «pronto»
 
 /* difficoltà scelta dall'host. La velocità massima è la stessa per tutti, bot e modelli compresi: cambia solo quanto l'auto aiuta chi guida
@@ -665,8 +679,9 @@ function avanza(dt){
   if(!fantasma) urti();
   inGara().forEach(tachimetro); if(sess === "gara") distacchi(); mandaVel(dt);
   BOX.passo(); CRONACA.guarda(dt); guardaLuce();
-  var u = inGara().filter(function(p){ return !p.bot && !p.off; });
-  if((fine && tempo > fine) || (u.length ? u.every(function(p){ return p.fin; }) && tempo > Math.max.apply(null, u.map(function(p){ return p.fin; })) + (CRONACA.finisce() ? 8 : 2) : tempo > 5 && !P.some(function(p){ return p.bot; }))) finita();
+  var u = inGara().filter(function(p){ return !p.bot && !p.off; }), ult = u.length && u.every(function(p){ return p.fin; }) ? Math.max.apply(null, u.map(function(p){ return p.fin; })) : 0;
+  if(sess === "gara" && window.MOVIOLA){ MOVIOLA.registra(inGara(), tempo); if(!mov && ult && tempo > ult + 1.15) preparaM(); }
+  if((fine && tempo > fine) || (u.length ? ult && tempo > ult + (CRONACA.finisce() ? 8 : 2) : tempo > 5 && !P.some(function(p){ return p.bot; }))) arrivati();
 }
 
 /* si ripulisce solo dov'erano le auto, non tutto lo schermo: è quello che tiene fluide le TV lente */
@@ -871,28 +886,31 @@ var S = { box:function(){ nota(988, 0, .07, .09, "square"); nota(1319, .09, .12,
 var MOT = {}, STR = {}; // STR: gomme che stridono e aria della scia, una sola voce per tutta la pista
 function motori(){
   if(!AC || !window.ROMBI) return;
-  var on = !muto && AC.state === "running" && !pausa && (fase === "luci" || fase === "gara"), vivi = {}, t = AC.currentTime, q = P.filter(function(p){ return !ROMBI.pronto(p.m); })[0], stri = 0, aria = 0;
+  var on = !muto && AC.state === "running" && !pausa && (fase === "luci" || fase === "gara" || fase === "moviola"), film = fase === "moviola" ? MOVIOLA.ora() : null, vivi = {}, t = AC.currentTime, q = P.filter(function(p){ return !ROMBI.pronto(p.m); })[0], stri = 0, aria = 0;
   if(q) ROMBI.prepara(AC, q.m); if(P.length){ ROMBI.effetti(AC); rumore(); } // il nastro si prepara in sala, non in gara
   var n = inGara().length, parla = VOCE.fino > t ? .45 : 1;
-  if(on) inGara().forEach(function(p){
+  if(on) inGara().forEach(function(p){ if(fase === "moviola" && (!film || p !== movP)) return; // nella moviola solo il motore di chi ha vinto
     var m = MOT[p.id]; if(m && m.m !== p.m){ ROMBI.spegni(m, t); m = null; } if(!m){ if(!ROMBI.pronto(p.m)) return; m = MOT[p.id] = suLato(function(d){ return ROMBI.accendi(AC, d, p.m); }); m.m = p.m; m.mar = 0; m.gas = 0; } vivi[p.id] = 1;
     /* cambio a cinque marce, con un po' di gioco: sul filo tra due marce non saltella. Salendo di marcia il motore «stacca» un attimo */
-    var vv = Math.hypot(p.vx, p.vy), v = Math.min(1, vv / VMAX), v5 = v * 5, mar = m.mar, spinta = p.bot ? (fase === "gara" ? .7 : .2) : p.gas, stacca = 1, el = ROMBI.elettrica(p.m);
+    var vv = film ? film.v : Math.hypot(p.vx, p.vy), v = Math.min(1, vv / VMAX), v5 = v * 5, mar = m.mar, spinta = film ? .85 : p.bot ? (fase === "gara" ? .7 : .2) : p.gas, stacca = 1, el = ROMBI.elettrica(p.m);
     if(v5 >= mar + 1.04 && mar < 4){ mar = Math.min(4, Math.floor(v5)); if(fase === "gara" && !el) stacca = .3; } else if(v5 < mar - .12) mar = Math.max(0, Math.floor(v5)); m.mar = mar;
     if(!p.bot && !el && fase === "gara" && m.gas > 9 && spinta < .3 && v > .55) suono("scoppi"); m.gas = spinta > .5 ? m.gas + 1 : 0; // solo dopo almeno mezzo secondo di gas
    
     var giriM = Math.max(0, Math.min(1.05, v5 - mar)), hz = fase === "luci" ? 58 + spinta * 70 : el ? 62 + v * 115 + spinta * 8 : 62 + mar * 13 + giriM * (74 - mar * 6) + spinta * 8;
-    ROMBI.gira(m, p.m, hz * (1 + p.c * .008), 700 + v * 1500 + spinta * 900, VOLM * (p.bot ? .62 : 1) / Math.sqrt(Math.max(1, n / 2)) * (.55 + spinta * .45) * stacca * parla, t);
-    if(m.lato) m.lato.pan.setTargetAtTime(Math.max(-.7, Math.min(.7, (p.x / W - .5) * 1.4)), t, .1); // l'auto a sinistra dello schermo si sente più a sinistra
+    ROMBI.gira(m, p.m, hz * (1 + p.c * .008), 700 + v * 1500 + spinta * 900, VOLM * (film ? .5 + Math.min(.6, film.T * .22) : p.bot ? .62 : 1) / Math.sqrt(film ? 1 : Math.max(1, n / 2)) * (.55 + spinta * .45) * stacca * parla, t);
+    if(m.lato) m.lato.pan.setTargetAtTime(Math.max(-.7, Math.min(.7, ((film ? .5 : p.x / W) - .5) * 1.4)), t, .1); // l'auto a sinistra dello schermo si sente più a sinistra
     if(!p.bot && fase === "gara" && vv > 60){ stri = Math.max(stri, Math.min(1, (Math.abs(-p.vx * Math.sin(p.a) + p.vy * Math.cos(p.a)) - 45) / 90), p.br && v > .35 ? .35 : 0); if(p.scia > .1) aria = Math.max(aria, p.scia); }
   });
   for(var k in MOT) if(!vivi[k]){ ROMBI.spegni(MOT[k], t); delete MOT[k]; }
   continuo("gomme", stri > 0 ? .035 + stri * .1 : 0, .94 + stri * .12, 6500, parla, t); continuo("aria", aria * .05, 1, 1100, parla, t);
+  /* moviola: il boato del pubblico cresce verso il traguardo */
+  if(film && film.T >= film.linea && !movL){ movL = true; suono("traguardo"); }
+  continuo("boato", on && film ? .012 + .075 * Math.pow(Math.min(1, film.T / film.linea), 3) * (.85 + Math.random() * .3) : 0, 1, 820, 1, t);
 }
 function suLato(fa){ if(!AC.createStereoPanner) return fa(USC); var l = AC.createStereoPanner(), v = fa(l); l.connect(USC); v.lato = l; return v; }
 /* suoni che durano finché serve: si accendono e si spengono sfumando */
 function continuo(n, vol, rate, taglio, parla, t){
-  var v = STR[n]; if(!v){ if(!vol) return; if(n === "aria"){ v = {s:AC.createBufferSource(), f:AC.createBiquadFilter(), g:AC.createGain()}; v.s.buffer = rumore(); v.s.loop = true; v.f.type = "bandpass"; v.f.Q.value = .6; v.g.gain.value = 0; v.s.connect(v.f); v.f.connect(v.g); v.g.connect(USC); v.s.start(); } else { if(!ROMBI.pezzo(n)) return; v = ROMBI.anello(AC, n, USC); } v.f.frequency.value = taglio; STR[n] = v; }
+  var v = STR[n]; if(!v){ if(!vol) return; if(n === "aria" || n === "boato"){ v = {s:AC.createBufferSource(), f:AC.createBiquadFilter(), g:AC.createGain()}; v.s.buffer = rumore(); v.s.loop = true; v.f.type = "bandpass"; v.f.Q.value = .6; v.g.gain.value = 0; v.s.connect(v.f); v.f.connect(v.g); v.g.connect(USC); v.s.start(); } else { if(!ROMBI.pezzo(n)) return; v = ROMBI.anello(AC, n, USC); } v.f.frequency.value = taglio; STR[n] = v; }
   if(!vol){ v.zero = (v.zero || 0) + 1; if(v.zero > 12){ ROMBI.spegni(v, t); delete STR[n]; return; } } else v.zero = 0;
   v.g.gain.setTargetAtTime(vol * parla, t, vol ? .05 : .09); v.s.playbackRate.setTargetAtTime(rate, t, .1);
 }
@@ -902,8 +920,8 @@ var ultimo = {};
 function suono(n, x){ if(muto || !AC || AC.state !== "running") return; var t = Date.now(); if(t - (ultimo[n] || 0) < (n === "frena" ? 450 : n === "tic" ? 30 : n === "sorpasso" ? 900 : n === "scoppi" ? 1500 : 120)) return; ultimo[n] = t; if(window.ADMusica && {via:1, record:1, traguardo:1, vince:1, ultimo:1, pole:1, podio:1, rullo:1, griglia:1}[n]) ADMusica.duck({podio:3.2, pole:2.2, rullo:1.6, griglia:2}[n] || .9); try{ S[n](x); }catch(e){} }
 function icona(){ var on = !muto && AC && AC.state === "running"; $("#snd").innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/>' + (on ? '<path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/>' : '<path d="m17 9.5 5 5M22 9.5l-5 5"/>') + "</svg>"; }
 /* musica: i brani stanno in lib/musica.js; se il file non arriva si gioca lo stesso, solo con gli effetti */
-function musica(){ if(!window.ADMusica) return; var on = !muto && AC && AC.state === "running"; var ult = fase === "gara" && sess === "gara" && inGara().some(function(p){ return p.giri >= GIRI - 1; }) && GIRI > 1; // ultimo giro: la stessa musica, più veloce
-  ADMusica.sync(!on || pausa || quadro ? null : fase === "griglia" ? "corse_griglia" : fase === "luci" ? "corse_via" : fase === "gara" ? (sess === "gara" ? "corse" : "corse_quali") : fase === "fine" && sess === "gara" ? "corse_podio" : "corse_box", {ac:function(){ return AC; }, vol:(fase === "gara" ? .6 : .7) * VOLU[volu], passo:ult ? .091 : 0}); }
+function musica(){ if(!window.ADMusica) return; var on = !muto && AC && AC.state === "running"; var ult = (fase === "gara" || fase === "moviola") && sess === "gara" && inGara().some(function(p){ return p.giri >= GIRI - 1; }) && GIRI > 1; // ultimo giro: la stessa musica, più veloce
+  ADMusica.sync(!on || pausa || quadro ? null : fase === "griglia" ? "corse_griglia" : fase === "luci" ? "corse_via" : fase === "gara" || fase === "moviola" ? (sess === "gara" ? "corse" : "corse_quali") : fase === "fine" && sess === "gara" ? "corse_podio" : "corse_box", {ac:function(){ return AC; }, vol:(fase === "gara" ? .6 : .7) * VOLU[volu], passo:ult ? .091 : 0}); }
 setInterval(musica, 500);
 function pieno(){ var d = document.documentElement, f = d.requestFullscreen || d.webkitRequestFullscreen; if(f && !document.fullscreenElement && !document.webkitFullscreenElement) try{ var r = f.call(d); if(r && r.catch) r.catch(function(){}); }catch(x){} }
 /* schermata iniziale: il primo OK del telecomando accende audio e schermo intero e apre il QR; dopo, OK accende o spegne l'audio */
@@ -931,13 +949,14 @@ function tornaTitolo(){ menu = false; $("#scelta").hidden = true; titolo = true;
    Le TV lo mandano in modi diversi: come cronologia, come tasto, o uscendo dallo schermo intero. */
 function storia(){ try{ for(var i = history.state && history.state.tv || 0; i < 4; i++) history.pushState({tv:i + 1}, ""); }catch(e){} }
 var indT = 0;
-function aSala(){ azzittisci(); if(fase === "griglia"){ GRI.id++; zitti(); spegniG(); } sceglie = false; fase = "attesa"; pausa = null; mostraPausa(); document.body.className = ""; viaLuci(); $("#hud").hidden = $("#luci").hidden = true; daCapo(); cambia(); } // dalla sala si riparte sempre dalla prima sessione del tipo di gara scelto
+function aSala(){ spegniM(); azzittisci(); if(fase === "griglia"){ GRI.id++; zitti(); spegniG(); } sceglie = false; fase = "attesa"; pausa = null; mostraPausa(); document.body.className = ""; viaLuci(); $("#hud").hidden = $("#luci").hidden = true; daCapo(); cambia(); } // dalla sala si riparte sempre dalla prima sessione del tipo di gara scelto
 function indietro(){
   if(Date.now() - indT < 700) return; indT = Date.now();
   if(titolo) return;
   if(quadro){ if(quadro.contentWindow.indietro) quadro.contentWindow.indietro(); else chiudiGioco(); return; }
   if(menu){ tornaTitolo(); return; }
   if(fase === "griglia"){ chiudiG(); return; }
+  if(fase === "moviola"){ MOVIOLA.chiudi(); return; }
   if(fase === "gara" || fase === "luci"){ if(!pausa){ pausa = {id:"tv", name:"la TV", t:0}; suono("pausa"); mostraPausa(); avvisa(); } else aSala(); }
   else if(fase === "fine") aSala();
   else apriMenu();
@@ -957,6 +976,7 @@ function gesto(e){
   var chiP = pausa && byId(pausa.id); // se chi ha messo in pausa è uscito, si riprende dal telecomando
   if(pausa && !pausa.t && (!chiP || chiP.off)){ pausa.t = 3; titoloT = Date.now(); mostraPausa(); avvisa(); return; }
   if(fase === "griglia"){ titoloT = Date.now(); chiudiG(); return; } // il tasto centrale salta la presentazione
+  if(fase === "moviola"){ titoloT = Date.now(); MOVIOLA.chiudi(); return; } // e la moviola
   if(e.type !== "click") return;
   pieno();
   if(!fermo && t.closest("#snd")){ volume(muto ? volu : 0); cambia(); }

@@ -179,7 +179,7 @@ html.corta,html.corta body{overflow:visible} /* iPhone: con overflow:hidden il f
 <script src="lib/foto.js?v=8"></script>
 <script src="lib/corse-auto.js?v=6"></script>
 <script src="lib/corse-rombi.js?v=2"></script>
-<script src="lib/corse-3d.js?v=5"></script>
+<script src="lib/corse-3d.js?v=6"></script>
 <script src="lib/corse-piste.js?v=10"></script>
 <script src="lib/tv-avviso.js?v=1"></script>
 <script src="lib/stats.js?v=2212v"></script>
@@ -204,7 +204,7 @@ if(tondo) tasti = true; // tasti: lo sterzo si tocca sullo schermo (frecce, o vo
    Conta solo quanto pende di lato rispetto a terra (gravità), quindi va bene sia dritto sia un po' sdraiato.
    presa = di quanto è ruotato il telefono in mano: 90 (parte alta a sinistra) o 270 (parte alta a destra); la si capisce
    da soli mentre si aspetta e si blocca durante la gara. ---------- */
-const VERS = 58; // stesso numero di VERS in tv.html: se la TV è più nuova, il telefono si ricarica
+const VERS = 59; // stesso numero di VERS in tv.html: se la TV è più nuova, il telefono si ricarica
 const T = {on:false, v:0, need:typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function"};
 /* sensibilità scelta da ognuno, da 1 a 10: lo sterzo cresce in proporzione ai gradi, tutto girato a 32 gradi a 10 e a 59 a 1.
    Volante, inclinazione e frecce sono alla pari: chi gira troppo non viene più frenato dalla TV (muovi in tv.html). Prove: corse/sterzo/pari.cjs */
@@ -393,13 +393,14 @@ function vista(){
   if(stato === "tolto"){ a.innerHTML = msg("Sei fuori dalla gara", "Chi ospita ti ha tolto dalla partita.", `<button class="btn" data-a="riprova">Rientra</button>`); return; }
   if(stato === "perso"){ molla(); a.innerHTML = G ? avviso("Mi ricollego", "Se ci mette tanto, mettiti sullo stesso Wi-Fi della TV.", "", true) : msg("Mi ricollego", "Se ci mette tanto, mettiti sullo stesso Wi-Fi della TV."); return; }
   const corsa = G.f === "luci" || G.f === "gara";
-  if(G.f === "griglia" || (corsa && !G.pa && !G.w && !G.fin) || (!G.h && !["pista", "esci", "sterzo", "auto"].includes(foglio)) || (corsa && ["pista", "gara", "auto"].includes(foglio))) foglio = false; // le piste le può sfogliare chiunque, sul suo telefono
+  if(G.f === "griglia" || G.f === "moviola" || (corsa && !G.pa && !G.w && !G.fin) || (!G.h && !["pista", "esci", "sterzo", "auto"].includes(foglio)) || (corsa && ["pista", "gara", "auto"].includes(foglio))) foglio = false; // le piste le può sfogliare chiunque, sul suo telefono
   if(foglio === "pista"){ molla(); if($("#ru")) pistaAgg(); else { a.innerHTML = pistaV(); ruotaVai(G.pi); } return; }
   if(foglio === "esci"){ molla(); a.innerHTML = avviso("Esci dalla partita?", G.h ? "Senza di te nessuno può dare il via." : "Il tuo posto torna libero.", `<button class="btn" data-a="fuori">Esci</button><button class="btn g" data-a="chiudi">Resta</button>`); return; }
   if(foglio === "auto"){ molla(); giostraV(a); return; }
   if(foglio === "sterzo"){ molla(); a.innerHTML = sterzoV(); ruota(); return; }
   if(foglio){ molla(); a.innerHTML = foglio === "gara" ? garaV() : host(corsa); return; }
   if(G.f === "griglia"){ molla(); a.innerHTML = avviso(G.pos === 1 ? "Parti in pole!" : `Parti ${G.pos}°`, "La griglia è sulla TV.", G.h ? `<button class="btn" data-a="salta">Salta la presentazione</button>` : "", !G.h); return; }
+  if(G.f === "moviola"){ molla(); a.innerHTML = avviso("Moviola", "L'arrivo si rivede sulla TV.", G.h ? `<button class="btn" data-a="salta">Salta la moviola</button>` : "", !G.h); return; }
   if(corsa && G.pa){ molla(); a.innerHTML = G.pt ? avviso("Si riparte", "Occhi sulla TV") : avviso("Pausa", G.pv ? "Si riparte quando rientra chi correva" : `Chiesta da ${esc(G.pa)}`, (G.pr ? `<button class="btn" data-a="riprendi">Riprendi</button>` : "") + `<button class="btn" data-a="sterzo">Cambia guida</button>` + (G.h ? `<button class="btn g" data-a="host">Comandi host</button>` : `<button class="btn g" data-a="esci">Esci</button>`), !G.pr); return; }
   if(corsa && !G.w && !G.fin){
     const q = $("#pos"); if(q){ q.textContent = G.pos + "°"; $("#gi").textContent = giriT(); boxAgg(); return; } // i tasti restano gli stessi: chi tiene premuto non perde il comando
@@ -495,7 +496,7 @@ function cordoliDis(x, g){
 }
 /* la pista vera, la stessa della TV (lib/corse-scena.js, caricata solo aprendo questo pannello): si disegna una volta, a ruota ferma, sopra il disegno semplice che si vede mentre si scorre */
 let veraT = 0, scenaJs = null;
-const scenaCarica = () => scenaJs = scenaJs || new Promise(si => { const s = document.createElement("script"); s.src = "lib/corse-scena.js?v=9"; s.onload = si; s.onerror = () => { s.remove(); scenaJs = null; }; document.head.appendChild(s); });
+const scenaCarica = () => scenaJs = scenaJs || new Promise(si => { const s = document.createElement("script"); s.src = "lib/corse-scena.js?v=10"; s.onload = si; s.onerror = () => { s.remove(); scenaJs = null; }; document.head.appendChild(s); });
 const angoli = (x, w, h, r) => { x.beginPath(); x.moveTo(r, 0); x.arcTo(w, 0, w, h, r); x.arcTo(w, h, 0, h, r); x.arcTo(0, h, 0, 0, r); x.arcTo(0, 0, w, 0, r); x.closePath(); };
 function veraDis(k, gi){
   const v = $("#mapv"), c = $("#mapp"), dis = k + (gi ? "g" : "n"); if(!v || c._k !== dis || v._k === dis) return;
