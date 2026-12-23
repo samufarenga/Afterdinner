@@ -1112,13 +1112,13 @@ var ultimo = {};
 function suono(n, x){ if(muto || !AC || AC.state !== "running") return; var t = Date.now(); if(t - (ultimo[n] || 0) < (n === "frena" ? 450 : n === "tic" ? 30 : n === "sorpasso" ? 900 : n === "scoppi" ? 1500 : 120)) return; ultimo[n] = t; if({via:1, record:1, traguardo:1, vince:1, ultimo:1, pole:1, podio:1, rullo:1, griglia:1}[n]){ var giu = {podio:3.2, pole:2.2, rullo:1.6, griglia:2}[n] || .9; if(window.ADMusica) ADMusica.duck(giu); if(window.ATTESA) ATTESA.duck(giu); } try{ S[n](x); }catch(e){} }
 function icona(){ var on = !muto && AC && AC.state === "running"; $("#snd").innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/>' + (on ? '<path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/>' : '<path d="m17 9.5 5 5M22 9.5l-5 5"/>') + "</svg>"; }
 /* musica: i brani stanno in lib/musica.js; se il file non arriva si gioca lo stesso, solo con gli effetti */
-/* canzoni e basi rap (lib/corse-attesa.js) in tutte le schermate, tranne semaforo, gara e griglia (Samu, 24/12). Dove parla il telecronista entrano in dissolvenza appena ha finito:
+/* canzoni e basi rap (lib/corse-attesa.js) in tutte le schermate di GP DI·VANO, anche mentre apre la stanza, tranne semaforo, gara e griglia (Samu, 24/12). Il menu dei giochi e gli altri giochi tengono la loro musica. Dove parla il telecronista entrano in dissolvenza appena ha finito:
    ZITTA = fino a quando si aspetta che cominci (podio: prima il rullo e il nome di chi vince), poi vale VOCE.fino. Nel 3-2-1 della ripresa sfumano.
    SUE: una scena con musica propria mette qui true (griglia, podio, classifica, campione, moviola) e questa parte tace */
 var ZITTA = 0, SUE = {};
-function scenaM(){ return fase === "fine" && sess === "gara" ? (campOn ? campV : "podio") : fase; }
+function scenaM(){ return titolo || menu ? "menu" : fase === "fine" && sess === "gara" ? (campOn ? campV : "podio") : fase; }
 function musica(){ var on = !muto && AC && AC.state === "running" && !quadro, sc = scenaM(), sua = !!SUE[sc], ok = window.ATTESA && ATTESA.ok,
-    posto = pausa ? !(pausa.t > 0) : !/^(gara|luci|griglia)$/.test(sc), parla = VOCE.fino > (AC ? AC.currentTime : 0) || (sc === "podio" && Date.now() < ZITTA);
+    posto = pausa ? !(pausa.t > 0) : !/^(menu|gara|luci|griglia)$/.test(sc), parla = VOCE.fino > (AC ? AC.currentTime : 0) || (sc === "podio" && Date.now() < ZITTA);
   if(on && ok && posto && !sua && !parla && !document.hidden) ATTESA.suona(AC, USC, sc === "moviola"); else if(window.ATTESA) ATTESA.ferma();
   if(!window.ADMusica) return; var ult = sc === "gara" && sess === "gara" && inGara().some(function(p){ return p.giri >= GIRI - 1; }) && GIRI > 1; // ultimo giro: la stessa musica, più veloce
   ADMusica.sync(!on || pausa || sua || (ok && posto) ? null : sc === "griglia" ? "corse_griglia" : sc === "luci" ? "corse_via" : sc === "gara" || sc === "moviola" ? (sess === "gara" ? "corse" : "corse_quali") : sc === "podio" || sc === "campione" ? "corse_podio" : "corse_box", {ac:function(){ return AC; }, vol:(fase === "gara" ? .6 : .7) * VOLU[volu], passo:ult ? .091 : 0}); }
