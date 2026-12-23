@@ -812,7 +812,7 @@ const rimetti = () => [0, 150, 500, 1000].forEach(t => setTimeout(() => { if($("
 addEventListener("orientationchange", rimetti); addEventListener("pageshow", rimetti);
 /* schermo acceso, e al ritorno da un'altra app ci si ricollega subito */
 let lock = null; async function sveglio(){ try{ if(!lock || lock.released) lock = await navigator.wakeLock.request("screen"); }catch(_){} }
-document.addEventListener("visibilitychange", () => { if(document.hidden){ molla(); if(stato === "dentro") manda({t:"via"}); } else { const era = G && !(conn && conn.open) && !LOCAL; ritorno(); rimetti(); if(era && !mem("ad.co.uscita")){ mem("ad.co.uscita", "1"); FOTO.avviso("Quando esci dall'app ti scolleghi, ma il posto resta tuo"); } } });
+document.addEventListener("visibilitychange", () => { if(document.hidden){ molla(); if(stato === "dentro") manda({t:"via"}); } else { const era = G && !(conn && conn.open) && !LOCAL; ritorno(); rimetti(); if(era && !mem("ad.co.uscita")){ mem("ad.co.uscita", "1"); const dillo = n => setTimeout(() => stato === "dentro" ? FOTO.avviso("Quando esci dall'app ti scolleghi, ma il posto resta tuo") : n && dillo(n - 1), 1500); dillo(6); } } });
 addEventListener("pagehide", () => { if(stato === "dentro") manda({t:"via"}); });
 addEventListener("online", () => { if(stato === "perso" && !document.hidden) riaggancia(); });
 /* il gesto indietro in gara non deve buttare fuori */
