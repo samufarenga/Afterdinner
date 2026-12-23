@@ -195,8 +195,8 @@ body:not(.corsa) #stage canvas#fondo,body:not(.corsa) #stage canvas#auto{display
 <script src="lib/corse-scena.js?v=11"></script>
 <script src="lib/corse-moviola.js?v=5"></script>
 <script src="lib/corse-voci.js?v=7"></script>
-<script src="lib/corse-piloti.js?v=3"></script>
-<script src="lib/corse-cerimonie.js?v=20"></script>
+<script src="lib/corse-piloti.js?v=4"></script>
+<script src="lib/corse-cerimonie.js?v=21"></script>
 <script src="lib/corse-box.js?v=1"></script>
 <script src="lib/corse-bordi.js?v=1"></script>
 <script src="lib/corse-cronaca.js?v=9"></script>
@@ -209,7 +209,7 @@ var LOGO = '<div class="logo"><span class="dots"><i></i><i></i><i></i></span>Aft
 var V3D = 6; // versione di lib/corse-3d.js, la stessa di volante.html
 var LOCAL = /[?&]local\b/.test(location.search);
 var PREFIX = "afterdinner-corse-v1-", NOME = '<span class="gp">GRAN PREMIO DI<i>·</i>VANO</span>', MAX = 12, GIRI = 5;
-var COL = AUTO.col, LUCIDE = COL.map(AUTO.lucida), SCRITTE = COL.map(function(c){ return AUTO.tinte(c).t; }), LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = CORSE.MURO, SC = .74, VERS = 104, VOL = 62, // SC = grandezza delle auto
+var COL = AUTO.col, LUCIDE = COL.map(AUTO.lucida), SCRITTE = COL.map(function(c){ return AUTO.tinte(c).t; }), LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = CORSE.MURO, SC = .74, VERS = 105, VOL = 63, // SC = grandezza delle auto
     BOTN = ["Tappo", "Briciola", "Moka", "Grissino", "Oliva", "Zenzero", "Limone", "Nocciola", "Cannella", "Cedro", "Mirtillo", "Pistacchio"]; // nomi dei bot, senza «Bot» davanti (Samu, 22/12): un bot si riconosce solo da p.bot. Sono 12 = MAX, così ne resta sempre uno libero
 
 /* ---------- riquadro 16:9 e disegno ---------- */
@@ -295,7 +295,7 @@ function ricevi(id, m){
     case "i": // comandi: [numero, sterzo -100..100, gas, freno]; i messaggi arrivati fuori ordine si buttano
       if(p && m.v && (m.v[0] > p.seq || m.v[0] < p.seq - 200)){ p.seq = m.v[0]; p.st = Math.max(-1, Math.min(1, m.v[1] / 100)); p.gas = m.v[2] ? 1 : 0; p.br = m.v[3] ? 1 : 0; }
       break;
-    case "pg": if(!p){ manda(id, {t:"chi"}); return; } manda(id, {t:"po", k:m.k}); if(p && m.ms != null) p.ms = m.ms; break;
+    case "pg": if(!p){ manda(id, {t:"chi"}); return; } manda(id, {t:"po", k:m.k}); if(p && m.ms != null) p.ms = m.ms; if(m.g) sceltaT = Date.now(); break;
     case "photo": // foto facoltativa: piccola, solo in memoria, mai online. Si accettano solo immagini in base64
       if(p && (m.img === null || typeof m.img === "string" && m.img.length < 30000 && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(m.img))){ if(p.foto !== m.img){ p.foto = m.img; p.volto = p._vo = null; cambia(); } } break;
     case "volto": // il viso illustrato per la griglia (lib/volto), già finito e a pezzi: si tiene solo in memoria, quando è intero e l'immagine si apre
@@ -323,7 +323,7 @@ function ricevi(id, m){
         else if(m.v > 0 && P.length < MAX) nuovo("bot" + Date.now(), botLibero(), true);
         else if(m.v < 0) P = P.filter(function(q){ return !q.bot; });
         cambia(); } break;
-    case "car": if(p && (ferma() || p.wait)){ auto(p, m.c, m.m); cambia(); } break;
+    case "car": if(p && (ferma() || p.wait)){ auto(p, m.c, m.m); sceltaT = Date.now(); cambia(); } break;
     case "box": if(p) BOX.chiedi(p); break; // «parla coi box»: la TV gli dice a voce com'è messo
     case "pausa": if(p && !p.wait && (fase === "gara" || fase === "luci") && !pausa){ pausa = {id:id, name:p.name, t:0}; suono("pausa"); mostraPausa(); avvisa(); } break;
     case "riprendi": if(p && pausa && !pausa.t && puoRipartire(p)){ pausa.t = 3; mostraPausa(); avvisa(); } break;
@@ -449,7 +449,8 @@ function classifica(){ if(sess !== "gara") return inGara().sort(function(a, b){ 
 var mov = 0, movN = 0, movP = null, movO = null, movL = false;
 function spegniM(){ mov = 0; movN++; movP = movO = null; if(window.MOVIOLA && MOVIOLA.attiva()) MOVIOLA.chiudi(); }
 var posM = null, posK = "", chiaveM = "", chiaveT = 0, fineT = 0;
-function calmaM(){ return !titolo && !menu && !quadro && (fase === "attesa" || fase === "griglia" || fase === "fine" && Date.now() - fineT > 9000); } // a gara finita prima si lascia finire il podio
+var sceltaT = 0; // ultima volta che un telefono stava scegliendo l'auto: finché si sceglie la moviola aspetta, preparandola a ogni auto la TV andava a scatti (Samu, 23/12)
+function calmaM(){ return !titolo && !menu && !quadro && (Date.now() - sceltaT > 2500 || fase === "griglia") && (fase === "attesa" || fase === "griglia" || fase === "fine" && Date.now() - fineT > 9000); } // a gara finita prima si lascia finire il podio
 function oggettoM(){ return {box:$("#stage"), chiave:pista + "," + giorno, n:pista, pista:CORSE.geo(pista), posto:posK === pista + "," + giorno ? posM : SCENA.posto, auto:P.filter(function(p){ return !p.wait || ferma(); }).map(function(p){ return {id:p.id, m:p.m, c:COL[p.c], nome:p.name, bot:p.bot}; }), larga:1280, libero:calmaM,
   officina:"lib/corse-3d.js?v=" + V3D, qui:document.querySelector('script[src*="corse-moviola"]').src, piste:document.querySelector('script[src*="corse-piste"]').src}; }
 function anticipaM(){

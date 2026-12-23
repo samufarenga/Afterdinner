@@ -206,7 +206,7 @@ if(tondo) tasti = true; // tasti: lo sterzo si tocca sullo schermo (frecce, o vo
    Conta solo quanto pende di lato rispetto a terra (gravità), quindi va bene sia dritto sia un po' sdraiato.
    presa = di quanto è ruotato il telefono in mano: 90 (parte alta a sinistra) o 270 (parte alta a destra); la si capisce
    da soli mentre si aspetta e si blocca durante la gara. ---------- */
-const VERS = 62; // stesso numero di VERS in tv.html: se la TV è più nuova, il telefono si ricarica
+const VERS = 63; // stesso numero di VERS in tv.html: se la TV è più nuova, il telefono si ricarica
 const T = {on:false, v:0, need:typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function"};
 /* sensibilità scelta da ognuno, da 1 a 10: lo sterzo cresce in proporzione ai gradi, tutto girato a 32 gradi a 10 e a 59 a 1.
    Volante, inclinazione e frecce sono alla pari: chi gira troppo non viene più frenato dalla TV (muovi in tv.html). Prove: corse/sterzo/pari.cjs */
@@ -247,7 +247,7 @@ function invia(forza){
   ultimoV = k; ultimoT = t; manda({t:"i", v:[seq++, ...v]}); ruota();
 }
 setInterval(() => invia(true), 80);
-const ping = () => manda({t:"pg", k:performance.now(), ms:Math.round(rtt)});
+const ping = () => manda({t:"pg", k:performance.now(), ms:Math.round(rtt), g:foglio === "auto" ? 1 : 0}); // g: sta scegliendo l'auto, la TV intanto non prepara la moviola
 setInterval(() => { if(stato === "dentro" && !document.hidden) ping(); }, 1000);
 function ruota(){ // in sala la propria auto sta in 3D su una pedana che gira piano (lib/corse-3d.js) e le ruote davanti sterzano col telefono; in «Guida» è vista da dietro e gira tutta: si vede subito se lo sterzo risponde
   const d = $("#mia"); if(!d || !G) return;
@@ -268,9 +268,14 @@ setInterval(() => { const f = FOTO.mine(); if(stato === "dentro" && G && G.hf !=
    Alla TV va il disegno finito, a pezzi da meno di 16 KB; la TV dice quale ha (G.hv) e finché non torna si rimanda */
 let viso = null, visoFa = false, visoT = 0, visoDi = ""; // viso: {k: impronta della foto, img} oppure {k, no: perché}
 const VISO = "ad.volto", LOC = new URLSearchParams(location.search).has("local"), PERCHE = {tagliata:"Volto del pilota: serve la testa intera nella foto", fronte:"Volto del pilota: serve una foto di fronte", lontano:"Volto del pilota: serve una foto più vicina", viso:"Nella foto non si vede bene il viso"};
+/* il lavoro sta in un Worker: sulla pagina bloccava la schermata mentre si sceglieva l'auto (Samu, 23/12) */
+let visoQui = false; // il telefono non sa farlo nel Worker: si fa sulla pagina
+const visoFuori = g => new Promise((ok, no) => { const w = new Worker("lib/volto/operaio.js?v=2"), fine = (f, x) => { clearTimeout(t); w.terminate(); f(x); }, t = setTimeout(() => fine(no, "tempo scaduto"), 45000);
+  w.onmessage = e => e.data.guasto ? fine(no, e.data.guasto) : fine(ok, e.data); w.onerror = e => fine(no, e.message || "errore"); w.postMessage(g); });
 async function faiViso(k, g){
   visoFa = true;
-  try{ const M = await import("./lib/volto/volto.mjs?v=1"), v = await M.volto(g); viso = v.ok ? {k, img:v.img} : {k, no:v.perche}; }
+  try{ let v; if(!visoQui) try{ v = await visoFuori(g); }catch(e){ console.warn("viso fuori dalla pagina", e); visoQui = true; visoFa = false; return; } // si riprova qui, appena non si sta scegliendo niente
+    else v = await (await import("./lib/volto/volto.mjs?v=2")).volto(g); viso = v.ok ? {k, img:v.img} : {k, no:v.perche}; }
   catch(e){ console.warn("viso", e); viso = {k, no:"errore"}; } // telefono vecchio o rete assente: il pilota tiene il casco in testa
   visoFa = false; if(viso.no !== "errore") (LOC ? ss : ls)(VISO, JSON.stringify(viso));
   const f = FOTO.mine(); if(!f || FOTO.impronta(f) !== k) return; if(viso.img){ visoDi = k; mandaViso(); } else if(!$(".gioco") && viso.no !== "errore") FOTO.avviso(PERCHE[viso.no]);
@@ -280,7 +285,7 @@ setInterval(() => {
   if(stato !== "dentro" || !G || G.hv === undefined || (G.f !== "attesa" && G.f !== "fine")) return;
   const f = FOTO.mine(); if(!f || visoFa || G.hf !== f.length) return; const k = FOTO.impronta(f);
   if(!viso || viso.k !== k){ try{ viso = JSON.parse((LOC ? ss : ls)(VISO) || "null"); }catch(e){ viso = null; } }
-  if(!viso || viso.k !== k){ const g = FOTO.grande(); if(g) faiViso(k, g); return; }
+  if(!viso || viso.k !== k){ if(visoQui && foglio) return; const g = FOTO.grande(); if(g) faiViso(k, g); return; }
   if(visoDi === k && G.hv === k){ visoDi = ""; FOTO.avviso("Il tuo volto è pronto: lo vedrai in griglia"); } // solo quando la TV ce l'ha davvero
   if(viso.img && G.hv !== k && Date.now() - visoT > 4000) mandaViso();
 }, 1000);
@@ -670,7 +675,7 @@ document.addEventListener("click", e => {
   else if(a === "nobot") manda({t:"bot", v:-1});
   else if(a === "pausa" || a === "riprendi") manda({t:a});
   else if(a === "gprima" || a === "gdopo") PEDANA.vai(a === "gdopo" ? 1 : -1);
-  else if(["host", "pista", "gara", "esci", "sterzo", "auto", "chiudi"].includes(a)){ if(foglio === "gara") nastriChiudi(); if(a === "chiudi" && $("#giostra")) prendiAuto(PEDANA.davanti()); if(G.h && (a === "pista" || foglio === "pista")){ if(foglio === "pista"){ clearTimeout(rinvio); manda({t:"set", k:"pista", v:rk}); } manda({t:"scegli", v:a === "pista"}); } if(a === "auto") rombo(G.m); else rombiZitti(); foglio = a === "chiudi" ? false : a; $("#app").innerHTML = ""; vista(); }
+  else if(["host", "pista", "gara", "esci", "sterzo", "auto", "chiudi"].includes(a)){ if(foglio === "gara") nastriChiudi(); if(a === "chiudi" && $("#giostra")) prendiAuto(PEDANA.davanti()); if(G.h && (a === "pista" || foglio === "pista")){ if(foglio === "pista"){ clearTimeout(rinvio); manda({t:"set", k:"pista", v:rk}); } manda({t:"scegli", v:a === "pista"}); } if(a === "auto") rombo(G.m); else rombiZitti(); foglio = a === "chiudi" ? false : a; ping(); $("#app").innerHTML = ""; vista(); }
   else if(a === "fuori"){ manda({t:"esci"}); const casa = TORNA || APP || G.h; scorda(); foglio = false; stato = "uscito"; G = null; giro++; setTimeout(() => { try{ peer && peer.destroy(); }catch(_){} if(casa) location.replace("./"); }, 250); vista(); }
   else if(a === "sens"){ sens = +b.dataset.v; ls("ad.co.sens", String(sens)); vista(); }
   else if(a === "inv"){ inv = b.dataset.v === "1"; ls("ad.co.inv", inv ? "1" : "0"); vista(); }
