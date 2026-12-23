@@ -543,6 +543,9 @@ body.paused{background-color:#E9B98A;transition:background-color .4s}
 @media (prefers-reduced-motion:reduce){.rk-in,.rk:not(.up) .rk-in,.rk-back span{animation:none;transition:none}}
 /* riepilogo con tante carte: due per riga, così «Pronto» resta sullo schermo (22/12) */
 .log.fitte{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%}.log.fitte .lg{min-width:0;justify-content:space-between;gap:6px;padding:6px 8px;font-size:clamp(.68rem,3.15vw,.95rem)}.log.fitte .lg em{font-size:.6rem;padding:2px 5px;flex:none}
+/* parole lunghe: si stringe la parola, così l'etichetta resta nel riquadro (23/12) */
+.log.fitte .lg{font-size:min(clamp(.68rem,3.15vw,.95rem),calc((50vw - 104px) / (var(--len,8) * .6)))}
+@media (max-width:350px){.log.fitte .lg{gap:4px;padding-inline:6px;font-size:min(.68rem,calc((50vw - 91px) / (var(--len,8) * .62)))}.log.fitte .lg em{padding-inline:4px;font-size:.54rem}}
 </style>
 <script src="lib/pannelli.js?v=1"></script>
 <script src="lib/schermo.js?v=1"></script>
@@ -1270,7 +1273,7 @@ function recapBody(){
   const T = G.turn, pts = T.log.reduce((a, l) => a + RES[l.r].p, 0), sp = P(T.speaker), canFix = amHost() || (sp && sp.dev === NET.me);
   const last = G.i + 1 >= totalTurns() && !(G.teams[0].pts + (T.team === 0 ? pts : 0) === G.teams[1].pts + (T.team === 1 ? pts : 0) && (G.tb || 0) < 2);
   return `<div class="in" style="text-align:center"><span class="eyebrow" style="color:${TEAMS[T.team].t}">${esc(tName(T.team))}</span><h1 class="big" style="margin-top:4px">${pts > 0 ? "+" : pts < 0 ? "−" : ""}${Math.abs(pts)} ${Math.abs(pts) === 1 ? "punto" : "punti"}</h1></div>
-    <div class="grow"></div><div class="log in ${T.log.length > 4 ? "fitte" : ""}" style="--d:1">${T.log.map((l, i) => `<${canFix ? `button class="lg fx" data-a="fix" data-v="${i}"` : `span class="lg"`} style="--c:${RES[l.r].c}">${esc(l.w)}<em>${RES[l.r].t}</em></${canFix ? "button" : "span"}>`).join("") || `<p class="hint">Nessuna carta giocata.</p>`}</div>
+    <div class="grow"></div><div class="log in ${T.log.length > 4 ? "fitte" : ""}" style="--d:1">${T.log.map((l, i) => `<${canFix ? `button class="lg fx" data-a="fix" data-v="${i}"` : `span class="lg"`} style="--c:${RES[l.r].c};--len:${Math.max(...l.w.split(" ").map(x => x.length))}">${esc(l.w)}<em>${RES[l.r].t}</em></${canFix ? "button" : "span"}>`).join("") || `<p class="hint">Nessuna carta giocata.</p>`}</div>
     ${T.log.length && canFix && helpOnce("fix") ? `<p class="hint">Tocca una carta per correggerla.</p>` : ""}
     <div class="grow"></div>
     ${nxBox(last ? "Vediamo il finale" : "Prossimo turno")}`;
