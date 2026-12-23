@@ -157,7 +157,7 @@ if(tondo) tasti = true; // tasti: lo sterzo si tocca sullo schermo (frecce, o vo
    Conta solo quanto pende di lato rispetto a terra (gravità), quindi va bene sia dritto sia un po' sdraiato.
    presa = di quanto è ruotato il telefono in mano: 90 (parte alta a sinistra) o 270 (parte alta a destra); la si capisce
    da soli mentre si aspetta e si blocca durante la gara. ---------- */
-const VERS = 41; // stesso numero di VERS in tv.html: se la TV è più nuova, il telefono si ricarica
+const VERS = 42; // stesso numero di VERS in tv.html: se la TV è più nuova, il telefono si ricarica
 const T = {on:false, v:0, need:typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function"};
 /* sensibilità scelta da ognuno, da 1 a 10. Due tratti: fino al «ginocchio» (sterzo 0,6: 19 gradi a 10, 43 a 1) l'auto risponde pronta;
    oltre, lo sterzo cresce piano fino al massimo (48 gradi a 10, 66 a 1). Oltre 0,6 la TV frena l'auto: prima a 28 gradi si era già al massimo,
@@ -390,7 +390,7 @@ function sterzoV(){
 /* i comandi in più di chi ospita (il telefono sbloccato col PIN: lo controlla la TV) */
 function host(corsa){
   return `<div class="oriz host"><div>${LOGO}</div><h2>Comandi host</h2>
-    <div class="due"><div class="riga ${corsa ? "" : "l"}">Audio TV<div class="seg">${["Muto", "Basso", "Medio", "Alto"].map((t, i) => `<button data-a="vol" data-v="${i}" class="${G.vo === i ? "on" : ""}">${t}</button>`).join("")}</div></div>${corsa ? `<div class="riga">Velocità${vel()}</div>` : ""}
+    <div class="due"><div class="riga">Audio TV<div class="seg">${["Muto", "Basso", "Medio", "Alto"].map((t, i) => `<button data-a="vol" data-v="${i}" class="${G.vo === i ? "on" : ""}">${t}</button>`).join("")}</div></div>${corsa ? `<div class="riga">Velocità${vel()}</div>` : `<div class="riga">Fps in TV${seg("fps", G.fp ? 0 : 1, ["Sì", "No"])}</div>`}
     <div class="fila l">${corsa ? due("rifai", "Ricomincia") + due("stop", "Chiudi la gara") + due("indietro", "Torna in sala") : `<button class="btn g" data-a="nobot" ${G.bots ? "" : "disabled"}>Togli i bot</button>${due("agg", G.agg ? "Aggiorna la TV" : "Ricarica la TV")}`}</div></div>
     <p>${G.altri.length ? "Tocca un nome per toglierlo" : "Nessun altro in pista"}</p>
     ${G.altri.length ? `<div class="chi">${G.altri.map(x => `<button data-a="togli" data-id="${esc(x[0])}" data-due>${esc(x[1])}</button>`).join("")}</div>` : ""}
@@ -525,7 +525,7 @@ document.addEventListener("click", e => {
   else if(a === "bot10") manda({t:"set", k:"bot", v:G.bv + +b.dataset.v});
   else if(a === "giri") manda({t:"set", k:"giri", v:G.gt0 + +b.dataset.v});
   else if(["vel", "vol", "diff", "formato"].includes(a)) manda({t:"set", k:a, v:+b.dataset.v});
-  else if(a === "scontri" || a === "scia") manda({t:"set", k:a, v:+b.dataset.v ? 0 : 1});
+  else if(a === "scontri" || a === "scia" || a === "fps") manda({t:"set", k:a, v:+b.dataset.v ? 0 : 1});
   else if(a === "stop" || a === "rifai" || a === "indietro"){ foglio = false; manda({t:a}); vista(); }
   else if(a === "togli") manda({t:"togli", id:b.dataset.id});
   else if(a === "agg") manda({t:"agg"});
