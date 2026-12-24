@@ -217,13 +217,13 @@ body:not(.corsa) #stage canvas#fondo,body:not(.corsa) #stage canvas#auto{display
 <script src="lib/corse-piste.js?v=14"></script>
 <script src="lib/corse-scena.js?v=11"></script>
 <script src="lib/corse-moviola.js?v=8"></script>
-<script src="lib/corse-voci.js?v=13"></script>
+<script src="lib/corse-voci.js?v=14"></script>
 <script src="lib/corse-piloti.js?v=7"></script>
 <script src="lib/corse-cerimonie.js?v=41"></script>
 <script src="lib/corse-campionato.js?v=5"></script>
 <script src="lib/corse-premiazione.js?v=3"></script>
 <script src="lib/corse-podio.js?v=2"></script>
-<script src="lib/corse-sigla.js?v=2"></script>
+<script src="lib/corse-sigla.js?v=3"></script>
 <script src="lib/corse-box.js?v=1"></script>
 <script src="lib/corse-bordi.js?v=6"></script>
 <script src="lib/corse-cronaca.js?v=9"></script>
@@ -236,7 +236,7 @@ var LOGO = '<div class="logo"><span class="dots"><i></i><i></i><i></i></span>Aft
 var V3D = 7; // versione di lib/corse-3d.js, la stessa di volante.html
 var LOCAL = /[?&]local\b/.test(location.search);
 var PREFIX = "afterdinner-corse-v1-", NOME = '<span class="gp">GRAN PREMIO DI<i>·</i>VANO</span>', MAX = 12, GIRI = 5;
-var COL = AUTO.col, LUCIDE = COL.map(AUTO.lucida), SCRITTE = COL.map(function(c){ return AUTO.tinte(c).t; }), LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = CORSE.MURO, SC = .74, VERS = 154, VOL = 78, // SC = grandezza delle auto
+var COL = AUTO.col, LUCIDE = COL.map(AUTO.lucida), SCRITTE = COL.map(function(c){ return AUTO.tinte(c).t; }), LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = CORSE.MURO, SC = .74, VERS = 155, VOL = 78, // SC = grandezza delle auto
     BOTN = ["Tappo", "Briciola", "Moka", "Grissino", "Oliva", "Zenzero", "Limone", "Nocciola", "Cannella", "Cedro", "Mirtillo", "Pistacchio"]; // nomi dei bot, senza «Bot» davanti (Samu, 22/12): un bot si riconosce solo da p.bot. Sono 12 = MAX, così ne resta sempre uno libero
 
 /* ---------- riquadro 16:9 e disegno ---------- */
@@ -371,7 +371,7 @@ function ricevi(id, m){
     case "esci": if(p){ var ho = p === capo(); campEsce(p); P.splice(P.indexOf(p), 1); if(pausa && pausa.id === p.id) pausa.id = "tv"; righe(true); if(ho && !umani().some(function(q){ return !q.off; }) && !titolo && !menu && !quadro){ P = []; if(campOn) campSpegni(); aSala(); apriMenu(); } else if(ferma()) cambia(); else avvisa(); } break; // esce davvero: il posto torna libero. Se esce chi ospita e non resta nessuno, la TV torna alla scelta del gioco
     case "indietro": if(p && p === capo()) aSala(); break; // chi ospita riporta la TV alla sala
     case "ready": if(p && ferma()){ p.ready = !!m.v; if(p.ready) suono("pronto"); cambia(); } break;
-    case "go": if(p && p === capo() && ferma()){ if(campOn){ if(fase === "fine" && sess === "gara" && campV !== "classifica"){ campAvanti(); break; } if(fase === "attesa" || sess === "gara") campBot(); } if(dopo){ applica(true); preparaVoci(); } if(prossima === FORMATI[formato][0]){ gara = null; daCapo(); } var primaS = prossima === FORMATI[formato][0]; if(primaS) SIGLA.mostra(avvio); else avvio(); } break; // prove, qualifica e gara contano come una partita sola
+    case "go": if(p && p === capo() && ferma()){ if(campOn){ if(fase === "fine" && sess === "gara" && campV !== "classifica"){ campAvanti(); break; } if(fase === "attesa" || sess === "gara") campBot(); } if(dopo){ applica(true); preparaVoci(); } if(prossima === FORMATI[formato][0]){ gara = null; daCapo(); } var primaS = prossima === FORMATI[formato][0]; if(primaS || prossima === "quali") SIGLA.mostra(avvio, !primaS); else avvio(); } break; // prove, qualifica e gara contano come una partita sola
     case "scegli": if(p && p === capo() && ferma() && !campOn){ sceglie = !!m.v; if(!sceglie) ricorda(); cambia(); } break;
     case "camp": if(p && p === capo() && ferma()){ if(m.a === "nuovo") campNuovo(m.n); else if(m.a === "riprendi") campRiprendi(); else if(m.a === "singola") campSingola(); else if(m.a === "chiudi") campChiudi(); else if(m.a === "avanti") campAvanti(); } break;
     case "camp?": if(p && p === capo()) manda(id, {t:"camp", v:CAMP}); break; // la copia per il telefono di chi ospita
@@ -509,7 +509,7 @@ function recFesta(p, dopo){ // targa d'oro nella colonna e luce d'oro sul perime
 function recFine(){ var r = recDi(pista, vel, diff); return r ? (r.nuovo ? "Nuovo record" : "Record") + " (difficoltà " + DNOME[diff] + ", velocità " + VNOME[vel] + "): " + r[2] + ", " + recTesto(r) : ""; }
 
 function daCapo(){ prossima = FORMATI[formato][0]; ordine = null; P.forEach(function(p){ p.q = 0; }); } // cambia pista o tipo di gara: i tempi presi non valgono più
-function avvio(){ if(prossima === "gara") presenta(); else parti(); } // dopo la presentazione del fine settimana (lib/corse-sigla.js), o subito se non è la prima sessione
+function avvio(){ if(prossima === "gara") presenta(); else parti(); } // dopo la presentazione di lib/corse-sigla.js: intera alla prima sessione, breve prima della qualifica
 function giriS(){ return sess === "gara" ? GIRI : GP[sess]; }
 /* minuti veri: giri a velocità da persona, più chi si prepara, chi commenta e chi si scorda di premere «pronto» */
 function durata(){ var t = 0, i, v = VEL[vel] * .9; for(i = 0; i < N; i++) t += 10 / Math.min(v, R[i].v * .8); t *= 1.12; var m = 2 + (GIRI * t + 45) / 60; if(formato) m += 1.5 + (GP.quali + .5) * t / 60 + .6; if(formato === 2) m += 1.5 + (GP.prove + .5) * t / 60 + .6; return Math.ceil(m); }
@@ -604,7 +604,7 @@ function anticipaM(){
   carica3(function(){ if(window.PEDANA && calmaM() && posK === pista + "," + giorno && !MOVIOLA.attiva()) MOVIOLA.anticipa(oggettoM()); });
 }
 setInterval(anticipaM, 1000);
-setInterval(function(){ if((fase === "attesa" || fase === "griglia" && !povera || campMostra()) && !titolo && !menu && P.length && Date.now() - sceltaT > 2500){ SVELA.scarica(); if(fase === "attesa" || campMostra()) SIGLA.scarica(); } }, 700); // le auto del podio, poche alla volta
+setInterval(function(){ if((fase === "attesa" || fase === "griglia" && !povera || campMostra()) && !titolo && !menu && P.length && Date.now() - sceltaT > 2500){ SVELA.scarica(); if(fase === "attesa" || campMostra()) SIGLA.scarica(); } else if(fase === "fine" && sess === "prove" && P.length && Date.now() - fineT > 2500) SIGLA.scarica(); }, 700); // le auto del podio, poche alla volta
 function preparaM(){
   var v = classifica()[0]; movN++; mov = 3; if(povera || !window.MOVIOLA || !v || !v.fin || !byId(v.id) || MOVIOLA.lenta() || MOVIOLA.attiva()) return;
   var o = oggettoM(); if(!o.posto || !window.PEDANA || !MOVIOLA.completa(o)) return MOVIOLA.saltata("non era pronta prima dell'arrivo");
