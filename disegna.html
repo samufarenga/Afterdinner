@@ -117,7 +117,7 @@ html.corta,html.corta body{overflow:visible} /* iPhone: con overflow:hidden il f
 "use strict";
 const $ = s => document.querySelector(s), esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const QS = new URLSearchParams(location.search), LOCAL = QS.has("local"), PREFIX = "afterdinner-od-v1-";
-const VERS = 16; // stesso numero di VERS in tv-disegno.html: se la TV è più nuova, il telefono si ricarica
+const VERS = 17; // stesso numero di VERS in tv-disegno.html: se la TV è più nuova, il telefono si ricarica
 let ROOM = (QS.get("room") || "").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 4);
 const ss = (k, v) => { try{ return v === undefined ? sessionStorage.getItem(k) : sessionStorage.setItem(k, v); }catch(_){ return null; } };
 const ls = (k, v) => { try{ return v === undefined ? localStorage.getItem(k) : localStorage.setItem(k, v); }catch(_){ return null; } };
@@ -236,9 +236,14 @@ const TESTA = () => LOGO + (G.h ? `<button class="puntini" data-a="host" aria-la
 const due = (a, t, x) => `<button class="btn g" data-a="${a}" data-due ${x || ""}>${t}</button>`; // serve un secondo tocco
 const faccia = () => { const f = FOTO.mine(); return `<div class="tondo" style="background-color:${G.c}${f ? `;background-image:url(${f})` : ""}">${f ? "" : esc(G.n.charAt(0).toUpperCase())}</div>`; };
 const BARRA = `<div class="barra">${TELA.barra}</div>`;
-let chiave = "", faseV = "";
+let chiave = "", faseV = "", scritta = "", premuto = 0, dopo = false;
+/* un tasto sotto il dito non va sostituito: il tocco andrebbe perso. In 12 la pagina cambia di continuo (chi entra, chi è pronto): si aspetta che il dito si alzi */
+addEventListener("pointerdown", e => { premuto = e.target.closest && e.target.closest("[data-a]") ? Date.now() : 0; }, true);
+["pointerup", "pointercancel"].forEach(n => addEventListener(n, () => { if(!premuto) return; setTimeout(() => { premuto = 0; if(dopo){ dopo = false; vista(); } }, 60); }, true));
 function vista(forza){
-  const a = $("#app"); if(!G || !G.h) foglio = false;
+  if(premuto && !forza && stato === "dentro" && Date.now() - premuto < 1500){ dopo = true; return; }
+  const a = {set innerHTML(h){ if(h === scritta && !(stato === "dentro" && G.f === "disegno")) return; scritta = h; $("#app").innerHTML = h; }}; // uguale a prima: non si rifà
+  if(!G || !G.h) foglio = false;
   const k = stato + (G ? "|" + G.f + "|" + G.q + "|" + G.io + "|" + foglio + "|" + !!G.pa : "");
   // mentre si disegna o si scrive non si ricostruisce niente: il dito e la tastiera restano dove sono
   if(!forza && k === chiave && stato === "dentro" && G.f === "disegno" && !foglio && !G.pa){ const h = $(".puntini"); if(!!h === !!G.h) return; }
@@ -291,6 +296,7 @@ const R = {k:0, auto:true, vista:false, t:0};
 { const s = document.createElement("style"); s.textContent = TELA.cssRegole; document.head.prepend(s); }
 function regoleVia(){ if(!R.vista) return; clearTimeout(R.t); Object.assign(R, {k:0, auto:true, vista:false}); ADOcchio.hide(); }
 function regole(){
+  scritta = "";
   $("#app").innerHTML = `<div class="screen">${TESTA()}<h2>Come si gioca</h2><div class="scena"></div><div class="passi"></div><p class="att-r"></p><div id="pronti"></div></div>`;
   scena(0); pronti(); let x0 = null; const s = $(".scena");
   s.addEventListener("pointerdown", e => { x0 = e.clientX; }); s.addEventListener("pointerup", e => { if(x0 == null) return; const d = e.clientX - x0; x0 = null; vaiScena(d > 40 ? -1 : 1); });
@@ -320,7 +326,7 @@ setInterval(orologio, 100);
 /* ---------- tocchi ---------- */
 /* il via e la rivincita li esegue la TV: se entro 3 secondi non risponde lo si dice, e ci si ricollega */
 let risposte = 0, sorda = false;
-function aspetta(b){ const n = risposte; ricevi.k = ""; b.textContent = "Un attimo…"; setTimeout(() => { if(risposte === n && stato === "dentro"){ sorda = true; rifai = true; perso(giro); } }, 3000); }
+function aspetta(b){ const n = risposte; ricevi.k = scritta = ""; b.textContent = "Un attimo…"; setTimeout(() => { if(risposte === n && stato === "dentro"){ sorda = true; rifai = true; perso(giro); } }, 3000); }
 function entra(){ nome = ($("#nome").value || "").trim(); if(!nome){ $("#nome").focus(); return; } ls("ad.od.nome", nome); $("#nome").blur(); stato = "collego"; vista(true); collega(); sveglio(); }
 document.addEventListener("click", e => {
   const k = e.target.closest("[data-ink],[data-sp]");
