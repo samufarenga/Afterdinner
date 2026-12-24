@@ -1151,7 +1151,7 @@ const CATALOG = [
   {id:"catena", name:"Disegno a catena", icon:"chain", color:"#14d494", ready:true, players:"4-8", mins:"25-50", phones:"all", desc:"Disegna, passa, scrivi cosa vedi: scoprite dove si spezza la catena."},
   {id:"fronte", name:"Fronte", icon:"head", color:"#3d8bff", ready:true, players:"3-10", mins:"10-30", phones:"one", desc:"Telefono sulla fronte: gli altri ti aiutano a indovinare."},
   {id:"racing", name:"GP DI·VANO", html:'<span class="gp">GP DI<i>·</i>VANO</span>', icon:"racetv", color:"#ff3d72", tv:true, tvp:"i telefoni fanno da volante", ready:true, players:"1-12", mins:"10-20", phones:"all", desc:"La gara è sulla TV, il telefono è il volante. Giralo per sterzare."}, // nome scelto da Samu (22/12): anche in tv.html (NOME), volante.html e statistiche.html; per esteso GRAN PREMIO DI·VANO
-  {id:"colpodocchio", name:"Colpo d'occhio", icon:"drawtv", color:"#ffa41b", tv:true, tvp:"si disegna e si risponde dai telefoni", ready:true, players:"3-8", mins:"10-25", phones:"all", desc:"Uno disegna sul telefono, il disegno nasce sulla TV: vince chi lo indovina per primo."}, // nome provvisorio: anche in tv.html, tv-disegno.html (NOME), disegna.html e statistiche.html
+  {id:"colpodocchio", name:"Colpo d'occhio", icon:"drawtv", color:"#ffa41b", tv:true, tvp:"si disegna e si risponde dai telefoni", ready:true, players:"3-12", mins:"10-40", phones:"all", desc:"Uno disegna sul telefono, il disegno nasce sulla TV: vince chi lo indovina per primo."}, // nome provvisorio: anche in tv.html, tv-disegno.html (NOME), disegna.html e statistiche.html
   {id:"lampo", name:"Lampo", icon:"bolt", color:"#ffa41b", ready:false, players:"3-10", mins:"20-40", phones:"one", desc:"Mima, descrivi o disegna la parola prima che scada il tempo."},
   {id:"verofalso", name:"Vero o falso su di me", icon:"truth", color:"#9be21c", players:"4-10", mins:"15-20", phones:"all", desc:"Tre fatti su di te, uno è falso. Chi ci casca?"},
   {id:"chidinoi", name:"Chi di noi?", icon:"people", color:"#ff6fcf", players:"4-12", mins:"15", phones:"both", desc:"Voto segreto su chi del gruppo farebbe cosa."}
@@ -1976,7 +1976,7 @@ const RULES = {
       <li>Vince chi finisce per primo tutti i giri.</li>
     </ol>`,
   colpodocchio: () => `<h2>Colpo d'occhio: le regole</h2>
-    <p class="hint" style="margin:0">Da 3 a 8, un telefono a testa. Serve una smart TV: il disegno si vede lì.</p>
+    <p class="hint" style="margin:0">Da 3 a 12, un telefono a testa. Serve una smart TV: il disegno si vede lì.</p>
     <h3>Il turno</h3><ol>
       <li>Chi disegna vede la parola sul telefono. Può cambiarla una volta. Niente lettere o numeri nel disegno.</li>
       <li>Gli altri guardano la TV e scrivono dal telefono, quante volte vogliono.</li>
@@ -2200,7 +2200,7 @@ function copyLink(u){
   return navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(u).catch(old) : old();
 }
 /* versione dell'app: lib/aggiorna.js la confronta con quella online e mostra «Nuova versione · tocca», anche in partita */
-const APP_VERSION = "24.12 · 23:32";
+const APP_VERSION = "24.12 · 23:36";
 function hardReload(){ AGGIORNA.reload({resume:false}); } // «trascina giù» nella home
 /* nella home, senza partita né finestre aperte, si aggiorna da sola; altrimenti la pillola in alto */
 const busyGame = () => !!NET.role || !!(S.game && !S.game.over && ["pass","play","who","result","board"].includes(S.screen));

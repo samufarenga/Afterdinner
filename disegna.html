@@ -42,6 +42,7 @@ p{margin:0;color:#cfc6ff;line-height:1.4}
 .punti{font:700 4.4rem/1 var(--display);color:#ffa41b}
 .chi{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .chi button{background:rgba(255,255,255,.12);border-radius:13px;min-height:44px;padding:0 14px;font:600 .95rem var(--display)}.chi .ok{background:#ff3d72}
+.chi.tanti{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%}.chi.tanti button{padding:0 4px;font-size:.82rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* barra del tempo: come sulla TV, si svuota da destra e la metà destra è quella da 2 punti */
 .barra{position:relative;height:26px;border-radius:13px;overflow:hidden;background:rgba(255,255,255,.12);flex:none;width:100%}
 .barra i{position:absolute;inset:0;background:#ffa41b;transform-origin:0 0}
@@ -100,13 +101,13 @@ html.corta,html.corta body{overflow:visible} /* iPhone: con overflow:hidden il f
 <script src="lib/ingresso.js?v=10"></script>
 <script src="lib/pin.js?v=2212t"></script>
 <script src="lib/stats.js?v=2212v"></script>
-<script src="lib/disegno-tv.js?v=2"></script>
+<script src="lib/disegno-tv.js?v=3"></script>
 <script src="lib/tv-avviso.js?v=4"></script>
 <script>
 "use strict";
 const $ = s => document.querySelector(s), esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const QS = new URLSearchParams(location.search), LOCAL = QS.has("local"), PREFIX = "afterdinner-od-v1-";
-const VERS = 9; // stesso numero di VERS in tv-disegno.html: se la TV è più nuova, il telefono si ricarica
+const VERS = 10; // stesso numero di VERS in tv-disegno.html: se la TV è più nuova, il telefono si ricarica
 let ROOM = (QS.get("room") || "").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 4);
 const ss = (k, v) => { try{ return v === undefined ? sessionStorage.getItem(k) : sessionStorage.setItem(k, v); }catch(_){ return null; } };
 const ls = (k, v) => { try{ return v === undefined ? localStorage.getItem(k) : localStorage.setItem(k, v); }catch(_){ return null; } };
@@ -238,7 +239,7 @@ function vista(forza){
   if(stato === "collego"){ a.innerHTML = msg("Mi collego alla TV", "Se ci mette tanto, mettiti sullo stesso Wi-Fi della TV."); return; }
   if(stato === "perso"){ a.innerHTML = msg("Mi ricollego", "Se ci mette tanto, mettiti sullo stesso Wi-Fi della TV."); return; }
   if(stato === "assente"){ a.innerHTML = msg("Stanza non trovata", "Il QR è vecchio: inquadra quello che c'è adesso sulla TV.", `<button class="btn" data-a="riprova">Riprova</button>`); return; }
-  if(stato === "pieno"){ a.innerHTML = msg("Stanza piena", "Si gioca al massimo in 8.", `<button class="btn" data-a="riprova">Riprova</button>`); return; }
+  if(stato === "pieno"){ a.innerHTML = msg("Stanza piena", "Si gioca al massimo in 12.", `<button class="btn" data-a="riprova">Riprova</button>`); return; }
   if(stato === "tolto"){ a.innerHTML = msg("Sei fuori dalla partita", "Chi ospita ti ha tolto.", `<button class="btn" data-a="riprova">Rientra</button>`); return; }
   if(foglio){ a.innerHTML = host(); return; }
   if(G.pa){ a.innerHTML = `<div class="screen">${LOGO}<div class="mid"><h1>Pausa</h1><p>${G.h ? "Si riparte quando vuoi tu" : G.ch ? "Si riparte quando vuole " + esc(G.ch) : "Si riparte col telecomando"}</p></div>${G.h ? `<button class="btn" data-a="riprendi">Riprendi</button><button class="btn g" data-a="host">Comandi host</button>` : ""}</div>`; return; }
@@ -246,7 +247,7 @@ function vista(forza){
   if(G.f === "attesa"){
     const pochi = G.num < G.min, m = G.min - G.num;
     a.innerHTML = `<div class="screen">${TESTA()}<div class="mid">${G.h ? "" : `<h1>Colpo d'occhio</h1>`}${FOTO.big(true)}${G.h ? `<div class="opz"><div class="riga">Giri${seg("giri", [[1, "1"], [2, "2"], [3, "3"]])}</div><div class="riga">Tempo${seg("tempo", [[30, "30 s"], [60, "1 min"], [120, "2 min"]])}</div><div class="riga">Difficoltà${seg("liv", [["beginner", "Beginner"], ["medium", "Medium"], ["extreme", "Extreme"]])}</div></div><p>Ognuno disegna ${G.set.giri === 1 ? "una volta" : G.set.giri + " volte"}: circa ${G.dur} minuti</p>` : `<p>${G.r ? (G.ch ? "Pronto! Il via lo dà " + esc(G.ch) + "." : "Pronto! Aspettiamo chi ospita.") : (G.ch ? esc(G.ch) + " sta scegliendo le impostazioni." : "Per dare il via serve il telefono di chi ospita.") + "<br>Le regole sono sulla TV."}</p>`}</div>
-      ${G.h ? `<p>${pochi ? `Manc${m === 1 ? "a ancora una persona" : "ano ancora " + m + " persone"}` : G.no.length ? "Mancano: " + esc(G.no.join(", ")) : "Ci siete tutti"}</p><button class="btn g" data-a="bot" ${G.pieno ? "disabled" : ""}>+ Bot</button><button class="btn" data-a="go" ${pochi ? "disabled" : ""}>${G.no.length && !pochi ? "Parti lo stesso" : "Si comincia"}</button>` : `<button class="btn ${G.r ? "g" : ""}" data-a="pronto">${G.r ? "Pronto. Tocca per annullare" : "Sono pronto"}</button>`}</div>`; return; }
+      ${G.h ? `<p>${pochi ? `Manc${m === 1 ? "a ancora una persona" : "ano ancora " + m + " persone"}` : G.no.length ? "Mancano: " + esc(TELA.nomi(G.no, 3)) : "Ci siete tutti"}</p><button class="btn g" data-a="bot" ${G.pieno ? "disabled" : ""}>+ Bot</button><button class="btn" data-a="go" ${pochi ? "disabled" : ""}>${G.no.length && !pochi ? "Parti lo stesso" : "Si comincia"}</button>` : `<button class="btn ${G.r ? "g" : ""}" data-a="pronto">${G.r ? "Pronto. Tocca per annullare" : "Sono pronto"}</button>`}</div>`; return; }
   if(G.f === "scelta"){
     a.innerHTML = G.io ? `<div class="screen">${TESTA()}<div class="mid"><p>Tocca a te: disegna</p><div class="parola">${esc(G.w)}</div><p>Non farla vedere.<br>Niente lettere o numeri.</p></div>${G.cam ? "" : `<button class="btn g" data-a="cambia">Cambia parola (una volta sola)</button>`}<button class="btn" data-a="via">Comincio a disegnare</button></div>`
       : `<div class="screen">${TESTA()}<div class="mid"><h1>Disegna ${esc(G.d)}</h1><p>Guarda la TV e preparati a scrivere.</p>${W3}</div></div>`; return; }
@@ -266,14 +267,14 @@ function vista(forza){
   if(G.f === "scopri"){
     const e = G.es, mio = e.id === G.id ? e.pt : G.io && e.pt ? 1 : 0;
     a.innerHTML = `<div class="screen">${TESTA()}<div class="mid"><p>La parola era</p><div class="parola">${esc(G.w)}</div>${mio ? `<div class="punti" style="color:#14d494">+${mio}</div>` : ""}<p>${e.id === G.id ? "L'hai indovinata per primo tu!" : e.chi ? esc(e.chi) + " ha indovinato" : e.p === "tempo" ? "Nessuno l'ha indovinata" : "Turno saltato"}</p><p>Hai ${G.pt} ${G.pt === 1 ? "punto" : "punti"}, sei ${G.pos}°</p></div>
-      ${G.h ? `<p>${G.no.length ? "Mancano: " + esc(G.no.join(", ")) : "Sono tutti pronti"}</p><button class="btn" data-a="go">${G.no.length ? "Avanti lo stesso" : G.k >= G.tot ? "Vai alla classifica" : "Avanti"}</button>` : `<button class="btn ${G.r ? "g" : ""}" data-a="pronto">${G.r ? "Pronto. Aspettiamo gli altri" : "Sono pronto"}</button>`}</div>`; return; }
+      ${G.h ? `<p>${G.no.length ? "Mancano: " + esc(TELA.nomi(G.no, 3)) : "Sono tutti pronti"}</p><button class="btn" data-a="go">${G.no.length ? "Avanti lo stesso" : G.k >= G.tot ? "Vai alla classifica" : "Avanti"}</button>` : `<button class="btn ${G.r ? "g" : ""}" data-a="pronto">${G.r ? "Pronto. Aspettiamo gli altri" : "Sono pronto"}</button>`}</div>`; return; }
   const vince = G.pos === 1 && G.pt;
   a.innerHTML = `<div class="screen">${TESTA()}<div class="mid">${faccia()}<h1>${vince ? "Hai vinto!" : "Sei " + G.pos + "°"}</h1><div class="punti">${G.pt}</div><p>${G.pt === 1 ? "punto" : "punti"}</p></div>${G.h ? `<button class="btn" data-a="go">Rivincita</button>` : `<p>${G.ch ? "La rivincita la fa partire " + esc(G.ch) : "Per la rivincita usate il telecomando"}</p>`}</div>`;
 }
 function host(){
   const g = !["attesa", "fine"].includes(G.f);
   return `<div class="screen">${LOGO}<h2>Comandi host</h2><div class="mid">${g ? `<div class="fila"><button class="btn g" data-a="${G.pa ? "riprendi" : "pausa"}">${G.pa ? "Riprendi" : "Pausa"}</button>${G.f === "scopri" ? "" : due("salta", "Salta turno")}</div><div class="fila">${due("stop", "Chiudi partita")}${due("agg", G.agg ? "Aggiorna la TV" : "Ricarica la TV")}</div>` : `<div class="fila"><button class="btn g" data-a="nobot" ${G.bots ? "" : "disabled"}>Togli i bot</button>${due("agg", G.agg ? "Aggiorna la TV" : "Ricarica la TV")}</div>`}
-    ${G.altri.length ? `<p>Togli un giocatore</p><div class="chi">${G.altri.map(x => `<button data-a="togli" data-id="${esc(x[0])}" data-due>${esc(x[1])}</button>`).join("")}</div>` : ""}</div><button class="btn" data-a="chiudi">Fatto</button></div>`;
+    ${G.altri.length ? `<p>Togli un giocatore</p><div class="chi${G.altri.length > 7 ? " tanti" : ""}">${G.altri.map(x => `<button data-a="togli" data-id="${esc(x[0])}" data-due>${esc(x[1])}</button>`).join("")}</div>` : ""}</div><button class="btn" data-a="chiudi">Fatto</button></div>`;
 }
 function mostraEco(){ const e = $(".eco"); if(e) e.innerHTML = eco.map(x => `<div class="${x[1] ? "v" : ""}">${esc(x[0])}</div>`).join(""); }
 function attrezzi(){ document.querySelectorAll("[data-ink]").forEach(b => b.classList.toggle("on", !penna.g && b.dataset.ink === penna.c)); document.querySelectorAll("[data-sp]").forEach(b => b.classList.toggle("on", !penna.g && +b.dataset.sp === penna.s)); const g = $("[data-a=gomma]"); if(g) g.classList.toggle("on", penna.g); }
