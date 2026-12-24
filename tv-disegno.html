@@ -53,12 +53,19 @@ body.gioca{background:#10123c;background:radial-gradient(150% 95% at 50% -10%,#2
 #barra i{position:absolute;left:0;top:0;width:100%;height:100%;background:rgba(10,9,42,.76);-webkit-transform:scaleX(0);transform:scaleX(0);-webkit-transform-origin:100% 0;transform-origin:100% 0}
 #barra b{position:absolute;left:0;top:0;width:33.33%;line-height:3.4rem;font-size:1.5rem;font-weight:700;color:#14103a}
 #barra b:nth-child(1){color:#fff}#barra b:nth-child(2){left:33.33%}#barra b:nth-child(3){left:66.66%}
-#tent{margin-top:1.7rem;height:31.5rem;overflow:hidden;position:relative}
+#tent{margin-top:1.4rem;height:31.5rem;overflow:hidden;position:relative}
 #tent div{height:3.1rem;margin-bottom:.45rem;line-height:3.1rem;border-radius:1.55rem;background:rgba(255,255,255,.09);text-align:left;padding:0 1.3rem;font-size:1.6rem;white-space:nowrap;overflow:hidden}
 #tent div:first-child{-webkit-animation:arriva .25s ease-out;animation:arriva .25s ease-out;background:rgba(255,255,255,.2)}
 #tent span{color:#a99fe0;font-size:1.25rem;margin-right:.9rem;font-weight:500}
-#tent p{font-size:1.7rem;line-height:1.5;color:#a99fe0;font-weight:500;padding-top:11.5rem}
+#tent p{font-size:1.7rem;line-height:1.5;color:#a99fe0;font-weight:500;position:absolute;left:0;width:100%;top:50%;margin-top:-1.5em}
 @-webkit-keyframes arriva{from{opacity:0;-webkit-transform:translateY(-1rem)}}@keyframes arriva{from{opacity:0;transform:translateY(-1rem)}}
+/* classifica parziale mentre si disegna (Samu, 24/12): sotto i tentativi, su due colonne, la prima metà a sinistra */
+#mini{position:absolute;left:0;bottom:0;width:100%;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;grid-column-gap:.6rem}
+#mini div{position:relative;height:2.6rem;line-height:2.6rem;margin-top:.35rem;border-radius:.9rem;background:rgba(120,130,255,.16);text-align:left;font-size:1.4rem;padding-left:4.6rem;white-space:nowrap;overflow:hidden}
+#mini b{position:absolute;left:0;width:1.9rem;text-align:center;font-size:1.2rem;color:#a99fe0}
+#mini .av{position:absolute;left:2rem;top:.25rem;width:2.1rem;height:2.1rem;line-height:2.1rem;font-size:1.15rem}
+#mini em{position:absolute;right:0;top:0;width:2.7rem;text-align:center;font-style:normal;font-size:1.55rem;color:#ffa41b}
+#mini .lui{background:rgba(120,130,255,.36)}
 /* soluzione */
 #col .era{font-size:1.6rem;color:#cfc6ff;margin-top:.8rem;font-weight:500}
 #col .par{font-size:4.2rem;line-height:5.4rem;white-space:nowrap;font-weight:700;color:#ffa41b;-webkit-animation:pop .5s ease-out;animation:pop .5s ease-out}
@@ -132,7 +139,7 @@ var $ = function(s){ return document.querySelector(s); };
 var esc = function(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); };
 var LOGO = '<div class="logo"><span class="dots"><i></i><i></i><i></i></span>AfterDinner</div>', PUNTINI = '<span class="w"><i></i><i></i><i></i></span>';
 var LOCAL = false; try{ LOCAL = /[?&]local\b/.test(parent.location.search); }catch(e){}
-var PREFIX = "afterdinner-od-v1-", NOME = "Colpo d'occhio", MIN = 3, MAX = 12, VERS = 15; // VERS: alzarlo qui e in disegna.html a ogni modifica
+var PREFIX = "afterdinner-od-v1-", NOME = "Colpo d'occhio", MIN = 3, MAX = 12, VERS = 16; // VERS: alzarlo qui e in disegna.html a ogni modifica
 var COL = TELA.gente, BOTN = ["Tappo", "Briciola", "Moka", "Grissino", "Oliva", "Zenzero", "Limone", "Nocciola", "Biscotto", "Peperone", "Mirtillo", "Cannella"];
 function mem(k, v){ try{ if(v === undefined) return JSON.parse(localStorage.getItem(k) || "null"); localStorage.setItem(k, JSON.stringify(v)); }catch(e){ return null; } }
 function sess(k, v){ try{ if(v === undefined) return JSON.parse(sessionStorage.getItem(k) || "null"); sessionStorage.setItem(k, JSON.stringify(v)); }catch(e){ return null; } }
@@ -347,7 +354,8 @@ function dipingi(){
     var c = classifica(), v = c.filter(function(q){ return q.pt === c[0].pt; });
     pan.className = "pan"; pan.innerHTML = LOGO + "<h1>" + (!c.length || !c[0].pt ? "Fine partita" : v.length > 2 ? "Parità in testa" : v.length === 2 ? "Vincono " + esc(v[0].name) + " e " + esc(v[1].name) : "Vince " + esc(v[0].name)) + '</h1><div class="fin' + (c.length < 6 ? " pochi" : c.length > 8 ? " larga" : "") + '">' + lista() + '</div><p class="giu">' + (h ? "Per la rivincita: " + esc(h.name) + " dal telefono, o il tasto centrale" : "") + "</p>";
   } else if(fase === "disegno" && d){
-    if(dipingi.q !== T.q || !$("#sec")){ dipingi.q = T.q; $("#col").innerHTML = '<div class="chi"></div><div id="sec"></div><div id="barra">' + TELA.barra + '</div><div id="tent"></div>'; tentativi(); tempo(); }
+    if(dipingi.q !== T.q || !$("#sec")){ dipingi.q = T.q; $("#col").innerHTML = '<div class="chi"></div><div id="sec"></div><div id="barra">' + TELA.barra + '</div><div id="tent"></div><div id="mini"></div>'; tentativi(); tempo(); }
+    mini(d);
     var z = $("#col .chi"), hz = faccia(d) + "Disegna " + esc(d.name); if(z._h !== hz){ z._h = hz; z.innerHTML = hz; }
   } else if(fase === "scopri"){
     var e = T.esito, m2 = mancano(); dipingi.q = 0;
@@ -356,6 +364,11 @@ function dipingi(){
     if(dipingi.s !== T.q || dipingi.n !== P.length || !$("#col .par")){ dipingi.s = T.q; dipingi.n = P.length; $("#col").innerHTML = hs; }
     $("#col .giu").textContent = m2.length ? "Aspettiamo: " + TELA.nomi(m2, 2) : h ? h.name + " fa partire il prossimo" : "";
   }
+}
+/* si tocca la pagina solo se cambia qualcosa: di solito una volta a turno */
+function mini(d){
+  var m = $("#mini"), r = Math.ceil(P.length / 2), x = classifica().map(function(p){ return '<div' + (p === d ? ' class="lui"' : "") + "><b>" + posto(p) + "</b>" + faccia(p) + esc(p.name) + "<em>" + p.pt + "</em></div>"; }).join("");
+  if(!m || m._x === x) return; m._x = x; m.innerHTML = x; m.style.gridTemplateRows = "repeat(" + r + ",auto)"; $("#tent").style.height = Math.floor((31.6 - r * 2.95) / 3.55) * 3.55 - .4 + "rem";
 }
 function tentativi(){ var t = $("#tent"); if(t && T) t.innerHTML = T.tent.length ? T.tent.map(function(x){ return "<div><span>" + esc(x[0]) + "</span>" + (x[1] ? esc(x[1]) : "ci è quasi!") + "</div>"; }).join("") : "<p>Scrivete dal telefono<br>quello che vedete</p>"; }
 function tempo(){ var s = $("#sec"); if(!s || !T) return; var n = Math.ceil(T.resta); if(s._n !== n){ s._n = n; s.textContent = n; s.className = n <= 10 ? "poco" : ""; } var t = "scaleX(" + (1 - T.resta / SET.tempo).toFixed(4) + ")", b = $("#barra i").style; b.webkitTransform = t; b.transform = t; }
