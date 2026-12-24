@@ -83,7 +83,7 @@ p{margin:0;color:#cfc6ff;line-height:1.4}
 /* sala: a sinistra la macchina, a destra le scelte */
 .sala{grid-template-columns:.8fr 1.2fr;gap:12px}
 .mia{display:flex;flex-direction:column;align-items:center;justify-content:space-between;min-height:0;gap:6px;text-align:center}
-.mia h2{font-size:1.35rem}
+.mia h2{font-size:1.35rem}.mia h2:empty{display:none}
 #mia{flex:1 1 0;min-height:0;width:100%;position:relative} /* niente riquadro (Samu 23/12): auto e pedana stanno direttamente sullo sfondo */
 .nond{display:flex;align-items:center;justify-content:center;gap:7px;font-size:.8rem;line-height:1.2;text-align:left;max-width:250px}.nond svg{flex:none;width:20px;height:20px;color:#ffc04a}
 .esc ~ .logo{height:46px;align-content:center} /* il salone comincia sotto il tasto indietro */
@@ -204,6 +204,14 @@ html,body{background:radial-gradient(90% 46% at 0 0,rgba(122,72,255,.5),rgba(122
 /* impostazioni cambiate in pausa */
 .camp .par{padding:min(2.2vmin,9px) 16px;gap:min(1.2vmin,5px) 22px;font-size:min(.92rem,3.8vmin)}.camp .par small{padding:2px 0}.host.camp{gap:min(1.4vmin,8px)}.pti{display:grid;grid-template-columns:repeat(10,1fr);gap:min(1.5vmin,6px)}.pti i{font:800 min(1rem,4.2vmin)/1 var(--display);text-align:center;padding:min(1.1vmin,5px) 0;border-radius:8px;color:#fff;background:linear-gradient(180deg,#5d6275,#444859 44%,#2a2d39 54%,#3c404f);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.45),inset 0 0 0 1px rgba(214,224,245,.25)}.pti small{display:block;font-size:.64em;font-weight:700;color:#ffc04a;margin-bottom:2px}.pti i:first-child{color:#17120a;background:linear-gradient(180deg,#ffd27a,#f5a92a 46%,#d98a12 54%,#f0a62c)}.pti i:first-child small{color:inherit}.oriz.host.camp .seg button{line-height:1.15;font-size:min(1.05rem,4.5vmin)}@media (max-width:380px),(max-height:380px){.host.camp p{display:none}}.camp .seg small{display:block;font-size:.72em;opacity:.8}.oriz.host.camp p{font-size:min(.84rem,3.4vmin);line-height:1.15}.host.camp h2{margin:0;font-size:min(1.3rem,5.2vmin)}.oriz.host.camp .btn{min-height:min(46px,10.8vmin)}.oriz.host.camp .big{min-height:min(58px,15.500vmin);font-size:min(1.25rem,5.4vmin)}.oriz.host.camp .seg{height:min(50px,11.4vmin)}
 .inp h3{margin:0;font:700 .92rem/1.1 var(--display);color:#ffc04a;text-align:center}.inp .due{gap:8px 18px}.inp .due>.riga{grid-template-columns:4.6rem minmax(0,1fr)}.inp .due>.riga:nth-child(even){grid-template-columns:2.9rem minmax(0,1fr)}.oriz.host.inp .seg button{font-size:min(.86rem,3.7vmin)!important;padding:0;white-space:nowrap}.inp .mezzi{gap:7px}@media (max-width:390px),(max-height:390px){.pm{gap:10px;grid-template-columns:1fr 1.35fr}.par{padding:10px 12px;column-gap:12px;font-size:.82rem}}@media (max-width:330px),(max-height:330px){.par{font-size:.76rem}.inp .due{gap:6px 12px}.oriz.host.inp .seg button{font-size:.68rem!important}}@media (max-width:360px),(max-height:360px){.basso .host.inp p{display:none}}.inp .btn.g span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.inp .due .btn{padding:0 10px;min-width:0;display:flex;align-items:center;justify-content:center;gap:6px}.inp .due .btn svg{flex:none;width:16px;height:16px}.inp .nst{white-space:nowrap}
+/* cambiare nome dopo l'ingresso (Samu, 24/12): il nome con la matita in sala e in pausa apre questo foglio. Sta fuori da #app, dritto come la tastiera, e occupa solo lo spazio che lei lascia libero (NOME.misura) */
+.mia{min-width:0}.io{display:flex;align-items:center;justify-content:center;gap:clamp(4px,3cqw,12px);width:100%;container-type:inline-size}
+.nomeb{display:inline-flex;align-items:center;gap:8px;min-height:44px;max-width:100%;min-width:0;padding:0 2px;font:700 min(1.2rem,calc((100cqw - 92px)/var(--r)))/1.1 var(--display);color:#fff;white-space:nowrap}.nomeb svg{width:18px;height:18px;flex:none;color:#ffc04a}
+.pau .nomeb{position:absolute;left:var(--sb,12px);top:var(--sv,12px);font-size:min(1.05rem,calc((30vmax - 34px)/var(--r)));padding:0 4px} /* --r = quanto è largo il nome: quelli lunghi si stringono, non si tagliano */
+#nomef{position:fixed;left:0;right:0;top:0;height:100%;z-index:92;display:grid;place-content:center;grid-template-columns:minmax(0,420px);gap:16px;text-align:center;color:#fff;padding:calc(12px + env(safe-area-inset-top,0px)) calc(18px + env(safe-area-inset-right,0px)) 12px calc(18px + env(safe-area-inset-left,0px));background:radial-gradient(120% 90% at 50% 0,#343a63,#171a3a 55%,#0b0c30)}
+#nomef::after{content:"";position:absolute;left:0;right:0;top:100%;height:100vh;background:#0b0c30;pointer-events:none}
+#nomef h2{font-size:1.6rem}#nomef .field{font-size:1.3rem;min-height:56px}#nomef .fila{gap:14px}#nomef .btn{min-height:52px}
+#nomef.basso{grid-template-columns:minmax(0,1fr) 130px 130px;gap:12px;align-items:center}#nomef.basso h2,#nomef.basso .logo{display:none}#nomef.basso .fila{display:contents}#nomef.basso .btn{min-height:50px;font-size:1.05rem}
 html.corta,html.corta body{overflow:visible} /* iPhone: con overflow:hidden il fondo veniva tagliato (lib/pannelli.js) */
 </style>
 <script src="lib/pannelli.js?v=1"></script>
@@ -245,7 +253,7 @@ if(tondo) tasti = true; // tasti: lo sterzo si tocca sullo schermo (frecce, o vo
    Conta solo quanto pende di lato rispetto a terra (gravità), quindi va bene sia dritto sia un po' sdraiato.
    presa = di quanto è ruotato il telefono in mano: 90 (parte alta a sinistra) o 270 (parte alta a destra); la si capisce
    da soli mentre si aspetta e si blocca durante la gara. ---------- */
-const VERS = 85; // stesso numero di VERS in tv.html: se la TV è più nuova, il telefono si ricarica
+const VERS = 86; // stesso numero di VERS in tv.html: se la TV è più nuova, il telefono si ricarica
 const T = {on:false, v:0, need:typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function"};
 /* sensibilità scelta da ognuno, da 1 a 10: lo sterzo cresce in proporzione ai gradi, tutto girato a 32 gradi a 10 e a 59 a 1.
    Volante, inclinazione e frecce sono alla pari: chi gira troppo non viene più frenato dalla TV (muovi in tv.html). Prove: corse/sterzo/pari.cjs */
@@ -349,6 +357,20 @@ setInterval(() => {
 /* le scelte della partita (pista, giri, bot...) le tiene la TV: il telefono di chi ospita ne conserva una copia e la riporta quando entra */
 const scelte = () => { try{ return JSON.parse(mem("ad.co.gara")); }catch(_){ return null; } };
 const ciao = () => { manda({t:"hello", mio:window.STATS && STATS.mio() ? 1 : 0, pid:ME, name:nome, k:ls("ad.host") || "", c:+(ls("ad.co.col") ?? -1), m:+(ls("ad.co.mod") ?? -1), g:scelte()}); seq = Math.max(seq, 1); };
+/* cambiare nome dopo essere entrati: in sala e in pausa, mai mentre si guida. I messaggi possono perdersi: la richiesta si ripete finché la TV non la conferma (G.nk) */
+const NOME = {f:null, k:0, v:"", x:document.createElement("canvas").getContext("2d"),
+  largo:n => { NOME.x.font = '700 100px "Oxanium","Fredoka",system-ui,sans-serif'; return (NOME.x.measureText(n).width / 100 + .1).toFixed(2); },
+  puo:() => stato === "dentro" && !!G && G.nk !== undefined && (G.f === "attesa" || G.f === "fine" ? !G.ca && !G.sv && !(G.cp && G.cp.sc) : (G.f === "gara" || G.f === "luci") && !!G.pa && !G.pt && !G.w),
+  tasto:() => G.nk === undefined ? "" : `<button class="nomeb" style="--r:${NOME.largo(G.n)}" data-a="nome" aria-label="Cambia nome, adesso ${esc(G.n)}"><span>${esc(G.n)}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 20l1.2-4.6L16.6 4a1.7 1.7 0 0 1 2.4 0l1 1a1.7 1.7 0 0 1 0 2.4L8.6 18.8z"/><path d="M14.4 6.2l3.4 3.4"/></svg></button>`,
+  apri(){ if(NOME.f || !NOME.puo()) return; const d = NOME.f = document.createElement("div"); d.id = "nomef"; d.className = "gpa"; d.setAttribute("role", "dialog"); d.setAttribute("aria-label", "Cambia nome");
+    d.innerHTML = `${LOGO}<h2>Cambia nome</h2><input class="field" id="nomen" maxlength="12" value="${esc(G.n)}" aria-label="Il tuo nome" autocomplete="off" enterkeyhint="done"><div class="fila"><button class="btn g" data-a="nomeno">Annulla</button><button class="btn" data-a="nomesi">Salva</button></div>`;
+    document.body.appendChild(d); NOME.misura(); const i = $("#nomen"); i.focus(); i.select(); }, // subito, dentro il tocco: se no l'iPhone non apre la tastiera
+  misura(){ if(!NOME.f) return; const q = window.visualViewport, h = q ? q.height : innerHeight; NOME.f.style.top = (q ? q.offsetTop : 0) + "px"; NOME.f.style.height = h + "px"; NOME.f.classList.toggle("basso", h < 270); },
+  chiudi(){ if(!NOME.f) return; const i = $("#nomen"); i && i.blur(); NOME.f.remove(); NOME.f = null; rimetti(); },
+  salva(){ const v = $("#nomen").value.replace(/\s+/g, " ").trim(); if(!v){ $("#nomen").focus(); return; } NOME.chiudi(); if(v === G.n) return; nome = v; ls("ad.co.nome", v); NOME.v = v; NOME.k = Date.now(); NOME.manda(); },
+  manda(){ if(!NOME.k) return; if(G && G.nk === NOME.k){ const v = NOME.v; NOME.k = 0; if(G.n !== v) FOTO.avviso(`${v} c'è già: sei «${G.n}»`); return; } if(NOME.puo()) manda({t:"nome", v:NOME.v, k:NOME.k}); }};
+setInterval(() => NOME.manda(), 1000);
+if(window.visualViewport) ["resize", "scroll"].forEach(n => visualViewport.addEventListener(n, () => NOME.misura()));
 let rifai = false;
 async function collega(){
   clearTimeout(ritenta); ricevi.nq = 0; const mio = ++giro;
@@ -398,7 +420,7 @@ function ricevi(m){
   if(m.t === "tv"){ TVAVVISO.abbina(m.id); return; }
   if(m.t === "full"){ stato = "pieno"; giro++; vista(); return; }
   if(m.t === "st" && m.nq){ if(m.nq < ricevi.nq) return; ricevi.nq = m.nq; delete m.nq; } // il canale non tiene l'ordine: una schermata vecchia arrivata in ritardo non deve coprire quella giusta
-  if(m.t === "st"){ salva(); const k = JSON.stringify(m); if(stato === "dentro" && k === ricevi.k) return; ricevi.k = k; if(m.f !== "gara") kmh = 0; G = m; stato = "dentro"; if(m.h && m.ri) mem("ad.co.gara", JSON.stringify(m.ri)); conta(); da = 0; clearTimeout(ritenta); ridisegna(); }
+  if(m.t === "st"){ salva(); const k = JSON.stringify(m); if(stato === "dentro" && k === ricevi.k) return; ricevi.k = k; if(m.f !== "gara") kmh = 0; G = m; stato = "dentro"; if(m.h && m.ri) mem("ad.co.gara", JSON.stringify(m.ri)); conta(); da = 0; clearTimeout(ritenta); if(NOME.k && m.nk === NOME.k) setTimeout(NOME.manda, 60); ridisegna(); }
 }
 
 /* ---------- statistiche: la TV calcola la gara ma non è un telefono e non manda nulla di suo. Dice lei se la partita conta
@@ -500,7 +522,7 @@ function vista(){
   const guida = oriz && stato === "dentro" && (G.f === "luci" || G.f === "gara") && !G.pa && !G.w && !G.fin; // mentre si corre il fondo è dell'auto, altrove è notte
   const tinta = guida ? tn.b : "#0b0c30";
   document.querySelector("meta[name=theme-color]").content = tinta; document.documentElement.style.background = document.body.style.background = oriz ? tinta : "";
-  raddrizza();
+  raddrizza(); if(NOME.f && stato !== "perso" && !NOME.puo()) NOME.chiudi(); // si parte o si riparte: la tastiera non resta davanti al volante
   if(stato === "entra"){
     if(!ROOM){ a.innerHTML = `<div class="screen gpa ing">${LOGO}<div class="ing-hero"><div class="ing-em">${RUO()}</div><h1>Codice della TV</h1><p>Le 4 lettere scritte sulla televisione</p><div class="foglio"><input class="field" id="cod" maxlength="4" autocapitalize="characters" autocorrect="off" spellcheck="false" autocomplete="off" enterkeyhint="go" aria-label="Codice della TV, 4 lettere"></div></div><div class="ing-go"><button class="btn" data-a="cod">Avanti</button></div></div>`; GPA.caselle($("#cod")); return; }
     a.innerHTML = INGRESSO.view({cls:"screen gpa nomi", color:"#ffa41b", logo:LOGO, emblem:RUO(), game:"GRAN PREMIO DI·VANO", tag:"La gara è sulla TV, il telefono è il volante: poi tienilo in orizzontale.", room:ROOM, foto:FOTO.btn(),
@@ -540,7 +562,7 @@ function vista(){
   molla();
   if(corsa){ a.innerHTML = avviso(G.w ? "Gara in corso" : G.se === "gara" ? `Arrivato ${G.pos}°` : "Giri finiti", G.w ? "Entri alla prossima, guarda la TV." : `${G.se === "gara" ? "Tempo" : "Il tuo giro migliore:"} ${G.fin}. Aspettiamo gli altri.`, G.h ? `<button class="btn g" data-a="host">Comandi host</button>` : "", true); return; }
   const ultima = G.f === "fine", conEsci = b => ultima ? `<div class="fila e"><button class="btn g" data-a="esci">Esci</button>${b}</div>` : b;
-  a.innerHTML = `<div class="oriz sala"><div class="mia"><button class="esc" data-a="esci" aria-label="Esci">${FR("M15 5l-7 7 7 7", 2.8)}</button>${intero()}${LOGO}${nonDV()}<div id="mia"></div>${FOTO.btn()}<h2>${ultima && campOra() && G.se === "gara" && G.cp.v !== "podio" && G.cp.io ? `${G.cp.io[0]}° in campionato` : ultima && !G.w && G.pos ? ({prove:`${G.pos}° nelle prove`, quali:`Parti ${G.pos}°`}[G.se] || `Sei arrivato ${G.pos}°`) : esc(G.n)}</h2></div>
+  a.innerHTML = `<div class="oriz sala"><div class="mia"><button class="esc" data-a="esci" aria-label="Esci">${FR("M15 5l-7 7 7 7", 2.8)}</button>${intero()}${LOGO}${nonDV()}<div id="mia"></div><div class="io">${FOTO.btn()}${NOME.tasto()}</div><h2>${ultima && campOra() && G.se === "gara" && G.cp.v !== "podio" && G.cp.io ? `${G.cp.io[0]}° in campionato` : ultima && !G.w && G.pos ? ({prove:`${G.pos}° nelle prove`, quali:`Parti ${G.pos}°`}[G.se] || `Sei arrivato ${G.pos}°`) : G.nk === undefined ? esc(G.n) : ""}</h2></div>
     <div class="scelte"><div class="cols">${AUTO.col.map((c, i) => `<button data-c="${i}" class="${i === G.ci ? "on" : ""}" style="--l:${AUTO.lucida(c)}" aria-label="Auto ${AUTO.nomi[i]}" ${G.occ.includes(i) ? "disabled" : ""}></button>`).join("")}</div>
     <button class="btn g scegli" data-a="auto"><canvas data-mini="${G.m}"></canvas><span>${AUTO.modelli[G.m]}</span>Cambia auto${FR("M9 5l7 7-7 7", 2.8)}</button>
     ${G.h ? `<div class="fila"><button class="btn g" data-a="sterzo">${IC.guida}<span>Guida: ${tondo ? "volante" : tasti ? "frecce" : "telefono"}</span></button><button class="btn g" data-a="${campOra() ? "host" : "camp"}">${campOra() ? IC.host + "Comandi" : IC.coppa + "Campionato"}</button></div>` : `<div class="fila"><button class="btn g" data-a="sterzo">${IC.guida}Guida</button><button class="btn g" data-a="pista">${IC.pista}Piste</button></div>`}
@@ -579,7 +601,7 @@ function miniature(){ document.querySelectorAll("[data-mini]").forEach(c => { co
 function pausaV(){
   const si = v => v ? "Sì" : "No", R = [["Giri", G.gt0], ["Bot", G.bots || "Nessuno"], ["Bravura", `${G.bv} su 20`], ["Difficoltà", ["Facile", "Normale", "Difficile"][G.di]], ["Velocità", ["Calma", "Normale", "Turbo"][G.vel]], ["Scontri", si(G.sc)], ["Scia", si(G.sa)], ["Tipo", FO[G.fo]]], pi = CORSE.piste[G.pi];
   const d = G.dp, poi = d ? [d.pi != null && CORSE.piste[d.pi].n, d.gi != null && (d.gi ? "giorno" : "notte"), d.gt0 && (d.gt0 === 1 ? "un giro" : d.gt0 + " giri"), d.nb != null && (d.nb ? d.nb === 1 ? "un bot" : d.nb + " bot" : "nessun bot"), d.fo != null && FO[d.fo].toLowerCase()].filter(x => x).join(", ") : "", mod = G.h && !campOra(), T = mod ? "button" : "div"; // in campionato le impostazioni restano ferme
-  return `<div class="oriz avv pau">${intero()}${LOGO}<div class="pm"><div class="pe"><h2>Pausa</h2><p>${G.pv ? "Si riparte quando rientra chi correva" : `Chiesta da ${esc(G.pa)}`}</p>${G.pr ? "" : W3}</div><${T} class="par"${mod ? ' data-a="gara"' : ""}><b><span>${pi ? pi.n : ""} · ${G.gi ? "giorno" : "notte"}</span>${mod ? "<em>Modifica</em>" : campOra() ? `<span>Gara ${G.cp.k + 1} di ${G.cp.n}</span>` : ""}</b>${R.map(x => `<span>${x[0]}<i>${x[1]}</i></span>`).join("")}${poi ? `<small>Dalla prossima gara: ${poi}</small>` : ""}</${T}></div>
+  return `<div class="oriz avv pau">${NOME.tasto()}${intero()}${LOGO}<div class="pm"><div class="pe"><h2>Pausa</h2><p>${G.pv ? "Si riparte quando rientra chi correva" : `Chiesta da ${esc(G.pa)}`}</p>${G.pr ? "" : W3}</div><${T} class="par"${mod ? ' data-a="gara"' : ""}><b><span>${pi ? pi.n : ""} · ${G.gi ? "giorno" : "notte"}</span>${mod ? "<em>Modifica</em>" : campOra() ? `<span>Gara ${G.cp.k + 1} di ${G.cp.n}</span>` : ""}</b>${R.map(x => `<span>${x[0]}<i>${x[1]}</i></span>`).join("")}${poi ? `<small>Dalla prossima gara: ${poi}</small>` : ""}</${T}></div>
     <div class="fila">${G.pr ? `<button class="btn" data-a="riprendi">Riprendi</button>` : ""}<button class="btn${G.pr ? " g" : ""}" data-a="sterzo">Cambia guida</button>${G.h ? `<button class="btn g" data-a="host">Comandi host</button>` : `<button class="btn g" data-a="esci">Esci</button>`}</div></div>`;
 }
 /* come si sterza: ognuno per sé, anche in pausa. L'auto a sinistra gira mentre si prova */
@@ -799,6 +821,9 @@ document.addEventListener("click", e => {
   if(a === "entra") entra();
   else if(a === "torna"){ sensori(riparti); schermo(); }
   else if(a === "schermo") schermo();
+  else if(a === "nome") NOME.apri();
+  else if(a === "nomesi") NOME.salva();
+  else if(a === "nomeno") NOME.chiudi();
   else if(a === "casa"){ scorda(); location.replace("./"); }
   else if(a === "cod"){ ROOM = $("#cod").value.toUpperCase().replace(/[^A-Z]/g, ""); if(ROOM.length === 4) vista(); else ROOM = ""; }
   else if(a === "riprova"){ G = null; da = 0; riparti(); }
@@ -825,7 +850,7 @@ document.addEventListener("click", e => {
   else if(a === "togli") manda({t:"togli", id:b.dataset.id});
   else if(a === "agg") manda({t:"agg"});
 });
-document.addEventListener("keydown", e => { if(e.key === "Enter" && e.target.id === "nome") entra(); if(e.key === "Enter" && e.target.id === "cod") $("[data-a=cod]").click(); });
+document.addEventListener("keydown", e => { if(e.key === "Enter" && e.target.id === "nome") entra(); if(e.key === "Enter" && e.target.id === "nomen") NOME.salva(); if(e.key === "Enter" && e.target.id === "cod") $("[data-a=cod]").click(); });
 
 /* dopo l'ingresso la pagina è sempre orizzontale rispetto a come si tiene il telefono, anche se la rotazione è bloccata
    o se lo schermo prova a girarsi mentre si sterza */
@@ -856,7 +881,7 @@ document.addEventListener("visibilitychange", () => { if(document.hidden){ molla
 addEventListener("pagehide", () => { if(stato === "dentro") manda({t:"via"}); });
 addEventListener("online", () => { if(stato === "perso" && !document.hidden) riaggancia(); });
 /* il gesto indietro in gara non deve buttare fuori */
-history.pushState({c:1}, ""); addEventListener("popstate", () => { if(stato !== "dentro" && !G) return history.back(); history.pushState({c:1}, "");
+history.pushState({c:1}, ""); addEventListener("popstate", () => { if(stato !== "dentro" && !G) return history.back(); history.pushState({c:1}, ""); if(NOME.f){ NOME.chiudi(); return; }
   if(stato === "dentro" && G && ["attesa", "fine"].includes(G.f) && !foglio){ foglio = "esci"; vista(); } }); // gesto indietro: si resta dentro e si chiede conferma; in gara si ignora, chi guida non deve perdere i comandi
 /* riaperta la pagina di una stanza in cui si era già: dentro da soli. Su iPhone, se i sensori vanno richiesti, serve un tocco */
 if(nome && ROOM && (eroQui() || QS.has("subito"))){ // ?subito: dall'avviso «è sulla TV» nella home (lib/tv-avviso.js)
