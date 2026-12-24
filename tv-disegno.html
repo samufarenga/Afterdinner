@@ -73,6 +73,16 @@ body.gioca{background:#10123c;background:radial-gradient(150% 95% at 50% -10%,#2
 .cl em{position:absolute;right:1.4rem;top:0;font-style:normal;font-weight:700;font-size:1.7rem}
 .cl em small{color:#14d494;font-size:1.35rem;margin-right:.9rem}
 #col .giu{font-size:1.4rem;color:#cfc6ff;font-weight:500;white-space:nowrap;overflow:hidden}
+/* regole prima della partita: 3,8 s di «Occhio alle regole!» (come lib/occhio.js sui telefoni), poi le quattro carte */
+.occhio{position:absolute;left:0;top:15rem;width:100%;animation:via-occhio .4s ease-in 3.4s both}.occhio svg{display:block;width:17rem;height:10.2rem;margin:0 auto;overflow:visible}.occhio h1{font-size:7rem;margin:3rem 0 0}
+@keyframes via-occhio{to{opacity:0;transform:scale(.97)}}
+.regole{animation:entra-regole .5s ease-out 3.8s both}@keyframes entra-regole{from{opacity:0}to{opacity:1}}
+.regole .vis *{animation-delay:4.4s}
+.carte{display:flex;justify-content:center}
+.carte > div{width:21.4rem;height:28.6rem;margin:0 .7rem;border-radius:2rem;background:rgba(120,130,255,.16);padding:1.6rem 1.4rem 0}
+.carte .vis{height:14rem;display:flex;align-items:center;justify-content:center;font-size:1.4rem}
+.carte h2{font-size:1.75rem;line-height:1.15;font-weight:700;margin:1.1rem -.6rem .8rem;white-space:nowrap}
+.carte p{font-size:1.45rem;line-height:1.35}
 /* a chi tocca */
 .tocca .av{margin:4.4rem auto 0;width:11rem;height:11rem;line-height:11rem;font-size:5.6rem}
 .tocca h1{font-size:7rem;margin:1.6rem 0 1.4rem}
@@ -112,7 +122,7 @@ body.gioca{background:#10123c;background:radial-gradient(150% 95% at 50% -10%,#2
   <button id="indietro" class="tondo" aria-label="Indietro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
   <button id="snd" class="tondo" aria-label="Audio"></button>
 </div>
-<script src="lib/disegno-tv.js?v=4"></script>
+<script src="lib/disegno-tv.js?v=5"></script>
 <script src="disegno-parole.js"></script>
 <script src="lib/pin.js?v=2212t"></script>
 <script>
@@ -122,16 +132,17 @@ var $ = function(s){ return document.querySelector(s); };
 var esc = function(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); };
 var LOGO = '<div class="logo"><span class="dots"><i></i><i></i><i></i></span>AfterDinner</div>', PUNTINI = '<span class="w"><i></i><i></i><i></i></span>';
 var LOCAL = false; try{ LOCAL = /[?&]local\b/.test(parent.location.search); }catch(e){}
-var PREFIX = "afterdinner-od-v1-", NOME = "Colpo d'occhio", MIN = 3, MAX = 12, VERS = 11; // VERS: alzarlo qui e in disegna.html a ogni modifica
+var PREFIX = "afterdinner-od-v1-", NOME = "Colpo d'occhio", MIN = 3, MAX = 12, VERS = 12; // VERS: alzarlo qui e in disegna.html a ogni modifica
 var COL = TELA.gente, BOTN = ["Tappo", "Briciola", "Moka", "Grissino", "Oliva", "Zenzero", "Limone", "Nocciola", "Biscotto", "Peperone", "Mirtillo", "Cannella"];
 function mem(k, v){ try{ if(v === undefined) return JSON.parse(localStorage.getItem(k) || "null"); localStorage.setItem(k, JSON.stringify(v)); }catch(e){ return null; } }
 function sess(k, v){ try{ if(v === undefined) return JSON.parse(sessionStorage.getItem(k) || "null"); sessionStorage.setItem(k, JSON.stringify(v)); }catch(e){ return null; } }
 
 /* ---------- impostazioni e giocatori ---------- */
 var SET = {giri:2, tempo:60, liv:"medium"}, TEMPI = [30, 60, 120], LIV = ["beginner", "medium", "extreme"]; // tempi e difficoltà come Scarabocchi (GROUP_SECS e LEVELS in index.html)
-/* p: {id, name, c, bot, off, seen, ready, pt (punti), fatti (disegni fatti)}. Fasi: attesa, scelta (chi disegna vede la parola), disegno, scopri, fine */
+/* p: {id, name, c, bot, off, seen, ready, pt (punti), fatti (disegni fatti)}. Fasi: attesa, regole (solo la prima partita), scelta (chi disegna vede la parola), disegno, scopri, fine */
 var P = [], fase = "avvio", CODE = "", QRS = "", FO = {}; // FO: foto, solo in memoria
 var T = null; // turno: {q: numero unico, d: id di chi disegna, w: parola, cambiata, resta (s), tent: tentativi, esito}
+var regViste = false; // regole già lette: la rivincita parte subito
 var pausa = "", scadeOff = 0, cambioT = 0;
 function byId(id){ for(var i = 0; i < P.length; i++) if(P[i].id === id) return P[i]; return null; }
 function umani(){ return P.filter(function(p){ return !p.bot; }); }
@@ -187,7 +198,7 @@ function ricevi(id, m){
     case "bye": if(p){ if(ferma()) P.splice(P.indexOf(p), 1); else p.off = true; cambia(); } break;
     case "ph": // foto a pezzi: [quale, quanti, testo]
       if(p){ if(!m.n){ delete FO[id]; cambia(); return; } if(!m.i) p.foto = ""; p.foto = (p.foto || "") + String(m.s || ""); if(p.foto.length > 30000) p.foto = ""; if(m.i === m.n - 1 && /^data:image\/[a-z]+;base64,[A-Za-z0-9+\/=]+$/.test(p.foto)){ FO[id] = p.foto; p.foto = ""; cambia(); } } break;
-    case "ready": if(p && (ferma() || fase === "scopri")){ p.ready = !!m.v; if(p.ready) suono("pronto"); if(fase === "scopri" && !capo() && !mancano().length) avanti(); else cambia(); } break;
+    case "ready": if(p && (ferma() || fase === "scopri" || fase === "regole")){ p.ready = !!m.v; if(p.ready) suono("pronto"); if((fase === "scopri" || fase === "regole") && !capo() && !mancano().length) avanti(); else cambia(); } break;
     /* chi disegna */
     case "cambia": if(p && fase === "scelta" && T.d === id && !T.cambiata){ T.cambiata = true; T.w = parola(); avvisa(); } break;
     case "via": if(p && fase === "scelta" && T.d === id) comincia(); break;
@@ -197,10 +208,10 @@ function ricevi(id, m){
     /* solo il telefono che comanda */
     case "bot": if(h && ferma()){ if(m.v > 0 && P.length < MAX) nuovo("bot" + Date.now(), "Bot " + (BOTN.filter(function(n){ return !P.some(function(q){ return q.name === "Bot " + n; }); })[0] || ""), true); else if(m.v < 0) P = P.filter(function(q){ return !q.bot; }); cambia(); } break;
     case "set": if(h && fase === "attesa"){ if(m.k === "giri" && [1, 2, 3].indexOf(m.v) >= 0) SET.giri = m.v; if(m.k === "tempo" && TEMPI.indexOf(m.v) >= 0) SET.tempo = m.v; if(m.k === "liv" && LIV.indexOf(m.v) >= 0) SET.liv = m.v; cambia(); } break;
-    case "go": if(h){ if(fase === "attesa") inizia(); else if(fase === "scopri") avanti(); else if(fase === "fine") rivincita(); } break;
+    case "go": if(h){ if(fase === "attesa") inizia(); else if(fase === "scopri" || fase === "regole") avanti(); else if(fase === "fine") rivincita(); } break;
     case "pausa": if(h && !ferma()){ pausa = m.v ? p.name : ""; mostraPausa(); avvisa(); } break;
     case "salta": if(h && (fase === "scelta" || fase === "disegno")){ pausa = ""; chiudi(null, "salta"); } break;
-    case "stop": if(h && !ferma()) finita(); break;
+    case "stop": if(h && fase === "regole") rivincita(); else if(h && !ferma()) finita(); break;
     case "agg": if(h) ricarica(); break;
     case "togli": var z = byId(m.id); if(h && z && z !== p) togli(z); break;
   }
@@ -230,7 +241,7 @@ function inoltra(q){ // un telefono che non raggiunge GoatCounter passa da qui (
   var p = ""; try{ p = decodeURIComponent((/^p=([^&]*)/.exec(q) || [])[1] || ""); }catch(e){ return; }
   if(/^(\/disegna|(telefono|ingresso-qr|minuti-app|minuti-gioco|telefono-gioco|partita|tester|tester-ora)\/[a-z0-9\/]+)$/i.test(p)) new Image().src = "https://afterdinner.goatcounter.com/count?" + q;
 }
-function inizia(){ if(!abbastanza()) return; var h = capo(); partita = h && vera() ? {n:Date.now(), da:h.id} : null; P = P.filter(function(p){ return p.bot || !p.off; }); P.forEach(function(p){ p.pt = 0; p.fatti = 0; }); for(var i = P.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)), x = P[i]; P[i] = P[j]; P[j] = x; } suono("via"); prossimo(); }
+function inizia(){ if(!abbastanza()) return; var h = capo(); partita = h && vera() ? {n:Date.now(), da:h.id} : null; P = P.filter(function(p){ return p.bot || !p.off; }); P.forEach(function(p){ p.pt = 0; p.fatti = 0; }); for(var i = P.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)), x = P[i]; P[i] = P[j]; P[j] = x; } P.forEach(function(p){ p.ready = false; }); suono("via"); if(regViste) prossimo(); else vai("regole"); }
 function prossimo(){ // disegna chi ha disegnato meno; finito quando tutti i presenti hanno fatto i loro giri
   var l = P.filter(function(p){ return !p.off && p.fatti < SET.giri; }).sort(function(a, b){ return a.fatti - b.fatti || P.indexOf(a) - P.indexOf(b); });
   if(!l.length || P.filter(function(p){ return !p.off; }).length < 2) return finita();
@@ -254,7 +265,7 @@ function chiudi(chi, perche){
   T.esito = {chi:chi ? chi.name : "", id:chi ? chi.id : "", pt:pt, d:d ? d.name : "", did:d ? d.id : "", p:perche || ""}; T.fermo = false;
   suono(chi ? "giusto" : "scaduto"); vai("scopri");
 }
-function avanti(){ if(fase === "scopri") prossimo(); }
+function avanti(){ if(fase === "regole"){ regViste = true; prossimo(); } else if(fase === "scopri") prossimo(); }
 function finita(){ T = null; P.forEach(function(p){ p.ready = false; }); suono("vince"); vai("fine"); }
 function rivincita(){ P.forEach(function(p){ p.ready = false; }); vai("attesa"); }
 /* se il browser della TV si ricarica, si riprende dallo stesso disegnatore con i punti di prima */
@@ -323,6 +334,7 @@ function disegnaBot(dt){
 }
 
 /* ---------- schermate ---------- */
+(function(){ var s = document.createElement("style"); s.textContent = TELA.cssRegole; document.head.insertBefore(s, document.head.firstChild); })();
 function misura(){ var w = innerWidth, h = innerHeight, sw = Math.min(w, h * 16 / 9), sh = sw * 9 / 16, st = $("#stage").style; st.width = sw + "px"; st.height = sh + "px"; st.left = (w - sw) / 2 + "px"; st.top = (h - sh) / 2 + "px"; document.documentElement.style.fontSize = sw / 100 + "px"; }
 function lista(delta){ var n = P.length; return '<div class="cl' + (n > 8 ? ' tanti" style="grid-template-rows:repeat(' + Math.ceil(n / 2) + ',auto)' : "") + '">' + classifica().map(function(p){ var e = delta && T && T.esito, piu = e ? (e.id === p.id ? e.pt : 0) + (e.pt && e.did === p.id ? 1 : 0) : 0; return "<div><b>" + posto(p) + "</b>" + faccia(p) + esc(p.name) + "<em>" + (piu ? "<small>+" + piu + "</small>" : "") + p.pt + "</em></div>"; }).join("") + "</div>"; }
 function dipingi(){
@@ -335,6 +347,11 @@ function dipingi(){
     pan.className = "pan"; pan.innerHTML = LOGO + "<h1>" + NOME + '</h1><div class="due"><div class="qr">' + QRS + '</div><div class="codice">' + CODE + '</div><div class="posti">' + x +
       '<div class="reg"><div><b>1</b>Uno disegna sul telefono, il disegno si vede qui. Niente lettere o numeri</div><div><b>2</b>Gli altri scrivono dal telefono: vince il primo che indovina</div><div><b>3</b>' + "3 punti entro " + SET.tempo / 3 + " secondi, 2 entro " + SET.tempo * 2 / 3 + ", poi 1. Chi disegna ne prende 1</div></div></div></div>" +
       '<p class="giu">' + giu + '</p><p class="cod">' + (P.length ? SET.giri * Math.max(P.length, MIN) + " disegni, circa " + durata() + " minuti" : "Chi non riesce a leggerlo apre AfterDinner, tocca «Entra in una partita» e scrive il codice") + "</p>";
+  } else if(fase === "regole"){ // si ridisegna solo la riga in basso: le animazioni non ripartono quando qualcuno è pronto
+    var chiP = mancano();
+    if(!$("#pan .regole")){ pan.className = "pan"; pan.innerHTML = LOGO + '<div class="occhio"><svg viewBox="0 0 100 60" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round"><path d="M4 30C18 8 36 2 50 2s32 6 46 28C82 52 64 58 50 58S18 52 4 30Z"/><circle cx="50" cy="30" r="15" fill="#ff3d72" stroke="none"/><circle cx="50" cy="30" r="6.5" fill="currentColor" stroke="none"/></svg><h1>Occhio alle regole!</h1></div>' +
+      '<div class="regole"><h1>Come si gioca</h1><div class="carte">' + TELA.regole(SET.tempo).map(function(r){ return '<div><div class="vis">' + r.v + "</div><h2>" + r.t + "</h2><p>" + r.d + "</p></div>"; }).join("") + '</div><p class="giu"></p></div>'; }
+    $("#pan .giu").textContent = chiP.length ? "Toccate «Sono pronto» sul telefono. Mancano: " + TELA.nomi(chiP, 4) : h ? h.name + " può dare il via dal telefono" : "";
   } else if(fase === "scelta" && d){
     var n = 1, tot = 0; P.forEach(function(q){ n += q.fatti; tot += Math.max(SET.giri, q.fatti); });
     pan.className = "pan tocca"; pan.innerHTML = LOGO + faccia(d) + "<h2>Tocca a</h2><h1>" + esc(d.name) + "</h1><p>Guarda la parola sul telefono, senza farla vedere.<br>Gli altri si preparano a scrivere.</p>" + PUNTINI + '<p class="cod">Disegno ' + n + " di " + tot + "</p>";
@@ -373,7 +390,8 @@ setInterval(musica, 500);
 var indT = 0;
 function indietro(){
   if(Date.now() - indT < 700) return; indT = Date.now();
-  if(!ferma() && !pausa){ pausa = "TV"; mostraPausa(); avvisa(); }
+  if(fase === "regole") rivincita();
+  else if(!ferma() && !pausa){ pausa = "TV"; mostraPausa(); avvisa(); }
   else if(pausa || fase === "fine"){ rivincita(); T = null; }
   else parent.chiudiGioco();
 }
@@ -386,7 +404,7 @@ function centro(t){
   if(!$("#nuova").hidden) return ricarica();
   if(pausa){ pausa = ""; mostraPausa(); avvisa(); }
   else if(fase === "attesa"){ if(capo() && !mancano().length) inizia(); }
-  else if(fase === "scopri") avanti();
+  else if(fase === "scopri" || fase === "regole") avanti();
   else if(fase === "fine") rivincita();
 }
 var IND = {Escape:1, Backspace:1, GoBack:1, BrowserBack:1, XF86Back:1}, CENTRO = {Enter:1, " ":1, Select:1, Accept:1, MediaPlayPause:1};
@@ -435,10 +453,10 @@ function apri(tenta){
 setInterval(function(){
   var t = Date.now(), c = false;
   umani().forEach(function(p){ if(!p.off && t - p.seen > 6000){ p.off = true; c = true; } if(p.off && t - p.seen > 20000 && ferma()){ P.splice(P.indexOf(p), 1); c = true; } });
-  if(ferma() && !umani().length && P.length){ P = []; c = true; }
+  if(ferma() && !umani().length && P.length){ P = []; regViste = false; c = true; }
   if(fase === "fine" && !umani().length) return vai("attesa");
-  if(!ferma() && fase !== "errore" && umani().length && !umani().some(function(p){ return t - p.seen < 180000; })) return P = [], T = null, vai("attesa"); // se ne sono andati tutti
-  if(c){ var h = capo(); if(fase === "scopri" && !h && !mancano().length && umani().some(function(p){ return !p.off; })) avanti(); else cambia(); }
+  if(!ferma() && fase !== "errore" && umani().length && !umani().some(function(p){ return t - p.seen < 180000; })) return P = [], T = null, regViste = false, vai("attesa"); // se ne sono andati tutti
+  if(c){ var h = capo(); if((fase === "scopri" || fase === "regole") && !h && !mancano().length && umani().some(function(p){ return !p.off; })) avanti(); else cambia(); }
 }, 1000);
 
 /* nuova versione: si guarda solo VERS di questa pagina, mai mentre si disegna */
