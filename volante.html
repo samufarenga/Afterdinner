@@ -241,7 +241,7 @@ if(tondo) tasti = true; // tasti: lo sterzo si tocca sullo schermo (frecce, o vo
    Conta solo quanto pende di lato rispetto a terra (gravità), quindi va bene sia dritto sia un po' sdraiato.
    presa = di quanto è ruotato il telefono in mano: 90 (parte alta a sinistra) o 270 (parte alta a destra); la si capisce
    da soli mentre si aspetta e si blocca durante la gara. ---------- */
-const VERS = 74; // stesso numero di VERS in tv.html: se la TV è più nuova, il telefono si ricarica
+const VERS = 75; // stesso numero di VERS in tv.html: se la TV è più nuova, il telefono si ricarica
 const T = {on:false, v:0, need:typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function"};
 /* sensibilità scelta da ognuno, da 1 a 10: lo sterzo cresce in proporzione ai gradi, tutto girato a 32 gradi a 10 e a 59 a 1.
    Volante, inclinazione e frecce sono alla pari: chi gira troppo non viene più frenato dalla TV (muovi in tv.html). Prove: corse/sterzo/pari.cjs */
@@ -501,6 +501,7 @@ function vista(){
   if(foglio){ molla(); if(foglio === "gara") garaAgg(a); else a.innerHTML = host(corsa); return; }
   if(G.f === "griglia"){ molla(); a.innerHTML = avviso(G.pos === 1 ? "Parti in pole!" : `Parti ${G.pos}°`, "La griglia è sulla TV.", G.h ? `<button class="btn" data-a="salta">Salta la presentazione</button>` : "", !G.h); return; }
   if(G.f === "fine" && G.cp && G.cp.sc){ molla(); a.innerHTML = avviso("Premiazione", "Il podio del campionato è sulla TV.", G.h ? `<button class="btn" data-a="salta">Salta la premiazione</button>` : "", !G.h); return; }
+  if(G.f === "fine" && G.sv){ molla(); a.innerHTML = avviso("Podio", "I primi tre sono sulla TV.", G.h ? `<button class="btn" data-a="salta">Salta il podio</button>` : "", !G.h); return; }
   if(G.f === "moviola"){ molla(); a.innerHTML = avviso("Moviola", "L'arrivo si rivede sulla TV.", G.h ? `<button class="btn" data-a="salta">Salta la moviola</button>` : "", !G.h); return; }
   if(corsa && G.pa){ molla(); a.innerHTML = G.pt ? avviso("Si riparte", "Occhi sulla TV") : pausaV(); return; }
   if(corsa && !G.w && !G.fin){
