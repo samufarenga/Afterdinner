@@ -110,7 +110,7 @@ p{margin:0;color:#cfc6ff;line-height:1.4}
 .fila{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
 .mia{position:relative}.esc{position:absolute;left:0;top:0;width:44px;height:44px;border-radius:50%;background:#0d0f2e;color:#fff;display:grid;place-items:center}.esc svg{width:22px;height:22px}.esc.dx1{left:auto;right:0}.avv .esc.dx1{right:var(--sb,12px);top:var(--sv,12px)}
 .dieci{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;height:clamp(48px,17vmin,74px);align-items:end}.dieci button{border-radius:8px;background:rgba(255,255,255,.14);height:100%}.dieci button.on{background:#ffa41b}.scelte p b{color:#ffa41b;font:700 1.25rem var(--display)}
-.ster .tondo,.ster .lat{flex:1;min-height:0}.ster .pad{color:var(--t);background:linear-gradient(180deg,var(--ca),var(--c) 30%,var(--cm) 78%,var(--c))}.ster .pad.giu{background:#fff;color:#0d0f2e}
+.ster .tondo,.ster .lat{flex:1;min-height:0}.ster .tre button{min-height:44px}.oriz.ster .nos{color:#ffc04a;font-weight:600}.ster .pad{color:var(--t);background:linear-gradient(180deg,var(--ca),var(--c) 30%,var(--cm) 78%,var(--c))}.ster .pad.giu{background:#fff;color:#0d0f2e}
 .fila.e{grid-auto-flow:row;grid-template-columns:.45fr 1fr}.tre3 .btn{font-size:.95rem;padding:0 2px}
 /* avvisi e comandi dell'host */
 .avv{place-items:center;align-content:center;text-align:center;gap:14px}
@@ -245,7 +245,7 @@ if(tondo) tasti = true; // tasti: lo sterzo si tocca sullo schermo (frecce, o vo
    Conta solo quanto pende di lato rispetto a terra (gravità), quindi va bene sia dritto sia un po' sdraiato.
    presa = di quanto è ruotato il telefono in mano: 90 (parte alta a sinistra) o 270 (parte alta a destra); la si capisce
    da soli mentre si aspetta e si blocca durante la gara. ---------- */
-const VERS = 83; // stesso numero di VERS in tv.html: se la TV è più nuova, il telefono si ricarica
+const VERS = 84; // stesso numero di VERS in tv.html: se la TV è più nuova, il telefono si ricarica
 const T = {on:false, v:0, need:typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function"};
 /* sensibilità scelta da ognuno, da 1 a 10: lo sterzo cresce in proporzione ai gradi, tutto girato a 32 gradi a 10 e a 59 a 1.
    Volante, inclinazione e frecce sono alla pari: chi gira troppo non viene più frenato dalla TV (muovi in tv.html). Prove: corse/sterzo/pari.cjs */
@@ -261,12 +261,12 @@ let zero = 0, grezzo = 0;
 function sterzoDa(g){ const d = g - zero, a = Math.abs(d), retta = x => (x - 2) / (pieno() - 2); return Math.sign(d) * (a <= MORTO ? 0 : a < RITROVA ? retta(RITROVA) * (a - MORTO) / (RITROVA - MORTO) : Math.min(1, retta(a))); }
 /* il polso è più lento di un dito: lo sterzo guarda 60 millesimi avanti, secondo quanto in fretta si sta girando il telefono; meno vicino al dritto, se no il tremolio della mano usciva dalla zona ferma */
 function anticipo(g, t){ const o = anticipo, dt = Math.min(100, Math.max(5, t - (o.t || 0))), r = (g - (o.g == null ? g : o.g)) / dt; o.r = (o.r || 0) + (r - (o.r || 0)) * Math.min(1, dt / 40); o.g = g; o.t = t; return g + Math.max(-12, Math.min(12, o.r * 60)) * Math.min(1, Math.abs(g - zero) / MORTO); }
-let presa = 90;
+let presa = 90, noSens = ""; // noSens: perché l'inclinazione non va, scritto in «Guida»
 const angolo = () => { const o = screen.orientation && screen.orientation.angle != null ? screen.orientation.angle : (window.orientation || 0); return ((o % 360) + 360) % 360; };
 addEventListener("deviceorientation", e => {
   if(e.beta == null || e.gamma == null) return;
   const q = Math.PI / 180, x = -Math.cos(e.beta * q) * Math.sin(e.gamma * q), y = Math.sin(e.beta * q); // «alto» del mondo visto dal telefono
-  T.on = true;
+  T.on = true; if(noSens){ noSens = ""; if(foglio === "sterzo") ridisegna(); }
   if(!inGara() && Math.abs(x) > .45){ const n = x > 0 ? 90 : 270; if(n !== presa){ presa = n; zero = 0; raddrizza(); } }
   // angolo del «volante» vero anche col telefono un po' sdraiato: con la sola altezza dei lati (asin) più era sdraiato meno sterzava, e certe curve erano impossibili
   grezzo = Math.atan2(presa === 90 ? y : -y, Math.max(.5, presa === 90 ? x : -x)) / q; T.v = sterzoDa(anticipo(grezzo, performance.now()));
@@ -569,8 +569,8 @@ function pausaV(){
 }
 /* come si sterza: ognuno per sé, anche in pausa. L'auto a sinistra gira mentre si prova */
 function sterzoV(){
-  return `<div class="oriz sala ster"><div class="mia">${LOGO}<div id="mia"></div><h2>Prova qui</h2></div><div class="scelte"><div class="seg tre"><button class="${tasti ? "" : "on"}" data-a="incl">Giro il telefono</button><button class="${tondo ? "on" : ""}" data-a="tondo">Volante</button><button class="${tasti && !tondo ? "on" : ""}" data-a="tasti">Frecce</button></div>
-    ${tasti ? tondo ? `<div class="tondo" id="tondo">${ruotaV()}</div><p>Giralo col dito: se lo lasci torna dritto</p>` : `<div class="lat f"><button class="pad" data-k="l" aria-label="Sinistra">${FR("M15 5l-7 7 7 7")}${FRE}</button><button class="pad" data-k="r" aria-label="Destra">${FR("M9 5l7 7-7 7")}${FRE}</button></div>` : `<p>Sensibilità <b>${sens}</b> su 10</p><div class="dieci">${Array.from({length:10}, (_, i) => `<button data-a="sens" data-v="${i + 1}" class="${i < sens ? "on" : ""}" aria-label="Sensibilità ${i + 1}"></button>`).join("")}</div><p>${sens === 10 ? "Massima: basta poco e l'auto risponde." : "Più è bassa, più devi girare il telefono."}</p>`}
+  return `<div class="oriz sala ster"><div class="mia">${LOGO}<div id="mia"></div><h2>Prova qui</h2></div><div class="scelte"><div class="seg tre"><button class="${tasti ? "" : "on"}" data-a="incl">Giro il telefono</button><button class="${tondo ? "on" : ""}" data-a="tondo">Volante</button><button class="${tasti && !tondo ? "on" : ""}" data-a="tasti">Frecce</button></div>${noSens ? `<p class="nos" role="status">${noSens}</p>` : ""}
+    ${tasti ? tondo ? `<div class="tondo" id="tondo">${ruotaV()}</div>${noSens ? "" : "<p>Giralo col dito: se lo lasci torna dritto</p>"}` : `<div class="lat f"><button class="pad" data-k="l" aria-label="Sinistra">${FR("M15 5l-7 7 7 7")}${FRE}</button><button class="pad" data-k="r" aria-label="Destra">${FR("M9 5l7 7-7 7")}${FRE}</button></div>` : `<p>Sensibilità <b>${sens}</b> su 10</p><div class="dieci">${Array.from({length:10}, (_, i) => `<button data-a="sens" data-v="${i + 1}" class="${i < sens ? "on" : ""}" aria-label="Sensibilità ${i + 1}"></button>`).join("")}</div><p>${sens === 10 ? "Massima: basta poco e l'auto risponde." : "Più è bassa, più devi girare il telefono."}</p>`}
     <div class="seg">${["destra", "sinistra"].map((t, i) => `<button data-a="inv" data-v="${i}" class="${+inv === i ? "on" : ""}">${tasti ? "Pedali" : "Gas"} a ${t}</button>`).join("")}</div>
     <div class="fila">${tasti ? "" : `<button class="btn g" data-a="zero">Raddrizza sterzo</button>`}<button class="btn" data-a="chiudi">Fatto</button></div></div></div>`;
 }
@@ -676,7 +676,7 @@ addEventListener("wheel", e => { if(!$("#ru")) return; rv = 0; meta(Math.max(0, 
 let presoV = null, tornaV = 0;
 const giraDis = () => { document.querySelectorAll("#tondo svg,#tondo .vol").forEach(v => { v.style.transform = `rotate(${giraV}deg)`; }); invia(); };
 const angV = e => { const b = $("#tondo").getBoundingClientRect(); return Math.atan2(e.clientY - b.top - b.height / 2, e.clientX - b.left - b.width / 2) * 180 / Math.PI; };
-document.addEventListener("pointerdown", e => { if(presoV || !$("#tondo") || (vicino(e) || 0).id !== "tondo") return; e.preventDefault(); cancelAnimationFrame(tornaV); presoV = {id:e.pointerId, a:angV(e)}; });
+document.addEventListener("pointerdown", e => { if(presoV || !$("#tondo") || !(e.target.closest("#tondo") || (vicino(e) || 0).id === "tondo")) return; e.preventDefault(); cancelAnimationFrame(tornaV); presoV = {id:e.pointerId, a:angV(e)}; });
 document.addEventListener("pointermove", e => { if(!presoV || e.pointerId !== presoV.id || !$("#tondo")) return; const a = angV(e), d = ((a - presoV.a + 540) % 360) - 180; presoV.a = a; giraV = Math.max(-100, Math.min(100, giraV + Math.max(-45, Math.min(45, d)))); giraDis(); });
 ["pointerup", "pointercancel"].forEach(n => document.addEventListener(n, e => { if(!presoV || e.pointerId !== presoV.id) return; presoV = null; const giu = () => { if(presoV) return; giraV *= .72; if(Math.abs(giraV) < 2) giraV = 0; giraDis(); if(giraV) tornaV = requestAnimationFrame(giu); }; giu(); }));
 function molla(){ presoV = null; giraV = 0; K.l = K.r = K.gas = K.br = false; }
@@ -748,7 +748,19 @@ document.addEventListener("contextmenu", e => e.preventDefault());
 document.addEventListener("touchmove", e => { if($(".oriz")) e.preventDefault(); }, {passive:false}); // la pagina non deve scorrere né ingrandirsi: i tasti non sarebbero più dove si vedono
 document.addEventListener("gesturestart", e => e.preventDefault());
 /* iPhone: il permesso per i sensori si può chiedere solo da un tocco */
-function sensori(poi){ if(!T.need || T.on || tasti) return poi(); DeviceOrientationEvent.requestPermission().then(r => { if(r !== "granted") tasti = true; }).catch(() => { tasti = true; }).then(poi); }
+function sensori(poi){ if(!T.need || T.on || tasti) return poi(); DeviceOrientationEvent.requestPermission().then(r => { if(r !== "granted") throw 0; }).catch(() => { tasti = true; noSens = SENS_NO(); }).then(poi); }
+/* «Giro il telefono» senza sensori (permesso negato, o telefono che non manda niente): si resta alla guida di prima e si dice perché e come rimediare.
+   Prima si passava alle frecce senza una parola, o restava scelta un'inclinazione che non sterzava: il tasto sembrava rotto (Samu, 24/12) */
+const SENS_NO = () => /iPhone|iPad|Macintosh/.test(navigator.userAgent) ? "Il movimento è bloccato. Chiudi del tutto Safari o l'app, rientra e premi «Consenti»." : "Il telefono non manda il movimento. Tocca l'icona accanto all'indirizzo, consenti i sensori di movimento e ricarica.";
+let provaS = 0; // cresce a ogni scelta: una risposta arrivata tardi non cambia la guida presa nel frattempo
+function inclina(){
+  const era = [tasti, tondo], n = ++provaS, fatto = () => { ls("ad.co.tasti", tondo ? "2" : tasti ? "1" : "0"); vista(); },
+    no = () => { if(n !== provaS || T.on) return; [tasti, tondo] = era[0] ? era : [true, true]; noSens = SENS_NO(); fatto(); };
+  noSens = ""; tasti = tondo = false;
+  const si = () => { if(n !== provaS) return; fatto(); if(!T.on) setTimeout(no, 1500); };
+  if(!T.need || T.on) return si();
+  DeviceOrientationEvent.requestPermission().then(r => r === "granted" ? si() : no()).catch(no);
+}
 function entra(){
   nome = ($("#nome").value || "").trim(); if(!nome){ $("#nome").focus(); return; }
   ls("ad.co.nome", nome); $("#nome").blur();
@@ -772,8 +784,8 @@ document.addEventListener("click", e => {
   else if(a === "casa"){ scorda(); location.replace("./"); }
   else if(a === "cod"){ ROOM = $("#cod").value.toUpperCase().replace(/[^A-Z]/g, ""); if(ROOM.length === 4) vista(); else ROOM = ""; }
   else if(a === "riprova"){ G = null; da = 0; riparti(); }
-  else if(a === "incl"){ tasti = tondo = false; sensori(() => { ls("ad.co.tasti", tasti ? "1" : "0"); vista(); }); }
-  else if(a === "tasti" || a === "tondo"){ tasti = true; tondo = a === "tondo"; giraV = 0; ls("ad.co.tasti", tondo ? "2" : "1"); vista(); invia(true); }
+  else if(a === "incl")inclina();
+  else if(a === "tasti" || a === "tondo"){ provaS++; noSens = ""; tasti = true; tondo = a === "tondo"; giraV = 0; ls("ad.co.tasti", tondo ? "2" : "1"); vista(); invia(true); }
   else if(a === "pronto") manda({t:"ready", v:!G.r});
   else if(a === "go"){ prontaVoce(); manda({t:"go"}); }
   else if(a === "salta") manda({t:"salta"});
