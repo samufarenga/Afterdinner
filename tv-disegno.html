@@ -132,7 +132,7 @@ var $ = function(s){ return document.querySelector(s); };
 var esc = function(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); };
 var LOGO = '<div class="logo"><span class="dots"><i></i><i></i><i></i></span>AfterDinner</div>', PUNTINI = '<span class="w"><i></i><i></i><i></i></span>';
 var LOCAL = false; try{ LOCAL = /[?&]local\b/.test(parent.location.search); }catch(e){}
-var PREFIX = "afterdinner-od-v1-", NOME = "Colpo d'occhio", MIN = 3, MAX = 12, VERS = 14; // VERS: alzarlo qui e in disegna.html a ogni modifica
+var PREFIX = "afterdinner-od-v1-", NOME = "Colpo d'occhio", MIN = 3, MAX = 12, VERS = 15; // VERS: alzarlo qui e in disegna.html a ogni modifica
 var COL = TELA.gente, BOTN = ["Tappo", "Briciola", "Moka", "Grissino", "Oliva", "Zenzero", "Limone", "Nocciola", "Biscotto", "Peperone", "Mirtillo", "Cannella"];
 function mem(k, v){ try{ if(v === undefined) return JSON.parse(localStorage.getItem(k) || "null"); localStorage.setItem(k, JSON.stringify(v)); }catch(e){ return null; } }
 function sess(k, v){ try{ if(v === undefined) return JSON.parse(sessionStorage.getItem(k) || "null"); sessionStorage.setItem(k, JSON.stringify(v)); }catch(e){ return null; } }
@@ -208,7 +208,7 @@ function ricevi(id, m){
     /* solo il telefono che comanda */
     case "bot": if(h && ferma()){ if(m.v > 0 && P.length < MAX) nuovo("bot" + Date.now(), "Bot " + (BOTN.filter(function(n){ return !P.some(function(q){ return q.name === "Bot " + n; }); })[0] || ""), true); else if(m.v < 0) P = P.filter(function(q){ return !q.bot; }); cambia(); } break;
     case "set": if(h && fase === "attesa"){ if(m.k === "giri" && [1, 2, 3].indexOf(m.v) >= 0) SET.giri = m.v; if(m.k === "tempo" && TEMPI.indexOf(m.v) >= 0) SET.tempo = m.v; if(m.k === "liv" && LIV.indexOf(m.v) >= 0) SET.liv = m.v; cambia(); } break;
-    case "go": if(h){ if(fase === "attesa") inizia(); else if(fase === "scopri" || fase === "regole") avanti(); else if(fase === "fine") rivincita(); } break;
+    case "go": if(h){ if(fase === "attesa") inizia(); else if(fase === "scopri" || fase === "regole") avanti(); else if(fase === "fine") rivincita(); avvisa(); } break; // si risponde sempre: il telefono sa che il tocco è arrivato
     case "pausa": if(h && !ferma()){ pausa = m.v ? p.name : ""; mostraPausa(); avvisa(); } break;
     case "salta": if(h && (fase === "scelta" || fase === "disegno")){ pausa = ""; chiudi(null, "salta"); } break;
     case "stop": if(h && fase === "regole") rivincita(); else if(h && !ferma()) finita(); break;
