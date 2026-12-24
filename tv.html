@@ -74,7 +74,7 @@ html,body{height:100%;overflow:hidden;background:#06071a;color:#fff;font-family:
 .row b{position:absolute;left:0;top:0;width:2.15rem;height:100%;text-align:center;font-weight:700;font-size:1.55rem;color:#0b0d26}.row b span{display:block;line-height:inherit}
 .row div{position:absolute;left:2.5rem;right:.2rem;top:0;height:100%}
 .row u{position:absolute;left:0;top:.05em;text-decoration:none;font-weight:600;font-size:.3em;line-height:1.3em;color:#e6eaf5}
-.row em{position:absolute;left:0;bottom:.02em;font-style:normal;font-weight:700;font-size:.58em;line-height:1.05em;color:#fff}.row u,.row em{text-shadow:0 .06rem 0 rgba(3,4,10,.8)}.row em.lungo{font-size:.48em;line-height:1.25em}.row em.te{font-size:.4em;line-height:1.45em;color:#ffcb6b;letter-spacing:.03em}
+.row em{position:absolute;left:0;bottom:.02em;font-style:normal;font-weight:700;font-size:var(--g);line-height:var(--gh);color:#fff}.row u,.row em{text-shadow:0 .06rem 0 rgba(3,4,10,.8)}.row em.lungo{font-size:var(--gl)}.row em.te{font-size:.4em;line-height:1.45em;color:#ffcb6b;letter-spacing:.03em}
 .row em.re{background:#8f3dff;border-radius:.12em;padding:0 .12em;margin-left:-.12em}
 /* in fondo alla colonna: giro più veloce della gara (viola) e record della pista. Quando il record cade, una targa d'oro li copre per qualche secondo */
 #fondoH{position:absolute;left:0;bottom:0;width:8.7rem;height:9.3rem}
@@ -225,7 +225,7 @@ body:not(.corsa) #stage canvas#fondo,body:not(.corsa) #stage canvas#auto{display
 <script src="lib/corse-podio.js?v=6"></script>
 <script src="lib/corse-sigla.js?v=9"></script>
 <script src="lib/corse-box.js?v=1"></script>
-<script src="lib/corse-carico.js?v=3"></script>
+<script src="lib/corse-carico.js?v=4"></script>
 <script src="lib/corse-bordi.js?v=7"></script>
 <script src="lib/corse-cronaca.js?v=9"></script>
 <script src="lib/tv-annuncio.js?v=3"></script>
@@ -237,7 +237,7 @@ var LOGO = '<div class="logo"><span class="dots"><i></i><i></i><i></i></span>Aft
 var V3D = 8; // versione di lib/corse-3d.js, la stessa di volante.html
 var LOCAL = /[?&]local\b/.test(location.search);
 var PREFIX = "afterdinner-corse-v1-", NOME = '<span class="gp">GRAN PREMIO DI<i>·</i>VANO</span>', MAX = 12, GIRI = 5;
-var COL = AUTO.col, LUCIDE = COL.map(AUTO.lucida), SCRITTE = COL.map(function(c){ return AUTO.tinte(c).t; }), LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = CORSE.MURO, SC = .74, VERS = 171, VOL = 86, // SC = grandezza delle auto
+var COL = AUTO.col, LUCIDE = COL.map(AUTO.lucida), SCRITTE = COL.map(function(c){ return AUTO.tinte(c).t; }), LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = CORSE.MURO, SC = .74, VERS = 172, VOL = 87, // SC = grandezza delle auto
     BOTN = ["Tappo", "Briciola", "Moka", "Grissino", "Oliva", "Zenzero", "Limone", "Nocciola", "Cannella", "Cedro", "Mirtillo", "Pistacchio"]; // nomi dei bot, senza «Bot» davanti (Samu, 22/12): un bot si riconosce solo da p.bot. Sono 12 = MAX, così ne resta sempre uno libero
 
 /* ---------- riquadro 16:9 e disegno ---------- */
@@ -371,7 +371,7 @@ function ricevi(id, m){
     case "i": // comandi: [numero, sterzo -100..100, gas, freno]; i messaggi arrivati fuori ordine si buttano
       if(p && m.v && (m.v[0] > p.seq || m.v[0] < p.seq - 200)){ p.seq = m.v[0]; p.st = Math.max(-1, Math.min(1, m.v[1] / 100)); p.gas = m.v[2] ? 1 : 0; p.br = m.v[3] ? 1 : 0; if(mostraFps && REG) registraT(p, m.v[4]); }
       break;
-    case "pg": if(!p){ manda(id, {t:"chi"}); return; } manda(id, {t:"po", k:m.k}); if(p && m.ms != null) p.ms = m.ms; if(m.g) sceltaT = Date.now(); break;
+    case "pg": if(!p){ manda(id, {t:"chi"}); return; } manda(id, {t:"po", k:m.k}); if(p && m.ms != null) p.ms = m.ms; if(m.g) sceltaT = Date.now(); if(p) p.vi = m.vi ? Date.now() : 0; break;
     case "photo": // foto facoltativa: piccola, solo in memoria, mai online. Si accettano solo immagini in base64
       if(p && (m.img === null || typeof m.img === "string" && m.img.length < 30000 && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(m.img))){ if(p.foto !== m.img){ p.foto = m.img; p.volto = p._vo = null; cambia(); } } break;
     case "nome": // nome cambiato dal telefono dopo essere entrati, in sala o in pausa (Samu, 24/12). m.k = numero della richiesta: il telefono la ripete finché non lo ritrova nello stato
@@ -427,6 +427,8 @@ function cambia(){ mettiBot(); preparaVoci(); avvisa(); if(ferma()){ pannello();
 var pilT = 0;
 function preparaPiloti(){ clearTimeout(pilT); if(!ferma() || titolo || !P.length) return; if(fase === "fine" && (SVELA.attivo() || Date.now() - fineT < 4000)){ pilT = setTimeout(preparaPiloti, 1000); return; }
   PILOTI.prepara(P.filter(function(p){ return !p.wait; }).sort(function(a, b){ return a.bot - b.bot; }).map(pilota), ferma); }
+/* quanti volti stanno ancora arrivando dai telefoni (vi nel ping): la barra di caricamento li aspetta un po' */
+function voltiMancano(){ return umani().filter(function(p){ return !p.off && !p.wait && !p.volto && p.vi && Date.now() - p.vi < 6000; }).length; }
 /* a ogni telefono solo quello che deve mostrare */
 var numSt = Date.now(); // numero crescente anche se la TV si ricarica: il telefono scarta gli aggiornamenti arrivati fuori ordine
 function avvisa(){
@@ -1027,6 +1029,8 @@ function righe(forza){
   var k = cl.map(function(p){ return p.id; }).join(), box = $("#rows"), vive = {};
   if(k !== righe.k){ if(fase === "gara" && tempo > 3 && !forza){ tocca("sorpasso"); suono("sorpasso"); if(sess === "gara"){ var prec = (righe.k || "").split(","); cl.forEach(function(p, i){ var j = prec.indexOf(p.id); if(j > i && !p.fin) lampeggia(p, "sale"); }); } } righe.k = k; if(fase === "gara" && !forza) avviso = 2; else avvisa(); }
   var gv = sess === "gara", pa = Math.min(3.9, (gv ? 38.7 : 42.3) / cl.length), re = primato(), scr = 0; box.style.height = cl.length * pa + "rem"; box.style.fontSize = pa + "rem"; // più auto = righe più basse, ma sempre a tutta colonna
+  // i tempi hanno un corpo massimo: «+88,88» e, più piccolo, «+8:88,88» devono stare interi nei 6,2rem accanto al numero
+  if(righe.pa !== pa){ righe.pa = pa; box.style.setProperty("--g", Math.min(1.95, pa * .58) + "rem"); box.style.setProperty("--gl", Math.min(1.6, pa * .48) + "rem"); box.style.setProperty("--gh", pa * .605 + "rem"); }
   cl.forEach(function(p, i){ var e = RIGHE[p.id]; vive[p.id] = 1;
     if(!e){ e = RIGHE[p.id] = document.createElement("div"); e.className = "row"; e.innerHTML = "<i></i><b></b><div><u></u><em></em><s></s></div>"; e._t = {}; box.appendChild(e); }
     function metti(q, n, v){ if(e._t[q] !== v){ e._t[q] = v; if(q === "y" || !lento) n(v); else { if(!CODA[p.id]) CODA[p.id] = {}; CODA[p.id][q] = function(){ n(v); }; } } }
