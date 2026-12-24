@@ -245,7 +245,7 @@ if(tondo) tasti = true; // tasti: lo sterzo si tocca sullo schermo (frecce, o vo
    Conta solo quanto pende di lato rispetto a terra (gravità), quindi va bene sia dritto sia un po' sdraiato.
    presa = di quanto è ruotato il telefono in mano: 90 (parte alta a sinistra) o 270 (parte alta a destra); la si capisce
    da soli mentre si aspetta e si blocca durante la gara. ---------- */
-const VERS = 84; // stesso numero di VERS in tv.html: se la TV è più nuova, il telefono si ricarica
+const VERS = 85; // stesso numero di VERS in tv.html: se la TV è più nuova, il telefono si ricarica
 const T = {on:false, v:0, need:typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function"};
 /* sensibilità scelta da ognuno, da 1 a 10: lo sterzo cresce in proporzione ai gradi, tutto girato a 32 gradi a 10 e a 59 a 1.
    Volante, inclinazione e frecce sono alla pari: chi gira troppo non viene più frenato dalla TV (muovi in tv.html). Prove: corse/sterzo/pari.cjs */
@@ -263,15 +263,30 @@ function sterzoDa(g){ const d = g - zero, a = Math.abs(d), retta = x => (x - 2) 
 function anticipo(g, t){ const o = anticipo, dt = Math.min(100, Math.max(5, t - (o.t || 0))), r = (g - (o.g == null ? g : o.g)) / dt; o.r = (o.r || 0) + (r - (o.r || 0)) * Math.min(1, dt / 40); o.g = g; o.t = t; return g + Math.max(-12, Math.min(12, o.r * 60)) * Math.min(1, Math.abs(g - zero) / MORTO); }
 let presa = 90, noSens = ""; // noSens: perché l'inclinazione non va, scritto in «Guida»
 const angolo = () => { const o = screen.orientation && screen.orientation.angle != null ? screen.orientation.angle : (window.orientation || 0); return ((o % 360) + 360) % 360; };
+const IOS = /iPhone|iPad|Macintosh/.test(navigator.userAgent);
+let visto3 = 0; // quando è arrivata l'ultima inclinazione dal giroscopio
 addEventListener("deviceorientation", e => {
   if(e.beta == null || e.gamma == null) return;
-  const q = Math.PI / 180, x = -Math.cos(e.beta * q) * Math.sin(e.gamma * q), y = Math.sin(e.beta * q); // «alto» del mondo visto dal telefono
+  const q = Math.PI / 180; visto3 = performance.now(); if(MOTO.on) moto(false);
+  pende(-Math.cos(e.beta * q) * Math.sin(e.gamma * q), Math.sin(e.beta * q)); // «alto» del mondo visto dal telefono
+});
+function pende(x, y){
   T.on = true; if(noSens){ noSens = ""; if(foglio === "sterzo") ridisegna(); }
   if(!inGara() && Math.abs(x) > .45){ const n = x > 0 ? 90 : 270; if(n !== presa){ presa = n; zero = 0; raddrizza(); } }
   // angolo del «volante» vero anche col telefono un po' sdraiato: con la sola altezza dei lati (asin) più era sdraiato meno sterzava, e certe curve erano impossibili
-  grezzo = Math.atan2(presa === 90 ? y : -y, Math.max(.5, presa === 90 ? x : -x)) / q; T.v = sterzoDa(anticipo(grezzo, performance.now()));
+  grezzo = Math.atan2(presa === 90 ? y : -y, Math.max(.5, presa === 90 ? x : -x)) * 180 / Math.PI; T.v = sterzoDa(anticipo(grezzo, performance.now()));
   if(!tasti) invia();
-});
+}
+/* telefoni senza giroscopio (24/12): l'inclinazione qui sopra non arriva, ma il peso misurato dall'accelerometro dice lo stesso da che parte pende il telefono. Si ascolta solo se il giroscopio tace.
+   Gli scossoni della mano finiscono nella stessa misura: si smorzano con una media di 50 millesimi, quasi lo stesso tempo che anticipo() guarda avanti, e i colpi secchi si saltano. Android: il verso è quello di «alto»; su iPhone è l'opposto, ma lì il giroscopio c'è sempre */
+const MOTO = {on:false, x:0, y:0, t:0};
+function pesa(e){
+  const a = e.accelerationIncludingGravity; if(!a || a.x == null || a.y == null || a.z == null) return;
+  const t = performance.now(), m = Math.hypot(a.x, a.y, a.z); if(t - visto3 < 1000 && visto3 || m < 6 || m > 14) return;
+  const k = MOTO.t ? 1 - Math.exp(-Math.min(200, t - MOTO.t) / 50) : 1; MOTO.t = t; MOTO.x += (a.x / m - MOTO.x) * k; MOTO.y += (a.y / m - MOTO.y) * k; pende(MOTO.x, MOTO.y);
+}
+function moto(si){ if(IOS || MOTO.on === si) return; MOTO.on = si; MOTO.t = 0; (si ? addEventListener : removeEventListener)("devicemotion", pesa); }
+setTimeout(() => { if(!T.on) moto(true); }, 1000);
 const inGara = () => stato === "dentro" && G && (G.f === "luci" || G.f === "gara") && !G.w && !G.fin && !G.pa;
 const K = {l:false, r:false, gas:false, br:false};
 let giraV = 0; // volante sullo schermo: gradi
@@ -751,13 +766,16 @@ document.addEventListener("gesturestart", e => e.preventDefault());
 function sensori(poi){ if(!T.need || T.on || tasti) return poi(); DeviceOrientationEvent.requestPermission().then(r => { if(r !== "granted") throw 0; }).catch(() => { tasti = true; noSens = SENS_NO(); }).then(poi); }
 /* «Giro il telefono» senza sensori (permesso negato, o telefono che non manda niente): si resta alla guida di prima e si dice perché e come rimediare.
    Prima si passava alle frecce senza una parola, o restava scelta un'inclinazione che non sterzava: il tasto sembrava rotto (Samu, 24/12) */
-const SENS_NO = () => /iPhone|iPad|Macintosh/.test(navigator.userAgent) ? "Il movimento è bloccato. Chiudi del tutto Safari o l'app, rientra e premi «Consenti»." : "Il telefono non manda il movimento. Tocca l'icona accanto all'indirizzo, consenti i sensori di movimento e ricarica.";
+const SENS_NO = () => { const u = navigator.userAgent;
+  if(IOS) return "Il movimento è bloccato. Chiudi del tutto Safari o l'app, rientra e premi «Consenti».";
+  if(/SamsungBrowser|Firefox|OPR\/|EdgA|; wv\)|DuckDuckGo|MiuiBrowser|HuaweiBrowser/.test(u)) return "Questo browser non dà il movimento: apri il QR con Chrome. Intanto usa Volante o Frecce."; // l'indirizzo a schermo intero e nell'app non si vede: i passi partono dal menu del browser
+  return `In ${navigator.brave ? "Brave" : "Chrome"}: ⋮, Impostazioni, Impostazioni sito, attiva «Sensori di movimento». Se non va, usa Volante o Frecce.`; };
 let provaS = 0; // cresce a ogni scelta: una risposta arrivata tardi non cambia la guida presa nel frattempo
 function inclina(){
   const era = [tasti, tondo], n = ++provaS, fatto = () => { ls("ad.co.tasti", tondo ? "2" : tasti ? "1" : "0"); vista(); },
     no = () => { if(n !== provaS || T.on) return; [tasti, tondo] = era[0] ? era : [true, true]; noSens = SENS_NO(); fatto(); };
   noSens = ""; tasti = tondo = false;
-  const si = () => { if(n !== provaS) return; fatto(); if(!T.on) setTimeout(no, 1500); };
+  const si = () => { if(n !== provaS) return; if(!T.on) moto(true); fatto(); if(!T.on) setTimeout(no, 1500); };
   if(!T.need || T.on) return si();
   DeviceOrientationEvent.requestPermission().then(r => r === "granted" ? si() : no()).catch(no);
 }
