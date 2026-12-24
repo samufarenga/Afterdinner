@@ -85,6 +85,7 @@ p{margin:0;color:#cfc6ff;line-height:1.4}
 .mia{display:flex;flex-direction:column;align-items:center;justify-content:space-between;min-height:0;gap:6px;text-align:center}
 .mia h2{font-size:1.35rem}
 #mia{flex:1 1 0;min-height:0;width:100%;position:relative} /* niente riquadro (Samu 23/12): auto e pedana stanno direttamente sullo sfondo */
+.nond{display:flex;align-items:center;justify-content:center;gap:7px;font-size:.8rem;line-height:1.2;text-align:left;max-width:250px}.nond svg{flex:none;width:20px;height:20px;color:#ffc04a}
 .esc ~ .logo{height:46px;align-content:center} /* il salone comincia sotto il tasto indietro */
 #mia canvas{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain}
 .scelte{background:#0d0f2e;color:#fff;border-radius:22px;padding:10px 12px;display:flex;flex-direction:column;justify-content:space-between;gap:7px;min-height:0;min-width:0}
@@ -231,6 +232,9 @@ const mem = LOCAL ? ss : ls; // con ?local ogni scheda è un telefono diverso
 const ME = mem("ad.co.id") || Math.random().toString(36).slice(2, 12); mem("ad.co.id", ME); // del telefono: chi chiude e riapre riprende la sua auto
 /* ultima stanza in cui si era dentro: riaprendo la pagina si rientra senza rifare l'ingresso; riaprendo l'app ci porta qui la home (?torna) */
 const TORNA = QS.has("torna"), APP = navigator.standalone === true || matchMedia("(display-mode:standalone)").matches;
+/* consiglio «Non disturbare» in sala (Samu, 24/12): si vede entrando, sparisce dalla prima partenza e torna solo dopo 12 ore, cioè una volta a serata. Dal web non si può né attivare né sapere se è acceso */
+let nonD = Date.now() - (+mem("ad.co.nond") || 0) > 12 * 3600e3;
+const nonDV = () => nonD && G.f === "attesa" ? `<p class="nond"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.5 14.6A8.8 8.8 0 0 1 9.4 3.5a8.8 8.8 0 1 0 11.1 11.1z"/></svg><span>Metti «Non disturbare»: niente notifiche mentre guidi</span></p>` : "";
 let salvata = 0; const salva = () => { if(Date.now() - salvata > 4000){ salvata = Date.now(); mem("ad.co.sala", JSON.stringify({r:ROOM, t:salvata})); } };
 const scorda = () => { salvata = 0; mem("ad.co.sala", ""); };
 const eroQui = () => { try{ const s = JSON.parse(mem("ad.co.sala")); return s.r === ROOM && Date.now() - s.t < 6 * 3600e3; }catch(_){ return false; } };
@@ -241,7 +245,7 @@ if(tondo) tasti = true; // tasti: lo sterzo si tocca sullo schermo (frecce, o vo
    Conta solo quanto pende di lato rispetto a terra (gravità), quindi va bene sia dritto sia un po' sdraiato.
    presa = di quanto è ruotato il telefono in mano: 90 (parte alta a sinistra) o 270 (parte alta a destra); la si capisce
    da soli mentre si aspetta e si blocca durante la gara. ---------- */
-const VERS = 77; // stesso numero di VERS in tv.html: se la TV è più nuova, il telefono si ricarica
+const VERS = 78; // stesso numero di VERS in tv.html: se la TV è più nuova, il telefono si ricarica
 const T = {on:false, v:0, need:typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function"};
 /* sensibilità scelta da ognuno, da 1 a 10: lo sterzo cresce in proporzione ai gradi, tutto girato a 32 gradi a 10 e a 59 a 1.
    Volante, inclinazione e frecce sono alla pari: chi gira troppo non viene più frenato dalla TV (muovi in tv.html). Prove: corse/sterzo/pari.cjs */
@@ -495,7 +499,7 @@ function vista(){
   if(stato === "uscito"){ a.innerHTML = msg("Sei uscito dalla partita", "Grazie per aver corso.", `<button class="btn" data-a="riprova">Rientra</button>${casa}`); return; }
   if(stato === "tolto"){ a.innerHTML = msg("Sei fuori dalla gara", "Chi ospita ti ha tolto dalla partita.", `<button class="btn" data-a="riprova">Rientra</button>`); return; }
   if(stato === "perso"){ molla(); a.innerHTML = G ? avviso("Mi ricollego", "Il tuo posto è tenuto. Se ci mette tanto, mettiti sullo stesso Wi-Fi della TV.", "", true) : msg("Mi ricollego", "Se ci mette tanto, mettiti sullo stesso Wi-Fi della TV."); return; }
-  const corsa = G.f === "luci" || G.f === "gara"; if(OVALE.aperto() && (inGara() || G.f === "griglia" || G.f === "sigla")) OVALE.conferma(); // si parte: vale la foto com'è, il volante non resta coperto
+  const corsa = G.f === "luci" || G.f === "gara"; if(nonD && corsa && !G.w){ nonD = false; mem("ad.co.nond", String(Date.now())); } if(OVALE.aperto() && (inGara() || G.f === "griglia" || G.f === "sigla")) OVALE.conferma(); // si parte: vale la foto com'è, il volante non resta coperto
   if(G.f === "griglia" || G.f === "sigla" || G.f === "moviola" || (corsa && !G.pa && !G.w && !G.fin) || (!G.h && !["pista", "esci", "sterzo", "auto"].includes(foglio)) || (corsa && (foglio === "auto" || foglio === "camp" || (!G.pa && ["pista", "gara"].includes(foglio)))) || (corsa && foglio === "pista" && !G.h)){ if(foglio === "gara") nastriChiudi(); foglio = false; } // le piste le può sfogliare chiunque, sul suo telefono
   if(G.h && G.ck && !foglio && G.f === "attesa" && G.cp && G.cp.a && !G.cp.on && campVisto !== G.cp.id){ campVisto = G.cp.id; foglio = "camp"; }
   if(foglio === "camp"){ molla(); a.innerHTML = campV(); return; }
@@ -520,7 +524,7 @@ function vista(){
   molla();
   if(corsa){ a.innerHTML = avviso(G.w ? "Gara in corso" : G.se === "gara" ? `Arrivato ${G.pos}°` : "Giri finiti", G.w ? "Entri alla prossima, guarda la TV." : `${G.se === "gara" ? "Tempo" : "Il tuo giro migliore:"} ${G.fin}. Aspettiamo gli altri.`, G.h ? `<button class="btn g" data-a="host">Comandi host</button>` : "", true); return; }
   const ultima = G.f === "fine", conEsci = b => ultima ? `<div class="fila e"><button class="btn g" data-a="esci">Esci</button>${b}</div>` : b;
-  a.innerHTML = `<div class="oriz sala"><div class="mia"><button class="esc" data-a="esci" aria-label="Esci">${FR("M15 5l-7 7 7 7", 2.8)}</button>${intero()}${LOGO}<div id="mia"></div>${FOTO.btn()}<h2>${ultima && campOra() && G.se === "gara" && G.cp.v !== "podio" && G.cp.io ? `${G.cp.io[0]}° in campionato` : ultima && !G.w && G.pos ? ({prove:`${G.pos}° nelle prove`, quali:`Parti ${G.pos}°`}[G.se] || `Sei arrivato ${G.pos}°`) : esc(G.n)}</h2></div>
+  a.innerHTML = `<div class="oriz sala"><div class="mia"><button class="esc" data-a="esci" aria-label="Esci">${FR("M15 5l-7 7 7 7", 2.8)}</button>${intero()}${LOGO}${nonDV()}<div id="mia"></div>${FOTO.btn()}<h2>${ultima && campOra() && G.se === "gara" && G.cp.v !== "podio" && G.cp.io ? `${G.cp.io[0]}° in campionato` : ultima && !G.w && G.pos ? ({prove:`${G.pos}° nelle prove`, quali:`Parti ${G.pos}°`}[G.se] || `Sei arrivato ${G.pos}°`) : esc(G.n)}</h2></div>
     <div class="scelte"><div class="cols">${AUTO.col.map((c, i) => `<button data-c="${i}" class="${i === G.ci ? "on" : ""}" style="--l:${AUTO.lucida(c)}" aria-label="Auto ${AUTO.nomi[i]}" ${G.occ.includes(i) ? "disabled" : ""}></button>`).join("")}</div>
     <button class="btn g scegli" data-a="auto"><canvas data-mini="${G.m}"></canvas><span>${AUTO.modelli[G.m]}</span>Cambia auto${FR("M9 5l7 7-7 7", 2.8)}</button>
     ${G.h ? `<div class="fila"><button class="btn g" data-a="sterzo">${IC.guida}<span>Guida: ${tondo ? "volante" : tasti ? "frecce" : "telefono"}</span></button><button class="btn g" data-a="${campOra() ? "host" : "camp"}">${campOra() ? IC.host + "Comandi" : IC.coppa + "Campionato"}</button></div>` : `<div class="fila"><button class="btn g" data-a="sterzo">${IC.guida}Guida</button><button class="btn g" data-a="pista">${IC.pista}Piste</button></div>`}
