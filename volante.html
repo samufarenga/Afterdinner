@@ -213,7 +213,7 @@ html.corta,html.corta body{overflow:visible} /* iPhone: con overflow:hidden il f
 <div id="sonda"></div><div id="app"></div>
 <script src="lib/ingresso.js?v=10"></script>
 <script src="lib/acciaio/ingresso.js?v=2"></script>
-<script src="lib/foto.js?v=10"></script>
+<script src="lib/foto.js?v=11"></script>
 <script src="lib/ovale.js?v=1"></script>
 <script src="lib/corse-auto.js?v=7"></script>
 <script src="lib/corse-rombi.js?v=4"></script>
@@ -245,7 +245,7 @@ if(tondo) tasti = true; // tasti: lo sterzo si tocca sullo schermo (frecce, o vo
    Conta solo quanto pende di lato rispetto a terra (gravità), quindi va bene sia dritto sia un po' sdraiato.
    presa = di quanto è ruotato il telefono in mano: 90 (parte alta a sinistra) o 270 (parte alta a destra); la si capisce
    da soli mentre si aspetta e si blocca durante la gara. ---------- */
-const VERS = 85; // stesso numero di VERS in tv.html: se la TV è più nuova, il telefono si ricarica
+const VERS = 86; // stesso numero di VERS in tv.html: se la TV è più nuova, il telefono si ricarica
 const T = {on:false, v:0, need:typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function"};
 /* sensibilità scelta da ognuno, da 1 a 10: lo sterzo cresce in proporzione ai gradi, tutto girato a 32 gradi a 10 e a 59 a 1.
    Volante, inclinazione e frecce sono alla pari: chi gira troppo non viene più frenato dalla TV (muovi in tv.html). Prove: corse/sterzo/pari.cjs */
@@ -301,7 +301,7 @@ function invia(forza){
   ultimoV = k; ultimoT = t; manda({t:"i", v:[seq++, ...v, Math.round(t)]}); ruota();
 }
 setInterval(() => invia(true), 80);
-const ping = () => manda({t:"pg", k:performance.now(), ms:Math.round(rtt), g:foglio === "auto" ? 1 : 0}); // g: sta scegliendo l'auto, la TV intanto non prepara la moviola
+const ping = () => manda({t:"pg", k:performance.now(), ms:Math.round(rtt), g:foglio === "auto" ? 1 : 0, vi:visoManca() ? 1 : 0}); // g: sta scegliendo l'auto, la TV intanto non prepara la moviola; vi: il volto del pilota sta arrivando
 setInterval(() => { if(stato === "dentro" && !document.hidden) ping(); }, 1000);
 function ruota(){ // in sala la propria auto sta in 3D su una pedana che gira piano (lib/corse-3d.js) e le ruote davanti sterzano col telefono; in «Guida» è vista da dietro e gira tutta: si vede subito se lo sterzo risponde
   const d = $("#mia"); if(!d || !G) return;
@@ -318,32 +318,53 @@ const load = src => new Promise((ok, no) => { const s = document.createElement("
 FOTO.me = ME; FOTO.send = () => { foto(true); if(stato !== "dentro" || !$(".gioco")) vista(); };
 const foto = tolta => { const f = FOTO.mine(); if(stato === "dentro" && (f || tolta)) manda({t:"photo", img:f}); }; // il vuoto parte solo se la foto è stata tolta: chi riapriva l'app cancellava la sua dalla TV
 setInterval(() => { const f = FOTO.mine(); if(stato === "dentro" && G && G.hf !== undefined && G.f !== "gara" && f && G.hf !== f.length) foto(); }, 2000);
-/* il viso del pilota: lo prepara questo telefono dalla foto grande (lib/volto, scaricato solo da chi ha la foto), una volta sola, mentre si aspetta in sala.
-   Alla TV va il disegno finito, a pezzi da meno di 16 KB; la TV dice quale ha (G.hv) e finché non torna si rimanda */
+/* il viso del pilota: lo prepara questo telefono dalla foto grande (lib/volto, scaricato solo da chi fa la foto), una volta sola, mentre si aspetta in sala.
+   Alla TV va il disegno finito, a pezzi da meno di 16 KB; la TV dice quale ha (G.hv) e finché non torna si rimanda. Finché manca, il telefono lo dice alla TV (vi, in ping): la barra di caricamento aspetta un po' */
 try{ localStorage.removeItem("ad.volto"); }catch(e){} // il viso della versione vecchia: si rifà
-let viso = null, visoFa = false, visoT = 0, visoDi = ""; // viso: {k: impronta della foto, img} oppure {k, no: perché}
-const VISO = "ad.volto2", LOC = new URLSearchParams(location.search).has("local"), PERCHE = {tagliata:"Volto del pilota: serve la testa intera nella foto", fronte:"Volto del pilota: serve una foto di fronte", lontano:"Volto del pilota: serve una foto più vicina", viso:"Nella foto non si vede bene il viso"};
+let viso = null, visoFa = 0, visoT = 0, visoDi = ""; // viso: {k: impronta della foto, img} oppure {k, no: perché}; visoFa: numero del lavoro in corso
+const VISO = "ad.volto2", LOC = new URLSearchParams(location.search).has("local"), PERCHE = {tagliata:"Volto del pilota: serve la testa intera nella foto", fronte:"Volto del pilota: serve una foto di fronte", lontano:"Volto del pilota: serve una foto più vicina", viso:"Nella foto non si vede bene il viso", errore:"Volto del pilota non riuscito: prova a rifare la foto", grande:"Volto del pilota: serve una foto nuova, rifalla"};
+/* gli attrezzi (circa 8 MB) si scaricano una volta sola, da quando si tocca il tasto della foto: la fotocamera è ancora aperta e intanto arrivano (Samu 24/12: con la rete lenta la gara partiva prima del volto).
+   Un pezzo che non arriva si riprova da solo la volta dopo; quelli arrivati restano finché il viso non è fatto */
+const ROBA = {}, ROBE = {wasm:"vision_wasm_internal.wasm", face:"face_landmarker.task", cap:"hair_segmenter.tflite", per:"selfie_segmenter.tflite"}; let robaVia = null;
+function pezzoV(n){ if(ROBA[n]) return ROBA[n]; robaVia = robaVia || new AbortController(); const io = robaVia, t = setTimeout(() => io.abort(), 180000);
+  const prendi = o => fetch("lib/volto/" + ROBE[n], {signal:io.signal, ...o}).then(r => { if(!r.ok) throw new Error("rete"); return r.arrayBuffer(); }); // memoria del browser piena: la seconda volta senza passarci
+  const p = ROBA[n] = prendi({}).catch(e => { if(io.signal.aborted) throw e; return prendi({cache:"no-store"}); }).then(b => n === "wasm" ? WebAssembly.compile(b) : new Uint8Array(b)).finally(() => clearTimeout(t));
+  p.then(() => { p.ok = true; }, () => { if(ROBA[n] === p) delete ROBA[n]; if(robaVia === io) robaVia = null; }); return p; }
+const roba = async quali => { const v = await Promise.all(quali.map(pezzoV)); return Object.fromEntries(quali.map((n, i) => [n, v[i]])); }, TUTTA = Object.keys(ROBE);
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-foto]"); if(b && b.dataset.foto !== "del" && !inGara()) roba(TUTTA).catch(() => {}); }, true);
 /* il lavoro sta in un Worker: sulla pagina bloccava la schermata mentre si sceglieva l'auto (Samu, 23/12) */
-let visoQui = false; // il telefono non sa farlo nel Worker: si fa sulla pagina
-const visoFuori = (g, dai) => new Promise((ok, no) => { const w = new Worker("lib/volto/operaio.js?v=4"), fine = (f, x) => { clearTimeout(t); w.terminate(); f(x); }, t = setTimeout(() => fine(no, "tempo scaduto"), 45000);
-  w.onmessage = e => e.data && e.data.guasto ? fine(no, e.data.guasto) : fine(ok, e.data); w.onerror = e => fine(no, e.message || "errore"); if(dai) dai(() => { clearTimeout(t); w.terminate(); }); w.postMessage(g); });
+let visoQui = false, visoFerma = null, visoGiu = 0, visoDopo = 0, visoDetto = ""; // visoQui: il telefono non sa farlo nel Worker, si fa sulla pagina; visoGiu: tentativi andati male, visoDopo: quando riprovare; visoDetto: avviso già dato
+const visoFuori = (m, dai) => new Promise((ok, no) => { const w = new Worker("lib/volto/operaio.js?v=5"), fine = (f, x) => { clearTimeout(t); w.terminate(); f(x); }, t = setTimeout(() => fine(no, "tempo scaduto"), 90000);
+  w.onmessage = e => e.data && e.data.guasto ? fine(no, e.data.guasto) : fine(ok, e.data); w.onerror = e => fine(no, e.message || "errore"); if(dai) dai(() => fine(no, "fermato"));
+  try{ w.postMessage(m); }catch(e){ fine(no, "errore"); } });
 /* la foto appena fatta passa dall'ovale (lib/ovale.js), col viso già centrato se il telefono lo trova */
-OVALE.prepara({logo:() => LOGO, giro:() => giroG, trova:g => { let ferma; const via = visoFuori({trova:g}, f => { ferma = f; }); return {via, ferma}; }}); FOTO.lato = 1600; FOTO.ritocco = (g, fatto, rifai) => OVALE.apri(g, fatto, rifai);
+OVALE.prepara({logo:() => LOGO, giro:() => giroG, trova:g => { let ferma, mai = false; const via = roba(["wasm", "face"]).then(r => mai ? null : visoFuori({trova:g, roba:r}, f => { ferma = f; })); return {via, ferma:() => { mai = true; ferma && ferma(); }}; }}); FOTO.lato = 1600; FOTO.ritocco = (g, fatto, rifai) => OVALE.apri(g, fatto, rifai);
+const correG = () => !!G && (G.f === "luci" || G.f === "gara"); // si guida: qui il telefono non prepara niente
 async function faiViso(k, g){
-  visoFa = true;
-  try{ let v; if(!visoQui) try{ v = await visoFuori(g); }catch(e){ console.warn("viso fuori dalla pagina", e); visoQui = true; visoFa = false; return; } // si riprova qui, appena non si sta scegliendo niente
-    else v = await (await import("./lib/volto/volto.mjs?v=4")).volto(g); viso = v.ok ? {k, img:v.img} : {k, no:v.perche}; }
-  catch(e){ console.warn("viso", e); viso = {k, no:"errore"}; } // telefono vecchio o rete assente: il pilota tiene il casco in testa
-  visoFa = false; if(viso.no !== "errore") (LOC ? ss : ls)(VISO, JSON.stringify(viso));
-  const f = FOTO.mine(); if(!f || FOTO.impronta(f) !== k) return; if(viso.img){ visoDi = k; mandaViso(); } else if(!$(".gioco") && viso.no !== "errore") FOTO.avviso(PERCHE[viso.no]);
+  const io = visoFa = Date.now(); let v; if(!visoGiu) diViso("Preparo il volto del pilota");
+  try{ const r = await roba(TUTTA); if(io !== visoFa) return;
+    if(!visoQui) try{ v = await visoFuori({foto:g, roba:r}, f => { visoFerma = f; }); }catch(e){ if(io !== visoFa) return; console.warn("viso fuori dalla pagina", e); if(e === "tempo scaduto") throw e; visoQui = true; visoFa = 0; return; } // si riprova qui, appena non si sta scegliendo niente
+    else v = await (await import("./lib/volto/volto.mjs?v=5")).volto(g, r); }
+  catch(e){ if(io !== visoFa) return; console.warn("viso", e); visoFa = 0; visoDopo = Date.now() + [1500, 6000, 15000, 0][visoGiu++]; if(visoGiu > 3) viso = {k, no:"errore"}; return; } // rete assente o telefono in affanno: si riprova più tardi, poi il pilota tiene il casco in testa e lo si dice
+  if(io !== visoFa) return; visoFa = visoGiu = 0; viso = v.ok ? {k, img:v.img} : {k, no:v.perche}; (LOC ? ss : ls)(VISO, JSON.stringify(viso)); if(v.ok) TUTTA.forEach(n => { delete ROBA[n]; }); // si libera la memoria
+  const f = FOTO.mine(); if(!f || FOTO.impronta(f) !== k) return; if(viso.img){ visoDi = k; mandaViso(); }
 }
-function mandaViso(){ visoT = Date.now(); const L = 11000, n = Math.ceil(viso.img.length / L); for(let i = 0; i < n; i++) manda({t:"volto", k:viso.k, i, n, d:viso.img.substr(i * L, L)}); }
+function fermaViso(){ // si parte: anche il telefono fa solo la gara, il viso riprende alla fine
+  visoDetto = ""; if(viso && viso.no === "errore") viso = null; visoGiu = 0; visoDopo = 0; if(robaVia && TUTTA.some(n => ROBA[n] && !ROBA[n].ok)){ robaVia.abort(); robaVia = null; }
+  if(visoFa){ visoFa = 0; if(visoFerma) visoFerma(); }
+}
+function diViso(t){ if($(".gioco") || OVALE.aperto() || document.getElementById("fmsg")) return false; FOTO.avviso(t, 6000); return true; } // un avviso alla volta, mai mentre si guida
+function mandaViso(){ if(correG()) return; visoT = Date.now(); const L = 11000, n = Math.ceil(viso.img.length / L); for(let i = 0; i < n; i++) manda({t:"volto", k:viso.k, i, n, d:viso.img.substr(i * L, L)}); }
+const visoManca = () => { const f = FOTO.mine(); if(OVALE.aperto()) return true; if(!f || !G) return false; const k = FOTO.impronta(f); return G.hv !== k && !(viso && viso.k === k && viso.no); };
+let correva = false;
 setInterval(() => {
+  if(correG() !== correva){ correva = !correva; if(correva) fermaViso(); }
   if(stato !== "dentro" || !G || G.hv === undefined || (G.f !== "attesa" && G.f !== "fine")) return;
   const f = FOTO.mine(); if(!f || visoFa || G.hf !== f.length) return; const k = FOTO.impronta(f);
   if(!viso || viso.k !== k){ try{ viso = JSON.parse((LOC ? ss : ls)(VISO) || "null"); }catch(e){ viso = null; } }
-  if(!viso || viso.k !== k){ if(visoQui && foglio) return; const g = FOTO.grande(); if(g) faiViso(k, g); return; }
-  if(visoDi === k && G.hv === k){ visoDi = ""; FOTO.avviso("Il tuo volto è pronto: lo vedrai in griglia"); } // solo quando la TV ce l'ha davvero
+  if(!viso || viso.k !== k){ if(visoQui && foglio || Date.now() < visoDopo) return; const g = FOTO.grande(); if(g) faiViso(k, g); else viso = {k, no:"grande"}; return; }
+  if(viso.no){ if(visoDetto !== k && diViso(PERCHE[viso.no] || PERCHE.errore)) visoDetto = k; return; } // il pilota avrà il casco: si dice perché, una volta a ogni ritorno in sala
+  if(visoDi === k && G.hv === k && diViso("Il tuo volto è pronto: lo vedrai in griglia")) visoDi = ""; // solo quando la TV ce l'ha davvero
   if(viso.img && G.hv !== k && Date.now() - visoT > 4000) mandaViso();
 }, 1000);
 /* le scelte della partita (pista, giri, bot...) le tiene la TV: il telefono di chi ospita ne conserva una copia e la riporta quando entra */
@@ -514,7 +535,7 @@ function vista(){
   if(stato === "uscito"){ a.innerHTML = msg("Sei uscito dalla partita", "Grazie per aver corso.", `<button class="btn" data-a="riprova">Rientra</button>${casa}`); return; }
   if(stato === "tolto"){ a.innerHTML = msg("Sei fuori dalla gara", "Chi ospita ti ha tolto dalla partita.", `<button class="btn" data-a="riprova">Rientra</button>`); return; }
   if(stato === "perso"){ molla(); a.innerHTML = G ? avviso("Mi ricollego", "Il tuo posto è tenuto. Se ci mette tanto, mettiti sullo stesso Wi-Fi della TV.", "", true) : msg("Mi ricollego", "Se ci mette tanto, mettiti sullo stesso Wi-Fi della TV."); return; }
-  const corsa = G.f === "luci" || G.f === "gara"; if(nonD && corsa && !G.w){ nonD = false; mem("ad.co.nond", String(Date.now())); } if(OVALE.aperto() && (inGara() || G.f === "griglia" || G.f === "sigla")) OVALE.conferma(); // si parte: vale la foto com'è, il volante non resta coperto
+  const corsa = G.f === "luci" || G.f === "gara"; if(nonD && corsa && !G.w){ nonD = false; mem("ad.co.nond", String(Date.now())); } if(OVALE.aperto() && (inGara() || G.ca || G.f === "griglia" || G.f === "sigla")) OVALE.conferma(); // si parte: vale la foto com'è, il volante non resta coperto
   if((G.ca && !corsa) || G.f === "griglia" || G.f === "sigla" || G.f === "moviola" || (corsa && !G.pa && !G.w && !G.fin) || (!G.h && !["pista", "esci", "sterzo", "auto"].includes(foglio)) || (corsa && (foglio === "auto" || foglio === "camp" || (!G.pa && ["pista", "gara"].includes(foglio)))) || (corsa && foglio === "pista" && !G.h)){ if(foglio === "gara") nastriChiudi(); foglio = false; } // le piste le può sfogliare chiunque, sul suo telefono
   if(G.h && G.ck && !foglio && G.f === "attesa" && G.cp && G.cp.a && !G.cp.on && campVisto !== G.cp.id){ campVisto = G.cp.id; foglio = "camp"; }
   if(foglio === "camp"){ molla(); a.innerHTML = campV(); return; }
