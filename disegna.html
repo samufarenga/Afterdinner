@@ -43,11 +43,10 @@ p{margin:0;color:#cfc6ff;line-height:1.4}
 .chi{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .chi button{background:rgba(255,255,255,.12);border-radius:13px;min-height:44px;padding:0 14px;font:600 .95rem var(--display)}.chi .ok{background:#ff3d72}
 .chi.tanti{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%}.chi.tanti button{padding:0 4px;font-size:.82rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-/* barra del tempo: come sulla TV, si svuota da destra tre terzi, da 3, 2 e 1 punto */
-.barra{position:relative;height:26px;border-radius:13px;overflow:hidden;background:rgba(255,255,255,.12);flex:none;width:100%}
-.barra i{position:absolute;inset:0;background:#ffa41b;transform-origin:0 0}
-.barra b{position:absolute;left:0;top:0;width:33.33%;font:700 .85rem/26px var(--display);color:#14103a}.barra b:nth-child(3){left:33.33%}.barra b:nth-child(4){left:66.66%}
-.barra.terzo2 i{background:#ff7a4d}.barra.terzo1 i{background:#ff3d72}.barra.terzo2 b{color:#fff}.barra.terzo2 b:nth-child(4),.barra.terzo1 b{color:#8d82cc}.barra.terzo1 b:nth-child(2){color:#fff}
+/* barra del tempo come sulla TV: tre fasce col loro colore, il tempo passato le copre da destra */
+.barra{position:relative;height:26px;border-radius:13px;overflow:hidden;background:linear-gradient(90deg,#ff3d72 33.33%,#ffa41b 33.33%,#ffa41b 66.66%,#14d494 66.66%);flex:none;width:100%}
+.barra i{position:absolute;inset:0;background:rgba(10,9,42,.76);transform:scaleX(0);transform-origin:100% 0}
+.barra b{position:absolute;left:0;top:0;width:33.33%;font:700 .85rem/26px var(--display);color:#14103a}.barra b:nth-child(1){color:#fff}.barra b:nth-child(2){left:33.33%}.barra b:nth-child(3){left:66.66%}
 /* regole */
 .scena{flex:1;min-height:0;max-height:460px;margin:auto 0;width:100%;border-radius:26px;background:var(--vetro),rgba(9,10,40,.42);box-shadow:var(--orlo),var(--ombra);overflow:hidden;touch-action:pan-y;cursor:pointer}
 .scena > div{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,1.8vh,16px);padding:14px 16px}
@@ -83,7 +82,10 @@ p{margin:0;color:#cfc6ff;line-height:1.4}
 @keyframes hop{0%,60%,100%{transform:none}30%{transform:translateY(-8px)}}
 /* PROFONDITÀ (Samu, 23/12): come nel resto dell'app, luci colorate ferme sul fondo e riquadri di vetro. Solo sfumature, niente blur; cambiano colori e ombre, mai misure. Foglio e tavolozza non si toccano: piacciono così */
 :root{--orlo:inset 0 1.5px 0 rgba(255,255,255,.24),inset 0 0 0 1px rgba(255,255,255,.1);--ombra:0 12px 24px -10px rgba(3,4,18,.75);--vetro:linear-gradient(170deg,rgba(255,255,255,.2),rgba(255,255,255,.08) 50%,rgba(255,255,255,.11))}
-html,body{background:radial-gradient(105% 50% at 0 0,rgba(122,72,255,.54),rgba(122,72,255,.18) 52%,transparent),radial-gradient(85% 44% at 100% 24%,rgba(20,140,235,.36),rgba(20,140,235,.12) 52%,transparent),radial-gradient(90% 38% at 0 80%,rgba(20,190,150,.2),rgba(20,190,150,.06) 52%,transparent),radial-gradient(100% 42% at 90% 100%,rgba(255,61,114,.38),rgba(255,61,114,.13) 52%,transparent),linear-gradient(170deg,#171955,#0c0d34 52%,#080920) #080920}
+html,body{--luci:radial-gradient(105% 50% at 0 0,rgba(122,72,255,.54),rgba(122,72,255,.18) 52%,transparent),radial-gradient(85% 44% at 100% 24%,rgba(20,140,235,.36),rgba(20,140,235,.12) 52%,transparent),radial-gradient(90% 38% at 0 80%,rgba(20,190,150,.2),rgba(20,190,150,.06) 52%,transparent),radial-gradient(100% 42% at 90% 100%,rgba(255,61,114,.38),rgba(255,61,114,.13) 52%,transparent),linear-gradient(170deg,#171955,#0c0d34 52%,#080920);background:var(--luci) #080920}
+/* iPhone, app sulla Home: la pagina finisce 62 pt prima dello schermo (lib/pannelli.js): le luci si spengono nel colore del fondo prima di quel punto, così il taglio non si vede (foto di Samu, 24/12) */
+html.corta,html.corta body{background:linear-gradient(180deg,rgba(8,9,32,0) calc(var(--alto) - 260px),#080920 calc(var(--alto) - 8px)),var(--luci) #080920}
+html.corta .screen .btn:not(.g):not(.ok){box-shadow:inset 0 1.5px 0 rgba(255,255,255,.7),0 5px 14px -8px rgba(255,150,20,.55)}
 p,.seg button:not(.on){color:#ddd6ff}
 .opz{background:var(--vetro),rgba(9,10,40,.42);box-shadow:var(--orlo),var(--ombra)}
 .field{background:rgba(6,7,30,.5);box-shadow:inset 0 2px 5px rgba(3,4,18,.5),inset 0 0 0 1px rgba(255,255,255,.16)}
@@ -92,7 +94,7 @@ p,.seg button:not(.on){color:#ddd6ff}
 .btn.ok,.chi button.ok{background:linear-gradient(180deg,#ff6f96,#ff3d72 42%,#e01f56);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.5),0 10px 22px -8px rgba(255,61,114,.55)}
 .seg{background:rgba(6,7,30,.5);box-shadow:inset 0 2px 5px rgba(3,4,18,.55),inset 0 0 0 1px rgba(255,255,255,.1)}
 .seg .on{background:linear-gradient(180deg,#fff,#e6e0f8);box-shadow:0 3px 8px rgba(3,4,18,.45)}
-.barra{background:rgba(6,7,30,.55);box-shadow:inset 0 0 0 1px rgba(255,255,255,.13)}
+.barra{box-shadow:inset 0 0 0 1px rgba(255,255,255,.13)}
 .eco div:not(.v){background:var(--vetro),rgba(9,10,40,.34);box-shadow:inset 0 1px 0 rgba(255,255,255,.16);color:#ddd6ff}
 .eco .v{background:linear-gradient(180deg,#ffc765,#ffa41b 60%)}
 #tela{box-shadow:0 18px 36px -12px rgba(3,4,18,.85),0 0 44px -10px rgba(150,120,255,.5)}
@@ -109,13 +111,13 @@ html.corta,html.corta body{overflow:visible} /* iPhone: con overflow:hidden il f
 <script src="lib/pin.js?v=2212t"></script>
 <script src="lib/stats.js?v=2212v"></script>
 <script src="lib/occhio.js?v=2"></script>
-<script src="lib/disegno-tv.js?v=6"></script>
+<script src="lib/disegno-tv.js?v=7"></script>
 <script src="lib/tv-avviso.js?v=4"></script>
 <script>
 "use strict";
 const $ = s => document.querySelector(s), esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const QS = new URLSearchParams(location.search), LOCAL = QS.has("local"), PREFIX = "afterdinner-od-v1-";
-const VERS = 13; // stesso numero di VERS in tv-disegno.html: se la TV è più nuova, il telefono si ricarica
+const VERS = 14; // stesso numero di VERS in tv-disegno.html: se la TV è più nuova, il telefono si ricarica
 let ROOM = (QS.get("room") || "").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 4);
 const ss = (k, v) => { try{ return v === undefined ? sessionStorage.getItem(k) : sessionStorage.setItem(k, v); }catch(_){ return null; } };
 const ls = (k, v) => { try{ return v === undefined ? localStorage.getItem(k) : localStorage.setItem(k, v); }catch(_){ return null; } };
@@ -232,7 +234,7 @@ const msg = (h, p, b) => `<div class="screen">${LOGO}<div class="mid"><h2>${h}</
 const TESTA = () => LOGO + (G.h ? `<button class="puntini" data-a="host" aria-label="Comandi host">${IC.altro}</button>` : "");
 const due = (a, t, x) => `<button class="btn g" data-a="${a}" data-due ${x || ""}>${t}</button>`; // serve un secondo tocco
 const faccia = () => { const f = FOTO.mine(); return `<div class="tondo" style="background-color:${G.c}${f ? `;background-image:url(${f})` : ""}">${f ? "" : esc(G.n.charAt(0).toUpperCase())}</div>`; };
-const BARRA = `<div class="barra"><i></i><b>1 punto</b><b>2 punti</b><b>3 punti</b></div>`;
+const BARRA = `<div class="barra">${TELA.barra}</div>`;
 let chiave = "";
 function vista(forza){
   const a = $("#app"); if(!G || !G.h) foglio = false;
@@ -310,7 +312,7 @@ function host(){
 }
 function mostraEco(){ const e = $(".eco"); if(e) e.innerHTML = eco.map(x => `<div class="${x[1] ? "v" : ""}">${esc(x[0])}</div>`).join(""); }
 function attrezzi(){ document.querySelectorAll("[data-ink]").forEach(b => b.classList.toggle("on", !penna.g && b.dataset.ink === penna.c)); document.querySelectorAll("[data-sp]").forEach(b => b.classList.toggle("on", !penna.g && +b.dataset.sp === penna.s)); const g = $("[data-a=gomma]"); if(g) g.classList.toggle("on", penna.g); }
-function orologio(){ const b = $(".barra"); if(!b || !G || G.pa || G.fe) return; const t = Math.max(0, fine - Date.now()) / (G.set.tempo * 1000); b.firstChild.style.transform = `scaleX(${t.toFixed(4)})`; const c = "barra " + TELA.barra[TELA.punti(t)]; if(b.className !== c) b.className = c; }
+function orologio(){ const b = $(".barra"); if(!b || !G || G.pa || G.fe) return; const t = Math.max(0, fine - Date.now()) / (G.set.tempo * 1000); b.lastChild.style.transform = `scaleX(${(1 - t).toFixed(4)})`;; }
 setInterval(orologio, 100);
 
 /* ---------- tocchi ---------- */

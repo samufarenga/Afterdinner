@@ -460,6 +460,8 @@ html{background:var(--buio);--luci:radial-gradient(105% 50% at 0 0,color-mix(in 
 html:has(.finale){--piede:transparent} /* classifica: sotto i tasti fissi il fondo è tutto scuro, senza stacco */
 html .occhio{background:var(--luci)}html .occhio::after{background:var(--buio)}
 body::before{content:"";position:fixed;left:0;right:0;top:0;height:100vh;z-index:-1;pointer-events:none;background:var(--luci)}
+/* iPhone, app sulla Home: la pagina finisce 62 pt prima dello schermo (lib/pannelli.js): le luci si spengono nel colore del fondo prima di quel punto, così il taglio non si vede (foto di Samu, 24/12) */
+html.corta body::before,html.corta .occhio{background:linear-gradient(180deg,rgba(8,9,32,0) calc(var(--alto) - 260px),var(--buio) calc(var(--alto) - 8px)),var(--luci)}
 .ib,.mode,.field,.wt,.hostset,.chip,.scene,.wready,.btn.ghost{border-color:rgba(255,255,255,.17);background:var(--vetro),rgba(10,11,44,.34);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.2),var(--ombra)}
 .field{background:rgba(6,7,30,.5);box-shadow:inset 0 2px 5px rgba(3,4,18,.5)}.field::placeholder{color:#a9adea}
 .wt,.hostset,.chip,.ib,.wready{box-shadow:inset 0 1px 0 rgba(255,255,255,.2)}
