@@ -236,7 +236,7 @@ var LOGO = '<div class="logo"><span class="dots"><i></i><i></i><i></i></span>Aft
 var V3D = 7; // versione di lib/corse-3d.js, la stessa di volante.html
 var LOCAL = /[?&]local\b/.test(location.search);
 var PREFIX = "afterdinner-corse-v1-", NOME = '<span class="gp">GRAN PREMIO DI<i>·</i>VANO</span>', MAX = 12, GIRI = 5;
-var COL = AUTO.col, LUCIDE = COL.map(AUTO.lucida), SCRITTE = COL.map(function(c){ return AUTO.tinte(c).t; }), LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = CORSE.MURO, SC = .74, VERS = 152, VOL = 78, // SC = grandezza delle auto
+var COL = AUTO.col, LUCIDE = COL.map(AUTO.lucida), SCRITTE = COL.map(function(c){ return AUTO.tinte(c).t; }), LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = CORSE.MURO, SC = .74, VERS = 153, VOL = 78, // SC = grandezza delle auto
     BOTN = ["Tappo", "Briciola", "Moka", "Grissino", "Oliva", "Zenzero", "Limone", "Nocciola", "Cannella", "Cedro", "Mirtillo", "Pistacchio"]; // nomi dei bot, senza «Bot» davanti (Samu, 22/12): un bot si riconosce solo da p.bot. Sono 12 = MAX, così ne resta sempre uno libero
 
 /* ---------- riquadro 16:9 e disegno ---------- */
@@ -253,18 +253,21 @@ function largaAuto(){ return leggero && !unita ? Math.min(960, fondo.width) : fo
 function rimetti(x, y, w, h){ var a = Math.max(0, Math.floor(x * ks)), b = Math.max(0, Math.floor(y * ks)), c = Math.min(au.width, Math.ceil((x + w) * ks)) - a, d = Math.min(au.height, Math.ceil((y + h) * ks)) - b; if(c > 0 && d > 0){ ax.setTransform(1, 0, 0, 1, 0, 0); ax.drawImage(fondo, a, b, c, d, a, b, c, d); ax.setTransform(ks, 0, 0, ks, 0, 0); } }
 unisci(); if(povera) impoverisci(); // una tela sola per tutte le TV (24/12): stessa immagine, circa un quarto del lavoro grafico in gara
 function lentaTv(){ if(povera) return; try{ localStorage.setItem("ad.tv.leggera", "1"); }catch(e){} impoverisci(); if(ferma()) misura(); else misuraAuto(); } // in gara la pista resta com'è: ridisegnarla farebbe uno scatto
+/* fuori dalla gara le tele non si vedono (body senza «corsa»): cambiando misura basta dire che sono da rifare, le prepara scaldaGara o il via. Prima il primo OK, che apre lo schermo intero,
+   ridisegnava tutta la pista nascosta sotto il menu e la TV restava bloccata (menu fino a 400 ms sulla TCL, foto di Samu, 24/12) */
+function inVista(){ return document.body.className.indexOf("corsa") > -1; }
 function misura(){
   var w = innerWidth, h = innerHeight, sw = Math.min(w, h * 16 / 9), sh = sw * 9 / 16, st = $("#stage").style;
   st.width = sw + "px"; st.height = sh + "px"; st.left = (w - sw) / 2 + "px"; st.top = (h - sh) / 2 + "px";
   document.documentElement.style.fontSize = sw / 100 + "px";
   var px = Math.min(povera ? 1280 : 1920, Math.round(sw * (window.devicePixelRatio || 1)));
-  if(px !== fondo.width){ fondo.width = px; fondo.height = Math.round(px * 9 / 16); pulita = ""; disegnaPista(); }
+  if(px !== fondo.width){ fondo.width = px; fondo.height = Math.round(px * 9 / 16); pulita = ""; if(inVista()) disegnaPista(); }
   misuraAuto();
 }
 function misuraAuto(){
   var px = largaAuto();
-  if(au.width !== px){ au.width = px; au.height = Math.round(px * 9 / 16); }
-  ks = au.width / W; KA = Math.max(1, Math.min(3, Math.ceil(ks * SC * 1.6 * 4) / 4)); /* auto disegnate a misura dello schermo: rimpicciolire quelle grandi mangiava i dettagli */ ax.setTransform(1, 0, 0, 1, 0, 0); ax.clearRect(0, 0, au.width, au.height); /* anche se la misura non cambia: senza, restavano sullo schermo le auto di prima */ ax.setTransform(ks, 0, 0, ks, 0, 0); if(unita) rimetti(0, 0, W, H); sporchi = []; VESTITE = {}; BORDI.misura(ks);
+  if(au.width !== px){ au.width = px; au.height = Math.round(px * 9 / 16); } var kp = KA, c = inVista();
+  ks = au.width / W; KA = Math.max(1, Math.min(3, Math.ceil(ks * SC * 1.6 * 4) / 4)); /* auto disegnate a misura dello schermo: rimpicciolire quelle grandi mangiava i dettagli */ if(!c){ ax.setTransform(ks, 0, 0, ks, 0, 0); rifai = true; sporchi = []; if(KA !== kp) VESTITE = {}; if(!unita) ax.clearRect(0, 0, W, H); return; } ax.setTransform(1, 0, 0, 1, 0, 0); ax.clearRect(0, 0, au.width, au.height); /* anche se la misura non cambia: senza, restavano sullo schermo le auto di prima */ ax.setTransform(ks, 0, 0, ks, 0, 0); if(unita) rimetti(0, 0, W, H); sporchi = []; VESTITE = {}; BORDI.misura(ks);
 }
 
 /* ---------- pista: le forme stanno in lib/corse-piste.js ---------- */
