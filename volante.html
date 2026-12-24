@@ -245,7 +245,7 @@ if(tondo) tasti = true; // tasti: lo sterzo si tocca sullo schermo (frecce, o vo
    Conta solo quanto pende di lato rispetto a terra (gravità), quindi va bene sia dritto sia un po' sdraiato.
    presa = di quanto è ruotato il telefono in mano: 90 (parte alta a sinistra) o 270 (parte alta a destra); la si capisce
    da soli mentre si aspetta e si blocca durante la gara. ---------- */
-const VERS = 80; // stesso numero di VERS in tv.html: se la TV è più nuova, il telefono si ricarica
+const VERS = 82; // stesso numero di VERS in tv.html: se la TV è più nuova, il telefono si ricarica
 const T = {on:false, v:0, need:typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function"};
 /* sensibilità scelta da ognuno, da 1 a 10: lo sterzo cresce in proporzione ai gradi, tutto girato a 32 gradi a 10 e a 59 a 1.
    Volante, inclinazione e frecce sono alla pari: chi gira troppo non viene più frenato dalla TV (muovi in tv.html). Prove: corse/sterzo/pari.cjs */
@@ -500,7 +500,7 @@ function vista(){
   if(stato === "tolto"){ a.innerHTML = msg("Sei fuori dalla gara", "Chi ospita ti ha tolto dalla partita.", `<button class="btn" data-a="riprova">Rientra</button>`); return; }
   if(stato === "perso"){ molla(); a.innerHTML = G ? avviso("Mi ricollego", "Il tuo posto è tenuto. Se ci mette tanto, mettiti sullo stesso Wi-Fi della TV.", "", true) : msg("Mi ricollego", "Se ci mette tanto, mettiti sullo stesso Wi-Fi della TV."); return; }
   const corsa = G.f === "luci" || G.f === "gara"; if(nonD && corsa && !G.w){ nonD = false; mem("ad.co.nond", String(Date.now())); } if(OVALE.aperto() && (inGara() || G.f === "griglia" || G.f === "sigla")) OVALE.conferma(); // si parte: vale la foto com'è, il volante non resta coperto
-  if(G.f === "griglia" || G.f === "sigla" || G.f === "moviola" || (corsa && !G.pa && !G.w && !G.fin) || (!G.h && !["pista", "esci", "sterzo", "auto"].includes(foglio)) || (corsa && (foglio === "auto" || foglio === "camp" || (!G.pa && ["pista", "gara"].includes(foglio)))) || (corsa && foglio === "pista" && !G.h)){ if(foglio === "gara") nastriChiudi(); foglio = false; } // le piste le può sfogliare chiunque, sul suo telefono
+  if((G.ca && !corsa) || G.f === "griglia" || G.f === "sigla" || G.f === "moviola" || (corsa && !G.pa && !G.w && !G.fin) || (!G.h && !["pista", "esci", "sterzo", "auto"].includes(foglio)) || (corsa && (foglio === "auto" || foglio === "camp" || (!G.pa && ["pista", "gara"].includes(foglio)))) || (corsa && foglio === "pista" && !G.h)){ if(foglio === "gara") nastriChiudi(); foglio = false; } // le piste le può sfogliare chiunque, sul suo telefono
   if(G.h && G.ck && !foglio && G.f === "attesa" && G.cp && G.cp.a && !G.cp.on && campVisto !== G.cp.id){ campVisto = G.cp.id; foglio = "camp"; }
   if(foglio === "camp"){ molla(); a.innerHTML = campV(); return; }
   if(foglio === "pista"){ molla(); if($("#ru")) pistaAgg(); else { a.innerHTML = pistaV(); ruotaVai(W("pi")); } return; }
@@ -508,6 +508,7 @@ function vista(){
   if(foglio === "auto"){ molla(); giostraV(a); return; }
   if(foglio === "sterzo"){ molla(); a.innerHTML = sterzoV(); ruota(); return; }
   if(foglio){ molla(); if(foglio === "gara") garaAgg(a); else a.innerHTML = host(corsa); return; }
+  if(G.ca && !corsa){ molla(); a.innerHTML = avviso("Ci siamo", "La TV prepara la pista: pochi secondi e si parte.", "", !G.h); return; }
   if(G.f === "sigla"){ molla(); a.innerHTML = avviso(G.cp && G.cp.on ? "Campionato" : "Gran Premio", "La presentazione è sulla TV.", G.h ? `<button class="btn" data-a="salta">Salta la presentazione</button>` : "", !G.h); return; }
   if(G.f === "griglia"){ molla(); a.innerHTML = avviso(G.pos === 1 ? "Parti in pole!" : `Parti ${G.pos}°`, "La griglia è sulla TV.", G.h ? `<button class="btn" data-a="salta">Salta la presentazione</button>` : "", !G.h); return; }
   if(G.f === "fine" && G.cp && G.cp.sc){ molla(); a.innerHTML = avviso("Premiazione", "Il podio del campionato è sulla TV.", G.h ? `<button class="btn" data-a="salta">Salta la premiazione</button>` : "", !G.h); return; }
