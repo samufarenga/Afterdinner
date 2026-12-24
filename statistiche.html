@@ -167,7 +167,7 @@ const GAMES = {scarabocchi:["Scarabocchi gruppo","#22c4ff"], coppia:["Scarabocch
 const $ = s => document.querySelector(s);
 const view = $("#view");
 let PHONES = false, TAB = "pan", METRIC = "min", SORT = "partite", WHEN = "ore", SEL = -1, OS = {}; // schede (21/12)
-let HITS = null, PERIOD = "7", LOADED_AT = null, LAST = Date.now(), AUTO = false, CALLS = 1;
+let HITS = null, PERIOD = "7", LAST = 0, CALLS = 1; // LAST = ora dei dati mostrati
 
 const isHost = () => DEMO || (() => { try{ return localStorage.getItem("ad.host") === PIN_HASH; }catch(e){ return false; } })();
 const getKey = () => { try{ return localStorage.getItem("ad.statsKey") || ""; }catch(e){ return ""; } };
@@ -242,7 +242,7 @@ function testers(){
     return `<div class="trow"><i class="dot ${c}" aria-hidden="true"></i><span class="who"><input data-n="${n}" value="${esc(nome)}" maxlength="24" aria-label="Nome del tester ${n}" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"><span class="st">${s}</span></span>
       ${h ? `<button data-pin="${n}" aria-pressed="${SHOW.has(n)}" aria-label="${SHOW.has(n) ? "Nascondi" : "Mostra"} il PIN di ${esc(nome)}">${SHOW.has(n) && PINS ? PINS[n] || "?" : "••••"}</button>` : "<span></span>"}</div>`; }).join("")}</div>
     <div class="tleg"><span><i class="dot on"></i>Online</span><span><i class="dot off"></i>Offline</span><span><i class="dot out"></i>Non attivo da 14 giorni</span></div>
-    <div class="foot"><span>${DEMO ? "Dati di prova" : NOKEY ? "Collega le statistiche per lo stato" : "Aggiornato alle " + LOADED_AT}</span><span>${NOKEY ? "" : `<button id="reload">Aggiorna</button> · `}<button data-go="statistiche.html">Statistiche</button></span></div>`;
+    <div class="foot"><span>${NOKEY ? "Collega le statistiche per lo stato" : stamp()}</span><span>${NOKEY ? "" : `<button id="reload">Aggiorna</button> · `}<button data-go="statistiche.html">Statistiche</button></span></div>`;
 }
 view.addEventListener("change", e => { if(e.target.dataset.n){ tName(e.target.dataset.n, e.target.value); if(!e.target.value.trim()) e.target.value = "Tester " + e.target.dataset.n; } });
 view.addEventListener("focusin", e => { if(e.target.dataset.n && e.target.value === "Tester " + e.target.dataset.n) e.target.select(); });
@@ -264,21 +264,93 @@ function askKey(msg){
   $("#kform").addEventListener("submit", e => { e.preventDefault(); const k = $("#kin").value.trim(); if(!k) return; setKey(k); load(); });
 }
 
-async function fetchAll(key){
-  const out = [], ex = []; CALLS = 0;
-  for(let i = 0; i < 40; i++){
-    const url = API + "?start=" + START + "&group=day&limit=100" + (ex.length ? "&exclude_paths=" + ex.join(",") : "");
-    CALLS++;
+/* Limiti di GoatCounter: 4 richieste al secondo e 500 all'ora. Il 24/12 la pagina rileggeva ogni volta TUTTA la storia,
+   una richiesta ogni 100 percorsi e una dietro l'altra, e finiva bloccata senza mostrare nulla. Ora:
+   - i dati letti restano su questo telefono (IndexedDB «ad.stats»): si vedono subito e anche col limite scattato;
+   - dopo la prima lettura completa si rileggono solo gli ultimi giorni e si uniscono a quelli salvati;
+   - le richieste partono distanziate; se il limite scatta comunque la pagina si ferma 10 minuti (PAUSE). */
+const GAP = 350, PAUSE = 600e3;
+let NEXT = 0, PART = null, RUN = null;
+const stopAt = () => { try{ return Number(localStorage.getItem("ad.statsStop")) || 0; }catch(e){ return 0; } };
+const stopSet = t => { try{ t ? localStorage.setItem("ad.statsStop", t) : localStorage.removeItem("ad.statsStop"); }catch(e){} };
+const sleep = ms => new Promise(ok => setTimeout(ok, ms));
+async function ask(url, key){
+  for(let go = 0; ; go++){
+    const now = Date.now(), at = Math.max(now, NEXT); NEXT = at + GAP;
+    if(at > now) await sleep(at - now);
     const r = await fetch(url, {headers:{Authorization:"Bearer " + key}});
     if(r.status === 401 || r.status === 403) throw new Error("chiave");
-    if(r.status === 429) throw new Error("troppe");
+    if(r.status === 429){
+      if(go < 2){ await sleep(go ? 3000 : 1200); continue; } // limite al secondo: basta aspettare un attimo
+      stopSet(Date.now() + PAUSE); throw new Error("troppe"); // limite all'ora
+    }
     if(!r.ok) throw new Error("rete");
-    const j = await r.json();
-    for(const h of (j.hits || [])){ out.push(h); ex.push(h.path_id); }
+    return r.json();
+  }
+}
+/* tutti i percorsi da «start» a oggi; se si interrompe, entro un'ora riprende da dove era arrivata */
+async function fetchFrom(start, key){
+  if(!PART || PART.start !== start || PART.key !== key || Date.now() - PART.t > 36e5) PART = {start, key, out:[], ex:[], t:Date.now(), n:0};
+  const w = PART;
+  for(;;){
+    const j = await ask(API + "?start=" + start + "&group=day&limit=100" + (w.ex.length ? "&exclude_paths=" + w.ex.join(",") : ""), key);
+    w.n++;
+    for(const h of (j.hits || [])){ w.out.push(h); w.ex.push(h.path_id); }
     if(!j.more || !(j.hits || []).length) break;
   }
-  return out;
+  PART = null; CALLS = w.n;
+  return {hits:w.out, at:w.t};
 }
+
+/* copia dei dati su questo telefono; se il telefono non la permette si va avanti senza */
+function db(mode, fn){
+  return new Promise(ok => {
+    try{
+      const o = indexedDB.open("ad.stats", 1);
+      o.onupgradeneeded = () => o.result.createObjectStore("s");
+      o.onerror = o.onblocked = () => ok(null);
+      o.onsuccess = () => { const d = o.result, end = v => { d.close(); ok(v); };
+        try{ const t = d.transaction("s", mode), q = fn(t.objectStore("s")); t.oncomplete = () => end(q.result); t.onerror = t.onabort = () => end(null); }catch(e){ end(null); } };
+    }catch(e){ ok(null); }
+  });
+}
+const saved = () => db("readonly", s => s.get("hits")).then(v => v && Array.isArray(v.hits) && v.at ? v : null);
+const save = () => db("readwrite", s => s.put({hits:HITS, at:LAST}, "hits"));
+const forget = () => db("readwrite", s => s.clear());
+
+/* unisce ai dati salvati i giorni appena riletti: da «day» in poi valgono i nuovi, prima restano i vecchi */
+function merge(old, fresh, day){
+  const by = new Map();
+  for(const h of old) by.set(h.path, {...h, stats:(h.stats || []).filter(x => x.day < day && x.daily)});
+  for(const h of fresh){
+    const add = (h.stats || []).filter(x => x.day >= day && x.daily), o = by.get(h.path);
+    if(o){ o.path_id = h.path_id; o.stats = o.stats.concat(add); } else by.set(h.path, {...h, stats:add});
+  }
+  return [...by.values()].filter(h => h.stats.length);
+}
+/* legge i dati nuovi: una lettura alla volta, chi arriva mentre è in corso aspetta quella */
+function refresh(){ return RUN || (RUN = refreshNow().finally(() => { RUN = null; })); }
+async function refreshNow(){
+  if(DEMO){ HITS = demoHits(); LAST = Date.now(); return; }
+  const key = getKey();
+  if(stopAt() > Date.now()) throw new Error("troppe");
+  let hits, at;
+  if(HITS && LAST){
+    // da due giorni prima dell'ultima lettura, uno di margine per il fuso orario dell'account
+    const day = ymd(new Date(LAST - 864e5)), start = ymd(new Date(LAST - 2 * 864e5)) + "T00:00:00Z", old = HITS;
+    const f = await fetchFrom(start, key); hits = merge(old, f.hits, day); at = f.at;
+  }else{ const f = await fetchFrom(START, key); hits = f.hits; at = f.at; }
+  if(getKey() !== key) throw new Error("scollegata"); // chiave tolta o cambiata mentre leggeva
+  HITS = hits; LAST = at; stopSet(0); save();
+}
+const clock = t => new Date(t).toLocaleTimeString("it-IT", {hour:"2-digit", minute:"2-digit"});
+/* riga in basso: ora dei dati mostrati e, col limite scattato, quando si riprova */
+function stamp(){
+  if(DEMO) return "Dati di prova";
+  const d = new Date(LAST), t = "Dati delle " + clock(LAST), s = stopAt();
+  return (ymd(d) === ymd(new Date()) ? t : "Dati del " + dm(d) + ", " + clock(LAST)) + (s > Date.now() ? "<br>Riprovo alle " + clock(s) : FAIL ? "<br>Lettura non riuscita" : RUN ? "<br>Aggiorno…" : "");
+}
+let FAIL = false, TRIED = 0; // ultima lettura non riuscita; ora dell'ultimo tentativo
 
 function demoHits(){
   const out = [], G = {scarabocchi:9, termometro:6, miccia:7, quizzami:4, lampo:3, porcellino:2, senzadire:2, coppia:1};
@@ -417,26 +489,25 @@ function pubblico(a){
   return split("Dispositivi", "di ritorno = almeno 2 giorni", [{l:"Nuovi", n:a.devs - a.back, c:"var(--sun)", show:n}, {l:"Di ritorno", n:a.back, c:"var(--cyan)", show:n}])
     + chart("Quando si usa l'app", "min", "var(--sun)", t, mini)
     + (os && os.v ? split("Telefoni", "sulle aperture", [{l:"iPhone/iPad", n:os.v.ios, c:"var(--pink)", show:pc}, {l:"Android", n:os.v.android, c:"var(--mint)", show:pc}, {l:"Altro", n:os.v.other, c:"#a99bc9", show:pc}])
-      : `<div class="box split"><div class="t"><b>Telefoni</b><span>sulle aperture</span></div><div class="lg" style="justify-content:center">${os && os.err ? "Dato non disponibile ora" : "Carico…"}</div></div>`);
+      : `<div class="box split"><div class="t"><b>Telefoni</b><span>sulle aperture</span></div><div class="lg" style="justify-content:center">${(os ? os.err : stopAt() > Date.now()) ? "Dato non disponibile ora" : "Carico…"}</div></div>`);
 }
 /* iPhone/Android: GoatCounter dà i sistemi solo come somma delle aperture, quindi è una stima e non un conto di telefoni.
    Una richiesta ogni 100 dispositivi, solo con la scheda Pubblico aperta. */
 async function loadOS(ids){
-  const p = PERIOD, was = OS[p], hits = HITS;
-  if(was && (was.busy || was.hits === hits)) return;
+  const p = PERIOD, was = OS[p];
+  if(was && (was.busy || Date.now() - was.t < (was.err ? 12e4 : 36e5)) || stopAt() > Date.now() && !DEMO) return;
   const slot = OS[p] = {v:was && was.v, busy:true};
   const v = {ios:0, android:0, other:0};
   try{
     if(DEMO) Object.assign(v, {ios:61, android:32, other:4});
     else for(let i = 0; i < ids.length; i += 100){
       const start = p === "all" ? START : fromDay() + "T00:00:00Z";
-      const r = await fetch(API.replace(/hits$/, "systems") + "?limit=100&start=" + start + "&include_paths=" + ids.slice(i, i + 100).join(","), {headers:{Authorization:"Bearer " + getKey()}});
-      if(!r.ok) throw new Error("rete");
-      for(const s of (await r.json()).stats || []) v[/^(ios|ipados|iphone|ipad)/i.test(s.name) ? "ios" : /^android/i.test(s.name) ? "android" : "other"] += s.count || 0;
+      const j = await ask(API.replace(/hits$/, "systems") + "?limit=100&start=" + start + "&include_paths=" + ids.slice(i, i + 100).join(","), getKey());
+      for(const s of j.stats || []) v[/^(ios|ipados|iphone|ipad)/i.test(s.name) ? "ios" : /^android/i.test(s.name) ? "android" : "other"] += s.count || 0;
     }
     slot.v = v;
   }catch(e){ slot.err = true; }
-  slot.busy = false; slot.hits = hits;
+  slot.busy = false; slot.t = Date.now();
   if(TAB === "pub" && PERIOD === p && view.querySelector(".tabs")) draw();
 }
 
@@ -451,7 +522,7 @@ function draw(){
     <div class="seg tabs" role="group" aria-label="Sezione">${[["pan", "Panoramica"], ["gio", "Giochi"], ["pub", "Pubblico"]].map(([k, l]) => `<button data-t="${k}" aria-pressed="${TAB === k}">${l}</button>`).join("")}</div>
     <div class="seg per" role="group" aria-label="Periodo">${seg("1","Oggi")}${seg("7","7 giorni")}${seg("30","30 giorni")}${seg("all","Tutto")}</div>
     ${TAB === "gio" ? giochi(a) : TAB === "pub" ? pubblico(a) : panoramica(a)}
-    <div class="foot"><span>${DEMO ? "Dati di prova" : "Aggiornato alle " + LOADED_AT}</span><span><button data-go="statistiche.html?tester">Tester</button> · <button id="reload">Aggiorna</button> · <button id="unlink">Scollega</button></span></div>`;
+    <div class="foot"><span>${stamp()}</span><span><button data-go="statistiche.html?tester">Tester</button> · <button id="reload">Aggiorna</button> · <button id="unlink">Scollega</button></span></div>`;
   if(TAB === "pub") loadOS(a.ids);
 }
 
@@ -471,48 +542,52 @@ view.addEventListener("click", e => {
     SEL = -1; draw();
   }
   else if(b.id === "reload") load();
-  else if(b.id === "unlink"){ setKey(""); HITS = null; OS = {}; askKey(); }
+  else if(b.id === "unlink"){ setKey(""); HITS = null; LAST = 0; OS = {}; PART = null; forget(); askKey(); }
 });
 
+/* mostra il risultato della lettura solo se si stanno guardando i dati (non sopra «I miei telefoni») */
+const redraw = () => { if(HITS && view.querySelector(".tabs,.tlist")) draw(); };
+async function update(){
+  TRIED = Date.now();
+  const p = refresh(); FAIL = false; redraw();
+  try{ await p; }
+  catch(err){
+    if(!DEMO && !getKey()) return; // scollegata nel frattempo
+    if(err.message === "chiave"){ setKey(""); view.className = "center"; view.style.cssText = ""; return askKey("Chiave non valida: creane una nuova e incollala."); }
+    FAIL = true;
+    if(!HITS) return failed(err.message === "troppe");
+  }
+  if(HITS && !view.querySelector(".tabs,.tlist") && !PHONES) draw(); else redraw();
+}
+function failed(limit){
+  view.className = "center"; view.style.cssText = "";
+  view.innerHTML = `<p class="sub">${limit ? "Il servizio delle statistiche ha raggiunto il limite di letture. I dati sono al sicuro: riprovo da solo alle " + clock(stopAt()) + "." : "Non riesco a leggere le statistiche. Controlla la connessione."}</p>${limit ? "" : `<button class="btn" id="reload">Riprova</button>`}`;
+}
 async function load(){
   if(MIO) return mioPage();
   if(!isHost()) return locked();
-  if(DEMO){ HITS = demoHits(); LOADED_AT = "ora"; return draw(); }
   const key = getKey();
-  if(!key && TESTER){ NOKEY = true; HITS = []; return testers(); }
-  if(!key) return askKey();
-  view.className = "center"; view.style.cssText = ""; view.innerHTML = wait();
-  try{
-    HITS = await fetchAll(key);
-    LOADED_AT = new Date().toLocaleTimeString("it-IT", {hour:"2-digit", minute:"2-digit"});
-    LAST = Date.now();
-    draw();
-  }catch(err){
-    if(err.message === "chiave"){ setKey(""); askKey("Chiave non valida: creane una nuova e incollala."); }
-    else{
-      view.className = "center"; view.style.cssText = "";
-      view.innerHTML = `<p class="sub">${err.message === "troppe" ? "Troppe richieste: riprova tra qualche minuto." : "Non riesco a leggere le statistiche. Controlla la connessione."}</p><button class="btn" id="reload">Riprova</button>`;
-    }
+  if(!key && !DEMO && TESTER){ NOKEY = true; HITS = []; return testers(); }
+  if(!key && !DEMO) return askKey();
+  if(!HITS){
+    view.className = "center"; view.style.cssText = ""; view.innerHTML = wait();
+    const s = DEMO ? null : await saved();
+    if(s && getKey() === key){ HITS = s.hits; LAST = s.at; draw(); }
   }
+  if(HITS && Date.now() - LAST < 15000) return redraw(); // appena letti: inutile richiederli
+  return update();
 }
 if(MIO) mioSet(true);
 $("#mine").addEventListener("click", () => { if(HITS) PHONES ? draw() : phones(); });
 load();
-/* aggiornamento automatico silenzioso: ogni 60 s solo con la pagina visibile; al ritorno aggiorna se sono passati 60 s */
-
-async function silent(){
-  if(AUTO || DEMO || !HITS || document.hidden || Date.now() - LAST < Math.max(55000, CALLS * 9000)) return;
-  const key = getKey(); if(!key) return;
-  AUTO = true;
-  try{
-    const h = await fetchAll(key);
-    HITS = h; LAST = Date.now();
-    LOADED_AT = new Date().toLocaleTimeString("it-IT", {hour:"2-digit", minute:"2-digit"});
-    if(HITS && view.querySelector(".tabs,.tlist")) draw();
-  }catch(err){ if(err.message === "chiave") load(); }
-  AUTO = false;
+/* aggiornamento automatico silenzioso, solo con la pagina visibile: ogni 2 minuti, più di rado se servono molte richieste
+   (mai oltre 180 l'ora). Se una lettura non è riuscita riprova da solo, dopo la pausa se è scattato il limite */
+function silent(){
+  if(DEMO || MIO || NOKEY || RUN || document.hidden || !isHost() || !getKey() || stopAt() > Date.now()) return;
+  if(Date.now() - Math.max(LAST, TRIED) < Math.max(115000, CALLS * 20000)) return;
+  update();
 }
-setInterval(silent, 60000);
+setInterval(silent, 30000);
 document.addEventListener("visibilitychange", silent);
 /* trascina giù per aggiornare i dati (la pagina non scorre, quindi il gesto è sempre libero) */
 (() => {
@@ -538,13 +613,7 @@ document.addEventListener("visibilitychange", silent);
     if(dy <= 120) return hide();
     busy = true; el.querySelector("svg").style.transform = ""; el.classList.add("go"); set(40, true);
     const t0 = Date.now();
-    try{
-      const key = getKey();
-      HITS = DEMO ? demoHits() : await fetchAll(key);
-      LOADED_AT = DEMO ? "ora" : new Date().toLocaleTimeString("it-IT", {hour:"2-digit", minute:"2-digit"});
-      LAST = Date.now();
-      draw();
-    }catch(err){ load(); }
+    if(DEMO || Date.now() - LAST > 15000) await update();
     setTimeout(() => { hide(); busy = false; }, Math.max(0, 600 - (Date.now() - t0)));
   });
 })();
