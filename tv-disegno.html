@@ -51,9 +51,9 @@ body.gioca{background:#10123c;background:radial-gradient(150% 95% at 50% -10%,#2
 /* la barra si svuota da destra: tre terzi, da 3, 2 e 1 punto */
 #barra{position:relative;height:3.4rem;border-radius:1.7rem;overflow:hidden;background:rgba(255,255,255,.1);margin-top:.5rem}
 #barra i{position:absolute;left:0;top:0;width:100%;height:100%;background:#ffa41b;-webkit-transform-origin:0 0;transform-origin:0 0}
-#barra.due i{background:#ff7a4d}#barra.uno i{background:#ff3d72}
+#barra.terzo2 i{background:#ff7a4d}#barra.terzo1 i{background:#ff3d72}
 #barra b{position:absolute;top:0;width:33.33%;line-height:3.4rem;font-size:1.5rem;font-weight:700;color:#14103a}
-#barra b:nth-child(2){left:0}#barra b:nth-child(3){left:33.33%}#barra b:nth-child(4){left:66.66%}#barra.due b:nth-child(4),#barra.uno b{color:#8d82cc}#barra.uno b:nth-child(2){color:#fff}
+#barra b:nth-child(2){left:0}#barra b:nth-child(3){left:33.33%}#barra b:nth-child(4){left:66.66%}#barra.terzo2 b{color:#fff}#barra.terzo2 b:nth-child(4),#barra.terzo1 b{color:#8d82cc}#barra.terzo1 b:nth-child(2){color:#fff}
 #tent{margin-top:1.7rem;height:31.5rem;overflow:hidden;position:relative}
 #tent div{height:3.1rem;margin-bottom:.45rem;line-height:3.1rem;border-radius:1.55rem;background:rgba(255,255,255,.09);text-align:left;padding:0 1.3rem;font-size:1.6rem;white-space:nowrap;overflow:hidden}
 #tent div:first-child{-webkit-animation:arriva .25s ease-out;animation:arriva .25s ease-out;background:rgba(255,255,255,.2)}
@@ -122,7 +122,7 @@ body.gioca{background:#10123c;background:radial-gradient(150% 95% at 50% -10%,#2
   <button id="indietro" class="tondo" aria-label="Indietro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
   <button id="snd" class="tondo" aria-label="Audio"></button>
 </div>
-<script src="lib/disegno-tv.js?v=5"></script>
+<script src="lib/disegno-tv.js?v=6"></script>
 <script src="disegno-parole.js"></script>
 <script src="tv-disegno-parole.js?v=1"></script>
 <script src="lib/pin.js?v=2212t"></script>
@@ -133,7 +133,7 @@ var $ = function(s){ return document.querySelector(s); };
 var esc = function(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); };
 var LOGO = '<div class="logo"><span class="dots"><i></i><i></i><i></i></span>AfterDinner</div>', PUNTINI = '<span class="w"><i></i><i></i><i></i></span>';
 var LOCAL = false; try{ LOCAL = /[?&]local\b/.test(parent.location.search); }catch(e){}
-var PREFIX = "afterdinner-od-v1-", NOME = "Colpo d'occhio", MIN = 3, MAX = 12, VERS = 12; // VERS: alzarlo qui e in disegna.html a ogni modifica
+var PREFIX = "afterdinner-od-v1-", NOME = "Colpo d'occhio", MIN = 3, MAX = 12, VERS = 13; // VERS: alzarlo qui e in disegna.html a ogni modifica
 var COL = TELA.gente, BOTN = ["Tappo", "Briciola", "Moka", "Grissino", "Oliva", "Zenzero", "Limone", "Nocciola", "Biscotto", "Peperone", "Mirtillo", "Cannella"];
 function mem(k, v){ try{ if(v === undefined) return JSON.parse(localStorage.getItem(k) || "null"); localStorage.setItem(k, JSON.stringify(v)); }catch(e){ return null; } }
 function sess(k, v){ try{ if(v === undefined) return JSON.parse(sessionStorage.getItem(k) || "null"); sessionStorage.setItem(k, JSON.stringify(v)); }catch(e){ return null; } }

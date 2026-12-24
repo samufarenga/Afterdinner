@@ -47,7 +47,7 @@ p{margin:0;color:#cfc6ff;line-height:1.4}
 .barra{position:relative;height:26px;border-radius:13px;overflow:hidden;background:rgba(255,255,255,.12);flex:none;width:100%}
 .barra i{position:absolute;inset:0;background:#ffa41b;transform-origin:0 0}
 .barra b{position:absolute;left:0;top:0;width:33.33%;font:700 .85rem/26px var(--display);color:#14103a}.barra b:nth-child(3){left:33.33%}.barra b:nth-child(4){left:66.66%}
-.barra.due i{background:#ff7a4d}.barra.uno i{background:#ff3d72}.barra.due b:nth-child(4),.barra.uno b{color:#8d82cc}.barra.uno b:nth-child(2){color:#fff}
+.barra.terzo2 i{background:#ff7a4d}.barra.terzo1 i{background:#ff3d72}.barra.terzo2 b{color:#fff}.barra.terzo2 b:nth-child(4),.barra.terzo1 b{color:#8d82cc}.barra.terzo1 b:nth-child(2){color:#fff}
 /* regole */
 .scena{flex:1;min-height:0;max-height:460px;margin:auto 0;width:100%;border-radius:26px;background:var(--vetro),rgba(9,10,40,.42);box-shadow:var(--orlo),var(--ombra);overflow:hidden;touch-action:pan-y;cursor:pointer}
 .scena > div{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,1.8vh,16px);padding:14px 16px}
@@ -109,13 +109,13 @@ html.corta,html.corta body{overflow:visible} /* iPhone: con overflow:hidden il f
 <script src="lib/pin.js?v=2212t"></script>
 <script src="lib/stats.js?v=2212v"></script>
 <script src="lib/occhio.js?v=2"></script>
-<script src="lib/disegno-tv.js?v=5"></script>
+<script src="lib/disegno-tv.js?v=6"></script>
 <script src="lib/tv-avviso.js?v=4"></script>
 <script>
 "use strict";
 const $ = s => document.querySelector(s), esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const QS = new URLSearchParams(location.search), LOCAL = QS.has("local"), PREFIX = "afterdinner-od-v1-";
-const VERS = 12; // stesso numero di VERS in tv-disegno.html: se la TV è più nuova, il telefono si ricarica
+const VERS = 13; // stesso numero di VERS in tv-disegno.html: se la TV è più nuova, il telefono si ricarica
 let ROOM = (QS.get("room") || "").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 4);
 const ss = (k, v) => { try{ return v === undefined ? sessionStorage.getItem(k) : sessionStorage.setItem(k, v); }catch(_){ return null; } };
 const ls = (k, v) => { try{ return v === undefined ? localStorage.getItem(k) : localStorage.setItem(k, v); }catch(_){ return null; } };
