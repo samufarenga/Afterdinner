@@ -116,12 +116,18 @@ body:not(.corsa) #stage canvas#fondo,body:not(.corsa) #stage canvas#auto{display
 .fin .posto{padding-left:12.6rem;width:33rem;height:4.4rem;line-height:4.4rem;font-size:1.5rem}
 #stage .fin .posto canvas{left:4.4rem;top:.7rem;width:4rem;height:3rem}.fin .posto .av{left:9.2rem;top:.8rem}
 .fin .posto b{position:absolute;left:1.6rem;font-size:2.5rem;font-weight:700}
-/* sala: i posti si adattano a quanti sono (da 1 a 12), grandi quando sono pochi; tutto in em. Chi c'è già scivola al suo posto nuovo */
+/* sala (24/12, Samu): ogni giocatore con la sua auto 3D sulla pedana, come nella scelta dell'auto. Sono le immagini pronte del podio (lib/podio/): la TV non calcola nessun 3D.
+   Il QR resta a sinistra. Misure in em, le decide posti() da quanti sono (1-12); chi c'è già scivola al suo posto nuovo */
+.due.larga{width:94rem}.due.larga #posti{left:29rem;width:65rem;top:-.8rem}
 #posti{position:absolute;left:30rem;top:0;width:54rem;height:28.6rem}
-#posti .ps{position:absolute;left:0;top:0;border-radius:.7em;background:rgba(120,130,255,.16);text-align:left;white-space:nowrap;overflow:hidden;transition:transform .4s cubic-bezier(.3,.8,.3,1);font-size:1rem}
-#posti .ps>div{animation:entraP .4s cubic-bezier(.2,1.2,.4,1);height:100%;position:relative}@keyframes entraP{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
-#stage #posti canvas{position:absolute;left:.15em;top:.08em;width:2.64em;height:2.64em}
-#posti .av{position:absolute;left:2.95em;top:.6em}#posti b{position:absolute;left:4.85em;top:.24em;line-height:1.2em;font-weight:700}#posti em{position:absolute;left:6.5em;top:1.98em;font-size:.75em;line-height:1.2em;font-style:normal;color:#cfc6ff}#posti em.ok{color:#14d494}
+#posti .ps{position:absolute;left:0;top:0;white-space:nowrap;transition:transform .45s cubic-bezier(.3,.8,.3,1);font-size:1rem}
+#posti .pe{position:absolute;overflow:visible;transition:opacity .3s}#posti .ps.pre .pe{opacity:.5}#posti .ps.off .pe{opacity:.22}
+#posti .au{position:absolute;left:0;top:0;width:100%;will-change:transform}
+#stage #posti .au>*{position:absolute;display:block;max-width:none;animation:arriva .7s cubic-bezier(.15,.8,.3,1)}#posti .au>.gia{animation:none!important}#posti .ps.off .au{opacity:.38}
+@keyframes arriva{from{opacity:0;transform:translateX(-22%)}50%{opacity:1}to{opacity:1;transform:none}}
+#posti .et{position:absolute;left:0;width:100%;height:2.5em;text-align:center}#posti .et>div{display:inline-block;position:relative;height:2.5em;padding-left:2.75em;text-align:left}
+#posti .av{position:absolute;left:0;top:.15em}#posti b{display:block;line-height:1.3em;font-weight:700}#posti em{display:block;font-size:.8em;line-height:1.4em;font-style:normal;font-weight:600;color:#cfc6ff}#posti em.ok{color:#14d494}#posti .ps.off em{color:#ff9db4}
+.povera #posti .au>*{animation:none!important}
 #posti .altri{position:absolute;left:0;width:100%;text-align:center;font-size:1.35rem;line-height:2rem;color:#a99fe0;font-weight:500;transition:transform .4s}
 #posti .altri.sola{font-size:2.6rem;line-height:3.6rem;color:#fff}
 #esito.gia .bl,#esito.gia .n,#esito.gia .luce,#esito.gia .posto{animation:none!important}
@@ -965,7 +971,7 @@ function pannello(){
   if(sceglie){ vetrina(); return; }
   if(campMostra()){ campPannello(giu); return; }
   if(fase === "attesa"){
-    if(!$("#posti")){ SALA = {}; pan.innerHTML = LOGO + '<div class="sala"><h1>' + NOME + '</h1><div class="invito" id="invito">' + invito() + '</div></div><div class="due"><div class="qr">' + QRS + '</div><div class="codice">' + CODE + '</div><div id="posti"><div class="altri"></div></div></div><p class="giu"></p><p class="cod"></p>'; }
+    if(!$("#posti")){ SALA = {}; pan.innerHTML = LOGO + '<div class="sala"><h1>' + NOME + '</h1><div class="invito" id="invito">' + invito() + '</div></div><div class="due larga"><div class="qr">' + QRS + '</div><div class="codice">' + CODE + '</div><div id="posti"><div class="altri"></div></div></div><p class="giu"></p><p class="cod"></p>'; }
     posti(h); pan.querySelector(".giu").innerHTML = giu;
     pan.querySelector(".cod").textContent = P.length ? (campOn ? "Campionato, gara " + (CAMP.k + 1) + " di " + CAMP.n + ": " : "") + PISTE[pista].n + ", " + (GIRI === 1 ? "un giro" : GIRI + " giri") + ", " + FNOME[formato] + ", " + DNOME[diff] + ": circa " + durata() + " minuti con le pause" : "Chi non riesce a leggerlo apre AfterDinner, tocca «Entra in una partita» e scrive il codice";
   } else {
@@ -980,17 +986,36 @@ function pannello(){
   }
   volanti(true);
 }
-/* i posti occupati: ogni giocatore ha il suo riquadro, che resta lo stesso e si sposta quando ne arrivano altri */
+/* i posti occupati: ogni giocatore ha la sua pedana, che resta la stessa e si sposta quando ne arrivano altri.
+   A = larghezza dell'auto: si prova da 1 a 4 colonne e si tiene la disposizione con le auto più grandi */
 var SALA = {};
+function pedana(p){ var h = COL[p.c], i = "pe" + p.c;
+  return '<defs><radialGradient id="' + i + '"><stop offset="0" stop-color="' + h + '" stop-opacity=".5"/><stop offset="1" stop-color="' + h + '" stop-opacity="0"/></radialGradient><linearGradient id="' + i + 'b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b0d2a"/><stop offset="1" stop-color="#2b3070"/></linearGradient></defs>' +
+    '<ellipse cx="50" cy="13" rx="50" ry="21" fill="url(#' + i + ')"/><ellipse cx="50" cy="14.6" rx="47" ry="9" fill="#05061a"/><ellipse cx="50" cy="14.6" rx="47" ry="9" fill="' + h + '" opacity=".45"/><ellipse cx="50" cy="13" rx="47" ry="9" fill="url(#' + i + 'b)" stroke="' + h + '" stroke-width=".9"/><ellipse cx="50" cy="13" rx="44.4" ry="8" fill="none" stroke="#aab4ff" stroke-opacity=".4" stroke-width=".9" stroke-dasharray=".3 2.6"/>'; }
+/* mette l'auto quando l'immagine è già aperta, così non lampeggia: v = da vicino (auto grandi), p = piccola, la stessa inquadratura ritagliata. Se l'immagine non arriva resta l'auto piatta di prima, e si riprova */
+function autoSala(e, p, A){
+  var gr = A * parseFloat(document.documentElement.style.fontSize) * (window.devicePixelRatio || 1) > 640, k = p.m + "-" + p.c + (gr ? "v" : "p"); if(e._a === k) return; e._a = k;
+  var box = e.querySelector(".au"), m = new Image();
+  function metti(n, st){ if(e._a !== k) return; n.setAttribute("style", st); if(e._m === p.m + "-" + p.c) n.className = "gia"; e._m = p.m + "-" + p.c; while(box.firstChild) box.removeChild(box.firstChild); box.appendChild(n); }
+  function su(){ metti(m, gr ? "left:-3.28%;top:0;width:104.92%;margin-top:-7.38%" : "left:0;top:0;width:100%"); }
+  m.onload = function(){ if(m.decode) m.decode().then(su, su); else su(); };
+  m.onerror = function(){ if(e._a !== k) return; var c = document.createElement("canvas"); c.width = 154; c.height = 106; c.getContext("2d").drawImage(AUTO.fa(p.m, p.c, 3), 0, 0, 154, 106); metti(c, "left:25%;top:2%;width:50%;height:auto"); setTimeout(function(){ if(e._a === k) e._a = ""; }, 15000); };
+  m.alt = ""; m.src = "lib/podio/" + (gr ? "v" : "p") + p.m + "-" + p.c + ".webp?v=2";
+}
 function posti(h){
-  var box = $("#posti"), n = P.length, co = n < 4 ? 1 : 2, ri = Math.ceil(n / co), resto = MAX - n, area = resto ? 25.8 : 28.4, H = Math.min(co === 1 ? 7.4 : 6.6, area / Math.max(1, ri) - .55), fs = H / 2.8, L = co === 1 ? 40 : 26.6, X = co === 1 ? 7 : 0, su = (area - ri * (H + .55)) / 2, vivi = {};
-  P.forEach(function(p, i){ var e = SALA[p.id], x = X + (i % co) * 27.4, y = su + Math.floor(i / co) * (H + .55); vivi[p.id] = 1; if(n % co && i === n - 1) x = 13.7;
-    if(!e){ e = SALA[p.id] = document.createElement("div"); e.className = "ps"; e.innerHTML = '<div><canvas width="192" height="192"></canvas><span></span><b></b><em></em></div>'; e.firstChild.firstChild.setAttribute("data-g", p.id); box.appendChild(e); }
-    e.style.width = L + "rem"; e.style.height = H + "rem"; e.style.fontSize = fs + "rem"; e.style.transform = "translate(" + x + "rem," + y + "rem)";
-    var q = e.firstChild.childNodes, k = p.name + p.c + (p.foto ? p.foto.length : 0) + fs; if(e._k !== k){ e._k = k; q[1].innerHTML = bollo(p, fs * 1.6); q[2].textContent = p.name; }
-    var ok = p === h || p.bot || p.ready; q[3].textContent = p.off ? "scollegato" : p === h ? "dà il via" : ok ? "pronto" : "si prepara"; q[3].className = ok && !p.off ? "ok" : ""; });
+  var box = $("#posti"), n = P.length, resto = MAX - n, W = 65, area = resto ? 28 : 29.8, A = 0, co = 1, i, vivi = {};
+  for(i = 1; i <= 4 && i <= n; i++){ var z = area / Math.ceil(n / i) - .4, a = Math.min(W / i - 1.4, .075 * z / .6275 < 1.5 ? (z - 3.75) / .44 : .075 * z / .6275 > 2.5 ? (z - 6.25) / .44 : z / .6275, 38); if(a > A + .5){ A = a; co = i; } }
+  var ri = Math.ceil(n / co), fs = Math.max(1.5, Math.min(2.5, A * .075)), ch = area / ri, cw = Math.min(W / co, A * 1.4), alto = A * .44 + fs * 2.5, ult = n - (ri - 1) * co;
+  P.forEach(function(p, i){ var e = SALA[p.id], r = Math.floor(i / co), nr = r === ri - 1 ? ult : co, x = W / 2 + (i % co - nr / 2) * cw + (cw - A) / 2, y = r * ch + (ch - alto) / 2; vivi[p.id] = 1;
+    if(!e){ e = SALA[p.id] = document.createElement("div"); e.className = "ps"; e.innerHTML = '<svg class="pe" viewBox="0 0 100 26" preserveAspectRatio="none"></svg><div class="au"></div><div class="et"><div><span></span><b></b><em></em></div></div>'; e._p = p.id; box.appendChild(e); }
+    var ok = p === h || p.bot || p.ready, sv = e.firstChild, au = sv.nextSibling, et = au.nextSibling, q = et.firstChild.childNodes, k = A + "," + fs, cl = "ps" + (p.off ? " off" : ok ? "" : " pre");
+    if(e._k !== k){ e._k = k; e.style.width = A + "rem"; e.style.height = alto + "rem"; e.style.fontSize = fs + "rem"; sv.setAttribute("style", "left:" + -A * .03 + "rem;top:" + A * .226 + "rem;width:" + A * 1.06 + "rem;height:" + A * .276 + "rem"); au.style.height = A * .418 + "rem"; et.style.top = A * .44 + "rem"; }
+    e.style.transform = "translate(" + x + "rem," + y + "rem)"; if(e.className !== cl) e.className = cl;
+    if(e._c !== p.c){ e._c = p.c; sv.innerHTML = pedana(p); }
+    k = p.name + p.c + (p.foto ? p.foto.length : 0) + fs; if(e._n !== k){ e._n = k; q[0].innerHTML = bollo(p, fs * 2.2); q[1].textContent = p.name; }
+    q[2].textContent = p.off ? "scollegato" : p === h ? "dà il via" : ok ? "pronto" : "si prepara"; q[2].className = ok && !p.off ? "ok" : ""; autoSala(e, p, A); });
   for(var z in SALA) if(!vivi[z]){ box.removeChild(SALA[z]); delete SALA[z]; }
-  var a = box.querySelector(".altri"); a.className = n ? "altri" : "altri sola"; a.innerHTML = !n ? "Inquadrate il QR col telefono<br>Si gioca fino in 12" : resto ? (resto === 1 ? "C'è ancora un posto" : "C'è posto per altri " + resto) : ""; a.style.transform = "translateY(" + (n ? 26.4 : 11) + "rem)";
+  var a = box.querySelector(".altri"); a.className = n ? "altri" : "altri sola"; a.innerHTML = !n ? "Inquadrate il QR col telefono<br>Si gioca fino in 12" : resto ? (resto === 1 ? "C'è ancora un posto" : "C'è posto per altri " + resto) : ""; a.style.transform = "translateY(" + (n ? 28.3 : 11) + "rem)";
 }
 /* scelta della pista: la ruota dei nomi segue il dito di chi ospita, a destra la pista vera */
 var vetT = 0;
@@ -1022,11 +1047,9 @@ function vetrina(){
   $("#vn").innerHTML = esc(PISTE[pista].d) + '<span class="lv">Difficoltà pista' + ta + lv + " su 5</span>"; var np = (PISTE[pista].ponti || "").length; $("#vd").innerHTML = (np ? (np === 1 ? "Un ponte" : np + " ponti") + " · " : "") + (giorno ? "Di giorno" : "Di notte") + " · " + (GIRI === 1 ? "Un giro" : GIRI + " giri") + " · " + FNOME[formato] + " · partita " + DNOME[diff] + " · circa " + durata() + " minuti con le pause";
   $("#vr").innerHTML = "<p>Record<br>partita " + DNOME[diff] + "</p>" + ["Calma", "Normale", "Turbo"].map(function(n, v){ var r = recDi(pista, v, diff); return '<div' + (v === vel ? ' class="on"' : "") + ">" + (r ? "<em>" + recTesto(r) + "</em>" : "") + n + (r ? "<b>" + esc(r[2]) + "</b>" : ": nessuno") + "</div>"; }).join("");
 }
-/* le macchinine della sala girano col telefono: si vede subito se i comandi rispondono */
-function volanti(forza){
-  var cs = document.querySelectorAll("#posti canvas");
-  for(var i = 0; i < cs.length; i++){ var c = cs[i], p = byId(c.getAttribute("data-g")); if(!p) continue; var a = Math.round(p.st * 60);
-    if(!forza && c._a === a) continue; c._a = a; var x = c.getContext("2d"); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, 192, 192); x.translate(96, 96); x.rotate(a * Math.PI / 180); x.drawImage(AUTO.fa(p.m, p.c, 3), -77, -53, 154, 106); } // la diagonale sta tutta nel quadrato: non si taglia a nessun angolo
+/* le auto della sala si spostano di poco sulla pedana quando si sterza dal telefono: si vede subito se i comandi rispondono */
+function volanti(){
+  for(var z in SALA){ var e = SALA[z], p = byId(z); if(!p) continue; var a = Math.round((p.st || 0) * 24) / 8; if(e._s === a) continue; e._s = a; e.childNodes[1].style.transform = a ? "translateX(" + a + "%)" : "none"; }
 }
 function errore(t, d){ fase = "errore"; $("#pan").hidden = false; $("#pan").innerHTML = LOGO + '<h1 style="font-size:3.6rem;margin:7rem 0 2rem">' + t + '</h1><p style="width:66rem;margin:0 auto">' + d + "</p>"; }
 
