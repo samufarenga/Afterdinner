@@ -74,7 +74,7 @@ html,body{height:100%;overflow:hidden;background:#06071a;color:#fff;font-family:
 .row b{position:absolute;left:0;top:0;width:2.15rem;height:100%;text-align:center;font-weight:700;font-size:1.55rem;color:#0b0d26}.row b span{display:block;line-height:inherit}
 .row div{position:absolute;left:2.5rem;right:.2rem;top:0;height:100%}
 .row u{position:absolute;left:0;top:.05em;text-decoration:none;font-weight:600;font-size:.3em;line-height:1.3em;color:#e6eaf5}
-.row em{position:absolute;left:0;bottom:.02em;font-style:normal;font-weight:700;font-size:.58em;line-height:1.05em;color:#fff}.row u,.row em{text-shadow:0 .06rem 0 rgba(3,4,10,.8)}.row em.lungo{font-size:.48em;line-height:1.25em}.row em.te{font-size:.4em;line-height:1.45em;color:#ffcb6b;letter-spacing:.03em}
+.row em{position:absolute;left:0;bottom:.02em;font-style:normal;font-weight:700;font-size:var(--g);line-height:var(--gh);color:#fff}.row u,.row em{text-shadow:0 .06rem 0 rgba(3,4,10,.8)}.row em.lungo{font-size:var(--gl)}.row em.te{font-size:.4em;line-height:1.45em;color:#ffcb6b;letter-spacing:.03em}
 .row em.re{background:#8f3dff;border-radius:.12em;padding:0 .12em;margin-left:-.12em}
 /* in fondo alla colonna: giro più veloce della gara (viola) e record della pista. Quando il record cade, una targa d'oro li copre per qualche secondo */
 #fondoH{position:absolute;left:0;bottom:0;width:8.7rem;height:9.3rem}
@@ -1016,6 +1016,8 @@ function righe(forza){
   var k = cl.map(function(p){ return p.id; }).join(), box = $("#rows"), vive = {};
   if(k !== righe.k){ if(fase === "gara" && tempo > 3 && !forza){ tocca("sorpasso"); suono("sorpasso"); if(sess === "gara"){ var prec = (righe.k || "").split(","); cl.forEach(function(p, i){ var j = prec.indexOf(p.id); if(j > i && !p.fin) lampeggia(p, "sale"); }); } } righe.k = k; if(fase === "gara" && !forza) avviso = 2; else avvisa(); }
   var gv = sess === "gara", pa = Math.min(3.9, (gv ? 38.7 : 42.3) / cl.length), re = primato(), scr = 0; box.style.height = cl.length * pa + "rem"; box.style.fontSize = pa + "rem"; // più auto = righe più basse, ma sempre a tutta colonna
+  // i tempi hanno un corpo massimo: «+88,88» e, più piccolo, «+8:88,88» devono stare interi nei 6,2rem accanto al numero
+  if(righe.pa !== pa){ righe.pa = pa; box.style.setProperty("--g", Math.min(1.95, pa * .58) + "rem"); box.style.setProperty("--gl", Math.min(1.6, pa * .48) + "rem"); box.style.setProperty("--gh", pa * .605 + "rem"); }
   cl.forEach(function(p, i){ var e = RIGHE[p.id]; vive[p.id] = 1;
     if(!e){ e = RIGHE[p.id] = document.createElement("div"); e.className = "row"; e.innerHTML = "<i></i><b></b><div><u></u><em></em><s></s></div>"; e._t = {}; box.appendChild(e); }
     function metti(q, n, v){ if(e._t[q] !== v){ e._t[q] = v; if(q === "y" || !lento) n(v); else { if(!CODA[p.id]) CODA[p.id] = {}; CODA[p.id][q] = function(){ n(v); }; } } }
