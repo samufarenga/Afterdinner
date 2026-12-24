@@ -218,7 +218,7 @@ html.corta,html.corta body{overflow:visible} /* iPhone: con overflow:hidden il f
 <script src="lib/corse-rombi.js?v=2"></script>
 <script src="lib/corse-3d.js?v=7"></script>
 <script src="lib/corse-piste.js?v=14"></script>
-<script src="lib/tv-avviso.js?v=3"></script>
+<script src="lib/tv-avviso.js?v=4"></script>
 <script src="lib/stats.js?v=2212v"></script>
 <script>
 "use strict";
@@ -330,29 +330,34 @@ setInterval(() => {
 /* le scelte della partita (pista, giri, bot...) le tiene la TV: il telefono di chi ospita ne conserva una copia e la riporta quando entra */
 const scelte = () => { try{ return JSON.parse(mem("ad.co.gara")); }catch(_){ return null; } };
 const ciao = () => { manda({t:"hello", mio:window.STATS && STATS.mio() ? 1 : 0, pid:ME, name:nome, k:ls("ad.host") || "", c:+(ls("ad.co.col") ?? -1), m:+(ls("ad.co.mod") ?? -1), g:scelte()}); seq = Math.max(seq, 1); };
+let rifai = false;
 async function collega(){
   clearTimeout(ritenta); ricevi.nq = 0; const mio = ++giro;
   if(LOCAL){ if(!bc){ bc = new BroadcastChannel("adcorse-" + ROOM); bc.onmessage = e => { if(e.data.to === ME) ricevi(e.data.m); }; manda = m => bc.postMessage({to:"tv", from:ME, m}); } ciao(); return; }
   try{ if(!window.Peer) await load("lib/peerjs.min.js"); }catch(_){ return perso(mio); }
   if(mio !== giro) return;
-  try{ peer && peer.destroy(); }catch(_){}
-  peer = new Peer(); conn = null;
-  peer.on("open", () => { if(mio !== giro) return;
+  // il telefono è ancora in contatto col servizio: si richiama la TV senza bussare di nuovo. Se così non risponde, la volta dopo si rifà tutto
+  const usa = !!(peer && peer.open && !peer.destroyed && !rifai); rifai = false;
+  const chiama = () => { const v = conn; conn = null; try{ v && v.close(); }catch(_){}
     const c = conn = peer.connect(PREFIX + ROOM, {reliable:false, serialization:"json"}); // senza ordine: un comando in ritardo non blocca i successivi
     c.on("open", () => { if(mio === giro){ cadute = 0; visto = Date.now(); ciao(); } });
     c.on("data", m => { if(mio === giro) ricevi(m); });
-    c.on("close", () => perso(mio)); });
-  peer.on("error", e => { if(mio !== giro || (conn && conn.open)) return; if(e.type === "peer-unavailable" && !G){ scorda(); stato = "assente"; giro++; vista(); } else perso(mio); });
+    c.on("close", () => { if(conn === c) perso(mio); }); };
+  if(usa) chiama(); else {
+    try{ peer && peer.destroy(); }catch(_){}
+    const p = peer = new Peer(); conn = null; p.on("open", () => { if(p === peer && mio === giro) chiama(); });
+    p.on("error", e => { const mio = giro; if(p !== peer || (conn && conn.open)) return; if(e.type === "peer-unavailable" && !G){ scorda(); stato = "assente"; giro++; vista(); } else perso(mio); });
+  }
   manda = m => { if(conn && conn.open) try{ conn.send(m); }catch(_){} };
-  ritenta = setTimeout(() => { if(mio === giro && !(conn && conn.open)) perso(mio); }, 9000);
+  ritenta = setTimeout(() => { if(mio === giro && !(conn && conn.open)){ rifai = true; perso(mio); } }, usa ? 6500 : 9000);
 }
 let cadute = 0;
 function perso(mio){ if(mio !== giro || ["assente", "pieno", "entra", "tolto", "uscito", "torna", "altrove"].includes(stato)) return; giro++;
   if(document.hidden){ stato = "perso"; clearTimeout(ritenta); return; } // mentre si è fuori non si riprova e non si conta il tempo: ci pensa ritorno()
-  da = da || Date.now(); if(Date.now() - da > 60000){ stato = "assente"; G = null; da = 0; vista(); return; } if(stato !== "perso" || !$(".w")){ stato = "perso"; vista(); } clearTimeout(ritenta); ritenta = setTimeout(collega, Math.min(15000, 1200 * 1.7 ** cadute++)); } // sempre più di rado: chi bussa troppo spesso viene bloccato dal servizio delle stanze
+  da = da || Date.now(); if(Date.now() - da > 60000 && !(window.Peer && Peer.attesa && Peer.attesa() > 0)){ stato = "assente"; G = null; da = 0; vista(); return; } if(stato !== "perso" || !$(".w")){ stato = "perso"; vista(); } clearTimeout(ritenta); ritenta = setTimeout(collega, Math.min(15000, 1200 * 1.7 ** cadute++) + Math.random() * 600); } // sempre più di rado: chi bussa troppo spesso viene bloccato dal servizio delle stanze
 setInterval(() => { if(stato === "dentro" && !document.hidden && Date.now() - visto > 5000) perso(giro); }, 1000);
 /* si torna da un'altra app o dal blocco schermo: se il collegamento è vivo si continua, altrimenti si rifà subito */
-function riaggancia(){ cadute = 0; da = Date.now(); stato = G ? "perso" : "collego"; vista(); collega(); }
+function riaggancia(){ cadute = 0; rifai = true; da = Date.now(); stato = G ? "perso" : "collego"; vista(); collega(); }
 function ritorno(){
   if(["perso", "collego", "assente", "altrove"].includes(stato)){ sveglio(); riaggancia(); return; }
   if(stato !== "dentro") return;
@@ -489,7 +494,7 @@ function vista(){
   if(stato === "pieno"){ a.innerHTML = msg("Pista piena", "Si gioca al massimo in 12.", `<button class="btn" data-a="riprova">Riprova</button>`); return; }
   if(stato === "uscito"){ a.innerHTML = msg("Sei uscito dalla partita", "Grazie per aver corso.", `<button class="btn" data-a="riprova">Rientra</button>${casa}`); return; }
   if(stato === "tolto"){ a.innerHTML = msg("Sei fuori dalla gara", "Chi ospita ti ha tolto dalla partita.", `<button class="btn" data-a="riprova">Rientra</button>`); return; }
-  if(stato === "perso"){ molla(); a.innerHTML = G ? avviso("Mi ricollego", "Se ci mette tanto, mettiti sullo stesso Wi-Fi della TV.", "", true) : msg("Mi ricollego", "Se ci mette tanto, mettiti sullo stesso Wi-Fi della TV."); return; }
+  if(stato === "perso"){ molla(); a.innerHTML = G ? avviso("Mi ricollego", "Il tuo posto è tenuto. Se ci mette tanto, mettiti sullo stesso Wi-Fi della TV.", "", true) : msg("Mi ricollego", "Se ci mette tanto, mettiti sullo stesso Wi-Fi della TV."); return; }
   const corsa = G.f === "luci" || G.f === "gara"; if(OVALE.aperto() && (inGara() || G.f === "griglia")) OVALE.conferma(); // si parte: vale la foto com'è, il volante non resta coperto
   if(G.f === "griglia" || G.f === "moviola" || (corsa && !G.pa && !G.w && !G.fin) || (!G.h && !["pista", "esci", "sterzo", "auto"].includes(foglio)) || (corsa && (foglio === "auto" || foglio === "camp" || (!G.pa && ["pista", "gara"].includes(foglio)))) || (corsa && foglio === "pista" && !G.h)){ if(foglio === "gara") nastriChiudi(); foglio = false; } // le piste le può sfogliare chiunque, sul suo telefono
   if(G.h && G.ck && !foglio && G.f === "attesa" && G.cp && G.cp.a && !G.cp.on && campVisto !== G.cp.id){ campVisto = G.cp.id; foglio = "camp"; }
@@ -808,11 +813,12 @@ const rimetti = () => [0, 150, 500, 1000].forEach(t => setTimeout(() => { if($("
 addEventListener("orientationchange", rimetti); addEventListener("pageshow", rimetti);
 /* schermo acceso, e al ritorno da un'altra app ci si ricollega subito */
 let lock = null; async function sveglio(){ try{ if(!lock || lock.released) lock = await navigator.wakeLock.request("screen"); }catch(_){} }
-document.addEventListener("visibilitychange", () => { if(document.hidden){ molla(); if(stato === "dentro") manda({t:"via"}); } else { ritorno(); rimetti(); } });
+document.addEventListener("visibilitychange", () => { if(document.hidden){ molla(); if(stato === "dentro") manda({t:"via"}); } else { const era = G && !(conn && conn.open) && !LOCAL; ritorno(); rimetti(); if(era && !mem("ad.co.uscita")){ mem("ad.co.uscita", "1"); const dillo = n => setTimeout(() => stato === "dentro" ? FOTO.avviso("Quando esci dall'app ti scolleghi, ma il posto resta tuo") : n && dillo(n - 1), 1500); dillo(6); } } });
 addEventListener("pagehide", () => { if(stato === "dentro") manda({t:"via"}); });
 addEventListener("online", () => { if(stato === "perso" && !document.hidden) riaggancia(); });
 /* il gesto indietro in gara non deve buttare fuori */
-history.pushState({c:1}, ""); addEventListener("popstate", () => { if(stato === "dentro" || G) history.pushState({c:1}, ""); else history.back(); });
+history.pushState({c:1}, ""); addEventListener("popstate", () => { if(stato !== "dentro" && !G) return history.back(); history.pushState({c:1}, "");
+  if(stato === "dentro" && G && ["attesa", "fine"].includes(G.f) && !foglio){ foglio = "esci"; vista(); } }); // gesto indietro: si resta dentro e si chiede conferma; in gara si ignora, chi guida non deve perdere i comandi
 /* riaperta la pagina di una stanza in cui si era già: dentro da soli. Su iPhone, se i sensori vanno richiesti, serve un tocco */
 if(nome && ROOM && (eroQui() || QS.has("subito"))){ // ?subito: dall'avviso «è sulla TV» nella home (lib/tv-avviso.js)
   stato = "torna"; vista();
