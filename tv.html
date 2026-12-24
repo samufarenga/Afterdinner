@@ -218,14 +218,14 @@ body:not(.corsa) #stage canvas#fondo,body:not(.corsa) #stage canvas#auto{display
 <script src="lib/corse-scena.js?v=11"></script>
 <script src="lib/corse-moviola.js?v=10"></script>
 <script src="lib/corse-voci.js?v=16"></script>
-<script src="lib/corse-piloti.js?v=8"></script>
-<script src="lib/corse-cerimonie.js?v=45"></script>
+<script src="lib/corse-piloti.js?v=9"></script>
+<script src="lib/corse-cerimonie.js?v=46"></script>
 <script src="lib/corse-campionato.js?v=5"></script>
 <script src="lib/corse-premiazione.js?v=3"></script>
 <script src="lib/corse-podio.js?v=5"></script>
 <script src="lib/corse-sigla.js?v=8"></script>
 <script src="lib/corse-box.js?v=1"></script>
-<script src="lib/corse-carico.js?v=2"></script>
+<script src="lib/corse-carico.js?v=3"></script>
 <script src="lib/corse-bordi.js?v=7"></script>
 <script src="lib/corse-cronaca.js?v=9"></script>
 <script src="lib/tv-annuncio.js?v=3"></script>
@@ -237,7 +237,7 @@ var LOGO = '<div class="logo"><span class="dots"><i></i><i></i><i></i></span>Aft
 var V3D = 7; // versione di lib/corse-3d.js, la stessa di volante.html
 var LOCAL = /[?&]local\b/.test(location.search);
 var PREFIX = "afterdinner-corse-v1-", NOME = '<span class="gp">GRAN PREMIO DI<i>·</i>VANO</span>', MAX = 12, GIRI = 5;
-var COL = AUTO.col, LUCIDE = COL.map(AUTO.lucida), SCRITTE = COL.map(function(c){ return AUTO.tinte(c).t; }), LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = CORSE.MURO, SC = .74, VERS = 166, VOL = 82, // SC = grandezza delle auto
+var COL = AUTO.col, LUCIDE = COL.map(AUTO.lucida), SCRITTE = COL.map(function(c){ return AUTO.tinte(c).t; }), LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = CORSE.MURO, SC = .74, VERS = 167, VOL = 82, // SC = grandezza delle auto
     BOTN = ["Tappo", "Briciola", "Moka", "Grissino", "Oliva", "Zenzero", "Limone", "Nocciola", "Cannella", "Cedro", "Mirtillo", "Pistacchio"]; // nomi dei bot, senza «Bot» davanti (Samu, 22/12): un bot si riconosce solo da p.bot. Sono 12 = MAX, così ne resta sempre uno libero
 
 /* ---------- riquadro 16:9 e disegno ---------- */
@@ -730,6 +730,8 @@ var VEL = [260, 330, 410], vel = 1, VMAX = VEL[1];
 try{ (function(m){ if(m && !m.t) m.t = 1; riprendiScelte(m); })(JSON.parse(localStorage.getItem("ad.tv.gara") || "null")); }catch(e){} // t = 1: scelte salvate prima del 23/12 sera
 try{ recUnisci(JSON.parse(localStorage.getItem("ad.tv.record") || "{}")); }catch(e){}
 try{ CAMP = campValido(JSON.parse(localStorage.getItem("ad.tv.camp") || "null")); }catch(e){}
+/* il punto della pista più vicino, fra i 14 prima e i 14 dopo. Fuori da muovi() apposta: lì dentro, funzione lunghissima, il browser creava un numero da buttare a ogni conto (due terzi di tutta la memoria da ripulire in gara, e ogni pulizia può costare un fotogramma) */
+function puntoVicino(R, N, i, x, y){ var best = 1e9, bi = 0; for(var k = -14; k <= 14; k++){ var j = i + k, r = R[j < 0 ? j + N : j >= N ? j - N : j], a = r.x - x, b = r.y - y, d = a * a + b * b; if(d < best){ best = d; bi = k; } } return bi; }
 function muovi(p, dt){
   p.a0 = p.a; // com'era girata un passo fa: serve a disegna()
   var st = p.st, gas = p.gas, br = p.br, i = mod(Math.round(p.prog), N);
@@ -799,9 +801,8 @@ function muovi(p, dt){
   if(p.x < 18){ p.x = 18; p.vx = Math.abs(p.vx) * .4; } if(p.x > W - 18){ p.x = W - 18; p.vx = -Math.abs(p.vx) * .4; }
   if(p.y < 18){ p.y = 18; p.vy = Math.abs(p.vy) * .4; } if(p.y > H - 18){ p.y = H - 18; p.vy = -Math.abs(p.vy) * .4; }
   // a che punto della pista è: cerco solo vicino a dov'era, così tagliare non fa guadagnare strada
-  var best = 1e9, bi = 0; for(var k = -14; k <= 14; k++){ var r = R[mod(i + k, N)], d = (r.x - p.x) * (r.x - p.x) + (r.y - p.y) * (r.y - p.y); if(d < best){ best = d; bi = k; } }
-  p.prog = Math.round(p.prog) + bi; p.dist = Math.sqrt(best);
-  var rr = R[mod(p.prog, N)];
+  var bi = puntoVicino(R, N, i, p.x, p.y);
+  p.prog = Math.round(p.prog) + bi; var rr = R[mod(p.prog, N)]; p.dist = Math.sqrt((rr.x - p.x) * (rr.x - p.x) + (rr.y - p.y) * (rr.y - p.y));
   p.contro = v > 40 && Math.cos(p.a - rr.a) < -.4 ? p.contro + dt : 0;
   // contro il muro: rimbalza, perde velocità, scintille; il muso si riallinea piano alla strada così non resta incastrato
   if(p.dist > MURO - 12){
@@ -1248,7 +1249,7 @@ function tornaTitolo(){ menu = false; $("#scelta").hidden = true; titolo = true;
    Le TV lo mandano in modi diversi: come cronologia, come tasto, o uscendo dallo schermo intero. */
 function storia(){ try{ for(var i = history.state && history.state.tv || 0; i < 4; i++) history.pushState({tv:i + 1}, ""); }catch(e){} }
 var indT = 0;
-function aSala(){ CARICO.chiudi(); PREG = null; spegniM(); PREMIO.ferma(); SVELA.ferma(); SIGLA.ferma(); azzittisci(); if(fase === "griglia"){ GRI.id++; zitti(); spegniG(); } sceglie = false; fase = "attesa"; pausa = null; mostraPausa(); document.body.className = ""; viaLuci(); $("#hud").hidden = $("#luci").hidden = true; applica(false); dopo = null; daCapo(); campSala(); cambia(); } // dalla sala si riparte sempre dalla prima sessione del tipo di gara scelto
+function aSala(){ CARICO.chiudi(); PREG = null; if(window.MGRI) MGRI.butta(); spegniM(); PREMIO.ferma(); SVELA.ferma(); SIGLA.ferma(); azzittisci(); if(fase === "griglia"){ GRI.id++; zitti(); spegniG(); } sceglie = false; fase = "attesa"; pausa = null; mostraPausa(); document.body.className = ""; viaLuci(); $("#hud").hidden = $("#luci").hidden = true; applica(false); dopo = null; daCapo(); campSala(); cambia(); } // dalla sala si riparte sempre dalla prima sessione del tipo di gara scelto
 function indietro(){
   if(Date.now() - indT < 700) return; indT = Date.now();
   if(titolo) return;
@@ -1388,7 +1389,7 @@ function controllaVersione(){
 var verN = -1; setInterval(function(){ if(fase === "fine" && sess === "gara" && finN !== verN && !SVELA.attivo() && !PREMIO.attivo() && !CARICO.attivo() && Date.now() - fineT > 3000){ verN = finN; controllaVersione(); } }, 1000);
 setInterval(function(){ if(titolo || menu) controllaVersione(); }, 30000); setInterval(banner, 1000); setTimeout(controllaVersione, 3000);
 usaPista(pista); addEventListener("resize", misura); misura(); icona(); sblocca();
-(function(){ var m = document.createElement("script"); m.src = "lib/musica.js?v=2212gp"; document.head.appendChild(m); var a = document.createElement("script"); a.src = "lib/corse-attesa.js?v=5"; document.head.appendChild(a); var g = document.createElement("script"); g.src = "lib/corse-musica-griglia.js?v=1"; document.head.appendChild(g); })();
+(function(){ var m = document.createElement("script"); m.src = "lib/musica.js?v=2412gp"; document.head.appendChild(m); var a = document.createElement("script"); a.src = "lib/corse-attesa.js?v=5"; document.head.appendChild(a); var g = document.createElement("script"); g.src = "lib/corse-musica-griglia.js?v=2"; document.head.appendChild(g); })();
 $("#pan").innerHTML = LOGO + '<h1 style="margin-top:12rem">' + NOME + "</h1><p>Apro la stanza…</p>";
 carica("lib/qrcode.js", function(){ LOCAL ? apri(0) : carica("lib/peerjs.tv.js", function(){ apri(0); }); });
 requestAnimationFrame(ciclo);
