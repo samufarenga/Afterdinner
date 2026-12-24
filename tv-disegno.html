@@ -124,6 +124,7 @@ body.gioca{background:#10123c;background:radial-gradient(150% 95% at 50% -10%,#2
 </div>
 <script src="lib/disegno-tv.js?v=5"></script>
 <script src="disegno-parole.js"></script>
+<script src="tv-disegno-parole.js?v=1"></script>
 <script src="lib/pin.js?v=2212t"></script>
 <script>
 "use strict";
@@ -166,7 +167,7 @@ function durata(){ var n = Math.max(P.length, MIN) * SET.giri; return Math.max(5
 
 /* ---------- parole: nessuna torna finché non è uscito tutto il mazzo (ricordate su questa TV) ---------- */
 var VISTE = mem("ad.od.seen") || [];
-function mazzo(){ return DRAW_WORDS[SET.liv].slice(); }
+function mazzo(){ return TV_WORDS[SET.liv].slice(); }
 function parola(bot){
   var m = bot ? Object.keys(FIG) : mazzo(), l = m.filter(function(w){ return VISTE.indexOf(w) < 0; });
   if(!l.length){ var ult = VISTE.slice(-10); VISTE = VISTE.filter(function(w){ return m.indexOf(w) < 0 || ult.indexOf(w) >= 0; }); l = m.filter(function(w){ return VISTE.indexOf(w) < 0; }); if(!l.length) l = m; }
@@ -310,23 +311,11 @@ function penna(){
 }
 requestAnimationFrame(penna);
 
-/* ---------- bot: sanno disegnare solo queste figure ---------- */
+/* ---------- bot: sanno disegnare solo le figure FIG di tv-disegno-parole.js ---------- */
 function cerchio(x, y, r, ry, da, a){ var p = [], i; da = da || 0; a = a == null ? 6.4 : a; for(i = 0; i <= 26; i++){ var t = da + (a - da) * i / 26; p.push(x + Math.cos(t) * r, y + Math.sin(t) * (ry || r)); } return p; }
 function linea(p){ var o = [], i, k; for(i = 0; i < p.length; i += 2) if(!i) o.push(p[0], p[1]); else for(k = 1; k <= 7; k++) o.push(p[i - 2] + (p[i] - p[i - 2]) * k / 7, p[i - 1] + (p[i + 1] - p[i - 1]) * k / 7); return o; }
-var FIG = {
-  "Sole":function(){ var a = [["#ffa41b", cerchio(500, 500, 150)]], i; for(i = 0; i < 8; i++){ var t = i * Math.PI / 4, c = Math.cos(t), s = Math.sin(t); a.push(["#ffa41b", linea([500 + c * 210, 500 + s * 210, 500 + c * 330, 500 + s * 330])]); } return a; },
-  "Casa":function(){ return [["#8d5a35", linea([250, 480, 250, 800, 750, 800, 750, 480])], ["#e53935", linea([190, 500, 500, 210, 810, 500, 190, 500])], ["#1d1b2e", linea([450, 800, 450, 620, 560, 620, 560, 800])], ["#3d8bff", linea([310, 560, 400, 560, 400, 650, 310, 650, 310, 560])]]; },
-  "Albero":function(){ return [["#8d5a35", linea([450, 850, 460, 560])], ["#8d5a35", linea([550, 850, 540, 560])], ["#14b886", cerchio(500, 370, 230, 200)]]; },
-  "Fiore":function(){ var a = [["#0b6e4f", linea([500, 460, 500, 880])], ["#0b6e4f", linea([500, 720, 620, 640])], ["#ffa41b", cerchio(500, 380, 55)]], i; for(i = 0; i < 5; i++){ var t = i * 1.2566 - 1.57; a.push(["#ff3d72", cerchio(500 + Math.cos(t) * 135, 380 + Math.sin(t) * 135, 75)]); } return a; },
-  "Pesce":function(){ return [["#3d8bff", cerchio(450, 500, 250, 150)], ["#3d8bff", linea([690, 500, 860, 370, 860, 630, 690, 500])], ["#1d1b2e", cerchio(310, 460, 16)]]; },
-  "Gatto":function(){ return [["#1d1b2e", cerchio(500, 540, 230, 200)], ["#1d1b2e", linea([310, 430, 320, 220, 440, 350])], ["#1d1b2e", linea([560, 350, 680, 220, 690, 430])], ["#14b886", cerchio(415, 500, 22)], ["#14b886", cerchio(585, 500, 22)], ["#1d1b2e", linea([470, 600, 500, 625, 530, 600])], ["#9aa0a6", linea([200, 560, 400, 590])], ["#9aa0a6", linea([800, 560, 600, 590])]]; },
-  "Stella":function(){ var p = [], i; for(i = 0; i <= 10; i++){ var t = -1.5708 + i * .62832, r = i % 2 ? 130 : 320; p.push(500 + Math.cos(t) * r, 520 + Math.sin(t) * r); } return [["#ffd600", linea(p)]]; },
-  "Cuore":function(){ var p = [], i; for(i = 0; i <= 40; i++){ var t = i / 40 * 6.2832, s = Math.sin(t); p.push(500 + 18 * 16 * s * s * s, 480 - 18 * (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t))); } return [["#e53935", p]]; },
-  "Macchina":function(){ return [["#e53935", linea([150, 640, 150, 500, 300, 480, 390, 340, 640, 340, 730, 480, 850, 510, 850, 640, 150, 640])], ["#1d1b2e", cerchio(310, 650, 75)], ["#1d1b2e", cerchio(690, 650, 75)], ["#26c6da", linea([350, 480, 415, 385, 510, 385, 510, 480, 350, 480])]]; },
-  "Ombrello":function(){ return [["#8e44ef", cerchio(500, 480, 300, 270, 3.1416, 6.2832)], ["#8e44ef", linea([200, 480, 800, 480])], ["#1d1b2e", linea([500, 480, 500, 800, 470, 850, 420, 840, 405, 790])]]; }
-};
 var B = null;
-function preparaBot(){ var f = (FIG[T.w] || FIG.Sole)(), n = 0; f.forEach(function(s){ n += s[1].length / 2; }); f.forEach(function(s){ s[1] = s[1].map(function(v, k){ return k % 2 ? (v - 540) * .95 + TELA.alto / 2 : v; }); }); B = {f:f, i:0, o:0, v:n / Math.min(18, SET.tempo * .4), r:1.2}; }
+function preparaBot(){ var f = (FIG[T.w] || FIG.Spirale)(), n = 0; f.forEach(function(s){ n += s[1].length / 2; }); f.forEach(function(s){ s[1] = s[1].map(function(v, k){ return k % 2 ? (v - 540) * .95 + TELA.alto / 2 : v; }); }); B = {f:f, i:0, o:0, v:n / Math.min(18, SET.tempo * .4), r:1.2}; }
 function disegnaBot(dt){
   if(!B) return; if((B.r -= dt) > 0) return; var n = Math.max(1, Math.round(B.v * dt));
   var s = B.f[B.i]; if(!s) return; if(!B.o) D.push({c:s[0], s:14, p:[]});

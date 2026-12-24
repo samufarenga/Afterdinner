@@ -37,7 +37,7 @@ p{margin:0;color:#cfc6ff;line-height:1.4}
 .fila{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px;width:100%;flex:none}
 .puntini{position:absolute;right:12px;top:calc(10px + env(safe-area-inset-top));width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.1);display:grid;place-items:center}
 .puntini svg{width:24px;height:24px}
-.parola{font:700 clamp(2.4rem,13vw,4rem)/1.05 var(--display);color:#ffa41b;overflow-wrap:anywhere}
+.parola{font:700 clamp(2.4rem,13vw,4rem)/1.05 var(--display);color:#ffa41b;overflow-wrap:anywhere}.parola.lunga{font-size:clamp(1.7rem,9.6vw,3rem)}
 .tondo{width:92px;height:92px;border-radius:50%;display:grid;place-items:center;font:700 2.8rem var(--display);color:#14103a;background-size:cover;background-position:center}
 .punti{font:700 4.4rem/1 var(--display);color:#ffa41b}
 .chi{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
@@ -260,7 +260,7 @@ function vista(forza){
       ${G.h ? `<p>${pochi ? `Manc${m === 1 ? "a ancora una persona" : "ano ancora " + m + " persone"}` : G.no.length ? "Mancano: " + esc(TELA.nomi(G.no, 3)) : "Ci siete tutti"}</p><button class="btn g" data-a="bot" ${G.pieno ? "disabled" : ""}>+ Bot</button><button class="btn" data-a="go" ${pochi ? "disabled" : ""}>${G.no.length && !pochi ? "Parti lo stesso" : "Si comincia"}</button>` : `<button class="btn ${G.r ? "g" : ""}" data-a="pronto">${G.r ? "Pronto. Tocca per annullare" : "Sono pronto"}</button>`}</div>`; return; }
   if(G.f === "regole"){ regole(); return; }
   if(G.f === "scelta"){
-    a.innerHTML = G.io ? `<div class="screen">${TESTA()}<div class="mid"><p>Tocca a te: disegna</p><div class="parola">${esc(G.w)}</div><p>Non farla vedere.<br>Niente lettere o numeri.</p></div>${G.cam ? "" : `<button class="btn g" data-a="cambia">Cambia parola (una volta sola)</button>`}<button class="btn" data-a="via">Comincio a disegnare</button></div>`
+    a.innerHTML = G.io ? `<div class="screen">${TESTA()}<div class="mid"><p>Tocca a te: disegna</p><div class="parola${/\S{12}/.test(G.w) ? " lunga" : ""}">${esc(G.w)}</div><p>Non farla vedere.<br>Niente lettere o numeri.</p></div>${G.cam ? "" : `<button class="btn g" data-a="cambia">Cambia parola (una volta sola)</button>`}<button class="btn" data-a="via">Comincio a disegnare</button></div>`
       : `<div class="screen">${TESTA()}<div class="mid"><h1>Disegna ${esc(G.d)}</h1><p>Guarda la TV e preparati a scrivere.</p>${W3}</div></div>`; return; }
   if(G.f === "disegno"){
     if(G.io){
@@ -277,7 +277,7 @@ function vista(forza){
   }
   if(G.f === "scopri"){
     const e = G.es, mio = e.id === G.id ? e.pt : G.io && e.pt ? 1 : 0;
-    a.innerHTML = `<div class="screen">${TESTA()}<div class="mid"><p>La parola era</p><div class="parola">${esc(G.w)}</div>${mio ? `<div class="punti" style="color:#14d494">+${mio}</div>` : ""}<p>${e.id === G.id ? "L'hai indovinata per primo tu!" : e.chi ? esc(e.chi) + " ha indovinato" : e.p === "tempo" ? "Nessuno l'ha indovinata" : "Turno saltato"}</p><p>Hai ${G.pt} ${G.pt === 1 ? "punto" : "punti"}, sei ${G.pos}°</p></div>
+    a.innerHTML = `<div class="screen">${TESTA()}<div class="mid"><p>La parola era</p><div class="parola${/\S{12}/.test(G.w) ? " lunga" : ""}">${esc(G.w)}</div>${mio ? `<div class="punti" style="color:#14d494">+${mio}</div>` : ""}<p>${e.id === G.id ? "L'hai indovinata per primo tu!" : e.chi ? esc(e.chi) + " ha indovinato" : e.p === "tempo" ? "Nessuno l'ha indovinata" : "Turno saltato"}</p><p>Hai ${G.pt} ${G.pt === 1 ? "punto" : "punti"}, sei ${G.pos}°</p></div>
       ${G.h ? `<p>${G.no.length ? "Mancano: " + esc(TELA.nomi(G.no, 3)) : "Sono tutti pronti"}</p><button class="btn" data-a="go">${G.no.length ? "Avanti lo stesso" : G.k >= G.tot ? "Vai alla classifica" : "Avanti"}</button>` : `<button class="btn ${G.r ? "g" : ""}" data-a="pronto">${G.r ? "Pronto. Aspettiamo gli altri" : "Sono pronto"}</button>`}</div>`; return; }
   const vince = G.pos === 1 && G.pt;
   a.innerHTML = `<div class="screen">${TESTA()}<div class="mid">${faccia()}<h1>${vince ? "Hai vinto!" : "Sei " + G.pos + "°"}</h1><div class="punti">${G.pt}</div><p>${G.pt === 1 ? "punto" : "punti"}</p></div>${G.h ? `<button class="btn" data-a="go">Rivincita</button>` : `<p>${G.ch ? "La rivincita la fa partire " + esc(G.ch) : "Per la rivincita usate il telecomando"}</p>`}</div>`;
