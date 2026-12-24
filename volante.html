@@ -245,7 +245,7 @@ if(tondo) tasti = true; // tasti: lo sterzo si tocca sullo schermo (frecce, o vo
    Conta solo quanto pende di lato rispetto a terra (gravità), quindi va bene sia dritto sia un po' sdraiato.
    presa = di quanto è ruotato il telefono in mano: 90 (parte alta a sinistra) o 270 (parte alta a destra); la si capisce
    da soli mentre si aspetta e si blocca durante la gara. ---------- */
-const VERS = 78; // stesso numero di VERS in tv.html: se la TV è più nuova, il telefono si ricarica
+const VERS = 79; // stesso numero di VERS in tv.html: se la TV è più nuova, il telefono si ricarica
 const T = {on:false, v:0, need:typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function"};
 /* sensibilità scelta da ognuno, da 1 a 10: lo sterzo cresce in proporzione ai gradi, tutto girato a 32 gradi a 10 e a 59 a 1.
    Volante, inclinazione e frecce sono alla pari: chi gira troppo non viene più frenato dalla TV (muovi in tv.html). Prove: corse/sterzo/pari.cjs */
@@ -283,7 +283,7 @@ function invia(forza){
   if(stato !== "dentro" || document.hidden) return;
   const v = [Math.round(sterzo() * 100), K.gas ? 1 : 0, K.br ? 1 : 0], k = v.join(), t = performance.now();
   if(!forza && (k === ultimoV || t - ultimoT < 10)) return;
-  ultimoV = k; ultimoT = t; manda({t:"i", v:[seq++, ...v]}); ruota();
+  ultimoV = k; ultimoT = t; manda({t:"i", v:[seq++, ...v, Math.round(t)]}); ruota();
 }
 setInterval(() => invia(true), 80);
 const ping = () => manda({t:"pg", k:performance.now(), ms:Math.round(rtt), g:foglio === "auto" ? 1 : 0}); // g: sta scegliendo l'auto, la TV intanto non prepara la moviola
