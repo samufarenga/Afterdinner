@@ -48,12 +48,12 @@ body.gioca{background:#10123c;background:radial-gradient(150% 95% at 50% -10%,#2
 #col .chi .av{display:inline-block;vertical-align:middle;width:3.6rem;height:3.6rem;line-height:3.6rem;font-size:1.9rem;margin-right:.9rem}
 #sec{font-size:7rem;line-height:7.4rem;font-weight:700;margin-top:.6rem}
 #sec.poco{color:#ff3d72}
-/* la barra si svuota da destra: finché resta la metà «2 punti» indovinare ne vale 2 */
+/* la barra si svuota da destra: tre terzi, da 3, 2 e 1 punto */
 #barra{position:relative;height:3.4rem;border-radius:1.7rem;overflow:hidden;background:rgba(255,255,255,.1);margin-top:.5rem}
 #barra i{position:absolute;left:0;top:0;width:100%;height:100%;background:#ffa41b;-webkit-transform-origin:0 0;transform-origin:0 0}
-#barra.uno i{background:#ff3d72}
-#barra b,#barra u{position:absolute;top:0;width:50%;line-height:3.4rem;font-size:1.5rem;font-weight:700;text-decoration:none;color:#14103a}
-#barra b{left:0}#barra u{left:50%}#barra.uno b{color:#fff}#barra.uno u{color:#8d82cc}
+#barra.due i{background:#ff7a4d}#barra.uno i{background:#ff3d72}
+#barra b{position:absolute;top:0;width:33.33%;line-height:3.4rem;font-size:1.5rem;font-weight:700;color:#14103a}
+#barra b:nth-child(2){left:0}#barra b:nth-child(3){left:33.33%}#barra b:nth-child(4){left:66.66%}#barra.due b:nth-child(4),#barra.uno b{color:#8d82cc}#barra.uno b:nth-child(2){color:#fff}
 #tent{margin-top:1.7rem;height:31.5rem;overflow:hidden;position:relative}
 #tent div{height:3.1rem;margin-bottom:.45rem;line-height:3.1rem;border-radius:1.55rem;background:rgba(255,255,255,.09);text-align:left;padding:0 1.3rem;font-size:1.6rem;white-space:nowrap;overflow:hidden}
 #tent div:first-child{-webkit-animation:arriva .25s ease-out;animation:arriva .25s ease-out;background:rgba(255,255,255,.2)}
@@ -112,7 +112,7 @@ body.gioca{background:#10123c;background:radial-gradient(150% 95% at 50% -10%,#2
   <button id="indietro" class="tondo" aria-label="Indietro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
   <button id="snd" class="tondo" aria-label="Audio"></button>
 </div>
-<script src="lib/disegno-tv.js?v=3"></script>
+<script src="lib/disegno-tv.js?v=4"></script>
 <script src="disegno-parole.js"></script>
 <script src="lib/pin.js?v=2212t"></script>
 <script>
@@ -122,7 +122,7 @@ var $ = function(s){ return document.querySelector(s); };
 var esc = function(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); };
 var LOGO = '<div class="logo"><span class="dots"><i></i><i></i><i></i></span>AfterDinner</div>', PUNTINI = '<span class="w"><i></i><i></i><i></i></span>';
 var LOCAL = false; try{ LOCAL = /[?&]local\b/.test(parent.location.search); }catch(e){}
-var PREFIX = "afterdinner-od-v1-", NOME = "Colpo d'occhio", MIN = 3, MAX = 12, VERS = 10; // VERS: alzarlo qui e in disegna.html a ogni modifica
+var PREFIX = "afterdinner-od-v1-", NOME = "Colpo d'occhio", MIN = 3, MAX = 12, VERS = 11; // VERS: alzarlo qui e in disegna.html a ogni modifica
 var COL = TELA.gente, BOTN = ["Tappo", "Briciola", "Moka", "Grissino", "Oliva", "Zenzero", "Limone", "Nocciola", "Biscotto", "Peperone", "Mirtillo", "Cannella"];
 function mem(k, v){ try{ if(v === undefined) return JSON.parse(localStorage.getItem(k) || "null"); localStorage.setItem(k, JSON.stringify(v)); }catch(e){ return null; } }
 function sess(k, v){ try{ if(v === undefined) return JSON.parse(sessionStorage.getItem(k) || "null"); sessionStorage.setItem(k, JSON.stringify(v)); }catch(e){ return null; } }
@@ -240,7 +240,7 @@ function prossimo(){ // disegna chi ha disegnato meno; finito quando tutti i pre
 }
 function comincia(){ T.t0 = T.resta; if(byId(T.d).bot) preparaBot(); P.forEach(function(p){ if(p.bot) p.prova = 6 + Math.random() * 8; }); suono("via"); vai("disegno"); }
 function vai(f){ fase = f; cambioT = Date.now(); scadeOff = 0; pausa = ""; mostraPausa(); cambia(); salva(); }
-function punti(){ return T.resta > SET.tempo / 2 ? 2 : 1; }
+function punti(){ return TELA.punti(T.resta / SET.tempo); }
 function tenta(p, x){
   x = String(x || "").replace(/\s+/g, " ").trim().slice(0, 30); if(!x) return;
   if(guessOk(x, T.w)) return chiudi(p);
@@ -333,7 +333,7 @@ function dipingi(){
     for(i = 0; i < MAX; i++){ p = P[i]; x += p ? '<div class="posto">' + faccia(p) + esc(p.name) + (p.off ? "<em>scollegato</em>" : p.bot || p === h || p.ready ? '<em class="ok">' + (p === h ? "dà il via" : "pronto") + "</em>" : "<em>si prepara</em>") + "</div>" : '<div class="posto vuoto">Posto libero</div>'; }
     var no = mancano(), giu = !h ? (umani().length ? "Per dare il via serve il telefono di chi ospita, sbloccato col PIN" : "Inquadrate il QR col telefono") : P.length < MIN ? (MIN - P.length === 1 ? "Manca ancora una persona: si gioca da 3 a 12" : "Mancano ancora " + (MIN - P.length) + " persone: si gioca da 3 a 12") : no.length ? "Mancano: " + esc(TELA.nomi(no, 5)) : esc(h.name) + " può dare il via dal telefono";
     pan.className = "pan"; pan.innerHTML = LOGO + "<h1>" + NOME + '</h1><div class="due"><div class="qr">' + QRS + '</div><div class="codice">' + CODE + '</div><div class="posti">' + x +
-      '<div class="reg"><div><b>1</b>Uno disegna sul telefono, il disegno si vede qui. Niente lettere o numeri</div><div><b>2</b>Gli altri scrivono dal telefono: vince il primo che indovina</div><div><b>3</b>' + "Entro " + SET.tempo / 2 + " secondi vale 2 punti, poi 1. Chi disegna ne prende 1</div></div></div></div>" +
+      '<div class="reg"><div><b>1</b>Uno disegna sul telefono, il disegno si vede qui. Niente lettere o numeri</div><div><b>2</b>Gli altri scrivono dal telefono: vince il primo che indovina</div><div><b>3</b>' + "3 punti entro " + SET.tempo / 3 + " secondi, 2 entro " + SET.tempo * 2 / 3 + ", poi 1. Chi disegna ne prende 1</div></div></div></div>" +
       '<p class="giu">' + giu + '</p><p class="cod">' + (P.length ? SET.giri * Math.max(P.length, MIN) + " disegni, circa " + durata() + " minuti" : "Chi non riesce a leggerlo apre AfterDinner, tocca «Entra in una partita» e scrive il codice") + "</p>";
   } else if(fase === "scelta" && d){
     var n = 1, tot = 0; P.forEach(function(q){ n += q.fatti; tot += Math.max(SET.giri, q.fatti); });
@@ -342,7 +342,7 @@ function dipingi(){
     var c = classifica(), v = c.filter(function(q){ return q.pt === c[0].pt; });
     pan.className = "pan"; pan.innerHTML = LOGO + "<h1>" + (!c.length || !c[0].pt ? "Fine partita" : v.length > 2 ? "Parità in testa" : v.length === 2 ? "Vincono " + esc(v[0].name) + " e " + esc(v[1].name) : "Vince " + esc(v[0].name)) + '</h1><div class="fin' + (c.length < 6 ? " pochi" : c.length > 8 ? " larga" : "") + '">' + lista() + '</div><p class="giu">' + (h ? "Per la rivincita: " + esc(h.name) + " dal telefono, o il tasto centrale" : "") + "</p>";
   } else if(fase === "disegno" && d){
-    if(dipingi.q !== T.q || !$("#sec")){ dipingi.q = T.q; $("#col").innerHTML = '<div class="chi"></div><div id="sec"></div><div id="barra"><i></i><b>1 punto</b><u>2 punti</u></div><div id="tent"></div>'; tentativi(); tempo(); }
+    if(dipingi.q !== T.q || !$("#sec")){ dipingi.q = T.q; $("#col").innerHTML = '<div class="chi"></div><div id="sec"></div><div id="barra"><i></i><b>1 punto</b><b>2 punti</b><b>3 punti</b></div><div id="tent"></div>'; tentativi(); tempo(); }
     var z = $("#col .chi"), hz = faccia(d) + "Disegna " + esc(d.name); if(z._h !== hz){ z._h = hz; z.innerHTML = hz; }
   } else if(fase === "scopri"){
     var e = T.esito, m2 = mancano(); dipingi.q = 0;
@@ -353,7 +353,7 @@ function dipingi(){
   }
 }
 function tentativi(){ var t = $("#tent"); if(t && T) t.innerHTML = T.tent.length ? T.tent.map(function(x){ return "<div><span>" + esc(x[0]) + "</span>" + (x[1] ? esc(x[1]) : "ci è quasi!") + "</div>"; }).join("") : "<p>Scrivete dal telefono<br>quello che vedete</p>"; }
-function tempo(){ var s = $("#sec"); if(!s || !T) return; var n = Math.ceil(T.resta); if(s._n !== n){ s._n = n; s.textContent = n; s.className = n <= 10 ? "poco" : ""; $("#barra").className = punti() === 1 ? "uno" : ""; } var t = "scaleX(" + (T.resta / SET.tempo).toFixed(4) + ")", b = $("#barra i").style; b.webkitTransform = t; b.transform = t; }
+function tempo(){ var s = $("#sec"); if(!s || !T) return; var n = Math.ceil(T.resta); if(s._n !== n){ s._n = n; s.textContent = n; s.className = n <= 10 ? "poco" : ""; $("#barra").className = TELA.barra[punti()]; } var t = "scaleX(" + (T.resta / SET.tempo).toFixed(4) + ")", b = $("#barra i").style; b.webkitTransform = t; b.transform = t; }
 function mostraPausa(){ var f = $("#ferma"), giu = T && T.fermo && !ferma() && fase !== "scopri", d = T && byId(T.d); f.hidden = !pausa && !giu; if(!f.hidden) f.innerHTML = "<div><h1>" + (pausa ? "Pausa" : "Un momento") + "</h1><p>" + (pausa ? "Si riparte dal telefono di chi comanda<br>o col tasto centrale" : "Il telefono di " + esc(d ? d.name : "chi disegna") + " si sta ricollegando") + "</p></div>"; }
 function errore(t, d){ fase = "errore"; $("#pan").hidden = false; $("#pan").innerHTML = LOGO + '<h1 style="font-size:3.6rem;margin:7rem 0 2rem">' + t + '</h1><p style="width:66rem;margin:0 auto">' + d + "</p>"; }
 

@@ -1982,7 +1982,7 @@ const RULES = {
       <li>Gli altri guardano la TV e scrivono dal telefono, quante volte vogliono.</li>
       <li>Il primo che indovina chiude il turno, poi disegna un altro.</li>
     </ol>
-    <h3>Punti</h3><ul><li><b>2</b> a chi indovina nella prima metà del tempo, <b>1</b> dopo.</li><li><b>1</b> a chi disegna, se qualcuno indovina.</li></ul>`,
+    <h3>Punti</h3><ul><li>Prima indovini, più vale: con 1 minuto <b>3 punti</b> entro 20 secondi, <b>2</b> entro 40, poi <b>1</b>. Con 30 secondi o 2 minuti il tempo si divide allo stesso modo in tre parti uguali.</li><li><b>1</b> a chi disegna, se qualcuno indovina.</li></ul>`,
   stima: () => `<h2>Stima: le regole</h2>
     <p class="hint" style="margin:0">Da 2 a 8, un telefono a testa o uno che gira. Ognuno per sé, o a squadre in 4, in 6 o in 8 (4 contro 4, oppure 4 squadre da 2).</p>
     <h3>La domanda</h3><ol>
@@ -2200,7 +2200,7 @@ function copyLink(u){
   return navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(u).catch(old) : old();
 }
 /* versione dell'app: lib/aggiorna.js la confronta con quella online e mostra «Nuova versione · tocca», anche in partita */
-const APP_VERSION = "24.12 · 23:36";
+const APP_VERSION = "24.12 · 23:39";
 function hardReload(){ AGGIORNA.reload({resume:false}); } // «trascina giù» nella home
 /* nella home, senza partita né finestre aperte, si aggiorna da sola; altrimenti la pillola in alto */
 const busyGame = () => !!NET.role || !!(S.game && !S.game.over && ["pass","play","who","result","board"].includes(S.screen));

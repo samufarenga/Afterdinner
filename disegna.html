@@ -43,11 +43,11 @@ p{margin:0;color:#cfc6ff;line-height:1.4}
 .chi{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .chi button{background:rgba(255,255,255,.12);border-radius:13px;min-height:44px;padding:0 14px;font:600 .95rem var(--display)}.chi .ok{background:#ff3d72}
 .chi.tanti{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%}.chi.tanti button{padding:0 4px;font-size:.82rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-/* barra del tempo: come sulla TV, si svuota da destra e la metà destra è quella da 2 punti */
+/* barra del tempo: come sulla TV, si svuota da destra tre terzi, da 3, 2 e 1 punto */
 .barra{position:relative;height:26px;border-radius:13px;overflow:hidden;background:rgba(255,255,255,.12);flex:none;width:100%}
 .barra i{position:absolute;inset:0;background:#ffa41b;transform-origin:0 0}
-.barra b{position:absolute;left:0;top:0;width:50%;font:700 .85rem/26px var(--display);color:#14103a}.barra b:last-child{left:50%}
-.barra.uno i{background:#ff3d72}.barra.uno b{color:#fff}.barra.uno b:last-child{color:#8d82cc}
+.barra b{position:absolute;left:0;top:0;width:33.33%;font:700 .85rem/26px var(--display);color:#14103a}.barra b:nth-child(3){left:33.33%}.barra b:nth-child(4){left:66.66%}
+.barra.due i{background:#ff7a4d}.barra.uno i{background:#ff3d72}.barra.due b:nth-child(4),.barra.uno b{color:#8d82cc}.barra.uno b:nth-child(2){color:#fff}
 /* chi disegna */
 .dis{gap:8px;padding-left:8px;padding-right:8px}
 .dis .cosa{font:700 1.55rem/1.1 var(--display);color:#ffa41b;flex:none}
@@ -101,13 +101,13 @@ html.corta,html.corta body{overflow:visible} /* iPhone: con overflow:hidden il f
 <script src="lib/ingresso.js?v=10"></script>
 <script src="lib/pin.js?v=2212t"></script>
 <script src="lib/stats.js?v=2212v"></script>
-<script src="lib/disegno-tv.js?v=3"></script>
+<script src="lib/disegno-tv.js?v=4"></script>
 <script src="lib/tv-avviso.js?v=4"></script>
 <script>
 "use strict";
 const $ = s => document.querySelector(s), esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const QS = new URLSearchParams(location.search), LOCAL = QS.has("local"), PREFIX = "afterdinner-od-v1-";
-const VERS = 10; // stesso numero di VERS in tv-disegno.html: se la TV è più nuova, il telefono si ricarica
+const VERS = 11; // stesso numero di VERS in tv-disegno.html: se la TV è più nuova, il telefono si ricarica
 let ROOM = (QS.get("room") || "").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 4);
 const ss = (k, v) => { try{ return v === undefined ? sessionStorage.getItem(k) : sessionStorage.setItem(k, v); }catch(_){ return null; } };
 const ls = (k, v) => { try{ return v === undefined ? localStorage.getItem(k) : localStorage.setItem(k, v); }catch(_){ return null; } };
@@ -224,7 +224,7 @@ const msg = (h, p, b) => `<div class="screen">${LOGO}<div class="mid"><h2>${h}</
 const TESTA = () => LOGO + (G.h ? `<button class="puntini" data-a="host" aria-label="Comandi host">${IC.altro}</button>` : "");
 const due = (a, t, x) => `<button class="btn g" data-a="${a}" data-due ${x || ""}>${t}</button>`; // serve un secondo tocco
 const faccia = () => { const f = FOTO.mine(); return `<div class="tondo" style="background-color:${G.c}${f ? `;background-image:url(${f})` : ""}">${f ? "" : esc(G.n.charAt(0).toUpperCase())}</div>`; };
-const BARRA = `<div class="barra"><i></i><b>1 punto</b><b>2 punti</b></div>`;
+const BARRA = `<div class="barra"><i></i><b>1 punto</b><b>2 punti</b><b>3 punti</b></div>`;
 let chiave = "";
 function vista(forza){
   const a = $("#app"); if(!G || !G.h) foglio = false;
@@ -278,7 +278,7 @@ function host(){
 }
 function mostraEco(){ const e = $(".eco"); if(e) e.innerHTML = eco.map(x => `<div class="${x[1] ? "v" : ""}">${esc(x[0])}</div>`).join(""); }
 function attrezzi(){ document.querySelectorAll("[data-ink]").forEach(b => b.classList.toggle("on", !penna.g && b.dataset.ink === penna.c)); document.querySelectorAll("[data-sp]").forEach(b => b.classList.toggle("on", !penna.g && +b.dataset.sp === penna.s)); const g = $("[data-a=gomma]"); if(g) g.classList.toggle("on", penna.g); }
-function orologio(){ const b = $(".barra"); if(!b || !G || G.pa || G.fe) return; const t = Math.max(0, fine - Date.now()) / (G.set.tempo * 1000); b.firstChild.style.transform = `scaleX(${t.toFixed(4)})`; b.classList.toggle("uno", t <= .5); }
+function orologio(){ const b = $(".barra"); if(!b || !G || G.pa || G.fe) return; const t = Math.max(0, fine - Date.now()) / (G.set.tempo * 1000); b.firstChild.style.transform = `scaleX(${t.toFixed(4)})`; const c = "barra " + TELA.barra[TELA.punti(t)]; if(b.className !== c) b.className = c; }
 setInterval(orologio, 100);
 
 /* ---------- tocchi ---------- */
