@@ -223,7 +223,7 @@ body:not(.corsa) #stage canvas#fondo,body:not(.corsa) #stage canvas#auto{display
 <script src="lib/corse-campionato.js?v=5"></script>
 <script src="lib/corse-premiazione.js?v=3"></script>
 <script src="lib/corse-podio.js?v=5"></script>
-<script src="lib/corse-sigla.js?v=6"></script>
+<script src="lib/corse-sigla.js?v=7"></script>
 <script src="lib/corse-box.js?v=1"></script>
 <script src="lib/corse-carico.js?v=2"></script>
 <script src="lib/corse-bordi.js?v=7"></script>
@@ -237,7 +237,7 @@ var LOGO = '<div class="logo"><span class="dots"><i></i><i></i><i></i></span>Aft
 var V3D = 7; // versione di lib/corse-3d.js, la stessa di volante.html
 var LOCAL = /[?&]local\b/.test(location.search);
 var PREFIX = "afterdinner-corse-v1-", NOME = '<span class="gp">GRAN PREMIO DI<i>·</i>VANO</span>', MAX = 12, GIRI = 5;
-var COL = AUTO.col, LUCIDE = COL.map(AUTO.lucida), SCRITTE = COL.map(function(c){ return AUTO.tinte(c).t; }), LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = CORSE.MURO, SC = .74, VERS = 164, VOL = 82, // SC = grandezza delle auto
+var COL = AUTO.col, LUCIDE = COL.map(AUTO.lucida), SCRITTE = COL.map(function(c){ return AUTO.tinte(c).t; }), LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = CORSE.MURO, SC = .74, VERS = 165, VOL = 82, // SC = grandezza delle auto
     BOTN = ["Tappo", "Briciola", "Moka", "Grissino", "Oliva", "Zenzero", "Limone", "Nocciola", "Cannella", "Cedro", "Mirtillo", "Pistacchio"]; // nomi dei bot, senza «Bot» davanti (Samu, 22/12): un bot si riconosce solo da p.bot. Sono 12 = MAX, così ne resta sempre uno libero
 
 /* ---------- riquadro 16:9 e disegno ---------- */
@@ -620,7 +620,7 @@ function anticipaM(){
   carica3(function(){ if(window.PEDANA && calmaM() && posK === pista + "," + giorno && !MOVIOLA.attiva()) MOVIOLA.anticipa(oggettoM()); });
 }
 setInterval(anticipaM, 1000);
-setInterval(function(){ if((fase === "attesa" || fase === "griglia" && !povera || campMostra()) && !titolo && !menu && P.length && Date.now() - sceltaT > 2500){ SVELA.scarica(); if(fase === "attesa" || campMostra()) SIGLA.scarica(); } else if(fase === "fine" && sess === "prove" && P.length && Date.now() - fineT > 2500) SIGLA.scarica(); }, 700); // le auto del podio, poche alla volta
+setInterval(function(){ if((fase === "attesa" || fase === "griglia" && !povera || campMostra()) && !titolo && !menu && P.length && Date.now() - sceltaT > 2500){ SVELA.scarica(); if(fase === "attesa" || campMostra()) SIGLA.scarica(); } }, 700); // le auto del podio, poche alla volta
 function preparaM(){
   var v = classifica()[0]; movN++; mov = 3; if(povera || !window.MOVIOLA || !v || !v.fin || !byId(v.id) || MOVIOLA.lenta() || MOVIOLA.attiva()) return;
   var o = oggettoM(); if(!o.posto || !window.PEDANA || !MOVIOLA.completa(o)) return MOVIOLA.saltata("non era pronta prima dell'arrivo");
