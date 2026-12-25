@@ -210,7 +210,7 @@ body:not(.corsa) #stage canvas#fondo,body:not(.corsa) #stage canvas#auto{display
   <button id="snd" aria-label="Audio"></button>
   <div id="fps" hidden></div>
 </div>
-<script src="lib/pin.js?v=2212t"></script>
+<script src="lib/pin.js?v=2512"></script>
 <script src="lib/corse-auto.js?v=7"></script>
 <script src="lib/corse-rombi.js?v=4"></script>
 <script src="lib/corse-linee.js?v=4"></script>
@@ -237,7 +237,7 @@ var LOGO = '<div class="logo"><span class="dots"><i></i><i></i><i></i></span>Aft
 var V3D = 8; // versione di lib/corse-3d.js, la stessa di volante.html
 var LOCAL = /[?&]local\b/.test(location.search);
 var PREFIX = "afterdinner-corse-v1-", NOME = '<span class="gp">GRAN PREMIO DI<i>·</i>VANO</span>', MAX = 12, GIRI = 5;
-var COL = AUTO.col, LUCIDE = COL.map(AUTO.lucida), SCRITTE = COL.map(function(c){ return AUTO.tinte(c).t; }), LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = CORSE.MURO, SC = .74, VERS = 172, VOL = 87, // SC = grandezza delle auto
+var COL = AUTO.col, LUCIDE = COL.map(AUTO.lucida), SCRITTE = COL.map(function(c){ return AUTO.tinte(c).t; }), LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = CORSE.MURO, SC = .74, VERS = 173, VOL = 87, // SC = grandezza delle auto
     BOTN = ["Tappo", "Briciola", "Moka", "Grissino", "Oliva", "Zenzero", "Limone", "Nocciola", "Cannella", "Cedro", "Mirtillo", "Pistacchio"]; // nomi dei bot, senza «Bot» davanti (Samu, 22/12): un bot si riconosce solo da p.bot. Sono 12 = MAX, così ne resta sempre uno libero
 
 /* ---------- riquadro 16:9 e disegno ---------- */
@@ -318,6 +318,8 @@ function byId(id){ for(var i = 0; i < P.length; i++) if(P[i].id === id) return P
 function umani(){ return P.filter(function(p){ return !p.bot; }); }
 /* comanda solo un telefono sbloccato col PIN: quello di Samu, altrimenti un tester. Senza, si entra ma nessuno può dare il via (Samu, 22/12) */
 var HOST_HASH = "318aee3fed8c9d040d35a7fc1fa776fb31303833aa2de885354ddf3d44d8fb69"; // come PIN_HASH in index.html
+/* codice tester cambiato da Samu dopo l'apertura della TV: si rilegge l'elenco, mai durante il gioco */
+function ricontrolla(id, k){ if(!k || k === HOST_HASH || typeof adTesterLeggi !== "function" || !ferma()) return; adTesterLeggi(6e4).then(function(ok){ var p = byId(id); if(ok && p && p.pro !== grado(k)){ p.pro = grado(k); cambia(); } }); }
 function grado(k){ return k === HOST_HASH ? 2 : typeof adPinOk === "function" && adPinOk(k, HOST_HASH) ? 1 : 0; }
 function capo(){ return umani().filter(function(p){ return p.pro && !p.off; }).sort(function(a, b){ return b.pro - a.pro; })[0] || null; }
 function colLibero(){ for(var i = 0; i < COL.length; i++) if(!P.some(function(p){ return p.c === i; })) return i; return 0; }
@@ -367,7 +369,7 @@ function ricevi(id, m){
       if(grado(m.k) === 2 && window.TVQUI) manda(id, {t:"tv", id:TVQUI.id}); // il telefono di Samu si ricorda di questa TV
       if(m.g && !campOn && fase === "attesa" && byId(id) === capo() && m.g.t > (ricordo ? ricordo.t : 0)){ if(riprendiScelte(m.g)) usaPista(pista); daCapo(); scriviScelte(); } // la copia delle scelte tenuta dal telefono di chi ospita è più recente
       if(titolo && !titoloT) apriSala();
-      cambia(); break;
+      cambia(); ricontrolla(id, m.k); break;
     case "i": // comandi: [numero, sterzo -100..100, gas, freno]; i messaggi arrivati fuori ordine si buttano
       if(p && m.v && (m.v[0] > p.seq || m.v[0] < p.seq - 200)){ p.seq = m.v[0]; p.st = Math.max(-1, Math.min(1, m.v[1] / 100)); p.gas = m.v[2] ? 1 : 0; p.br = m.v[3] ? 1 : 0; if(mostraFps && REG) registraT(p, m.v[4]); }
       break;

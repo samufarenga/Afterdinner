@@ -1048,7 +1048,7 @@ html.gwaitmode .iconbtn{background:rgba(20,23,63,.35);border-color:rgba(255,255,
 <script src="lib/ingresso.js?v=10"></script>
 <script src="lib/acciaio/ingresso.js?v=2"></script>
 <script src="lib/entra.js?v=2312a"></script>
-<script src="lib/pin.js?v=2212t"></script>
+<script src="lib/pin.js?v=2512"></script>
 <script src="lib/aggiorna.js?v=2312v"></script>
 <script src="lib/tv-avviso.js?v=4"></script>
 <script src="lib/stats.js?v=2212v"></script>
@@ -1181,7 +1181,7 @@ if(!S.settings.audioOffV1){ S.settings.sfx = false; S.settings.music = false; S.
 if(!S.settings.sfxOnV2){ S.settings.sfx = true; S.settings.sfxOnV2 = true; } // Rob: effetti accesi per tutti, ospiti compresi; la musica resta spenta // per ora l'audio parte spento: si accende dalle impostazioni
 const ST = () => S.settings;
 
-function go(screen){ S.screen = screen; save(); render(); window.scrollTo(0,0); }
+function go(screen){ if(screen === "home" && LOCK_ON && !isUnlocked() && !QS.get("room")) screen = "locked"; S.screen = screen; save(); render(); window.scrollTo(0,0); }
 function player(id){ return S.players.find(p => p.id === id); }
 function av(p, cls="av"){ const ph = S.screen === "mp" && p && PH[p.id];
   return ph ? `<span class="${cls} photo" style="background:${p.color} url(${ph}) center/cover"></span>` : `<span class="${cls}" style="background:${p.color}">${initial(p.name)}</span>`; }
@@ -2200,7 +2200,7 @@ function copyLink(u){
   return navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(u).catch(old) : old();
 }
 /* versione dell'app: lib/aggiorna.js la confronta con quella online e mostra «Nuova versione · tocca», anche in partita */
-const APP_VERSION = "25.12 · 00:09";
+const APP_VERSION = "25.12 · 03:03";
 function hardReload(){ AGGIORNA.reload({resume:false}); } // «trascina giù» nella home
 /* nella home, senza partita né finestre aperte, si aggiorna da sola; altrimenti la pillola in alto */
 const busyGame = () => !!NET.role || !!(S.game && !S.game.over && ["pass","play","who","result","board"].includes(S.screen));
@@ -4062,10 +4062,14 @@ view.addEventListener("submit", async e => {
   if(e.target.id !== "pin-form") return;
   e.preventDefault();
   const h = await sha256($("#pin").value.trim());
+  let letto = true;
+  if(h !== PIN_HASH && window.adTesterLeggi){ $("#pin-msg").textContent = "Controllo…"; letto = await adTesterLeggi(); if(!$("#pin-msg")) return; } // il codice può essere stato cambiato da poco
   if((window.adPinOk || ((x, p) => x === p))(h, PIN_HASH)){ try{ localStorage.setItem("ad.host", h); }catch(_){} buzz(30); go("home"); }
-  else { $("#pin-msg").textContent = "PIN sbagliato."; $("#pin").value = ""; }
+  else { $("#pin-msg").textContent = letto ? "PIN sbagliato." : "PIN sbagliato. Se è nuovo, controlla la connessione e riprova."; $("#pin").value = ""; }
 });
 
+/* tester eliminato o col codice cambiato mentre l'app è aperta: dalla home si torna all'invito, chi sta giocando finisce la partita */
+window.adTesterNuovo = () => { if(LOCK_ON && !isUnlocked() && S.screen === "home" && !NET.role && !QS.get("room")) go("locked"); };
 /* un gioco è aperto sulla TV: avviso nella home, solo sul telefono col PIN di Samu, mai tester né ospiti */
 TVAVVISO.init({vai:goPage, quando:() => { try{ return S.screen === "home" && !NET.role && !document.getElementById("splash") && localStorage.getItem("ad.host") === PIN_HASH; }catch(e){ return false; } }});
 

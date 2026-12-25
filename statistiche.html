@@ -102,9 +102,22 @@ h1,h2{font-family:var(--display);font-weight:600;margin:0;line-height:1.1}
 .grow .bar{height:6px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden}
 .grow .bar i{display:block;height:100%;border-radius:9px;background:var(--c)}
 .grow span{font-variant-numeric:tabular-nums}
-/* schermata Tester (22/12) */
+/* schermata Tester (22/12), gestione dei tester (25/12) */
+:root{--pan:#2b1170}
+.sheetbg{position:fixed;inset:0;z-index:80;background:rgba(10,4,34,.74);display:flex;align-items:flex-end;justify-content:center}
+.sheet{position:relative;width:100%;max-width:520px;background:var(--pan);border-radius:26px 26px 0 0;padding:20px 18px calc(var(--fondo,env(safe-area-inset-bottom,0px)) + 16px);display:flex;flex-direction:column;gap:12px;text-align:center;box-shadow:inset 0 1.5px 0 var(--line)}
+.sheet h2{font-size:1.35rem;overflow:hidden;text-overflow:ellipsis}
+.sheet p{margin:0;font-size:.94rem;color:var(--muted)}
+.sheet .btn{min-height:50px;padding:8px 14px}
+.sheet .due{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn.vetro{background:var(--glass);color:var(--paper);box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn.rosso{background:linear-gradient(180deg,#ff5f8f,#e0245e);color:#fff}
+.btn:disabled{opacity:.55}
+.sheet .pin{font:700 3rem var(--display);letter-spacing:.2em;padding-left:.2em;line-height:1.1;color:var(--sun);font-variant-numeric:tabular-nums}
+.sheet .field{text-align:center;letter-spacing:.04em;font-weight:600}
+.sheet .err{min-height:0}.sheet .err:empty{display:none}
 .tlist{flex:1;min-height:0;display:grid;grid-template-rows:repeat(10,minmax(0,64px));align-content:space-evenly;padding:4px 12px}
-.trow{display:grid;grid-template-columns:12px minmax(0,1fr) 76px;gap:10px;align-items:center;min-height:0;border-bottom:1px solid var(--line)}
+.trow{display:grid;grid-template-columns:12px minmax(0,1fr) 70px 40px;gap:9px;align-items:center;min-height:0;border-bottom:1px solid var(--line)}
 .trow:last-child{border-bottom:0}
 .trow .dot,.tleg .dot{width:11px;height:11px;border-radius:50%;box-sizing:border-box;border:2px solid #a99bc9;flex:none}
 .dot.on{background:var(--mint);border-color:var(--mint)!important;box-shadow:0 0 0 3px rgba(20,212,148,.25)}
@@ -115,6 +128,9 @@ h1,h2{font-family:var(--display);font-weight:600;margin:0;line-height:1.1}
 .trow input:focus{outline:2px solid var(--sun);outline-offset:2px}
 .trow .st{font-size:.74rem;line-height:1.2;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .trow button{border:0;border-radius:11px;height:min(36px,84%);background:var(--glass);box-shadow:inset 0 0 0 1.5px var(--line);font:700 1rem var(--display);letter-spacing:.12em;font-variant-numeric:tabular-nums}
+.trow button.piu{letter-spacing:0;padding:0}
+.trow button.piu svg{display:block;margin:auto;width:20px;height:20px}
+.trow button.crea{grid-column:3/5;letter-spacing:0;font-size:.88rem;padding:0}
 .trow button[aria-pressed=true]{color:var(--sun)}
 .tleg{display:flex;justify-content:center;gap:14px;font-size:.76rem;color:var(--muted)}
 .tleg span{display:flex;align-items:center;gap:6px;white-space:nowrap}
@@ -154,7 +170,7 @@ h1,h2{font-family:var(--display);font-weight:600;margin:0;line-height:1.1}
   <main id="view" class="center"></main>
 </div>
 
-<script src="lib/pin.js?v=2212t"></script>
+<script src="lib/pin.js?v=2512"></script>
 <script src="lib/aggiorna.js?v=2312v"></script>
 <script>
 const PIN_HASH = "318aee3fed8c9d040d35a7fc1fa776fb31303833aa2de885354ddf3d44d8fb69"; // solo il PIN dell'host, non quello tester
@@ -205,7 +221,7 @@ function phones(){
   if(window.qrcode) put(); else { const s = document.createElement("script"); s.src = "lib/qrcode.js"; s.onload = put; document.head.appendChild(s); }
 }
 
-/* schermata Tester (22/12): 10 PIN personali, nomi salvati solo su questo telefono, presenza dai segnali «tester/<n>/m<k>» */
+/* schermata Tester (22/12): 10 PIN personali, nomi salvati solo su questo telefono, stato dai segnali «tester/<n>/m<k>» */
 const TESTER = new URLSearchParams(location.search).has("tester");
 let SHOW = new Set(), PINS = null, NOKEY = false;
 const tNames = () => { try{ return JSON.parse(localStorage.getItem("ad.testerNomi")) || {}; }catch(e){ return {}; } };
@@ -237,13 +253,78 @@ function testers(){
   const seen = lastSeen(), names = tNames(), now = Date.now();
   view.className = ""; view.style.cssText = "flex:1;min-height:0;display:flex;flex-direction:column;gap:clamp(6px,1.4dvh,14px)";
   view.innerHTML = `<div class="box tlist">${TESTER_HASHES.map((h, i) => {
-    const n = i + 1, t = seen[n], d = now - t, nome = names[n] || "Tester " + n;
-    const [c, s] = !h ? ["", "PIN disattivato"] : NOKEY ? ["", "Stato non collegato"] : !t ? ["", "Mai entrato"] : d < 36e4 ? ["on", "Online"] : d < 14 * 864e5 ? ["off", "Offline, visto " + ago(d)] : ["out", "Non attivo, visto " + ago(d)];
+    const n = i + 1, dal = TESTER_DATE[n] || 0, t = seen[n] + 18e4 > dal ? seen[n] : 0, d = now - t, nome = names[n] || "Tester " + n;
+    const [c, s] = !h ? ["", "Posto libero"] : NOKEY ? ["", "Stato non collegato"] : !t ? ["", dal ? "Codice nuovo, mai entrato" : "Mai entrato"] : d < 36e4 ? ["on", "Online"] : d < 14 * 864e5 ? ["off", "Offline, visto " + ago(d)] : ["out", "Non attivo, visto " + ago(d)];
     return `<div class="trow"><i class="dot ${c}" aria-hidden="true"></i><span class="who"><input data-n="${n}" value="${esc(nome)}" maxlength="24" aria-label="Nome del tester ${n}" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"><span class="st">${s}</span></span>
-      ${h ? `<button data-pin="${n}" aria-pressed="${SHOW.has(n)}" aria-label="${SHOW.has(n) ? "Nascondi" : "Mostra"} il PIN di ${esc(nome)}">${SHOW.has(n) && PINS ? PINS[n] || "?" : "••••"}</button>` : "<span></span>"}</div>`; }).join("")}</div>
+      ${h ? `<button data-pin="${n}" aria-pressed="${SHOW.has(n)}" aria-label="${SHOW.has(n) ? "Nascondi" : "Mostra"} il PIN di ${esc(nome)}">${SHOW.has(n) && PINS ? PINS[n] || "?" : "••••"}</button><button class="piu" data-gest="${n}" aria-label="Gestisci ${esc(nome)}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="19" cy="12" r="2.2"/></svg></button>` : `<button class="crea" data-gest="${n}" aria-label="Crea un codice per il posto ${n}">Crea codice</button>`}</div>`; }).join("")}</div>
     <div class="tleg"><span><i class="dot on"></i>Online</span><span><i class="dot off"></i>Offline</span><span><i class="dot out"></i>Non attivo da 14 giorni</span></div>
     <div class="foot"><span>${NOKEY ? "Collega le statistiche per lo stato" : stamp()}</span><span>${NOKEY ? "" : `<button id="reload">Aggiorna</button> · `}<button data-go="statistiche.html">Statistiche</button></span></div>`;
 }
+/* gestione dei tester (25/12): Samu elimina un tester o gli cambia il codice. L'elenco sta nel servizio delle stanze, che accetta modifiche
+   solo con la chiave: la crea questa pagina, resta su questo telefono (ad.testerChiave) e Samu la scrive una volta su Cloudflare (CHIAVE_TESTER) */
+const memo = (k, v) => { try{ if(v === undefined) return localStorage.getItem(k) || ""; v ? localStorage.setItem(k, v) : localStorage.removeItem(k); }catch(e){} return ""; };
+const chiaveNuova = () => { const A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; return [...crypto.getRandomValues(new Uint8Array(20))].map((b, i) => (i && i % 5 === 0 ? "-" : "") + A[b % 32]).join(""); };
+const impronta = async t => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)))].map(b => b.toString(16).padStart(2, "0")).join("");
+let foglio = null;
+function chiudi(){ if(foglio){ foglio.remove(); foglio = null; } if(view.querySelector(".tlist")) testers(); }
+function apri(html){
+  if(!foglio){ foglio = document.createElement("div"); foglio.className = "sheetbg"; foglio.addEventListener("click", tocco); document.body.appendChild(foglio); }
+  foglio.innerHTML = `<div class="sheet" role="dialog" aria-modal="true">${html}<p class="err" id="g-err" role="alert"></p></div>`;
+}
+/* chiede al servizio; dà "" se è andata, altrimenti cosa dire a Samu */
+async function servizio(corpo){
+  if(!adTesterServizio) return "Il servizio qui non è disponibile.";
+  try{
+    const r = await Promise.race([fetch(adTesterServizio, {method:"POST", body:JSON.stringify({chiave:memo("ad.testerChiave"), ...corpo})}), new Promise((_, no) => setTimeout(no, 8000))]);
+    const j = await r.json();
+    if(r.ok && adTesterSalva(j.tester)) return "";
+    if(j.errore === "chiave"){ memo("ad.testerOk", ""); return "La chiave non è quella scritta su Cloudflare."; }
+    if(j.errore === "manca") return "Su Cloudflare manca ancora il segreto CHIAVE_TESTER.";
+    return "Il servizio non ha accettato la modifica.";
+  }catch(e){ return corpo.prova ? "Il servizio non risponde: forse non è ancora aggiornato, o manca la connessione." : "Il servizio non risponde, quindi non so se la modifica è passata. Controlla la connessione e riprova."; }
+}
+const nomeDi = n => tNames()[n] || "Tester " + n;
+function gestisci(n){
+  if(!DEMO && !memo("ad.testerOk")) return attiva(n);
+  if(!TESTER_HASHES[n - 1]) return apri(`<h2>Posto ${n} libero</h2><p>Creo un codice nuovo da dare a un tester. Il nome lo scrivi poi nella lista.</p>
+    <button class="btn" data-g="cambia" data-x="${n}">Crea codice</button><button class="btn vetro" data-g="chiudi">Annulla</button>`);
+  apri(`<h2>${esc(nomeDi(n))}</h2><p>Con «Cambia codice» quello attuale smette di valere e ne ricevi uno nuovo.</p>
+    <button class="btn" data-g="cambia" data-x="${n}">Cambia codice</button><button class="btn rosso" data-g="elimina" data-x="${n}">Elimina tester</button><button class="btn vetro" data-g="chiudi">Annulla</button>`);
+}
+function attiva(n){
+  if(!memo("ad.testerChiave")) memo("ad.testerChiave", chiaveNuova());
+  apri(`<h2>Attiva la gestione</h2><p>Questa è la tua chiave: scrivila su Cloudflare come segreto <b>CHIAVE_TESTER</b>. Si fa una volta sola. Se l'hai già attivata su un altro dispositivo, scrivi qui quella.</p>
+    <input class="field" id="g-chiave" value="${esc(memo("ad.testerChiave"))}" aria-label="Chiave" autocomplete="off" autocapitalize="characters" spellcheck="false">
+    <div class="due"><button class="btn vetro" data-g="copia">Copia chiave</button><button class="btn" data-g="prova" data-x="${n}">Prova</button></div><button class="btn vetro" data-g="chiudi">Chiudi</button>`);
+}
+async function tocco(e){
+  if(e.target === foglio){ if(!foglio.querySelector("[disabled]")) chiudi(); return; }
+  const b = e.target.closest("[data-g]"); if(!b) return;
+  const g = b.dataset.g, n = Number(b.dataset.x), campo = $("#g-chiave");
+  if(campo) memo("ad.testerChiave", campo.value.trim());
+  if(g === "chiudi") return chiudi();
+  if(g === "copia"){ const t = b.dataset.t || memo("ad.testerChiave"); try{ await navigator.clipboard.writeText(t); b.textContent = "Copiato"; }catch(_){ $("#g-err").textContent = "Copia non riuscita: scrivilo a mano."; } return; }
+  if(g === "elimina") return apri(`<h2>Eliminare ${esc(nomeDi(n))}?</h2><p>Il suo codice smette di valere e non potrà più aprire l'app. Se sta giocando, esce a fine partita.</p>
+    <div class="due"><button class="btn vetro" data-g="chiudi">Annulla</button><button class="btn rosso" data-g="elimina-si" data-x="${n}">Elimina</button></div>`);
+  const tasti = [...foglio.querySelectorAll("button")], scritta = b.textContent; tasti.forEach(x => x.disabled = true); b.textContent = "Un attimo…"; $("#g-err").textContent = "";
+  let male = "";
+  try{
+    if(g === "prova"){ male = await servizio({prova:true}); if(!male){ memo("ad.testerOk", "1"); PINS = null; SHOW.clear(); return gestisci(n); } }
+    if(g === "elimina-si"){ male = await servizio({n, h:""}); if(!male){ tName(n, ""); SHOW.delete(n); return chiudi(); } }
+    if(g === "cambia"){
+      const primo = !TESTER_HASHES[n - 1]; let pin, h;
+      do{ pin = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1e4).padStart(4, "0"); h = await impronta(pin); }while(h === PIN_HASH || TESTER_HASHES.includes(h) || TESTER_BASE.includes(h)); // mai uno in uso né uno dei primi
+      male = await servizio({n, h});
+      if(!male){ if(PINS) PINS[n] = pin;
+        return apri(`<h2>${primo ? "Codice creato" : "Codice cambiato"}</h2><p>${esc(nomeDi(n))}</p><div class="pin">${pin}</div><p>${primo ? "Dallo al nuovo tester." : "Quello di prima non vale più."} Lo ritrovi quando vuoi nella lista.</p>
+          <div class="due"><button class="btn vetro" data-g="copia" data-t="${pin}">Copia codice</button><button class="btn" data-g="chiudi">Fatto</button></div>`); }
+    }
+  }catch(_){ male = "Qualcosa non ha funzionato. Riprova."; }
+  if(!foglio) return;
+  tasti.forEach(x => x.disabled = false); b.textContent = scritta; $("#g-err").textContent = male;
+}
+if(TESTER) window.adTesterNuovo = () => { PINS = null; if(!foglio && view.querySelector(".tlist")) ridisegna(); };
+function ridisegna(){ if(SHOW.size) findPins().then(p => { PINS = p; testers(); }, testers); else testers(); }
 view.addEventListener("change", e => { if(e.target.dataset.n){ tName(e.target.dataset.n, e.target.value); if(!e.target.value.trim()) e.target.value = "Tester " + e.target.dataset.n; } });
 view.addEventListener("focusin", e => { if(e.target.dataset.n && e.target.value === "Tester " + e.target.dataset.n) e.target.select(); });
 view.addEventListener("keydown", e => { if(e.key === "Enter" && e.target.dataset.n) e.target.blur(); });
@@ -530,6 +611,7 @@ view.addEventListener("click", e => {
   const b = e.target.closest("button"); if(!b) return;
   const d = b.dataset;
   if(d.go){ location.href = d.go; return; }
+  if(d.gest) return gestisci(Number(d.gest));
   if(d.pin){ const n = Number(d.pin); if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
     if(SHOW.delete(n)) return testers();
     SHOW.add(n); if(PINS) return testers(); b.textContent = "…"; findPins().then(p => { PINS = p; testers(); }, () => { SHOW.delete(n); testers(); }); return; }
@@ -578,6 +660,7 @@ async function load(){
   return update();
 }
 if(MIO) mioSet(true);
+if(TESTER && isHost()) adTesterLeggi(); // il PIN di Samu non passa dal controllo automatico di lib/pin.js
 $("#mine").addEventListener("click", () => { if(HITS) PHONES ? draw() : phones(); });
 load();
 /* aggiornamento automatico silenzioso, solo con la pagina visibile: ogni 2 minuti, più di rado se servono molte richieste

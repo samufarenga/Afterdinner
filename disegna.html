@@ -108,7 +108,7 @@ html.corta,html.corta body{overflow:visible} /* iPhone: con overflow:hidden il f
 <div id="app"></div>
 <script src="lib/foto.js?v=9"></script>
 <script src="lib/ingresso.js?v=10"></script>
-<script src="lib/pin.js?v=2212t"></script>
+<script src="lib/pin.js?v=2512"></script>
 <script src="lib/stats.js?v=2212v"></script>
 <script src="lib/occhio.js?v=2"></script>
 <script src="lib/disegno-tv.js?v=7"></script>
@@ -117,7 +117,7 @@ html.corta,html.corta body{overflow:visible} /* iPhone: con overflow:hidden il f
 "use strict";
 const $ = s => document.querySelector(s), esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const QS = new URLSearchParams(location.search), LOCAL = QS.has("local"), PREFIX = "afterdinner-od-v1-";
-const VERS = 17; // stesso numero di VERS in tv-disegno.html: se la TV è più nuova, il telefono si ricarica
+const VERS = 18; // stesso numero di VERS in tv-disegno.html: se la TV è più nuova, il telefono si ricarica
 let ROOM = (QS.get("room") || "").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 4);
 const ss = (k, v) => { try{ return v === undefined ? sessionStorage.getItem(k) : sessionStorage.setItem(k, v); }catch(_){ return null; } };
 const ls = (k, v) => { try{ return v === undefined ? localStorage.getItem(k) : localStorage.setItem(k, v); }catch(_){ return null; } };

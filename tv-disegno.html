@@ -131,7 +131,7 @@ body.gioca{background:#10123c;background:radial-gradient(150% 95% at 50% -10%,#2
 <script src="lib/disegno-tv.js?v=7"></script>
 <script src="disegno-parole.js"></script>
 <script src="tv-disegno-parole.js?v=1"></script>
-<script src="lib/pin.js?v=2212t"></script>
+<script src="lib/pin.js?v=2512"></script>
 <script>
 "use strict";
 if(window.parent === window) location.replace("tv.html"); // da sola non ha schermata iniziale né schermo intero
@@ -139,7 +139,7 @@ var $ = function(s){ return document.querySelector(s); };
 var esc = function(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); };
 var LOGO = '<div class="logo"><span class="dots"><i></i><i></i><i></i></span>AfterDinner</div>', PUNTINI = '<span class="w"><i></i><i></i><i></i></span>';
 var LOCAL = false; try{ LOCAL = /[?&]local\b/.test(parent.location.search); }catch(e){}
-var PREFIX = "afterdinner-od-v1-", NOME = "Colpo d'occhio", MIN = 3, MAX = 12, VERS = 17; // VERS: alzarlo qui e in disegna.html a ogni modifica
+var PREFIX = "afterdinner-od-v1-", NOME = "Colpo d'occhio", MIN = 3, MAX = 12, VERS = 18; // VERS: alzarlo qui e in disegna.html a ogni modifica
 var COL = TELA.gente, BOTN = ["Tappo", "Briciola", "Moka", "Grissino", "Oliva", "Zenzero", "Limone", "Nocciola", "Biscotto", "Peperone", "Mirtillo", "Cannella"];
 function mem(k, v){ try{ if(v === undefined) return JSON.parse(localStorage.getItem(k) || "null"); localStorage.setItem(k, JSON.stringify(v)); }catch(e){ return null; } }
 function sess(k, v){ try{ if(v === undefined) return JSON.parse(sessionStorage.getItem(k) || "null"); sessionStorage.setItem(k, JSON.stringify(v)); }catch(e){ return null; } }
@@ -155,6 +155,8 @@ function byId(id){ for(var i = 0; i < P.length; i++) if(P[i].id === id) return P
 function umani(){ return P.filter(function(p){ return !p.bot; }); }
 /* comanda solo un telefono sbloccato col PIN, come nelle corse (Samu, 22/12): il suo, altrimenti un tester */
 var HOST_HASH = "318aee3fed8c9d040d35a7fc1fa776fb31303833aa2de885354ddf3d44d8fb69"; // come PIN_HASH in index.html
+/* codice tester cambiato da Samu dopo l'apertura della TV: si rilegge l'elenco, mai durante il gioco */
+function ricontrolla(id, k){ if(!k || k === HOST_HASH || typeof adTesterLeggi !== "function" || !ferma()) return; adTesterLeggi(6e4).then(function(ok){ var p = byId(id); if(ok && p && p.pro !== grado(k)){ p.pro = grado(k); cambia(); } }); }
 function grado(k){ return k === HOST_HASH ? 2 : typeof adPinOk === "function" && adPinOk(k, HOST_HASH) ? 1 : 0; }
 function capo(){ return umani().filter(function(p){ return p.pro && !p.off; }).sort(function(a, b){ return b.pro - a.pro || a.n - b.n; })[0] || null; }
 function pulisci(n){ return String(n || "").replace(/\s+/g, " ").trim().slice(0, 12) || "Ospite"; }
@@ -199,7 +201,7 @@ function ricevi(id, m){
         p = nuovo(id, pulisci(m.name)); suono("entra");
       } else if(ferma()) p.name = nomeUnico(pulisci(m.name), id);
       p.pro = grado(m.k); p.mio = !!m.mio; if(p.pro === 2 && parent.TVQUI) manda(id, {t:"tv", id:parent.TVQUI.id}); // il telefono di Samu si ricorda di questa TV
-      cambia(); break;
+      cambia(); ricontrolla(id, m.k); break;
     case "stat": inoltra(m.q); break;
     case "pg": manda(id, p ? {t:"po"} : {t:"chi"}); break;
     case "bye": if(p){ if(ferma()) P.splice(P.indexOf(p), 1); else p.off = true; cambia(); } break;
