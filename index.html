@@ -344,7 +344,7 @@ html.homebg .chips button[aria-pressed="false"]{background:rgba(12,14,44,.5);bor
 .ggrid{gap:26px}
 .gtile{padding-bottom:34px;background:radial-gradient(95% 75% at 50% 42%,color-mix(in srgb,var(--c) 50%,#fff) 0,color-mix(in srgb,var(--c) 88%,#fff) 48%,var(--c) 100%);
   box-shadow:inset 0 3px 1px rgba(255,255,255,.65),inset 0 -10px 0 color-mix(in srgb,var(--c) 72%,#14173f),0 16px 26px -6px rgba(4,5,22,.75),0 10px 44px -4px color-mix(in srgb,var(--c) 55%,transparent)}
-.gtile .gicon svg{filter:drop-shadow(0 3px 0 rgba(255,255,255,.35)) drop-shadow(0 16px 10px rgba(20,23,63,.38))}.gtile .gicon svg.larga{width:auto;max-width:74%}.gtile .gicon svg.auto{width:100%;height:100%;max-width:100%;filter:drop-shadow(0 14px 9px rgba(20,23,63,.42))}
+.gtile .gicon svg{filter:drop-shadow(0 3px 0 rgba(255,255,255,.35)) drop-shadow(0 16px 10px rgba(20,23,63,.38))}.gtile .gicon svg.larga{width:auto;max-width:74%}.gtile .gicon svg.auto{width:100%;height:100%;max-width:100%;filter:drop-shadow(0 12px 10px color-mix(in srgb,var(--c) 45%,rgba(20,23,63,.55)))}
 .gtile .gdesc{opacity:1}.gtile .gppl{opacity:.85}
 @media (max-width:370px){.gtile .gname{font-size:1.42rem}.gtile .gdesc{font-size:.94rem}}
 .zoom{position:fixed;z-index:90;border-radius:32px;pointer-events:none;display:grid;place-items:center;color:var(--ink);transition:all .45s cubic-bezier(.6,0,.2,1)}
@@ -1045,7 +1045,7 @@ html.gwaitmode .iconbtn{background:rgba(20,23,63,.35);border-color:rgba(255,255,
 <script src="lib/occhio.js?v=2"></script>
 <script src="lib/musica.js?v=2212b"></script>
 <script src="lib/foto.js?v=9"></script>
-<script src="lib/ingresso.js?v=10"></script>
+<script src="lib/ingresso.js?v=11"></script>
 <script src="lib/acciaio/ingresso.js?v=2"></script>
 <script src="lib/entra.js?v=2312a"></script>
 <script src="lib/pin.js?v=2512b"></script>
@@ -1115,26 +1115,26 @@ document.addEventListener("visibilitychange", () => { if(document.visibilityStat
 const ICONS = (() => {
   const w = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   return {
-    bolt: `<svg class="auto" viewBox="0 0 316 449" aria-hidden="true"><image href="lib/icone/bolt.webp" width="316" height="449"/></svg>`,
+    bolt: `<svg class="auto" viewBox="0 0 229 330" aria-hidden="true"><image href="lib/icone/bolt.webp?v=2" width="229" height="330"/></svg>`,
     tv: w('<rect x="2.5" y="5" width="19" height="12.5" rx="2"/><path d="M8.5 21h7"/>'),
-    racetv: `<svg class="larga auto" viewBox="0 0 625 216" aria-hidden="true"><image href="lib/auto-home.webp" width="625" height="216"/></svg>`, // monoposto da Formula 1 di profilo (Samu, 22/12); la TV è già nell'etichetta «Serve la TV»
-    drawtv: `<svg class="auto" viewBox="0 0 577 433" aria-hidden="true"><image href="lib/icone/drawtv.webp" width="577" height="433"/></svg>`,
-    nosay: `<svg class="auto" viewBox="0 0 497 405" aria-hidden="true"><image href="lib/icone/nosay.webp" width="497" height="405"/></svg>`,
-    mask: `<svg class="auto" viewBox="0 0 507 361" aria-hidden="true"><image href="lib/icone/mask.webp" width="507" height="361"/></svg>`,
-    chain: `<svg class="auto" viewBox="0 0 600 161" aria-hidden="true"><image href="lib/icone/chain.webp" width="600" height="161"/></svg>`,
+    racetv: `<svg class="larga auto" viewBox="0 0 633 156" aria-hidden="true"><image href="lib/icone/car.webp?v=2" width="633" height="156"/></svg>`, // monoposto da Formula 1 di profilo (Samu, 22/12); la TV è già nell'etichetta «Serve la TV»
+    drawtv: `<svg class="auto" viewBox="0 0 420 312" aria-hidden="true"><image href="lib/icone/drawtv.webp?v=2" width="420" height="312"/></svg>`,
+    nosay: `<svg class="auto" viewBox="0 0 382 290" aria-hidden="true"><image href="lib/icone/nosay.webp?v=2" width="382" height="290"/></svg>`,
+    mask: `<svg class="auto" viewBox="0 0 372 270" aria-hidden="true"><image href="lib/icone/mask.webp?v=2" width="372" height="270"/></svg>`,
+    chain: `<svg class="auto" viewBox="0 0 587 151" aria-hidden="true"><image href="lib/icone/chain.webp?v=2" width="587" height="151"/></svg>`,
     pencil: w('<path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 7l3 3"/>'),
-    bomb: `<svg class="auto" viewBox="0 0 493 480" aria-hidden="true"><image href="lib/icone/bomb.webp" width="493" height="480"/></svg>`,
-    head: `<svg class="auto" viewBox="0 0 404 480" aria-hidden="true"><image href="lib/icone/head.webp" width="404" height="480"/></svg>`,
-    gauge: `<svg class="auto" viewBox="0 0 506 325" aria-hidden="true"><image href="lib/icone/gauge.webp" width="506" height="325"/></svg>`,
-    truth: `<svg class="auto" viewBox="0 0 600 308" aria-hidden="true"><image href="lib/icone/truth.webp" width="600" height="308"/></svg>`,
-    people: `<svg class="auto" viewBox="0 0 429 480" aria-hidden="true"><image href="lib/icone/people.webp" width="429" height="480"/></svg>`,
-    target: `<svg class="auto" viewBox="0 0 517 473" aria-hidden="true"><image href="lib/icone/target.webp" width="517" height="473"/></svg>`,
+    bomb: `<svg class="auto" viewBox="0 0 427 415" aria-hidden="true"><image href="lib/icone/bomb.webp?v=2" width="427" height="415"/></svg>`,
+    head: `<svg class="auto" viewBox="0 0 346 398" aria-hidden="true"><image href="lib/icone/head.webp?v=2" width="346" height="398"/></svg>`,
+    gauge: `<svg class="auto" viewBox="0 0 386 241" aria-hidden="true"><image href="lib/icone/gauge.webp?v=2" width="386" height="241"/></svg>`,
+    truth: `<svg class="auto" viewBox="0 0 502 240" aria-hidden="true"><image href="lib/icone/truth.webp?v=2" width="502" height="240"/></svg>`,
+    people: `<svg class="auto" viewBox="0 0 404 444" aria-hidden="true"><image href="lib/icone/people.webp?v=2" width="404" height="444"/></svg>`,
+    target: `<svg class="auto" viewBox="0 0 392 360" aria-hidden="true"><image href="lib/icone/target.webp?v=2" width="392" height="360"/></svg>`,
     chili: w('<path d="M7 20c7 1 12-5 12-11 0-2-1-3-2.5-3S14 8 13 11c-1 3-4 6-8 7-1 .5-.5 2 2 2z" fill="currentColor" stroke="none"/><path d="M16.5 6c0-2 1-3 2.5-3.5"/>'),
-    pig: `<svg class="auto" viewBox="0 0 418 333" aria-hidden="true"><image href="lib/icone/pig.webp" width="418" height="333"/></svg>`,
-    scribble: `<svg class="auto" viewBox="0 0 278 480" aria-hidden="true"><image href="lib/icone/scribble.webp" width="278" height="480"/></svg>`,
-    duo: `<svg class="auto" viewBox="0 0 484 480" aria-hidden="true"><image href="lib/icone/duo.webp" width="484" height="480"/></svg>`,
-    bricks: `<svg class="auto" viewBox="0 0 391 480" aria-hidden="true"><image href="lib/icone/bricks.webp" width="391" height="480"/></svg>`,
-    trophy: `<svg class="auto" viewBox="0 0 502 469" aria-hidden="true"><image href="lib/icone/trophy.webp" width="502" height="469"/></svg>`
+    pig: `<svg class="auto" viewBox="0 0 317 253" aria-hidden="true"><image href="lib/icone/pig.webp?v=2" width="317" height="253"/></svg>`,
+    scribble: `<svg class="auto" viewBox="0 0 284 489" aria-hidden="true"><image href="lib/icone/scribble.webp?v=2" width="284" height="489"/></svg>`,
+    duo: `<svg class="auto" viewBox="0 0 525 520" aria-hidden="true"><image href="lib/icone/duo.webp?v=2" width="525" height="520"/></svg>`,
+    bricks: `<svg class="auto" viewBox="0 0 350 442" aria-hidden="true"><image href="lib/icone/bricks.webp?v=2" width="350" height="442"/></svg>`,
+    trophy: `<svg class="auto" viewBox="0 0 390 356" aria-hidden="true"><image href="lib/icone/trophy.webp?v=2" width="390" height="356"/></svg>`
   };
 })();
 const CATALOG = [
@@ -2200,7 +2200,7 @@ function copyLink(u){
   return navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(u).catch(old) : old();
 }
 /* versione dell'app: lib/aggiorna.js la confronta con quella online e mostra «Nuova versione · tocca», anche in partita */
-const APP_VERSION = "25.12 · 16:06";
+const APP_VERSION = "25.12 · 16:24";
 function hardReload(){ AGGIORNA.reload({resume:false}); } // «trascina giù» nella home
 /* nella home, senza partita né finestre aperte, si aggiorna da sola; altrimenti la pillola in alto */
 const busyGame = () => !!NET.role || !!(S.game && !S.game.over && ["pass","play","who","result","board"].includes(S.screen));
