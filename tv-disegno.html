@@ -13,104 +13,117 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;overflow:hidden;background:transparent;color:#fff;font-family:Fredoka,"Trebuchet MS",sans-serif;font-weight:600;cursor:default}
-body.gioca{background:#10123c;background:radial-gradient(150% 95% at 50% -10%,#23266c 0%,#141642 45%,#06071a 100%)}
+body{background:#03041a}
+/* ASPETTO (Samu, 25/12): studio blu notte della tessera 3D, ogni giocatore è una matita del suo colore. Immagini in lib/colpo, matite e apertura in lib/colpo-scena.js, suoni in lib/colpo-suoni.js */
 #stage{position:absolute;overflow:hidden}
-.logo{text-align:center;font-size:2.1rem;line-height:1;font-weight:700}
+.logo{position:absolute;left:0;top:.8rem;width:100%;z-index:2;text-align:center;font-size:1.85rem;line-height:1;font-weight:700}
 .dots{display:block;margin-bottom:.35em;font-size:.42em;line-height:1}
 .dots i{display:inline-block;width:1em;height:1em;border-radius:50%;margin:0 .25em;background:#ffa41b}
 .dots i:nth-child(2){background:#ff3d72}.dots i:nth-child(3){background:#14d494}
 .pan{position:absolute;left:0;top:0;width:100%;height:100%;text-align:center}
-.pan .logo{padding-top:2.8rem}
-.pan h1{font-size:5rem;line-height:1;font-weight:700;margin:1.5rem 0 2rem}
-.pan p{font-size:1.7rem;line-height:1.4;color:#cfc6ff;font-weight:500}
-.due{width:84rem;margin:0 auto;height:31.4rem;position:relative}
-.qr{position:absolute;left:.5rem;top:0;width:24.6rem;height:24.6rem;background:#fff;border-radius:1.8rem;padding:1.4rem}
-.qr svg{display:block;width:100%;height:100%}
-.codice{position:absolute;left:0;width:25.6rem;top:25.6rem;font-size:5.2rem;line-height:5.4rem;font-weight:700;letter-spacing:.8rem;text-indent:.8rem;color:#ffa41b}
-.posti{position:absolute;left:30rem;top:0;width:54.6rem}
-.posto{float:left;width:26.7rem;margin-right:.6rem;height:3.15rem;margin-bottom:.4rem;border-radius:1rem;background:rgba(120,130,255,.16);position:relative;text-align:left;line-height:3.15rem;font-size:1.65rem;padding-left:4.1rem;white-space:nowrap;overflow:hidden}
-.posto em{position:absolute;right:1.1rem;top:0;font-style:normal;font-size:1.25rem;color:#cfc6ff}.posto em.ok{color:#14d494}
-.posto.vuoto{background:none;border:.18rem dashed #4a3d92;color:#8d82cc;font-size:1.3rem;padding-left:1.8rem;line-height:2.8rem}
-.av{display:block;border-radius:50%;background-size:cover;background-position:center;color:#14103a;font-weight:700;text-align:center;overflow:hidden}
-.posto .av{position:absolute;left:.8rem;top:.3rem;width:2.55rem;height:2.55rem;line-height:2.55rem;font-size:1.4rem}
-.reg{clear:both;padding-top:.7rem}
-.reg div{height:2.95rem;line-height:2.95rem;position:relative;text-align:left;padding-left:4.2rem;font-size:1.5rem;font-weight:500;color:#e6e0ff;white-space:nowrap}
-.reg b{position:absolute;left:1.1rem;top:.4rem;width:2.15rem;height:2.15rem;line-height:2.15rem;border-radius:50%;text-align:center;font-size:1.25rem;font-weight:700;color:#14103a;background:#ffa41b}
-.reg div:nth-child(2) b{background:#ff3d72;color:#fff}.reg div:nth-child(3) b{background:#14d494}
-.pan .giu{margin-top:1.7rem;font-size:1.8rem;color:#fff}
-.pan .cod{color:#a99fe0;font-size:1.35rem;margin-top:.4rem}
-/* turno: logo in alto al centro, foglio più grande possibile, tutto il resto in una colonna stretta a destra */
-#gioco{position:absolute;left:0;top:0;width:100%;height:100%}
-#gioco > .logo{position:absolute;left:0;top:.8rem;width:100%;font-size:1.85rem}
-#foglio{position:absolute;left:1.8rem;top:4.3rem;width:58.8rem;height:50.4rem;border-radius:1.8rem;background:#fff9ec}
-#col{position:absolute;left:62.4rem;top:4.3rem;width:35.8rem;height:50.4rem;text-align:center}
-#col .chi{position:relative;margin-top:.6rem;font-size:2.2rem;line-height:3.8rem;height:3.8rem;white-space:nowrap;overflow:hidden}
-#col .chi .av{display:inline-block;vertical-align:middle;width:3.6rem;height:3.6rem;line-height:3.6rem;font-size:1.9rem;margin-right:.9rem}
-#sec{font-size:7rem;line-height:7.4rem;font-weight:700;margin-top:.6rem}
-#sec.poco{color:#ff3d72}
-/* tre fasce col loro colore (Samu, 24/12): 1 punto rosa, 2 arancio, 3 verde. Il tempo passato le copre da destra. Nomi di classe come «due» sono già della sala: non riusarli qui */
-#barra{position:relative;height:3.4rem;border-radius:1.7rem;overflow:hidden;background:linear-gradient(90deg,#ff3d72 33.33%,#ffa41b 33.33%,#ffa41b 66.66%,#14d494 66.66%);margin-top:.5rem}
-#barra i{position:absolute;left:0;top:0;width:100%;height:100%;background:rgba(10,9,42,.76);-webkit-transform:scaleX(0);transform:scaleX(0);-webkit-transform-origin:100% 0;transform-origin:100% 0}
-#barra b{position:absolute;left:0;top:0;width:33.33%;line-height:3.4rem;font-size:1.5rem;font-weight:700;color:#14103a}
-#barra b:nth-child(1){color:#fff}#barra b:nth-child(2){left:33.33%}#barra b:nth-child(3){left:66.66%}
-#tent{margin-top:1.4rem;height:31.5rem;overflow:hidden;position:relative}
-#tent div{height:3.1rem;margin-bottom:.45rem;line-height:3.1rem;border-radius:1.55rem;background:rgba(255,255,255,.09);text-align:left;padding:0 1.3rem;font-size:1.6rem;white-space:nowrap;overflow:hidden}
-#tent div:first-child{-webkit-animation:arriva .25s ease-out;animation:arriva .25s ease-out;background:rgba(255,255,255,.2)}
-#tent span{color:#a99fe0;font-size:1.25rem;margin-right:.9rem;font-weight:500}
-#tent p{font-size:1.7rem;line-height:1.5;color:#a99fe0;font-weight:500;position:absolute;left:0;width:100%;top:50%;margin-top:-1.5em}
-@-webkit-keyframes arriva{from{opacity:0;-webkit-transform:translateY(-1rem)}}@keyframes arriva{from{opacity:0;transform:translateY(-1rem)}}
+.pan.st{background:url(lib/colpo/studio.jpg?v=1) 0 0/100% 100%}
+.pan h1{font-size:4.6rem;line-height:1;font-weight:700}
+.pan p{font-size:1.7rem;line-height:1.4;color:#e2e4ff;font-weight:500}
+.av{display:inline-block;border-radius:50%;background-size:cover;background-position:center;color:#14103a;font-weight:700;text-align:center;overflow:hidden;box-shadow:0 0 0 .1em #fff}
+/* matita distesa, alta 2em */
+.lp{position:relative;height:2em;color:#14103a;text-align:left;white-space:nowrap;opacity:0;transform:translateX(-14rem)}
+.lp.dentro{opacity:1;transform:none}.lp.entra{animation:infila .34s cubic-bezier(.2,.9,.3,1.12)}@keyframes infila{from{opacity:0;transform:translateX(-14rem)}}
+.ta{position:absolute;left:1.61em;right:0;top:0;bottom:0;overflow:hidden}
+.co{position:absolute;left:0;top:0;width:100%;height:100%;border-style:solid;border-width:0 2.03em 0 0;border-image-slice:0 70 0 80 fill;border-image-width:0 2.03em 0 0;border-image-repeat:stretch}.cresce .co{transition:transform .7s cubic-bezier(.3,.9,.3,1)}
+.go{position:absolute;left:0;top:0;bottom:0;width:2.08em;background-size:auto 100%;background-repeat:no-repeat}
+.et{position:absolute;left:2.5em;top:0;line-height:2em;font-weight:700}.et b{font-weight:700}
+.et .av{font-size:.78em;width:1.78em;height:1.78em;line-height:1.78em;margin:-.15em .55em 0 0;vertical-align:middle}
+/* la tavola 3D: apertura e a chi tocca */
+.pan.tv3{background:url(lib/colpo/tavola.jpg?v=1) 0 0/100% 100%}
+.tav{position:absolute;left:18.125rem;top:10.42rem;width:63.75rem;height:27.8rem}
+.tav canvas{position:absolute;left:0;top:0;width:100%;height:100%;transform-origin:50% 35.6%}.tav canvas.batte{animation:batte .24s ease-in-out}@keyframes batte{45%,55%{transform:scaleY(.06)}}
+.penna{position:absolute;left:0;top:-17.2rem;width:18rem;height:17.24rem;opacity:0;transition:opacity .25s}
+.titolo{position:absolute;left:0;top:18.2rem;width:100%;font-size:7.6rem;line-height:8.4rem;font-weight:700;color:#1450d8}.titolo i{display:inline-block;overflow:hidden;font-style:normal;padding:0 .1em}.titolo b{display:block}
+.accendi{position:absolute;left:0;top:0;width:100%;height:100%;background:url(lib/colpo/studio.jpg?v=1) 0 0/100% 100%;opacity:0;animation:accendi 1.1s ease-out}@keyframes accendi{0%{opacity:1}18%{opacity:.5}26%{opacity:.88}100%{opacity:0}}
+.pan .sotto{position:absolute;left:0;top:47.4rem;width:100%;font-size:1.7rem;line-height:2.4rem;color:#fff}.pan .sotto .w{margin-top:1.4rem;height:1.6rem}
+.tocca .tav{color:#14103a;text-align:left}
+.tocca .tav .av{position:absolute;left:7.4rem;top:7.65rem;width:12.5rem;height:12.5rem;line-height:12.5rem;font-size:7rem;text-align:center;box-shadow:none;animation:pop .45s ease-out both}
+.tocca h2{position:absolute;left:27rem;top:4.2rem;font-size:2.8rem;line-height:1.2;font-weight:600;color:#5a5570}.tocca .tav h1{position:absolute;left:26.8rem;top:7.6rem;height:10.4rem;line-height:10.4rem;white-space:nowrap;animation:pop .45s .1s ease-out both;transform-origin:0 50%}
+.tocca .tav p{position:absolute;left:27rem;top:21rem;line-height:1.3;color:#4a4562}
+@keyframes pop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.07)}100%{transform:none;opacity:1}}
+/* sala */
+.sala h1{position:absolute;left:0;top:5rem;width:100%}
+.qr{position:absolute;left:5.4rem;top:12.6rem;width:28rem;height:34.6rem;background:linear-gradient(#fdf7ea,#ece3d0);border-radius:1.8rem;box-shadow:0 0 0 .95rem #2b3fd0,0 0 0 1.05rem #8fa2ff,0 1.6rem 3.4rem 1rem rgba(0,0,12,.75),inset 0 0 0 .1rem #fff}
+.qr svg{position:absolute;left:1.8rem;top:1.8rem;width:24.4rem;height:24.4rem}
+.codice{position:absolute;left:0;width:100%;top:26.9rem;font-size:5.8rem;line-height:7rem;font-weight:700;letter-spacing:.8rem;text-indent:.8rem;color:#1450d8}
+.posti{position:absolute;left:38.4rem;top:12rem;width:57.4rem}
+.posto{position:relative;float:left;width:27.7rem;height:3.9rem;margin:0 .9rem .75rem 0;border-radius:1.95rem;background:#060825;box-shadow:inset 0 .22rem .5rem #000,inset 0 -.08rem 0 rgba(140,155,255,.4);padding:.15rem .3rem;overflow:hidden}
+.posto .lp{font-size:1.8rem}.posto .lp.via{opacity:.5}.posto em{position:absolute;right:4rem;top:.15rem;line-height:3.6rem;font-style:normal;font-weight:600;font-size:1.15rem;color:#14103a}
+.reg{position:absolute;left:38.6rem;top:40.6rem;width:57.6rem;white-space:nowrap;text-align:left;font-size:1.4rem;line-height:1.5;color:#e2e4ff;font-weight:500}.reg b{color:#ffc04a}
+.pan .giu{position:absolute;left:0;width:100%;top:49.6rem;font-size:1.9rem;color:#fff;font-weight:600}
+.pan .cod{position:absolute;left:0;width:100%;top:52.6rem;color:#b9c0ff;font-size:1.35rem}
+/* turno: logo in alto al centro, foglio più grande possibile nella sua cornice, tutto il resto in una colonna stretta a destra.
+   Le luci (rosso, buio, lampo) stanno SOTTO il foglio: niente passa mai sopra il disegno */
+#gioco{position:absolute;left:0;top:0;width:100%;height:100%;background:radial-gradient(90% 70% at 30% 34%,#2a3bc8 0%,#141a78 38%,#070934 72%,#03041a 100%)}
+#carta{position:absolute;left:2.4rem;top:5.4rem;width:57.2rem;height:49.03rem}#carta.entra{animation:carta .55s cubic-bezier(.2,.9,.3,1.05)}@keyframes carta{from{transform:translateY(-55rem)}}
+#foglio{position:absolute;left:0;top:0;width:100%;height:100%;border-radius:1.5rem;background:#fff9ec}
+#cornice{position:absolute;left:-.95rem;top:-.95rem;right:-.95rem;bottom:-.95rem;border-radius:2.4rem;background:linear-gradient(#7d90ff,#3a4ce6 6%,#2432bd 60%,#3a4ce0);box-shadow:inset 0 .12rem 0 #c6d0ff,0 1.2rem 3rem .4rem rgba(0,0,14,.7)}
+#cornice i{position:absolute;left:0;top:0;right:0;bottom:0;border-radius:2.4rem;opacity:0;background:#ffa41b;box-shadow:0 0 1.6rem .3rem #ffa41b}
+#cornice.quasi i{animation:quasi 1.3s ease-out}#cornice.vinta i{animation:vinta 1.6s ease-out forwards}@keyframes quasi{12%,55%{opacity:1}}@keyframes vinta{8%{opacity:1}22%{opacity:.25}36%{opacity:1}100%{opacity:.85}}
+.luce{position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;pointer-events:none}
+#rosso{background:radial-gradient(75% 75% at 50% 50%,rgba(255,30,80,0) 55%,rgba(255,30,80,.75))}#rosso.va{animation:cuore 1s ease-in-out infinite}@keyframes cuore{0%,100%{opacity:.25}20%{opacity:.95}}
+.lampo.va{animation:lampo 1.8s ease-out}@keyframes lampo{8%{opacity:.95}30%{opacity:.35}42%{opacity:.7}}
+#buio{background:#02031a}#buio.va{animation:buio 2.2s ease-in-out}@keyframes buio{18%,55%{opacity:.72}}
+#col{position:absolute;left:63rem;top:4.2rem;width:34.4rem;height:50.4rem;text-align:center}
+#col .chi{font-size:2.4rem;line-height:4.4rem;height:4.4rem;white-space:nowrap;overflow:hidden;padding-top:.1rem}#col .chi .av{width:3.6rem;height:3.6rem;line-height:3.6rem;font-size:2rem;margin:-.4rem 1rem 0 0;vertical-align:middle}
+#sec{font-size:7.6rem;line-height:7.8rem;font-weight:700}#sec.poco{color:#ff6b8f}#sec.t0{animation:t0 .5s ease-out}#sec.t1{animation:t1 .5s ease-out}@keyframes t0{from{transform:scale(1.3)}}@keyframes t1{from{transform:scale(1.3)}}
+/* il tempo è una matita che si consuma: tre fasce col loro colore (Samu, 24/12: 1 punto rosa, 2 arancio, 3 verde) ferme sotto, la punta torna indietro e le copre */
+#timer{position:relative;height:3.9rem;margin-top:.3rem;border-radius:1.95rem;background:#060825;overflow:hidden}
+#timer:after{content:"";position:absolute;left:0;top:0;right:0;bottom:0;border-radius:1.95rem;box-shadow:inset 0 .12rem .3rem #000,inset 0 -.08rem 0 rgba(140,155,255,.4)}
+#timer .go{left:.3rem;top:.15rem;bottom:.15rem;width:3.75rem;background-image:url(lib/colpo/d0.webp?v=1);z-index:1}
+#timer .bn{position:absolute;left:3.85rem;top:.15rem;width:30.25rem;bottom:.15rem;overflow:hidden}
+#timer b{position:absolute;top:0;width:8.88rem;height:3.6rem;line-height:3.6rem;font-size:1.5rem;font-weight:700;color:#14103a;border:0 solid;border-image-slice:0 70 0 80 fill;border-image-width:0;border-image-repeat:stretch}
+#timer .p1{left:0;border-image-source:url(lib/colpo/d1.webp?v=1)}#timer .p2{left:8.87rem;border-image-source:url(lib/colpo/d0.webp?v=1)}#timer .p3{left:17.74rem;border-image-source:url(lib/colpo/d2.webp?v=1)}
+#timer i{position:absolute;left:0;top:-.15rem;width:100%;height:3.9rem;background:#060825}
+#timer i u{position:absolute;left:0;top:.15rem;width:3.65rem;height:3.6rem;background:url(lib/colpo/d2.webp?v=1) 100% 0/auto 100% no-repeat}#timer .f2 u{background-image:url(lib/colpo/d0.webp?v=1)}#timer .f1 u{background-image:url(lib/colpo/d1.webp?v=1)}
+#tent{margin-top:.8rem;overflow:hidden;position:relative}
+#tent div{height:3.3rem;margin-bottom:.45rem;line-height:3.3rem;border-radius:1.65rem;background:#1c2374;text-align:left;padding-left:.45rem;font-size:1.7rem;white-space:nowrap;overflow:hidden}
+#tent .av{width:2.4rem;height:2.4rem;line-height:2.4rem;font-size:1.3rem;margin:-.3rem .8rem 0 0;vertical-align:middle;box-shadow:none}#tent span:not(.av){color:#aab2f5;font-size:1.3rem;margin-right:.9rem;font-weight:500}
+#tent div:first-child{background:#3343c9}#tent.nuovo div:first-child{animation:arriva .3s cubic-bezier(.2,.9,.3,1.2)}#tent .q,#tent .q:first-child{background:linear-gradient(#ffc765,#ffa41b);color:#14103a}#tent .q span:not(.av){color:#5e3500}
+#tent p{font-size:1.7rem;line-height:1.5;color:#aab2f5;font-weight:500;position:absolute;left:0;width:100%;top:50%;margin-top:-1.5em}
+@keyframes arriva{from{opacity:0;transform:translateY(-2rem) scale(.9)}}
+.riga em{position:absolute;right:0;top:0;font-style:normal;font-weight:700}.riga em u{display:inline-block;text-decoration:none;text-align:right}
 /* classifica parziale mentre si disegna (Samu, 24/12): sotto i tentativi, su due colonne, la prima metà a sinistra */
-#mini{position:absolute;left:0;bottom:0;width:100%;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;grid-column-gap:.6rem}
-#mini div{position:relative;height:2.6rem;line-height:2.6rem;margin-top:.35rem;border-radius:.9rem;background:rgba(120,130,255,.16);text-align:left;font-size:1.4rem;padding-left:4.6rem;white-space:nowrap;overflow:hidden}
-#mini b{position:absolute;left:0;width:1.9rem;text-align:center;font-size:1.2rem;color:#a99fe0}
-#mini .av{position:absolute;left:2rem;top:.25rem;width:2.1rem;height:2.1rem;line-height:2.1rem;font-size:1.15rem}
-#mini em{position:absolute;right:0;top:0;width:2.7rem;text-align:center;font-style:normal;font-size:1.55rem;color:#ffa41b}
-#mini .lui{background:rgba(120,130,255,.36)}
+#mini{position:absolute;left:0;bottom:0;width:100%;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;grid-column-gap:1.2rem}
+#mini .riga{position:relative;height:2.95rem}#mini .lp{font-size:1.25rem;margin-right:2.9rem}#mini em{line-height:2.5rem;font-size:1.6rem}#mini .lui em{color:#ffc04a}
 /* soluzione */
-#col .era{font-size:1.6rem;color:#cfc6ff;margin-top:.8rem;font-weight:500}
-#col .par{font-size:4.2rem;line-height:5.4rem;white-space:nowrap;font-weight:700;color:#ffa41b;-webkit-animation:pop .5s ease-out;animation:pop .5s ease-out}
-#col .par.lunga{font-size:2.6rem}
-@-webkit-keyframes pop{0%{-webkit-transform:scale(.4);opacity:0}70%{-webkit-transform:scale(1.08)}}@keyframes pop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.08)}}
-#col .esito{font-size:1.75rem;line-height:2.5rem;height:5rem;margin:.6rem 0 1.4rem}
-.cl{height:26.4rem}
-.cl div{position:relative;height:2.9rem;line-height:2.9rem;margin-bottom:.4rem;border-radius:1.45rem;background:rgba(255,255,255,.09);text-align:left;font-size:1.55rem;padding-left:7rem;white-space:nowrap;overflow:hidden}
-.cl b{position:absolute;left:1.3rem;font-weight:700}
-.cl .av{position:absolute;left:3.6rem;top:.25rem;width:2.4rem;height:2.4rem;line-height:2.4rem;font-size:1.3rem}
-.cl em{position:absolute;right:1.4rem;top:0;font-style:normal;font-weight:700;font-size:1.7rem}
-.cl em small{color:#14d494;font-size:1.35rem;margin-right:.9rem}
-#col .giu{font-size:1.4rem;color:#cfc6ff;font-weight:500;white-space:nowrap;overflow:hidden}
+#ha{height:4.2rem;margin-top:.4rem}#ha .lp{font-size:2.1rem}#ha .no{font-size:2.6rem;line-height:4.2rem;color:#ff8fa9;white-space:nowrap}
+#col .era{font-size:1.5rem;line-height:1.6rem;color:#b9c0ff;margin-top:1rem;font-weight:500}
+#col .par{height:7rem;line-height:7rem;font-weight:700;color:#ffc04a;white-space:nowrap}.par i{display:inline-block;font-style:normal;opacity:0;transform:translateY(3rem) scale(.5)}.par i.su{opacity:1;transform:none;transition:transform .35s cubic-bezier(.2,.9,.3,1.5),opacity .12s}
+#cl{position:relative;height:33rem;margin-top:.8rem}#cl .riga{position:absolute;left:0;top:0;width:100%;transition:transform .6s cubic-bezier(.4,0,.2,1)}#cl .lp{margin-right:6.6rem}
+#cl em{font-size:1.9rem}#cl em u{width:2.8rem}#cl small{color:#2ff0b0;font-size:1.5rem;opacity:0;display:inline-block}#cl .piu small{opacity:1;animation:pop .4s ease-out}
+#col .giu{position:absolute;left:0;bottom:0;width:100%;font-size:1.4rem;line-height:1.8rem;color:#e2e4ff;font-weight:500;white-space:nowrap;overflow:hidden}
 /* regole prima della partita: 3,8 s di «Occhio alle regole!» (come lib/occhio.js sui telefoni), poi le quattro carte */
 .occhio{position:absolute;left:0;top:15rem;width:100%;animation:via-occhio .4s ease-in 3.4s both}.occhio svg{display:block;width:17rem;height:10.2rem;margin:0 auto;overflow:visible}.occhio h1{font-size:7rem;margin:3rem 0 0}
 @keyframes via-occhio{to{opacity:0;transform:scale(.97)}}
 .regole{animation:entra-regole .5s ease-out 3.8s both}@keyframes entra-regole{from{opacity:0}to{opacity:1}}
 .regole .vis *{animation-delay:4.4s}
 .carte{display:flex;justify-content:center}
-.carte > div{width:21.4rem;height:28.6rem;margin:0 .7rem;border-radius:2rem;background:rgba(120,130,255,.16);padding:1.6rem 1.4rem 0}
+.regole h1{position:absolute;left:0;top:6rem;width:100%}.carte{position:absolute;left:0;top:15rem;width:100%}
+.carte > div{width:21.2rem;height:28.6rem;margin:0 1rem;border-radius:2rem;background:linear-gradient(170deg,#28339f,#141a68 55%,#1b2280);box-shadow:0 0 0 .5rem #2b3fd0,0 0 0 .6rem #8fa2ff,0 1.4rem 2.6rem .4rem rgba(0,0,12,.6);padding:1.6rem 1.4rem 0}
 .carte .vis{height:14rem;display:flex;align-items:center;justify-content:center;font-size:1.4rem}
 .carte h2{font-size:1.75rem;line-height:1.15;font-weight:700;margin:1.1rem -.6rem .8rem;white-space:nowrap}
 .carte p{font-size:1.45rem;line-height:1.35}
-/* a chi tocca */
-.tocca .av{margin:4.4rem auto 0;width:11rem;height:11rem;line-height:11rem;font-size:5.6rem}
-.tocca h1{font-size:7rem;margin:1.6rem 0 1.4rem}
-.tocca h2{font-size:2.4rem;font-weight:600;color:#cfc6ff;margin-top:2.4rem}
 .w{display:block;height:3rem;margin-top:3rem;font-size:0}.w i{display:inline-block;width:1.3rem;height:1.3rem;border-radius:50%;margin:0 .55rem;background:#ffa41b;-webkit-animation:hop 1.1s ease-in-out infinite;animation:hop 1.1s ease-in-out infinite}
 .w i:nth-child(2){background:#ff3d72;-webkit-animation-delay:.15s;animation-delay:.15s}.w i:nth-child(3){background:#14d494;-webkit-animation-delay:.3s;animation-delay:.3s}
 @-webkit-keyframes hop{0%,60%,100%{-webkit-transform:none}30%{-webkit-transform:translateY(-1rem)}}@keyframes hop{0%,60%,100%{transform:none}30%{transform:translateY(-1rem)}}
-/* in più di 8: nel turno righe più basse, alla fine due colonne */
-#col .tanti{height:32.2rem}#col .tanti div{height:2.4rem;line-height:2.4rem;margin-bottom:.27rem;font-size:1.45rem}#col .tanti .av{top:.2rem;width:2rem;height:2rem;line-height:2rem;font-size:1.1rem}#col .tanti em{font-size:1.55rem}
-.fin{width:54rem;margin:0 auto}
-.fin .cl{height:29rem}.fin .cl div{height:3.2rem;line-height:3.2rem;font-size:1.8rem}.fin .cl .av{top:.4rem}
-.fin.larga{width:84rem}.fin .tanti{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;grid-column-gap:1.6rem;align-content:start}.fin .tanti div{height:4.1rem;line-height:4.1rem;margin-bottom:.7rem;border-radius:2.05rem;font-size:2rem;padding-left:8.4rem}.fin .tanti b{left:1.6rem}.fin .tanti .av{left:4.4rem;top:.5rem;width:3.1rem;height:3.1rem;line-height:3.1rem;font-size:1.6rem}.fin .tanti em{right:1.8rem;font-size:2.1rem}
-.pochi .cl div{height:5rem;line-height:5rem;font-size:2.4rem;border-radius:2.5rem;margin-bottom:.8rem;padding-left:10rem}.pochi .cl b{left:2rem}.pochi .cl .av{left:5rem;top:.7rem;width:3.6rem;height:3.6rem;line-height:3.6rem;font-size:1.9rem}.pochi .cl em{right:2rem;font-size:2.6rem}
+/* finale */
+#tit{position:absolute;left:0;top:5.2rem;width:100%;height:7rem;line-height:7rem;font-weight:700;white-space:nowrap}#tit .av{width:1.15em;height:1.15em;line-height:1.15em;font-size:.95em;margin:-.15em .35em 0 0;vertical-align:middle}#tit .av + .av{margin-left:-.75em}.vinto #tit{animation:pop .5s ease-out}
+#lf{position:absolute;left:12rem;top:13.6rem;width:76rem}#lf .riga{position:relative;padding-left:5rem}#lf .lp{margin-right:6rem}#lf s{position:absolute;left:0;top:0;width:3.4rem;text-align:right;text-decoration:none;font-size:2rem;color:#aab2f5}#lf em{font-size:2.3rem}
+.fine .riga{transition:opacity .4s}.vinto .riga:not(.primo){opacity:.62}.vinto .primo em{color:#ffc04a}
 #ferma{position:absolute;left:0;top:0;width:100%;height:100%;background:rgba(6,7,26,.72);text-align:center}
-#ferma div{position:absolute;left:25rem;width:50rem;top:18rem;height:20rem;border-radius:3rem;background:#0d0f2e}
+#ferma div{position:absolute;left:25rem;width:50rem;top:18rem;height:20rem;border-radius:3rem;background:#0d1150;box-shadow:0 0 0 .8rem #2b3fd0,0 0 0 .9rem #8fa2ff}
 #ferma h1{font-size:5rem;line-height:1.1;margin-top:5rem}#ferma p{font-size:2rem;color:#cfc6ff;margin-top:1rem;font-weight:500}
-.tondo{position:absolute;top:2.2rem;width:4.4rem;height:4.4rem;border-radius:50%;border:0;background:rgba(10,6,34,.7);color:#fff;outline:0}
-.tondo:focus{box-shadow:0 0 0 .25rem #ffa41b}.tondo svg{width:2.4rem;height:2.4rem;display:block;margin:0 auto}
-#indietro{left:2.2rem}#snd{right:2.2rem}
-.gioca .tondo{top:.5rem;width:3.3rem;height:3.3rem}.gioca .tondo svg{width:1.9rem;height:1.9rem}.gioca #indietro{left:1.8rem}.gioca #snd{right:1.8rem}
+.tondo{position:absolute;z-index:3;top:.5rem;width:3.3rem;height:3.3rem;border-radius:50%;border:0;background:rgba(10,6,34,.7);color:#fff;outline:0}
+.tondo:focus{box-shadow:0 0 0 .25rem #ffa41b}.tondo svg{width:1.9rem;height:1.9rem;display:block;margin:0 auto}
+#indietro{left:1.8rem}#snd{right:1.8rem}
 /* avviso nuova versione: vetro trasparente come sul telefono (lib/aggiorna.js), scelto da Samu il 23/12. Solo gradienti, niente blur; prende il posto del logo */
-#nuova{position:absolute;left:30rem;width:40rem;top:1.9rem;height:4.4rem;border:0;border-radius:2.2rem;outline:0;color:#fff;font:inherit;font-weight:500;font-size:1.7rem;line-height:1;white-space:nowrap;z-index:3;display:flex;align-items:center;justify-content:center;background:radial-gradient(120% 90% at 50% 0,rgba(255,255,255,.26),rgba(255,255,255,.07) 60%,rgba(255,255,255,.13));box-shadow:inset 0 .1rem 0 rgba(255,255,255,.55),inset 0 0 0 .1rem rgba(255,255,255,.2),0 .8rem 2rem rgba(2,6,30,.35);animation:nuova-entra .5s ease-out}
+#nuova{position:absolute;left:30rem;width:40rem;top:.45rem;height:3.6rem;border:0;border-radius:2.2rem;outline:0;color:#fff;font:inherit;font-weight:500;font-size:1.55rem;line-height:1;white-space:nowrap;z-index:3;display:flex;align-items:center;justify-content:center;background:radial-gradient(120% 90% at 50% 0,rgba(255,255,255,.26),rgba(255,255,255,.07) 60%,rgba(255,255,255,.13));box-shadow:inset 0 .1rem 0 rgba(255,255,255,.55),inset 0 0 0 .1rem rgba(255,255,255,.2),0 .8rem 2rem rgba(2,6,30,.35);animation:nuova-entra .5s ease-out}
 #nuova[hidden]{display:none}#nuova:focus{box-shadow:inset 0 .1rem 0 rgba(255,255,255,.75),inset 0 0 0 .14rem rgba(255,255,255,.5),0 .8rem 2rem rgba(2,6,30,.35)}
 #nuova i{display:block;flex:none;margin-right:.9rem}#nuova svg{display:block;width:2rem;height:2rem}
 #nuova b{margin-left:1.1rem;font-weight:500;color:rgba(255,255,255,.72)}#nuova.va b{display:none}#nuova.va svg{animation:nuova-gira .8s linear infinite}
@@ -121,7 +134,7 @@ body.gioca{background:#10123c;background:radial-gradient(150% 95% at 50% -10%,#2
 </head>
 <body>
 <div id="stage">
-  <div id="gioco" hidden><div class="logo"><span class="dots"><i></i><i></i><i></i></span>AfterDinner</div><canvas id="foglio" width="1190" height="1020"></canvas><div id="col"></div></div>
+  <div id="gioco" hidden><div id="rosso" class="luce"></div><div id="buio" class="luce"></div><div id="lampo" class="luce lampo"></div><div class="logo"><span class="dots"><i></i><i></i><i></i></span>AfterDinner</div><div id="carta"><div id="cornice"><i></i></div><canvas id="foglio" width="1190" height="1020"></canvas></div><div id="col"></div></div>
   <div class="pan" id="pan"></div>
   <div id="ferma" hidden></div>
   <button id="nuova" hidden><i><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg></i><span>Nuova versione</span><b>Premi per aggiornare</b></button>
@@ -129,6 +142,8 @@ body.gioca{background:#10123c;background:radial-gradient(150% 95% at 50% -10%,#2
   <button id="snd" class="tondo" aria-label="Audio"></button>
 </div>
 <script src="lib/disegno-tv.js?v=7"></script>
+<script src="lib/colpo-suoni.js?v=1"></script>
+<script src="lib/colpo-scena.js?v=1"></script>
 <script src="disegno-parole.js"></script>
 <script src="tv-disegno-parole.js?v=1"></script>
 <script src="lib/pin.js?v=2512"></script>
@@ -139,7 +154,7 @@ var $ = function(s){ return document.querySelector(s); };
 var esc = function(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); };
 var LOGO = '<div class="logo"><span class="dots"><i></i><i></i><i></i></span>AfterDinner</div>', PUNTINI = '<span class="w"><i></i><i></i><i></i></span>';
 var LOCAL = false; try{ LOCAL = /[?&]local\b/.test(parent.location.search); }catch(e){}
-var PREFIX = "afterdinner-od-v1-", NOME = "Colpo d'occhio", MIN = 3, MAX = 12, VERS = 18; // VERS: alzarlo qui e in disegna.html a ogni modifica
+var PREFIX = "afterdinner-od-v1-", NOME = "Colpo d'occhio", MIN = 3, MAX = 12, VERS = 19; // VERS: alzarlo qui e in disegna.html a ogni modifica
 var COL = TELA.gente, BOTN = ["Tappo", "Briciola", "Moka", "Grissino", "Oliva", "Zenzero", "Limone", "Nocciola", "Biscotto", "Peperone", "Mirtillo", "Cannella"];
 function mem(k, v){ try{ if(v === undefined) return JSON.parse(localStorage.getItem(k) || "null"); localStorage.setItem(k, JSON.stringify(v)); }catch(e){ return null; } }
 function sess(k, v){ try{ if(v === undefined) return JSON.parse(sessionStorage.getItem(k) || "null"); sessionStorage.setItem(k, JSON.stringify(v)); }catch(e){ return null; } }
@@ -198,7 +213,7 @@ function ricevi(id, m){
       if(!p){
         if(P.length >= MAX && ferma()) for(var i = P.length - 1; i >= 0; i--) if(P[i].bot){ P.splice(i, 1); break; }
         if(P.length >= MAX){ manda(id, {t:"full"}); return; }
-        p = nuovo(id, pulisci(m.name)); suono("entra");
+        p = nuovo(id, pulisci(m.name)); suono("entra", P.length - 1);
       } else if(ferma()) p.name = nomeUnico(pulisci(m.name), id);
       p.pro = grado(m.k); p.mio = !!m.mio; if(p.pro === 2 && parent.TVQUI) manda(id, {t:"tv", id:parent.TVQUI.id}); // il telefono di Samu si ricorda di questa TV
       cambia(); ricontrolla(id, m.k); break;
@@ -250,7 +265,7 @@ function inoltra(q){ // un telefono che non raggiunge GoatCounter passa da qui (
   var p = ""; try{ p = decodeURIComponent((/^p=([^&]*)/.exec(q) || [])[1] || ""); }catch(e){ return; }
   if(/^(\/disegna|(telefono|ingresso-qr|minuti-app|minuti-gioco|telefono-gioco|partita|tester|tester-ora)\/[a-z0-9\/]+)$/i.test(p)) new Image().src = "https://afterdinner.goatcounter.com/count?" + q;
 }
-function inizia(){ if(!abbastanza()) return; var h = capo(); partita = h && vera() ? {n:Date.now(), da:h.id} : null; P = P.filter(function(p){ return p.bot || !p.off; }); P.forEach(function(p){ p.pt = 0; p.fatti = 0; }); for(var i = P.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)), x = P[i]; P[i] = P[j]; P[j] = x; } P.forEach(function(p){ p.ready = false; }); suono("via"); if(regViste) prossimo(); else vai("regole"); }
+function inizia(){ if(!abbastanza()) return; var h = capo(); partita = h && vera() ? {n:Date.now(), da:h.id} : null; P = P.filter(function(p){ return p.bot || !p.off; }); P.forEach(function(p){ p.pt = 0; p.fatti = 0; }); for(var i = P.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)), x = P[i]; P[i] = P[j]; P[j] = x; } P.forEach(function(p){ p.ready = false; }); suono("titolo"); if(regViste) prossimo(); else vai("regole"); }
 function prossimo(){ // disegna chi ha disegnato meno; finito quando tutti i presenti hanno fatto i loro giri
   var l = P.filter(function(p){ return !p.off && p.fatti < SET.giri; }).sort(function(a, b){ return a.fatti - b.fatti || P.indexOf(a) - P.indexOf(b); });
   if(!l.length || P.filter(function(p){ return !p.off; }).length < 2) return finita();
@@ -258,24 +273,26 @@ function prossimo(){ // disegna chi ha disegnato meno; finito quando tutti i pre
   T = {q:Math.floor(Math.random() * 1e9), d:l[0].id, w:parola(l[0].bot), cambiata:false, resta:SET.tempo, tent:[], esito:null, fermo:false};
   D = []; cur = {i:0, o:0}; pulito = false; vai("scelta"); if(l[0].bot) setTimeout(function(q){ return function(){ if(T && T.q === q && fase === "scelta") comincia(); }; }(T.q), 2500);
 }
-function comincia(){ T.t0 = T.resta; if(byId(T.d).bot) preparaBot(); P.forEach(function(p){ if(p.bot) p.prova = 6 + Math.random() * 8; }); suono("via"); vai("disegno"); }
-function vai(f){ fase = f; cambioT = Date.now(); scadeOff = 0; pausa = ""; mostraPausa(); cambia(); salva(); }
+function comincia(){ T.t0 = T.resta; if(byId(T.d).bot) preparaBot(); P.forEach(function(p){ if(p.bot) p.prova = 6 + Math.random() * 8; }); suono("foglio"); vai("disegno"); }
+var giroV = 0; // cambia a ogni fase: le animazioni a tempo della fase prima si fermano
+function dopo(ms, f){ var g = giroV; setTimeout(function(){ if(g === giroV) f(); }, ms); }
+function vai(f){ giroV++; fase = f; cambioT = Date.now(); scadeOff = 0; pausa = ""; mostraPausa(); cambia(); salva(); }
 function punti(){ return TELA.punti(T.resta / SET.tempo); }
 function tenta(p, x){
   x = String(x || "").replace(/\s+/g, " ").trim().slice(0, 30); if(!x) return;
   if(guessOk(x, T.w)) return chiudi(p);
   var v = vicino(x, T.w); if(!p.bot) manda(p.id, {t:"no", x:x, v:v});
-  T.tent.unshift([p.name, v ? "" : x]); if(T.tent.length > 8) T.tent.pop(); suono("no"); tentativi();
+  T.tent.unshift([p.name, v ? "" : x, p.id]); if(T.tent.length > 8) T.tent.pop(); suono(v ? "quasi" : "tentativo"); if(v) riparti($("#cornice"), "quasi"); tentativi(true);
 }
 /* chi = chi ha indovinato, o nessuno (tempo scaduto, turno saltato) */
 function chiudi(chi, perche){
   var d = byId(T.d), pt = chi ? punti() : 0; if(fase === "scopri") return;
   if(chi){ chi.pt += pt; if(d) d.pt += 1; } if(d) d.fatti++;
   T.esito = {chi:chi ? chi.name : "", id:chi ? chi.id : "", pt:pt, d:d ? d.name : "", did:d ? d.id : "", p:perche || ""}; T.fermo = false;
-  suono(chi ? "giusto" : "scaduto"); vai("scopri");
+  suono(chi ? "giusto" : perche === "tempo" ? "scaduto" : "scende"); vai("scopri");
 }
 function avanti(){ if(fase === "regole"){ regViste = true; prossimo(); } else if(fase === "scopri") prossimo(); }
-function finita(){ T = null; P.forEach(function(p){ p.ready = false; }); suono("vince"); vai("fine"); }
+function finita(){ T = null; P.forEach(function(p){ p.ready = false; }); vai("fine"); }
 function rivincita(){ P.forEach(function(p){ p.ready = false; }); vai("attesa"); }
 /* se il browser della TV si ricarica, si riprende dallo stesso disegnatore con i punti di prima */
 function salva(){ sess("ad.od.salva", ferma() ? null : {c:CODE, set:SET, p:P.map(function(p){ return {id:p.id, n:p.n, name:p.name, c:p.c, bot:p.bot, pro:p.pro, pt:p.pt, fatti:p.fatti}; })}); }
@@ -295,7 +312,7 @@ setInterval(function(){
   if(fase !== "disegno" || pausa) return;
   var s0 = Math.ceil(T.resta), m0 = punti(); T.resta -= dt;
   if(T.resta <= 0){ T.resta = 0; chiudi(null, "tempo"); return; }
-  var s = Math.ceil(T.resta); if(s !== s0 && s <= 10) suono("tic"); if(punti() !== m0) suono("uno");
+  var s = Math.ceil(T.resta); if(s !== s0 && s <= 10) suono("tic", s); if(punti() !== m0) suono("scende");
   tempo(); if(d.bot) disegnaBot(dt);
   P.forEach(function(p){ if(!p.bot || p === d || fase !== "disegno") return; p.prova -= dt; if(p.prova <= 0){ p.prova = 5 + Math.random() * 9; var m = mazzo(); tenta(p, T.t0 - T.resta > 16 && Math.random() < .28 ? T.w : m[Math.floor(Math.random() * m.length)]); } });
 }, 100);
@@ -314,7 +331,8 @@ function penna(){
   if(fase !== "disegno" && fase !== "scopri") return;
   if(!pulito){ pulito = true; TELA.foglio(fx, 1190, D); cur = {i:Math.max(0, D.length - 1), o:D.length ? D[D.length - 1].p.length / 2 : 0}; return; }
   var resto = 0, i; for(i = cur.i; i < D.length; i++) resto += D[i].p.length / 2 - (i === cur.i ? cur.o : 0);
-  if(!resto) return; var n = Math.max(1, Math.ceil(resto / 5));
+  if(!resto || pausa){ if(penna.t && Date.now() - penna.t > 110){ penna.t = 0; SUONI.traccia(0); } if(!resto) return; }
+  var n = Math.max(1, Math.ceil(resto / 5)); if(!pausa){ penna.t = Date.now(); SUONI.traccia(Math.min(1, .5 + n * .08)); } // la matita si sente quanto corre il tratto
   while(n > 0 && cur.i < D.length){ var st = D[cur.i], tot = st.p.length / 2, a = Math.min(tot, cur.o + n); if(a > cur.o){ TELA.tratto(fx, 1.19, st, cur.o, a); n -= a - cur.o; cur.o = a; } if(cur.o >= tot && cur.i < D.length - 1){ cur.i++; cur.o = 0; } else if(cur.o >= tot) break; }
 }
 requestAnimationFrame(penna);
@@ -333,61 +351,112 @@ function disegnaBot(dt){
 /* ---------- schermate ---------- */
 (function(){ var s = document.createElement("style"); s.textContent = TELA.cssRegole; document.head.insertBefore(s, document.head.firstChild); })();
 function misura(){ var w = innerWidth, h = innerHeight, sw = Math.min(w, h * 16 / 9), sh = sw * 9 / 16, st = $("#stage").style; st.width = sw + "px"; st.height = sh + "px"; st.left = (w - sw) / 2 + "px"; st.top = (h - sh) / 2 + "px"; document.documentElement.style.fontSize = sw / 100 + "px"; }
-function lista(delta){ var n = P.length; return '<div class="cl' + (n > 8 ? ' tanti" style="grid-template-rows:repeat(' + Math.ceil(n / 2) + ',auto)' : "") + '">' + classifica().map(function(p){ var e = delta && T && T.esito, piu = e ? (e.id === p.id ? e.pt : 0) + (e.pt && e.did === p.id ? 1 : 0) : 0; return "<div><b>" + posto(p) + "</b>" + faccia(p) + esc(p.name) + "<em>" + (piu ? "<small>+" + piu + "</small>" : "") + p.pt + "</em></div>"; }).join("") + "</div>"; }
+function riparti(e, c){ e.className = ""; void e.offsetWidth; e.className = c; }
+/* quanto può essere grande una scritta di n lettere per stare in «largo» (tutto in rem) */
+function sta(n, largo, max){ return Math.min(max, largo / (Math.max(1, n) * .58)).toFixed(2); }
+function lungoNome(){ return Math.max.apply(null, P.map(function(p){ return p.name.length; }).concat(3)); }
+/* la matita più corta deve contenere il nome più lungo: h altezza, w larghezza, f lettera, facce comprese se av */
+function corta(h, w, f, av){ return Math.max(.3, Math.min(.92, (.45 * h + (av ? .95 * h : 0) + lungoNome() * .58 * f + 1.02 * h) / (w - .8 * h))); }
+function matita(p, h, f, q, av, cls){ return SCENA.lapis(p.c, (av ? faccia(p) : "") + '<b style="font-size:' + (f / h * 2).toFixed(3) + 'em">' + esc(p.name) + "</b>", q, cls); }
+function mettiHtml(e, x){ if(e._x !== x){ e._x = x; e.innerHTML = x; } }
+
+function sala(pan, h){
+  var no = mancano(), giu = !h ? (umani().length ? "Per dare il via serve il telefono di chi ospita, sbloccato col PIN" : "Inquadrate il QR col telefono") : P.length < MIN ? (MIN - P.length === 1 ? "Manca ancora una persona: si gioca da 3 a 12" : "Mancano ancora " + (MIN - P.length) + " persone: si gioca da 3 a 12") : no.length ? "Mancano: " + esc(TELA.nomi(no, 5)) : esc(h.name) + " può dare il via dal telefono", i;
+  if(!$("#pan .posti")){ pan.className = "pan st sala"; pan.innerHTML = LOGO + "<h1>" + NOME + '</h1><div class="qr">' + QRS + '<div class="codice">' + CODE + '</div></div><div class="posti">' + new Array(MAX + 1).join('<div class="posto"></div>') + '</div><div class="reg"></div><p class="giu"></p><p class="cod"></p>'; sala.visti = {}; }
+  var L = document.querySelectorAll("#pan .posto"), nuovi = {};
+  for(i = 0; i < MAX; i++){ var p = P[i], e = L[i]; if(!p){ e._id = 0; mettiHtml(e, ""); continue; }
+    /* chi è già seduto non rifà l'ingresso se qualcuno esce e i posti scalano. Si tocca solo la scritta che cambia */
+    if(e._id !== p.id || e._c !== p.c){ e._id = p.id; e._c = p.c; e._x = null; mettiHtml(e, SCENA.lapis(p.c, "", 1, "dentro" + (sala.visti[p.id] ? "" : " entra")) + "<em></em>"); }
+    nuovi[p.id] = 1; mettiHtml(e.querySelector(".et"), faccia(p) + '<b style="font-size:' + sta(p.name.length, 9.7, 1.75) + 'rem">' + esc(p.name) + "</b>"); e.firstChild.classList.toggle("via", !!p.off);
+    mettiHtml(e.querySelector("em"), p.off ? "scollegato" : p === h ? "dà il via" : p.bot || p.ready ? "pronto" : ""); }
+  sala.visti = nuovi;
+  mettiHtml($("#pan .reg"), "Uno disegna sul telefono, gli altri scrivono cosa vedono qui. Niente lettere né numeri.<br>Chi indovina prende <b>3</b> punti entro " + SET.tempo / 3 + " secondi, <b>2</b> entro " + SET.tempo * 2 / 3 + ", poi <b>1</b>. Chi disegna ne prende <b>1</b>.");
+  mettiHtml($("#pan .giu"), giu); mettiHtml($("#pan .cod"), P.length ? SET.giri * Math.max(P.length, MIN) + " disegni, circa " + durata() + " minuti" : "Chi non riesce a leggerlo apre AfterDinner, tocca «Entra in una partita» e scrive il codice");
+}
+/* apertura: solo quando si entra nel gioco. La stanza si apre intanto; il tasto centrale la salta */
+var apertura = true;
+function sigla(){
+  var pan = $("#pan"); pan.className = "pan tv3"; pan.innerHTML = LOGO + SCENA.tavola('<div class="titolo"><i><b>' + NOME + "</b></i></div>") + '<p class="sotto"></p><div class="accendi"></div>';
+  SCENA.apre($("#pan .tav"), suono, function(){ if(!apertura) return; if(fase === "avvio"){ var z = $("#pan .sotto"); if(z) z.innerHTML = "Apro la stanza" + PUNTINI; sigla.finita = true; } else fineSigla(); });
+}
+function fineSigla(){ apertura = false; SCENA.ferma(); if(fase !== "avvio" && fase !== "errore") dipingi(); }
+
 function dipingi(){
-  var g = fase === "disegno" || fase === "scopri", pan = $("#pan"), h = capo(), d = T && byId(T.d), x = "", i, p;
-  document.body.className = g ? "gioca" : ""; $("#gioco").hidden = !g; pan.hidden = g;
-  try{ parent.document.getElementById("cielo").style.display = g ? "none" : ""; }catch(e){}
-  if(fase === "attesa"){
-    for(i = 0; i < MAX; i++){ p = P[i]; x += p ? '<div class="posto">' + faccia(p) + esc(p.name) + (p.off ? "<em>scollegato</em>" : p.bot || p === h || p.ready ? '<em class="ok">' + (p === h ? "dà il via" : "pronto") + "</em>" : "<em>si prepara</em>") + "</div>" : '<div class="posto vuoto">Posto libero</div>'; }
-    var no = mancano(), giu = !h ? (umani().length ? "Per dare il via serve il telefono di chi ospita, sbloccato col PIN" : "Inquadrate il QR col telefono") : P.length < MIN ? (MIN - P.length === 1 ? "Manca ancora una persona: si gioca da 3 a 12" : "Mancano ancora " + (MIN - P.length) + " persone: si gioca da 3 a 12") : no.length ? "Mancano: " + esc(TELA.nomi(no, 5)) : esc(h.name) + " può dare il via dal telefono";
-    pan.className = "pan"; pan.innerHTML = LOGO + "<h1>" + NOME + '</h1><div class="due"><div class="qr">' + QRS + '</div><div class="codice">' + CODE + '</div><div class="posti">' + x +
-      '<div class="reg"><div><b>1</b>Uno disegna sul telefono, il disegno si vede qui. Niente lettere o numeri</div><div><b>2</b>Gli altri scrivono dal telefono: vince il primo che indovina</div><div><b>3</b>' + "3 punti entro " + SET.tempo / 3 + " secondi, 2 entro " + SET.tempo * 2 / 3 + ", poi 1. Chi disegna ne prende 1</div></div></div></div>" +
-      '<p class="giu">' + giu + '</p><p class="cod">' + (P.length ? SET.giri * Math.max(P.length, MIN) + " disegni, circa " + durata() + " minuti" : "Chi non riesce a leggerlo apre AfterDinner, tocca «Entra in una partita» e scrive il codice") + "</p>";
-  } else if(fase === "regole"){ // si ridisegna solo la riga in basso: le animazioni non ripartono quando qualcuno è pronto
+  if(apertura){ if(fase === "avvio" || (fase === "attesa" && !sigla.finita)) return; apertura = false; SCENA.ferma(); }
+  var g = fase === "disegno" || fase === "scopri", pan = $("#pan"), h = capo(), d = T && byId(T.d);
+  $("#gioco").hidden = !g; pan.hidden = g; if(g && pan.firstChild) pan.innerHTML = "";
+  if(fase !== "disegno") $("#rosso").className = "luce";
+  if(fase === "attesa") sala(pan, h);
+  else if(fase === "regole"){ // si ridisegna solo la riga in basso: le animazioni non ripartono quando qualcuno è pronto
     var chiP = mancano();
-    if(!$("#pan .regole")){ pan.className = "pan"; pan.innerHTML = LOGO + '<div class="occhio"><svg viewBox="0 0 100 60" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round"><path d="M4 30C18 8 36 2 50 2s32 6 46 28C82 52 64 58 50 58S18 52 4 30Z"/><circle cx="50" cy="30" r="15" fill="#ff3d72" stroke="none"/><circle cx="50" cy="30" r="6.5" fill="currentColor" stroke="none"/></svg><h1>Occhio alle regole!</h1></div>' +
+    if(!$("#pan .regole")){ pan.className = "pan st"; pan.innerHTML = LOGO + '<div class="occhio"><svg viewBox="0 0 100 60" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round"><path d="M4 30C18 8 36 2 50 2s32 6 46 28C82 52 64 58 50 58S18 52 4 30Z"/><circle cx="50" cy="30" r="15" fill="#ff3d72" stroke="none"/><circle cx="50" cy="30" r="6.5" fill="currentColor" stroke="none"/></svg><h1>Occhio alle regole!</h1></div>' +
       '<div class="regole"><h1>Come si gioca</h1><div class="carte">' + TELA.regole(SET.tempo).map(function(r){ return '<div><div class="vis">' + r.v + "</div><h2>" + r.t + "</h2><p>" + r.d + "</p></div>"; }).join("") + '</div><p class="giu"></p></div>'; }
     $("#pan .giu").textContent = chiP.length ? "Toccate «Sono pronto» sul telefono. Mancano: " + TELA.nomi(chiP, 4) : h ? h.name + " può dare il via dal telefono" : "";
   } else if(fase === "scelta" && d){
+    var x = T.q + "|" + d.name + "|" + d.c; if(pan._t === x && $("#pan .tav")){ var a = $("#pan .tav .av"), f = faccia(d); if(a && pan._f !== f){ pan._f = f; a.outerHTML = f; } return; }
     var n = 1, tot = 0; P.forEach(function(q){ n += q.fatti; tot += Math.max(SET.giri, q.fatti); });
-    pan.className = "pan tocca"; pan.innerHTML = LOGO + faccia(d) + "<h2>Tocca a</h2><h1>" + esc(d.name) + "</h1><p>Guarda la parola sul telefono, senza farla vedere.<br>Gli altri si preparano a scrivere.</p>" + PUNTINI + '<p class="cod">Disegno ' + n + " di " + tot + "</p>";
-  } else if(fase === "fine"){
-    var c = classifica(), v = c.filter(function(q){ return q.pt === c[0].pt; });
-    pan.className = "pan"; pan.innerHTML = LOGO + "<h1>" + (!c.length || !c[0].pt ? "Fine partita" : v.length > 2 ? "Parità in testa" : v.length === 2 ? "Vincono " + esc(v[0].name) + " e " + esc(v[1].name) : "Vince " + esc(v[0].name)) + '</h1><div class="fin' + (c.length < 6 ? " pochi" : c.length > 8 ? " larga" : "") + '">' + lista() + '</div><p class="giu">' + (h ? "Per la rivincita: " + esc(h.name) + " dal telefono, o il tasto centrale" : "") + "</p>";
-  } else if(fase === "disegno" && d){
-    if(dipingi.q !== T.q || !$("#sec")){ dipingi.q = T.q; $("#col").innerHTML = '<div class="chi"></div><div id="sec"></div><div id="barra">' + TELA.barra + '</div><div id="tent"></div><div id="mini"></div>'; tentativi(); tempo(); }
-    mini(d);
-    var z = $("#col .chi"), hz = faccia(d) + "Disegna " + esc(d.name); if(z._h !== hz){ z._h = hz; z.innerHTML = hz; }
+    pan._t = x; pan._f = faccia(d); pan.className = "pan tv3 tocca"; pan.innerHTML = LOGO + SCENA.tavola(pan._f + "<h2>Tocca a</h2><h1 style=\"font-size:" + sta(d.name.length, 34.5, 9.4) + 'rem">' + esc(d.name) + "</h1><p>Guarda la parola sul telefono,<br>senza farla vedere</p>") + '<p class="sotto">Disegno ' + n + " di " + tot + PUNTINI + "</p>";
+    SCENA.cerchia($("#pan .tav"), d.c, COL[d.c]);
+  } else if(fase === "fine") finale(pan, h);
+  else if(fase === "disegno" && d){
+    if(dipingi.q !== T.q || !$("#sec")){ dipingi.q = T.q; $("#cornice").className = $("#lampo").className = $("#buio").className = ""; $("#lampo").className = "luce lampo"; $("#buio").className = "luce"; riparti($("#carta"), "entra");
+      $("#col").innerHTML = '<div class="chi"></div><div id="sec"></div><div id="timer"><div class="bn"><b class="p1">1 punto</b><b class="p2">2 punti</b><b class="p3">3 punti</b><i><u></u></i></div><div class="go"></div></div><div id="tent"></div><div id="mini"></div>'; tentativi(); tempo(); }
+    mini(d); mettiHtml($("#col .chi"), faccia(d) + '<span style="font-size:' + sta(d.name.length + 8, 28, 2.4) + 'rem">Disegna ' + esc(d.name) + "</span>");
   } else if(fase === "scopri"){
-    var e = T.esito, m2 = mancano(); dipingi.q = 0;
-    var es = e.chi ? esc(e.chi) + " ha indovinato: +" + e.pt + "<br>" + (e.d ? esc(e.d) + " ha disegnato: +1" : "") : (e.p === "tempo" ? "Tempo scaduto" : e.p === "salta" ? "Turno saltato" : "Chi disegnava si è scollegato") + "<br>Nessun punto";
-    var hs = '<div class="era">La parola era</div><div class="par' + (T.w.length > 13 ? " lunga" : "") + '">' + esc(T.w) + '</div><div class="esito">' + es + "</div>" + lista(true) + '<p class="giu"></p>';
-    if(dipingi.s !== T.q || dipingi.n !== P.length || !$("#col .par")){ dipingi.s = T.q; dipingi.n = P.length; $("#col").innerHTML = hs; }
+    var m2 = mancano(); dipingi.q = 0; if(dipingi.s !== T.q || !$("#cl")){ dipingi.s = T.q; soluzione(); }
     $("#col .giu").textContent = m2.length ? "Aspettiamo: " + TELA.nomi(m2, 2) : h ? h.name + " fa partire il prossimo" : "";
   }
 }
+/* la soluzione: chi ha indovinato, la parola lettera per lettera, poi le matite si allungano e chi sorpassa sale */
+function soluzione(){
+  var e = T.esito, v = e.chi && (byId(e.id) || {name:e.chi, c:0, id:"", pt:0}), n = P.length, passo = Math.min(4.3, 32.6 / n), hm = passo * .88, f = Math.min(1.95, hm * .54), t0 = v ? 1000 : 1200;
+  function piu(p){ return !e.pt ? 0 : (e.id === p.id ? e.pt : 0) + (e.did === p.id ? 1 : 0); }
+  var ora = classifica(), prima = P.slice().sort(function(a, b){ return b.pt - piu(b) - a.pt + piu(a); }), max = Math.max(6, ora.length ? ora[0].pt : 0), b = corta(hm, 27.8, f, true);
+  function q(k){ return b + (1 - b) * k / max; }
+  var chi = v ? v.name + " l'ha indovinata!" : "";
+  $("#col").innerHTML = '<div id="ha">' + (v ? SCENA.lapis(v.c, faccia(v) + '<b style="font-size:' + sta(chi.length, 22, 1.95) + 'rem">' + esc(chi) + "</b>", 1, "dentro entra") : '<div class="no">' + (e.p === "tempo" ? "Tempo scaduto" : e.p === "salta" ? "Turno saltato" : "Disegnatore scollegato") + "</div>") +
+    '</div><div class="era">La parola era</div><div class="par" style="font-size:' + sta(T.w.length, 34, 6) + 'rem">' + T.w.split("").map(function(c){ return "<i>" + (c === " " ? "&nbsp;" : esc(c)) + "</i>"; }).join("") + '</div><div id="cl"></div><p class="giu"></p>';
+  $("#cl").innerHTML = prima.map(function(p, i){ return '<div class="riga cresce" style="transform:translateY(' + (i * passo).toFixed(2) + 'rem)">' + matita(p, hm, f, q(p.pt - piu(p)), true, "dentro").replace('class="lp', 'style="font-size:' + (hm / 2).toFixed(3) + 'rem" class="lp') + '<em style="line-height:' + hm.toFixed(2) + 'rem"><small>' + (piu(p) ? "+" + piu(p) : "") + "</small><u>" + (p.pt - piu(p)) + "</u></em></div>"; }).join("");
+  $("#rosso").className = "luce"; $("#carta").className = "";
+  if(v){ var l = $("#cornice i").style; l.background = COL[v.c]; l.boxShadow = "0 0 1.6rem .3rem " + COL[v.c]; $("#lampo").style.background = "radial-gradient(80% 80% at 50% 45%,transparent 30%," + COL[v.c] + ")"; riparti($("#cornice"), "vinta"); $("#lampo").className = "luce lampo va"; } else { $("#cornice").className = ""; if(e.p === "tempo") $("#buio").className = "luce va"; }
+  var W = document.querySelectorAll("#col .par i"), R = document.querySelectorAll("#cl .riga"), pl = Math.min(130, 900 / W.length); [].forEach.call(W, function(x, i){ dopo(t0 + i * pl, function(){ x.className = "su"; if(i < 8) suono("lettera", i); }); });
+  if(!v) return; var t1 = t0 + W.length * pl + 600, k = 0;
+  prima.forEach(function(p, i){ if(!piu(p)) return; dopo(t1 + k++ * 420, function(){ R[i].classList.add("piu"); SCENA.lunga(R[i], q(p.pt)); R[i].querySelector("u").textContent = p.pt; suono("punto", p.pt); }); });
+  dopo(t1 + 1250, function(){ var m = false; ora.forEach(function(p, i){ var j = prima.indexOf(p); if(j !== i) m = true; R[j].style.transform = "translateY(" + (i * passo).toFixed(2) + "rem)"; }); if(m) suono("sorpasso"); });
+}
+/* finale: tutte le matite crescono insieme, chi finisce i punti si ferma, chi vince resta da solo */
+function finale(pan, h){
+  if(finale.g !== giroV){ finale.g = giroV; var c = classifica(), max = c.length ? c[0].pt : 0, v = c.filter(function(p){ return p.pt === max; }), n = Math.max(1, c.length), passo = Math.min(5.6, 35.4 / n), hm = passo * .86, f = Math.min(2.4, hm * .54), b = corta(hm, 65, f, true), t0 = 0, io = giroV, punto = -1;
+    var tit = !max ? "Fine partita" : v.length > 2 ? "Parità in testa" : v.length === 2 ? "Vincono " + v[0].name + " e " + v[1].name : "Vince " + v[0].name;
+    pan.className = "pan st fine"; pan.innerHTML = LOGO + '<div class="luce lampo"></div><div id="tit" style="font-size:' + sta(tit.length + 3, 80, 5.4) + 'rem">' + (max ? "La classifica" : tit) + '</div><div id="lf" style="margin-top:' + ((35.4 - n * passo) / 2.6).toFixed(2) + 'rem">' + c.map(function(p){ return '<div class="riga' + (p.pt === max ? " primo" : "") + '" style="height:' + passo.toFixed(2) + "rem;line-height:" + hm.toFixed(2) + 'rem"><s>' + posto(p) + "</s>" + matita(p, hm, f, b, true, "dentro").replace('class="lp', 'style="font-size:' + (hm / 2).toFixed(3) + 'rem" class="lp') + "<em><u>0</u></em></div>"; }).join("") + '</div><p class="giu"></p>';
+    var R = document.querySelectorAll("#lf .riga"), U = document.querySelectorAll("#lf u");
+    if(max){ suono("rullo"); requestAnimationFrame(function passa(t){ if(io !== giroV) return; t0 = t0 || t; var x = Math.max(0, Math.min(max, (t - t0 - 500) / 3900 * max));
+      c.forEach(function(p, i){ if(R[i]._f) return; var k = Math.min(x, p.pt), z = Math.floor(k + .001); SCENA.lunga(R[i], b + (1 - b) * k / max); if(U[i]._z !== z){ U[i]._z = z; U[i].textContent = z; } if(x >= p.pt) R[i]._f = 1; });
+      if(Math.floor(x) !== punto){ punto = Math.floor(x); suono("corsa", punto / max); }
+      if(x < max) return requestAnimationFrame(passa);
+      $("#tit").innerHTML = (v.length < 3 ? v.map(faccia).join("") : "") + esc(tit); pan.className = "pan st fine vinto"; var l = $("#pan .lampo"); l.style.background = "radial-gradient(80% 80% at 50% 45%,transparent 30%," + COL[v[0].c] + ")"; l.className = "luce lampo va"; suono("vince"); }); } }
+  $("#pan .giu").textContent = h ? "Per la rivincita: " + h.name + " dal telefono, o il tasto centrale" : "";
+}
 /* si tocca la pagina solo se cambia qualcosa: di solito una volta a turno */
 function mini(d){
-  var m = $("#mini"), r = Math.ceil(P.length / 2), x = classifica().map(function(p){ return '<div' + (p === d ? ' class="lui"' : "") + "><b>" + posto(p) + "</b>" + faccia(p) + esc(p.name) + "<em>" + p.pt + "</em></div>"; }).join("");
-  if(!m || m._x === x) return; m._x = x; m.innerHTML = x; m.style.gridTemplateRows = "repeat(" + r + ",auto)"; $("#tent").style.height = Math.floor((31.6 - r * 2.95) / 3.55) * 3.55 - .4 + "rem";
+  var m = $("#mini"), r = Math.ceil(P.length / 2), c = classifica(), n = lungoNome(), f = Math.min(1.3, 7.3 / (n * .58)), b = Math.max(.72, corta(2.5, 13.7, f, false)), max = Math.max(6, c.length ? c[0].pt : 0);
+  var x = c.map(function(p){ return '<div class="riga' + (p === d ? " lui" : "") + '">' + matita(p, 2.5, f, b + (1 - b) * p.pt / max, false, "dentro") + "<em>" + p.pt + "</em></div>"; }).join("");
+  if(!m || m._x === x) return; m._x = x; m.innerHTML = x; m.style.gridTemplateRows = "repeat(" + r + ",auto)"; $("#tent").style.height = Math.floor((33.2 - r * 2.95) / 3.75) * 3.75 - .4 + "rem";
 }
-function tentativi(){ var t = $("#tent"); if(t && T) t.innerHTML = T.tent.length ? T.tent.map(function(x){ return "<div><span>" + esc(x[0]) + "</span>" + (x[1] ? esc(x[1]) : "ci è quasi!") + "</div>"; }).join("") : "<p>Scrivete dal telefono<br>quello che vedete</p>"; }
-function tempo(){ var s = $("#sec"); if(!s || !T) return; var n = Math.ceil(T.resta); if(s._n !== n){ s._n = n; s.textContent = n; s.className = n <= 10 ? "poco" : ""; } var t = "scaleX(" + (1 - T.resta / SET.tempo).toFixed(4) + ")", b = $("#barra i").style; b.webkitTransform = t; b.transform = t; }
+function tentativi(nuovo){ var t = $("#tent"); if(!t || !T) return; t.className = ""; if(nuovo) void t.offsetWidth; t.innerHTML = T.tent.length ? T.tent.map(function(x){ var p = byId(x[2]); return (x[1] ? "<div>" : '<div class="q">') + (p ? faccia(p) : "") + "<span>" + esc(x[0]) + "</span>" + (x[1] ? esc(x[1]) : "ci è quasi!") + "</div>"; }).join("") : "<p>Scrivete dal telefono<br>quello che vedete</p>"; if(nuovo) t.className = "nuovo"; }
+function tempo(){ var s = $("#sec"); if(!s || !T) return; var n = Math.ceil(T.resta), b = $("#timer i"); if(s._n !== n){ s._n = n; s.textContent = n; s.className = n <= 10 ? "poco t" + n % 2 : ""; b.className = "f" + punti(); $("#rosso").className = n <= 10 ? "luce va" : "luce"; } b.style.transform = "translateX(" + (26.61 * T.resta / SET.tempo).toFixed(2) + "rem)"; }
 function mostraPausa(){ var f = $("#ferma"), giu = T && T.fermo && !ferma() && fase !== "scopri", d = T && byId(T.d); f.hidden = !pausa && !giu; if(!f.hidden) f.innerHTML = "<div><h1>" + (pausa ? "Pausa" : "Un momento") + "</h1><p>" + (pausa ? "Si riparte dal telefono di chi comanda<br>o col tasto centrale" : "Il telefono di " + esc(d ? d.name : "chi disegna") + " si sta ricollegando") + "</p></div>"; }
-function errore(t, d){ fase = "errore"; $("#pan").hidden = false; $("#pan").innerHTML = LOGO + '<h1 style="font-size:3.6rem;margin:7rem 0 2rem">' + t + '</h1><p style="width:66rem;margin:0 auto">' + d + "</p>"; }
+function errore(t, d){ fase = "errore"; giroV++; apertura = false; SCENA.ferma(); $("#gioco").hidden = true; $("#pan").hidden = false; $("#pan").className = "pan st"; $("#pan").innerHTML = LOGO + '<h1 style="font-size:3.6rem;padding:17rem 0 2rem">' + t + '</h1><p style="width:66rem;margin:0 auto">' + d + "</p>"; }
 
 /* ---------- audio ---------- */
 var AC = null, muto = false; try{ muto = localStorage.getItem("ad.tv.muto") === "1"; }catch(e){}
-function sblocca(){ try{ AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if(AC.state !== "running") AC.resume().then(icona, function(){}); }catch(e){} icona(); }
-function nota(f, at, d, g, tipo, to){ var t = AC.currentTime + at, o = AC.createOscillator(), v = AC.createGain(); o.type = tipo || "triangle"; o.frequency.setValueAtTime(f, t); if(to) o.frequency.exponentialRampToValueAtTime(to, t + d); v.gain.setValueAtTime(g || .15, t); v.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(v); v.connect(AC.destination); o.start(t); o.stop(t + d + .02); }
-function scala(l, passo, d, g){ l.forEach(function(f, i){ nota(f, i * passo, d, g); }); }
-var S = {entra:function(){ scala([587, 880], .09, .2); }, pronto:function(){ scala([660, 990], .08, .16); }, via:function(){ scala([523, 659, 784], .09, .22); }, no:function(){ nota(330, 0, .12, .09, "triangle", 240); }, tic:function(){ nota(1200, 0, .05, .1, "square"); },
-  uno:function(){ scala([740, 520], .12, .2, .13); }, giusto:function(){ scala([523, 659, 784, 1046, 1318], .08, .35, .16); }, scaduto:function(){ scala([440, 370, 294], .16, .3, .14); }, vince:function(){ scala([392, 494, 587, 784, 988, 1175], .12, .45); }};
-function suono(n){ if(muto || !AC || AC.state !== "running") return; if(window.ADMusica && {giusto:1, scaduto:1, vince:1}[n]) ADMusica.duck(.9); try{ S[n](); }catch(e){} }
+function sblocca(){ try{ AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if(AC.state !== "running") AC.resume().then(icona, function(){}); SUONI.muto(muto); SUONI.prepara(AC); }catch(e){} icona(); }
+function suono(n, x){ if(muto || !AC || AC.state !== "running") return; try{ SUONI.fa(n, x); }catch(e){} }
 function icona(){ var on = !muto && AC && AC.state === "running"; $("#snd").innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/>' + (on ? '<path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/>' : '<path d="m17 9.5 5 5M22 9.5l-5 5"/>') + "</svg>"; }
-function musica(){ if(!window.ADMusica) return; var on = !muto && AC && AC.state === "running"; ADMusica.sync(!on || pausa ? null : fase === "disegno" ? "disegno" : "scarabocchi", {ac:function(){ return AC; }, vol:.6}); }
-setInterval(musica, 500);
+/* la musica cambia col momento; tace nell'apertura, in pausa e subito dopo la soluzione o il rullo, dove parlano gli effetti */
+function musica(){ var on = !muto && AC && AC.state === "running", t = Date.now() - cambioT;
+  SUONI.musica(!on || pausa || apertura || fase === "avvio" || fase === "errore" ? null : fase === "disegno" ? T && T.resta <= 10 ? "ultimi" : "disegno" : fase === "scelta" ? "disegno" : fase === "scopri" ? t < 4300 ? null : "sala" : fase === "fine" ? t < 5600 ? null : "fine" : "sala"); }
+setInterval(musica, 250);
 
 /* ---------- telecomando: centrale = avanti, indietro = un passo indietro. tv.html chiama indietro() e tasto() ---------- */
 var indT = 0;
@@ -403,8 +472,9 @@ function centro(t){
   if(AC && AC.state !== "running" || !AC) sblocca();
   if(Date.now() - premT < 500 || Date.now() - cambioT < 900) return; premT = Date.now(); // lo stesso tasto arriva come tasto e come clic
   if(t && t.closest("#indietro")) return indietro();
-  if(t && t.closest("#snd")){ muto = !muto; try{ localStorage.setItem("ad.tv.muto", muto ? "1" : "0"); }catch(x){} icona(); musica(); return; }
+  if(t && t.closest("#snd")){ muto = !muto; try{ localStorage.setItem("ad.tv.muto", muto ? "1" : "0"); }catch(x){} SUONI.muto(muto); icona(); musica(); return; }
   if(!$("#nuova").hidden) return ricarica();
+  if(apertura){ if(fase !== "avvio") fineSigla(); return; }
   if(pausa){ pausa = ""; mostraPausa(); avvisa(); }
   else if(fase === "attesa"){ if(capo() && !mancano().length) inizia(); }
   else if(fase === "scopri" || fase === "regole") avanti();
@@ -474,8 +544,9 @@ function controllaVersione(){
 }
 setInterval(controllaVersione, 30000); setInterval(function(){ avviso(); }, 1000); setTimeout(controllaVersione, 3000);
 addEventListener("resize", misura); misura(); icona(); sblocca(); window.focus();
-$("#pan").innerHTML = LOGO + '<h1 style="margin-top:12rem">' + NOME + "</h1><p>Apro la stanza…</p>";
-(function(){ var m = document.createElement("script"); m.src = "lib/musica.js?v=2212tv"; document.head.appendChild(m); })();
+try{ parent.document.getElementById("cielo").style.display = "none"; }catch(e){} // coperto del tutto; lo riaccende chiudiGioco
+$("#pan").className = "pan"; $("#pan").innerHTML = LOGO + '<p class="sotto" style="top:26rem">' + PUNTINI + "</p>";
+SCENA.carica(function(){ if(apertura && fase !== "errore") sigla(); });
 carica("lib/qrcode.js", function(){ LOCAL ? apri(0) : carica("lib/peerjs.tv.js", function(){ apri(0); }); });
 </script>
 </body>
