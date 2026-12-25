@@ -82,7 +82,7 @@ p{margin:0;color:#cfc6ff;line-height:1.4}
 @keyframes hop{0%,60%,100%{transform:none}30%{transform:translateY(-8px)}}
 /* PROFONDITÀ (Samu, 23/12): come nel resto dell'app, luci colorate ferme sul fondo e riquadri di vetro. Solo sfumature, niente blur; cambiano colori e ombre, mai misure. Foglio e tavolozza non si toccano: piacciono così */
 :root{--orlo:inset 0 1.5px 0 rgba(255,255,255,.24),inset 0 0 0 1px rgba(255,255,255,.1);--ombra:0 12px 24px -10px rgba(3,4,18,.75);--vetro:linear-gradient(170deg,rgba(255,255,255,.2),rgba(255,255,255,.08) 50%,rgba(255,255,255,.11))}
-html,body{--luci:radial-gradient(105% 50% at 0 0,rgba(122,72,255,.54),rgba(122,72,255,.18) 52%,transparent),radial-gradient(85% 44% at 100% 24%,rgba(20,140,235,.36),rgba(20,140,235,.12) 52%,transparent),radial-gradient(90% 38% at 0 80%,rgba(20,190,150,.2),rgba(20,190,150,.06) 52%,transparent),radial-gradient(100% 42% at 90% 100%,rgba(255,61,114,.38),rgba(255,61,114,.13) 52%,transparent),linear-gradient(170deg,#171955,#0c0d34 52%,#080920);background:var(--luci) #080920}
+html,body{--luci:radial-gradient(120% 48% at 50% 40%,rgba(48,68,226,.86),rgba(28,38,156,.56) 45%,transparent 82%),radial-gradient(90% 34% at 50% 100%,rgba(34,96,255,.2),transparent),linear-gradient(180deg,#0a0d42,#070934 60%,#080920);background:var(--luci) #080920}
 /* iPhone, app sulla Home: la pagina finisce 62 pt prima dello schermo (lib/pannelli.js): le luci si spengono nel colore del fondo prima di quel punto, così il taglio non si vede (foto di Samu, 24/12) */
 html.corta,html.corta body{background:linear-gradient(180deg,rgba(8,9,32,0) calc(var(--alto) - 260px),#080920 calc(var(--alto) - 8px)),var(--luci) #080920}
 html.corta .screen .btn:not(.g):not(.ok){box-shadow:inset 0 1.5px 0 rgba(255,255,255,.7),0 5px 14px -8px rgba(255,150,20,.55)}
@@ -100,6 +100,16 @@ p,.seg button:not(.on){color:#ddd6ff}
 #tela{box-shadow:0 18px 36px -12px rgba(3,4,18,.85),0 0 44px -10px rgba(150,120,255,.5)}
 .tondo{box-shadow:inset 0 2px 0 rgba(255,255,255,.5),0 14px 30px -10px rgba(3,4,18,.8)}
 html.corta,html.corta body{overflow:visible} /* iPhone: con overflow:hidden il fondo veniva tagliato (lib/pannelli.js) */
+/* MATITE (25/12): lo stesso studio blu della TV, con il foglio in cornice e la propria matita, che si allunga coi punti. Immagini in lib/colpo, come lib/colpo-scena.js */
+.carta{width:calc(100% - 20px);margin:10px 0;border-radius:20px;padding:clamp(16px,4vh,34px) 12px;background:linear-gradient(#fdf7ea,#ece3d0);box-shadow:0 0 0 8px #2b3fd0,inset 0 0 0 1px #fff,0 0 0 9px #7d92ff,0 24px 36px rgba(3,4,18,.8)}
+.carta small{display:block;font:500 1rem/1.2 var(--display);color:#5a5570;margin-bottom:8px}.carta .parola{color:#1450d8}.carta.bassa{padding:clamp(10px,2vh,18px) 12px}.carta.bassa .parola{font-size:clamp(1.8rem,9vw,2.7rem)}.carta.bassa .parola.lunga{font-size:clamp(1.5rem,8vw,2.4rem)}
+.indo .field{background:#fdf7ea;color:#1450d8;box-shadow:0 0 0 3px #3f5bff}.indo .field::placeholder{color:#6f6a86}
+.lp{position:relative;width:100%;max-width:420px;height:2em;font:700 22px var(--display);color:#14103a;text-align:left;white-space:nowrap;flex:none}
+.lp .ta{position:absolute;left:1.61em;right:0;top:0;bottom:0;overflow:hidden}
+.lp .co{position:absolute;left:0;top:0;width:100%;height:100%;border-style:solid;border-width:0 2.03em 0 0;border-image-slice:0 70 0 80 fill;border-image-width:0 2.03em 0 0;border-image-repeat:stretch}.lp.cresci .co{animation:cresci .8s .25s cubic-bezier(.3,.9,.3,1) both}@keyframes cresci{from{transform:translateX(var(--da))}}
+.lp .go{position:absolute;left:0;top:0;bottom:0;width:2.08em;background-size:auto 100%;background-repeat:no-repeat}
+.lp .et{position:absolute;left:2.5em;top:0;height:2em;display:flex;align-items:center;font-size:1em}.lp .et b{font-size:17px}
+.lp .tondo{width:30px;height:30px;font-size:16px;margin-right:9px;box-shadow:0 0 0 2px #fff}
 </style>
 <script src="lib/pannelli.js?v=1"></script>
 <script src="lib/schermo.js?v=1"></script>
@@ -117,7 +127,7 @@ html.corta,html.corta body{overflow:visible} /* iPhone: con overflow:hidden il f
 "use strict";
 const $ = s => document.querySelector(s), esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const QS = new URLSearchParams(location.search), LOCAL = QS.has("local"), PREFIX = "afterdinner-od-v1-";
-const VERS = 19; // stesso numero di VERS in tv-disegno.html: se la TV è più nuova, il telefono si ricarica
+const VERS = 20; // stesso numero di VERS in tv-disegno.html: se la TV è più nuova, il telefono si ricarica
 let ROOM = (QS.get("room") || "").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 4);
 const ss = (k, v) => { try{ return v === undefined ? sessionStorage.getItem(k) : sessionStorage.setItem(k, v); }catch(_){ return null; } };
 const ls = (k, v) => { try{ return v === undefined ? localStorage.getItem(k) : localStorage.setItem(k, v); }catch(_){ return null; } };
@@ -235,6 +245,10 @@ const msg = (h, p, b) => `<div class="screen">${LOGO}<div class="mid"><h2>${h}</
 const TESTA = () => LOGO + (G.h ? `<button class="puntini" data-a="host" aria-label="Comandi host">${IC.altro}</button>` : "");
 const due = (a, t, x) => `<button class="btn g" data-a="${a}" data-due ${x || ""}>${t}</button>`; // serve un secondo tocco
 const faccia = () => { const f = FOTO.mine(); return `<div class="tondo" style="background-color:${G.c}${f ? `;background-image:url(${f})` : ""}">${f ? "" : esc(G.n.charAt(0).toUpperCase())}</div>`; };
+/* la propria matita: lunga quanto i punti rispetto a chi è in testa, come sulla TV, ma mai più corta del nome. prima = punti da cui parte a crescere */
+const matita = (pt, prima) => { const w = Math.min(420, innerWidth - 36), max = Math.max(6, G.cl && G.cl[0] ? G.cl[0][1] : 0), b = Math.min(.86, (142 + G.n.length * 10) / w), x = k => `translateX(${(-(1 - b) * (1 - Math.min(1, k / max)) * 100).toFixed(1)}%)`, u = `url(lib/colpo/d${Math.max(0, TELA.gente.indexOf(G.c))}.webp?v=1)`;
+  return `<div class="lp" style="--da:${x(prima == null ? pt : prima)}"><div class="ta"><div class="co" style="border-image-source:${u};transform:${x(pt)}"></div></div><div class="go" style="background-image:${u}"></div><div class="et">${faccia()}<b>${esc(G.n)}</b></div></div>`; };
+let cresciuta = ""; const cresci = k => { const l = $(".lp"); if(l && cresciuta !== k){ cresciuta = k; l.classList.add("cresci"); } }; // una volta sola per turno: la pagina si rifà a ogni «pronto»
 const BARRA = `<div class="barra">${TELA.barra}</div>`;
 let chiave = "", faseV = "", scritta = "", premuto = 0, dopo = false;
 /* un tasto sotto il dito non va sostituito: il tocco andrebbe perso. In 12 la pagina cambia di continuo (chi entra, chi è pronto): si aspetta che il dito si alzi */
@@ -265,12 +279,12 @@ function vista(forza){
   const seg = (k, l) => `<div class="seg">${l.map(([v, t]) => `<button data-a="set" data-k="${k}" data-v="${v}" class="${String(G.set[k]) === String(v) ? "on" : ""}">${t}</button>`).join("")}</div>`;
   if(G.f === "attesa"){
     const pochi = G.num < G.min, m = G.min - G.num;
-    a.innerHTML = `<div class="screen">${TESTA()}<div class="mid">${G.h ? "" : `<h1>Colpo d'occhio</h1>`}${FOTO.big(true)}${G.h ? `<div class="opz"><div class="riga">Giri${seg("giri", [[1, "1"], [2, "2"], [3, "3"]])}</div><div class="riga">Tempo${seg("tempo", [[30, "30 s"], [60, "1 min"], [120, "2 min"]])}</div><div class="riga">Difficoltà${seg("liv", [["beginner", "Beginner"], ["medium", "Medium"], ["extreme", "Extreme"]])}</div></div><p>Ognuno disegna ${G.set.giri === 1 ? "una volta" : G.set.giri + " volte"}: circa ${G.dur} minuti</p>` : `<p>${G.r ? (G.ch ? "Pronto! Il via lo dà " + esc(G.ch) + "." : "Pronto! Aspettiamo chi ospita.") : (G.ch ? esc(G.ch) + " sta scegliendo le impostazioni." : "Per dare il via serve il telefono di chi ospita.") + "<br>Le regole sono sulla TV."}</p>`}</div>
+    a.innerHTML = `<div class="screen">${TESTA()}<div class="mid">${G.h ? "" : `<h1>Colpo d'occhio</h1>`}${FOTO.big(true)}${G.h ? "" : matita(1e6)}${G.h ? `<div class="opz"><div class="riga">Giri${seg("giri", [[1, "1"], [2, "2"], [3, "3"]])}</div><div class="riga">Tempo${seg("tempo", [[30, "30 s"], [60, "1 min"], [120, "2 min"]])}</div><div class="riga">Difficoltà${seg("liv", [["beginner", "Beginner"], ["medium", "Medium"], ["extreme", "Extreme"]])}</div></div><p>Ognuno disegna ${G.set.giri === 1 ? "una volta" : G.set.giri + " volte"}: circa ${G.dur} minuti</p>` : `<p>${G.r ? (G.ch ? "Pronto! Il via lo dà " + esc(G.ch) + "." : "Pronto! Aspettiamo chi ospita.") : (G.ch ? esc(G.ch) + " sta scegliendo le impostazioni." : "Per dare il via serve il telefono di chi ospita.") + "<br>Le regole sono sulla TV."}</p>`}</div>
       ${G.h ? `<p>${pochi ? `Manc${m === 1 ? "a ancora una persona" : "ano ancora " + m + " persone"}` : G.no.length ? "Mancano: " + esc(TELA.nomi(G.no, 3)) : "Ci siete tutti"}</p><button class="btn g" data-a="bot" ${G.pieno ? "disabled" : ""}>+ Bot</button><button class="btn" data-a="go" ${pochi ? "disabled" : ""}>${G.no.length && !pochi ? "Parti lo stesso" : "Si comincia"}</button>` : `<button class="btn ${G.r ? "g" : ""}" data-a="pronto">${G.r ? "Pronto. Tocca per annullare" : "Sono pronto"}</button>`}</div>`; return; }
   if(G.f === "regole"){ regole(); return; }
   if(G.f === "scelta"){
-    a.innerHTML = G.io ? `<div class="screen">${TESTA()}<div class="mid"><p>Tocca a te: disegna</p><div class="parola${/\S{12}/.test(G.w) ? " lunga" : ""}">${esc(G.w)}</div><p>Non farla vedere.<br>Niente lettere o numeri.</p></div>${G.cam ? "" : `<button class="btn g" data-a="cambia">Cambia parola (una volta sola)</button>`}<button class="btn" data-a="via">Comincio a disegnare</button></div>`
-      : `<div class="screen">${TESTA()}<div class="mid"><h1>Disegna ${esc(G.d)}</h1><p>Guarda la TV e preparati a scrivere.</p>${W3}</div></div>`; return; }
+    a.innerHTML = G.io ? `<div class="screen">${TESTA()}<div class="mid"><h1>Tocca a te</h1><div class="carta"><small>Disegna</small><div class="parola${/\S{12}/.test(G.w) ? " lunga" : ""}">${esc(G.w)}</div></div><p>Non farla vedere.<br>Niente lettere o numeri.</p></div>${G.cam ? "" : `<button class="btn g" data-a="cambia">Cambia parola (una volta sola)</button>`}<button class="btn" data-a="via">Comincio a disegnare</button></div>`
+      : `<div class="screen">${TESTA()}<div class="mid"><div class="carta"><small>Tocca a</small><div class="parola${G.d.length > 9 ? " lunga" : ""}">${esc(G.d)}</div></div><p>Guarda la TV e preparati a scrivere.</p>${W3}</div></div>`; return; }
   if(G.f === "disegno"){
     if(G.io){
       a.innerHTML = `<div class="screen dis">${TESTA()}<div class="cosa">${esc(G.w)}</div>${BARRA}<div class="wrap"><canvas id="tela" aria-label="Foglio"></canvas><button class="intera" data-a="intera" hidden>Intera</button></div><div class="inks">${TELA.inks.map((c, i) => `<button data-ink="${c}" style="--k:${c}" aria-label="Colore ${i + 1}"></button>`).join("")}<button class="gm" data-a="gomma" aria-label="Gomma">${IC.gomma}</button></div>
@@ -286,10 +300,10 @@ function vista(forza){
   }
   if(G.f === "scopri"){
     const e = G.es, mio = e.id === G.id ? e.pt : G.io && e.pt ? 1 : 0;
-    a.innerHTML = `<div class="screen">${TESTA()}<div class="mid"><p>La parola era</p><div class="parola${/\S{12}/.test(G.w) ? " lunga" : ""}">${esc(G.w)}</div>${mio ? `<div class="punti" style="color:#14d494">+${mio}</div>` : ""}<p>${e.id === G.id ? "L'hai indovinata per primo tu!" : e.chi ? esc(e.chi) + " ha indovinato" : e.p === "tempo" ? "Nessuno l'ha indovinata" : "Turno saltato"}</p><p>Hai ${G.pt} ${G.pt === 1 ? "punto" : "punti"}, sei ${G.pos}°</p></div>
-      ${G.h ? `<p>${G.no.length ? "Mancano: " + esc(TELA.nomi(G.no, 3)) : "Sono tutti pronti"}</p><button class="btn" data-a="go">${G.no.length ? "Avanti lo stesso" : G.k >= G.tot ? "Vai alla classifica" : "Avanti"}</button>` : `<button class="btn ${G.r ? "g" : ""}" data-a="pronto">${G.r ? "Pronto. Aspettiamo gli altri" : "Sono pronto"}</button>`}</div>`; return; }
+    a.innerHTML = `<div class="screen">${TESTA()}<div class="mid"><div class="carta bassa"><small>La parola era</small><div class="parola${/\S{12}/.test(G.w) ? " lunga" : ""}">${esc(G.w)}</div></div>${mio ? `<div class="punti" style="color:#14d494">+${mio}</div>` : ""}<p>${e.id === G.id ? "L'hai indovinata per primo tu!" : e.chi ? esc(e.chi) + " ha indovinato" : e.p === "tempo" ? "Nessuno l'ha indovinata" : "Turno saltato"}</p><p>Hai ${G.pt} ${G.pt === 1 ? "punto" : "punti"}, sei ${G.pos}°</p>${matita(G.pt, G.pt - mio)}</div>
+      ${G.h ? `<p>${G.no.length ? "Mancano: " + esc(TELA.nomi(G.no, 3)) : "Sono tutti pronti"}</p><button class="btn" data-a="go">${G.no.length ? "Avanti lo stesso" : G.k >= G.tot ? "Vai alla classifica" : "Avanti"}</button>` : `<button class="btn ${G.r ? "g" : ""}" data-a="pronto">${G.r ? "Pronto. Aspettiamo gli altri" : "Sono pronto"}</button>`}</div>`; cresci(G.q); return; }
   const vince = G.pos === 1 && G.pt;
-  a.innerHTML = `<div class="screen">${TESTA()}<div class="mid">${faccia()}<h1>${vince ? "Hai vinto!" : "Sei " + G.pos + "°"}</h1><div class="punti">${G.pt}</div><p>${G.pt === 1 ? "punto" : "punti"}</p></div>${G.h ? `<button class="btn" data-a="go">Rivincita</button>` : `<p>${G.ch ? "La rivincita la fa partire " + esc(G.ch) : "Per la rivincita usate il telecomando"}</p>`}</div>`;
+  a.innerHTML = `<div class="screen">${TESTA()}<div class="mid"><h1>${vince ? "Hai vinto!" : "Sei " + G.pos + "°"}</h1><div class="punti">${G.pt}</div><p>${G.pt === 1 ? "punto" : "punti"}</p>${matita(G.pt, 0)}</div>${G.h ? `<button class="btn" data-a="go">Rivincita</button>` : `<p>${G.ch ? "La rivincita la fa partire " + esc(G.ch) : "Per la rivincita usate il telecomando"}</p>`}</div>`; cresci("fine" + G.ga);
 }
 /* ---------- regole prima della partita, come negli altri giochi: «Occhio alle regole!», poi una scena ogni 5 secondi ---------- */
 const R = {k:0, auto:true, vista:false, t:0};
