@@ -349,7 +349,7 @@ body[data-s=reveal]{overflow:clip}
 .pod{flex:0 1 210px;min-height:120px;position:relative}
 .pod svg{position:absolute;inset:0;width:100%;height:100%}
 .opt{min-height:clamp(44px,8dvh,72px)}
-@media (max-height:700px){.eyebrow{display:none}.aim svg{width:30px;height:30px}.aim b,.aim small{display:inline;font-size:.88rem}.aim b{margin-right:6px}.yn{font-size:.82rem;grid-template-columns:minmax(0,1fr) 108px}.yn .opt{min-height:36px}.oks .av{width:26px;height:26px;font-size:.8rem}#okf{gap:6px}.annp b{font-size:1.6rem}.goldp{padding:3px 14px;font-size:.8rem}.goldp b{font-size:.92rem}.annp{font-size:.95rem}.ann .big{font-size:1.7rem}.gaps span{padding:4px 0}.ann{gap:5px}.big{font-size:1.55rem}.top{min-height:38px}.screen{gap:7px}#app{padding-top:calc(env(safe-area-inset-top,0px) + 5px);padding-bottom:calc(var(--fondo,env(safe-area-inset-bottom,0px)) + 8px)}
+@media (max-height:700px){.eyebrow{display:none}.aim svg{width:30px;height:30px}.aim b,.aim small{display:inline;font-size:.88rem}.aim b{margin-right:6px}.yn{font-size:.82rem;grid-template-columns:minmax(0,1fr) 108px}.yn .opt{min-height:36px}.oks .av{width:26px;height:26px;font-size:.8rem}#okf{gap:6px}.annp b{font-size:1.6rem}.annp{font-size:.95rem}.ann .big{font-size:1.7rem}.gaps span{padding:4px 0}.ann{gap:5px}.big{font-size:1.55rem}.top{min-height:38px}.screen{gap:7px}#app{padding-top:calc(env(safe-area-inset-top,0px) + 5px);padding-bottom:calc(var(--fondo,env(safe-area-inset-bottom,0px)) + 8px)}
 .setblock{gap:4px}.setblock .opt small{font-size:.7rem}.setblock ~ .waits{display:none}.lbl{font-size:.88rem}.field,.names .field{min-height:42px}.waits{gap:4px}.wt{padding:2px 9px 2px 3px;font-size:.8rem}.wt .av{width:20px;height:20px}
 .link{padding:2px 6px}.qcard.small{padding:7px 12px}.qcard.small .tag,.ans small,.src{display:none}.ans{min-height:34px}.ans b{font-size:1.75rem;margin:0}.rr{padding:3px 8px 3px 5px}
 .res.six{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.res.six .rr{gap:5px;padding:3px 6px 3px 4px}.res.six .av{width:20px;height:20px;font-size:.7rem}.res.six .nm b{font-size:.8rem}.res.six .nm small{font-size:.72rem!important}.res.six .pt{font-size:1.2rem;min-width:12px}
@@ -361,9 +361,6 @@ body[data-s=reveal]{overflow:clip}
 html.corta .qr{max-width:212px}
 .cur{margin:0;align-self:center;max-width:100%;text-align:center;font-size:.92rem;line-height:1.3;color:var(--paper);min-height:3.4em;padding:7px 18px;border-radius:99px;background:var(--glass);box-shadow:inset 0 0 0 1.5px var(--line);display:flex;align-items:center;justify-content:center;text-wrap:balance}
 .off0{visibility:hidden}
-.goldp{margin:0;padding:6px 18px;border-radius:16px;background:rgba(255,194,26,.16);box-shadow:inset 0 0 0 1.5px #ffc21a;color:var(--paper);font-size:.88rem;line-height:1.25}.goldp b{display:block;font:600 1.02rem var(--display);color:var(--gold)}
-.x2{font:600 .86rem var(--display);color:var(--gold);margin-left:8px}
-.rr.gold{background:linear-gradient(90deg,rgba(255,194,26,.3),rgba(255,194,26,.1))}.rr.gold small.gx::before{content:"×2 ";color:var(--gold);font-weight:700}
 .oks small{display:block;font:700 .78rem var(--display);color:var(--gold)}
 .okt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.okt > div{border-radius:14px;padding:6px 4px;background:var(--glass);box-shadow:inset 0 0 0 1.5px var(--c);text-align:center}.okt b{font:600 .88rem var(--display)}.okt .oks{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px}.okt .oks > div{width:auto;min-width:0}
 .res.bt{grid-auto-flow:column;grid-template-rows:repeat(var(--n),auto)}
@@ -467,16 +464,6 @@ function score(v, q){
   const lo = k ? B[k - 1] : 0, f = R.t === "u" ? .5 : (d - lo) / (B[k] - lo), r0 = k ? RING[k - 1].r : 0;
   return {p:5 - k, r:(r0 + (RING[k].r - r0) * (.2 + .6 * f)) * R.w};
 }
-/* freccetta d'oro (25/12, Samu: chi sbaglia deve poter recuperare): chi è ultimo, anche a pari merito, tira con punti doppi.
-   Si decide a ogni domanda nuova; se sono tutti pari non ce l'ha nessuno. A squadre ce l'ha tutta la squadra ultima */
-function goldNow(){
-  const on = onIds(), groups = G.teams ? G.teams.filter(t => t.some(id => on.includes(id))) : on.map(id => [id]);
-  const tot = groups.map(t => t.reduce((n, id) => n + (G.pts[id] || 0), 0)), min = Math.min(...tot), gold = {};
-  if(tot.some(p => p > min)) groups.forEach((t, i) => { if(tot[i] === min) t.forEach(id => { gold[id] = true; }); });
-  return gold;
-}
-const isGold = id => !!(G && G.Q && G.Q.gold && G.Q.gold[id]);
-const ptsOf = (id, s) => s.p * (isGold(id) ? 2 : 1);
 const AVC = ["#ffd21f", "#ff4f9a", "#22c4ff", "#a6f03c", "#ff9f1c", "#b79bff", "#2ee6c8", "#ff7a5c", "#7fb2ff", "#f5f0e6"];
 const fmt = (n, r) => n == null ? "—" : r === "y" ? String(n) : String(Math.round(+n)).replace(/\B(?=(\d{3})+(?!\d))/g, "."); // 8.000 anche a 4 cifre, gli anni senza punto
 
@@ -569,7 +556,7 @@ const SFX = {
   whoosh(d = .5){ noise(0, d, {from:600, to:3400, q:1.6, gain:.05}); noise(d * .45, d * .55, {from:1500, to:4200, q:1.4, gain:.32}); },
   thud(){ noise(0, .05, {type:"highpass", from:1800, gain:.2}); noise(0, .1, {from:900, to:350, gain:.45}); tone(420, 0, .13, {gain:.26, to:140}); for(let i = 0; i < 7; i++) tone(i % 2 ? 236 : 262, .05 + i * .045, .05, {type:"triangle", gain:.075 - i * .009}); },
   ring(p){ tone([0, 392, 494, 587, 740, 880][p] || 392, 0, .16, {gain:.14}); },
-  shimmer(){ [1568, 1976, 2349, 3136].forEach((f, i) => tone(f, i * .06, .4, {type:"sine", gain:.07})); }, // freccetta d'oro e scintille
+  shimmer(){ [1568, 1976, 2349, 3136].forEach((f, i) => tone(f, i * .06, .4, {type:"sine", gain:.07})); }, // scintille della classifica
   bull(){ [880, 1109, 1319, 1760].forEach((f, i) => tone(f, i * .08, .35, {gain:.12})); },
   board(){ noise(0, .3, {from:400, to:1600, gain:.08}); tone(294, .18, .16, {gain:.13, to:220}); tone(587, .3, .25, {type:"sine", gain:.09}); },
   pop(){ tone(520, 0, .1, {type:"sine", gain:.1, to:780}); },
@@ -636,7 +623,7 @@ function drawQuestion(){
 /* domanda nuova: prima l'annuncio del bersaglio, la domanda compare quando tutti hanno dato l'ok */
 function newQuestion(){
   const d = drawQuestion();
-  G.Q = {key:G.i + "-" + Math.random().toString(36).slice(2, 6), ph:"aim", ok:{}, q:d.q, u:d.u || "", c:d.c, f:d.f, k:d.k || "", a:d.a, r:d.r, endAt:0, ans:{}, turn:0, pass:!!G.one, fast:null, nx:{}, gold:goldNow()};
+  G.Q = {key:G.i + "-" + Math.random().toString(36).slice(2, 6), ph:"aim", ok:{}, q:d.q, u:d.u || "", c:d.c, f:d.f, k:d.k || "", a:d.a, r:d.r, endAt:0, ans:{}, turn:0, pass:!!G.one, fast:null, nx:{}};
   ids().forEach(id => { if(isAuto(id)) G.Q.ok[id] = true; });
 }
 function startAsk(){
@@ -657,7 +644,7 @@ function startIntro(again){
 /* tutti hanno consegnato o il tempo è scaduto: si contano i punti (le freccette volano su ogni telefono) */
 function reveal(){
   const Q = G.Q; if(Q.ph !== "ask") return;
-  ids().forEach(id => { G.pts[id] = (G.pts[id] || 0) + ptsOf(id, score(Q.ans[id] ? Q.ans[id].v : null, Q)); });
+  ids().forEach(id => { G.pts[id] = (G.pts[id] || 0) + score(Q.ans[id] ? Q.ans[id].v : null, Q).p; });
   Q.ph = "reveal"; Q.nx = {}; ids().forEach(d => { if(isAuto(d)) Q.nx[d] = true; });
   commit();
 }
@@ -841,7 +828,7 @@ function uniqueName(name, selfId){
 function swapId(o, n){
   const p = P(o); p.id = n; FOTO.move(o, n);
   [G.pts, G.ready].forEach(m => { if(m && o in m){ m[n] = m[o]; delete m[o]; } });
-  if(G.Q){ [G.Q.ans, G.Q.nx, G.Q.ok, G.Q.gold].forEach(m => { if(m && o in m){ m[n] = m[o]; delete m[o]; } }); if(G.Q.fast && G.Q.fast.id === o) G.Q.fast.id = n; }
+  if(G.Q){ [G.Q.ans, G.Q.nx, G.Q.ok].forEach(m => { if(m && o in m){ m[n] = m[o]; delete m[o]; } }); if(G.Q.fast && G.Q.fast.id === o) G.Q.fast.id = n; }
   if(G.teams) G.teams = G.teams.map(t => t.map(x => x === o ? n : x));
   if(G.host === o) G.host = n;
 }
@@ -1049,13 +1036,6 @@ const mini = w => `<svg viewBox="-52 -52 104 104" aria-hidden="true"><circle r="
 /* scarto in parole: «±3», «±5%», «±10 anni» */
 const gap = (Q, k) => { const R = RULES[Q.r], b = limits(Q)[k]; return b ? `±${String(b).replace(".", ",")}${R.t === "pct" ? "%" : ""}` : "esatto"; };
 const maxGap = Q => gap(Q, 4) + (Q.r === "y" ? " anni" : "");
-/* chi ha la freccetta d'oro in questa domanda */
-function goldHTML(){
-  const l = ids().filter(isGold); if(!l.length) return "";
-  if(!G.one && isGold(NET.me)) return `<p class="goldp"><b>${G.teams ? "Avete" : "Hai"} la freccetta d'oro</b>${G.teams ? "Siete in fondo" : "Sei in fondo"}: punti doppi</p>`;
-  const n = G.teams ? G.teams.map((t, i) => t.some(isGold) ? esc(tName(i)) : "").filter(Boolean) : l.map(nm);
-  return `<p class="goldp"><b>Freccetta d'oro: punti doppi</b>${n.length > 2 ? `Per gli ultimi ${n.length} a pari merito` : "Per " + n.join(" e ")}</p>`;
-}
 const teamPts = i => G.teams[i].reduce((n, id) => n + (G.pts[id] || 0), 0);
 /* chi ha dato l'ok e i punti fin qui */
 function okRow(){
@@ -1076,7 +1056,7 @@ function aimBody(){
   return `<div class="ann"><div><span class="eyebrow">${G.i ? "Prossima domanda" : "Prima domanda"} · ${cat.n}</span><h1 class="big" style="margin-top:6px">Bersaglio ${R.n}</h1></div>
     <div class="annb">${mini(R.w)}</div>
     <p class="annp">Fai punti se ti avvicini entro ${maxGap(Q).includes("%") ? "il " : ""}<b>${maxGap(Q)}</b></p>
-    <div class="gaps">${RING.map((x, k) => limits(Q)[k] == null ? "" : `<div style="--c:${x.c};--t:${x.p === 1 ? "#fff" : "#071a3d"}"><b>${x.p}</b><span>${gap(Q, k)}</span></div>`).join("")}</div>${goldHTML()}</div>
+    <div class="gaps">${RING.map((x, k) => limits(Q)[k] == null ? "" : `<div style="--c:${x.c};--t:${x.p === 1 ? "#fff" : "#071a3d"}"><b>${x.p}</b><span>${gap(Q, k)}</span></div>`).join("")}</div></div>
     <div id="okf">${aimFoot()}</div>`;
 }
 const whoHTML = () => G.players.filter(online).map(p => `<span class="wt noav ${G.Q.ans[p.id] ? "ok" : ""}">${p.id === NET.me ? "Tu" : esc(p.name)}</span>`).join("");
@@ -1089,7 +1069,7 @@ function askBody(){
     ${amHost() ? `<button class="link" data-a="now" style="align-self:center">Svela adesso</button>` : ""}`;
   const keys = ["1","2","3","4","5","6","7","8","9","del","0","000"];
   return `${qcard(Q)}
-    <div class="aim">${mini(R.w)}<span><b>Bersaglio ${R.n}</b><small>punti fino a ${maxGap(Q)}${isGold(G.one ? t.id : NET.me) ? `<em class="x2">punti doppi</em>` : ""}</small></span></div>
+    <div class="aim">${mini(R.w)}<span><b>Bersaglio ${R.n}</b><small>punti fino a ${maxGap(Q)}</small></span></div>
     ${timerHTML()}
     <div class="disp" id="disp"><b class="${UI.num ? "" : "ph"}" id="num">${UI.num ? fmt(+UI.num, Q.r) : "?"}</b><span>${esc(Q.u)}</span></div>
     <div class="pad">${keys.map(k => k === "del" ? `<button class="key soft" data-k="del" aria-label="Cancella">${I.back}</button>` : `<button class="key ${k === "000" ? "soft" : ""}" data-k="${k}">${k}</button>`).join("")}</div>
@@ -1107,7 +1087,7 @@ const crs = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0
 const f1 = n => n.toFixed(1);
 /* colore più chiaro o più scuro: calcolato qui, perché un filtro CSS a ogni fotogramma rallenta i telefoni vecchi */
 const shade = (h, k) => "rgb(" + [1, 3, 5].map(j => Math.min(255, Math.round(parseInt(h.slice(j, j + 2), 16) * k))).join() + ")";
-function dart3(i, p, d, roll, o = 1, au = isGold(i)){ // au: freccetta d'oro
+function dart3(i, p, d, roll, o = 1){
   const at = (l, r = 0, a = 0) => { const c = Math.cos(a) * r, s = Math.sin(a) * r; return p.map((v, k) => v - d[k] * l + U[k] * c + W[k] * s); };
   const U = nrm(crs(d, [0, 1, 0])), W = crs(d, U);
   const bar = (l0, l1, w0, w1, fill) => { const a = prj(at(l0)), b = prj(at(l1)), L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / L, ny = (b[0] - a[0]) / L, ra = w0 * a[2], rb = w1 * b[2];
@@ -1117,13 +1097,13 @@ function dart3(i, p, d, roll, o = 1, au = isGold(i)){ // au: freccetta d'oro
   /* ombra: la freccetta proiettata sul bersaglio con la luce in alto a sinistra */
   const sh = [0, 14, 34, 46, LEN].map(l => { const q = at(l); return f1(q[0] + q[2] * .32) + " " + f1(q[1] + q[2] * .5); }), so = Math.max(0, .34 - p[2] * .0025);
   return `<g opacity="${o}">${so ? `<g clip-path="url(#bd)" stroke="#000" fill="none" stroke-linecap="round" stroke-opacity="${so.toFixed(2)}"><path d="M${sh[0]}L${sh[3]}" stroke-width="4"/><path d="M${sh[3]}L${sh[4]}" stroke-width="13"/></g>` : ""}
-    ${bar(0, 13, .35, .9, au ? "#fff3c4" : "#eef4ff")}${bar(13, 31, au ? 2.7 : 2.1, au ? 3.6 : 2.9, au ? "#ffc21a" : "#8f9dbd")}${bar(17, 18.5, au ? 3.35 : 2.75, au ? 3.35 : 2.75, au ? "#a86a00" : "#4c5878")}${bar(21.5, 23, au ? 3.5 : 2.9, au ? 3.5 : 2.9, au ? "#a86a00" : "#4c5878")}${bar(26, 27.5, au ? 3.6 : 3, au ? 3.6 : 3, au ? "#a86a00" : "#4c5878")}${bar(31, 45, 1.5, 1.3, au ? "#e09a00" : "#1d2743")}${fins}</g>`;
+    ${bar(0, 13, .35, .9, "#eef4ff")}${bar(13, 31, 2.1, 2.9, "#8f9dbd")}${bar(17, 18.5, 2.75, 2.75, "#4c5878")}${bar(21.5, 23, 2.9, 2.9, "#4c5878")}${bar(26, 27.5, 3, 3, "#4c5878")}${bar(31, 45, 1.5, 1.3, "#1d2743")}${fins}</g>`;
 }
 /* il lancio: parte vicino a chi guarda, in basso, sale, scende per il peso e si pianta */
 const FROM = [16, 62, 235], ARC = 46;
 const posAt = (T, t) => [FROM[0] + (T[0] - FROM[0]) * t, FROM[1] + (T[1] - FROM[1]) * t - 4 * ARC * t * (1 - t), FROM[2] * (1 - t)];
 const dirAt = (T, t) => nrm([T[0] - FROM[0], T[1] - FROM[1] - 4 * ARC * (1 - 2 * t), -FROM[2]]);
-const stuck = (i, x, y, wob = 0, au) => { const d = dirAt([x, y], 1); return dart3(i, [x, y, 0], nrm([d[0], d[1] + wob, d[2]]), Math.PI / 4, 1, au); };
+const stuck = (i, x, y, wob = 0) => { const d = dirAt([x, y], 1); return dart3(i, [x, y, 0], nrm([d[0], d[1] + wob, d[2]]), Math.PI / 4); };
 function board(darts, w = 1){
   const sect = Array.from({length:20}, (_, k) => k % 2 ? "" : `<path d="M0 0L${pol(100, k * 18 - 9)}A100 100 0 0 1 ${pol(100, k * 18 + 9)}z"/>`).join("");
   const wire = Array.from({length:20}, (_, k) => { const a = pol(15, k * 18 - 9), b = pol(100, k * 18 - 9); return `M${a}L${b}`; }).join("");
@@ -1150,7 +1130,7 @@ const allLanded = () => G.players.map((_, i) => landed(i)).join("");
 const isDone = () => UI.thrown === G.Q.key;
 function revealBody(){
   const Q = G.Q, done = isDone(), n = G.players.length, list = !G.teams ? ids() : G.teams.length > 2 ? G.teams[0].flatMap((_, k) => G.teams.map(t => t[k])) : G.teams.flat(); // in 4 squadre: una colonna a squadra
-  const rows = list.map(id => { const v = valOf(id), s = score(v, Q); return `<div class="rr ${isGold(id) ? "gold" : ""}" id="rr-${id}" style="--rc:${done ? rc(s.p) : "var(--line)"}">${av(id)}<span class="nm"><b>${id === NET.me ? "Tu" : nm(id)}</b><small class="${n > 6 ? v > 9999999 ? "lg" : "" : v != null && isGold(id) ? "gx" : ""}">${v == null ? n > 6 ? "scaduto" : "tempo scaduto" : fmt(v, Q.r)}</small></span><span class="pt" id="pt-${id}">${done ? ptsOf(id, s) : ""}</span></div>`; }).join("");
+  const rows = list.map(id => { const v = valOf(id), s = score(v, Q); return `<div class="rr" id="rr-${id}" style="--rc:${done ? rc(s.p) : "var(--line)"}">${av(id)}<span class="nm"><b>${id === NET.me ? "Tu" : nm(id)}</b><small class="${n > 6 && v > 9999999 ? "lg" : ""}">${v == null ? n > 6 ? "scaduto" : "tempo scaduto" : fmt(v, Q.r)}</small></span><span class="pt" id="pt-${id}">${done ? s.p : ""}</span></div>`; }).join("");
   return `${qcard(Q, true)}
     <div class="ans ${done ? "" : "hid"}" id="ans"><small>La risposta</small><b><em style="font-style:normal">${done ? fmt(Q.a, Q.r) : "?"}</em>${done && Q.u ? `<span>${esc(Q.u)}</span>` : ""}</b></div>
     <div class="dwrap">${board(done ? allLanded() : "", RULES[Q.r].w)}</div>
@@ -1188,8 +1168,7 @@ async function throwDarts(){
     if(!ok()) return;
     sfx("thud"); glow(0, 1); let last = -1;
     const count = t => { const p = Math.min(s.p, Math.floor(t * (s.p + 1))); if(p === last) return; last = p; pt.textContent = p; row.style.setProperty("--rc", rc(p)); if(p){ glow(p); sfx("ring", p); } };
-    land.push(anim(560, t => { draw(stuck(id, tx, ty, .3 * Math.exp(-6 * t) * Math.sin(t * 34))); count(Math.max(0, t - .15) / .7); }).then(() => { if(!ok()) return; count(1); draw(landed(i)); row.classList.remove("fly"); if(s.p === 5) sfx("bull");
-      if(s.p && isGold(id)){ pt.textContent = s.p * 2; pt.animate([{transform:"scale(1)"}, {transform:"scale(1.7)"}, {transform:"scale(1)"}], {duration:420, easing:"ease-out"}); sfx("shimmer"); } }));
+    land.push(anim(560, t => { draw(stuck(id, tx, ty, .3 * Math.exp(-6 * t) * Math.sin(t * 34))); count(Math.max(0, t - .15) / .7); }).then(() => { if(!ok()) return; count(1); draw(landed(i)); row.classList.remove("fly"); if(s.p === 5) sfx("bull"); }));
     await wait(best ? 0 : 90);
   }
   await Promise.all(land); await wait(REDUCED || !L.length ? 0 : 180);
@@ -1349,8 +1328,6 @@ const ALL_SCENES = [
    v:() => `<div class="disp" style="width:220px"><b>8.000</b><span>metri</span></div>`},
   {t:"Volano le freccette", dd:() => "Più ti avvicini, più vai verso il centro: 5 punti, poi 4, 3, 2, 1. Fuori dal bersaglio 0.",
    v:() => `<div style="width:min(210px,56vw);aspect-ratio:1;position:relative">${board("").replace("<svg ", '<svg style="width:100%;height:100%;overflow:visible" ')}</div>`},
-  {t:"Freccetta d'oro", dd:() => G.teams ? "La squadra ultima in classifica tira freccette d'oro: i suoi punti valgono doppio finché non risale." : "Chi è ultimo in classifica la tira al posto della sua: i punti valgono doppio finché non risale.",
-   v:() => `<div style="width:min(210px,56vw);aspect-ratio:1;position:relative">${board(stuck(G.players[0].id, 0, 0, 0, true)).replace("<svg ", '<svg style="width:100%;height:100%;overflow:visible" ')}</div>`},
   {t:"A squadre", team:true, dd:() => "Ognuno tira la sua freccetta: si sommano i punti di tutti i compagni.",
    v:() => `<div style="display:grid;grid-template-columns:repeat(2,auto);gap:14px">${G.teams.map((_, i) => `<span style="font:700 1.25rem var(--display);padding:12px 18px;border-radius:16px;box-shadow:inset 0 0 0 2px ${TCOL[i]};color:${TCOL[i]}">${esc(tName(i))}</span>`).join("")}</div>`}
 ];
@@ -1477,7 +1454,6 @@ function showSheet(kind){
       <li>Esce la domanda: la risposta è sempre un numero. Ognuno scrive il suo e consegna.</li>
       <li>Se il tempo scade prima di consegnare, 0 punti.${G && !G.one && G.fast ? " Quando il primo consegna, agli altri restano 15 secondi." : ""}</li>
       <li>Volano le freccette: centro 5 punti, poi 4, 3, 2, 1. Fuori dal bersaglio 0.</li>
-      <li>Freccetta d'oro: chi è ultimo in classifica, anche a pari merito, fa punti doppi finché non risale. A squadre vale per tutta la squadra ultima.</li>
       <li>Vince chi ha più punti. In 4, 6 o 8 si gioca anche a squadre: si sommano i punti dei compagni.</li>
     </ol>
     <div class="aims">${[["Stretto", .66], ["Normale", .83], ["Largo", 1]].map(([n, w]) => `<div>${mini(w)}<b>${n}</b></div>`).join("")}</div>
