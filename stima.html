@@ -322,7 +322,7 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:50;width:100%
 .okr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:stretch}.okr .btn{width:auto;font-size:.95rem;padding-inline:14px}.okr .wready{font-size:.95rem;min-height:48px}
 @keyframes annin{from{opacity:0;transform:scale(.6)}}
 .annp{margin:0;font:500 1.1rem var(--body);color:var(--muted)}.annp b{display:block;font:700 2.1rem/1.15 var(--display);color:var(--gold)}
-.gaps{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;width:100%}.gaps div{border-radius:14px;overflow:hidden;background:var(--glass);box-shadow:inset 0 0 0 1.5px var(--line)}
+.gaps{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;width:100%}.gaps div{border-radius:14px;overflow:hidden;background:var(--glass);box-shadow:inset 0 0 0 1.5px var(--line)}
 .gaps b{display:block;background:var(--c);color:var(--t);font:700 1.35rem/1.6 var(--display)}.gaps span{display:block;padding:7px 0;font:600 .95rem var(--display)}
 .aims{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}.aims svg{width:72px;height:72px;display:block;margin:0 auto 4px}.aims b{font:600 .95rem var(--display)}
 .names{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -349,7 +349,7 @@ body[data-s=reveal]{overflow:clip}
 .pod{flex:0 1 210px;min-height:120px;position:relative}
 .pod svg{position:absolute;inset:0;width:100%;height:100%}
 .opt{min-height:clamp(44px,8dvh,72px)}
-@media (max-height:700px){.eyebrow{display:none}.aim svg{width:30px;height:30px}.aim b,.aim small{display:inline;font-size:.88rem}.aim b{margin-right:6px}.yn{font-size:.82rem;grid-template-columns:minmax(0,1fr) 108px}.yn .opt{min-height:36px}.oks .av{width:26px;height:26px;font-size:.8rem}#okf{gap:6px}.annp b{font-size:1.6rem}.annp{font-size:.95rem}.ann .big{font-size:1.7rem}.gaps span{padding:4px 0}.ann{gap:5px}.big{font-size:1.55rem}.top{min-height:38px}.screen{gap:7px}#app{padding-top:calc(env(safe-area-inset-top,0px) + 5px);padding-bottom:calc(var(--fondo,env(safe-area-inset-bottom,0px)) + 8px)}
+@media (max-height:700px){.eyebrow{display:none}.aim svg{width:30px;height:30px}.aim b,.aim small{display:inline;font-size:.88rem}.aim b{margin-right:6px}.yn{font-size:.82rem;grid-template-columns:minmax(0,1fr) 108px}.yn .opt{min-height:36px}.oks .av{width:26px;height:26px;font-size:.8rem}#okf{gap:6px}.annp b{font-size:1.6rem}.goldp{padding:3px 14px;font-size:.8rem}.goldp b{font-size:.92rem}.annp{font-size:.95rem}.ann .big{font-size:1.7rem}.gaps span{padding:4px 0}.ann{gap:5px}.big{font-size:1.55rem}.top{min-height:38px}.screen{gap:7px}#app{padding-top:calc(env(safe-area-inset-top,0px) + 5px);padding-bottom:calc(var(--fondo,env(safe-area-inset-bottom,0px)) + 8px)}
 .setblock{gap:4px}.setblock .opt small{font-size:.7rem}.setblock ~ .waits{display:none}.lbl{font-size:.88rem}.field,.names .field{min-height:42px}.waits{gap:4px}.wt{padding:2px 9px 2px 3px;font-size:.8rem}.wt .av{width:20px;height:20px}
 .link{padding:2px 6px}.qcard.small{padding:7px 12px}.qcard.small .tag,.ans small,.src{display:none}.ans{min-height:34px}.ans b{font-size:1.75rem;margin:0}.rr{padding:3px 8px 3px 5px}
 .res.six{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.res.six .rr{gap:5px;padding:3px 6px 3px 4px}.res.six .av{width:20px;height:20px;font-size:.7rem}.res.six .nm b{font-size:.8rem}.res.six .nm small{font-size:.72rem!important}.res.six .pt{font-size:1.2rem;min-width:12px}
@@ -361,6 +361,9 @@ body[data-s=reveal]{overflow:clip}
 html.corta .qr{max-width:212px}
 .cur{margin:0;align-self:center;max-width:100%;text-align:center;font-size:.92rem;line-height:1.3;color:var(--paper);min-height:3.4em;padding:7px 18px;border-radius:99px;background:var(--glass);box-shadow:inset 0 0 0 1.5px var(--line);display:flex;align-items:center;justify-content:center;text-wrap:balance}
 .off0{visibility:hidden}
+.goldp{margin:0;padding:6px 18px;border-radius:16px;background:rgba(255,194,26,.16);box-shadow:inset 0 0 0 1.5px #ffc21a;color:var(--paper);font-size:.88rem;line-height:1.25}.goldp b{display:block;font:600 1.02rem var(--display);color:var(--gold)}
+.x2{font:600 .86rem var(--display);color:var(--gold);margin-left:8px}
+.rr.gold{background:linear-gradient(90deg,rgba(255,194,26,.3),rgba(255,194,26,.1))}.rr.gold small.gx::before{content:"×2 ";color:var(--gold);font-weight:700}
 .oks small{display:block;font:700 .78rem var(--display);color:var(--gold)}
 .okt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.okt > div{border-radius:14px;padding:6px 4px;background:var(--glass);box-shadow:inset 0 0 0 1.5px var(--c);text-align:center}.okt b{font:600 .88rem var(--display)}.okt .oks{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px}.okt .oks > div{width:auto;min-width:0}
 .res.bt{grid-auto-flow:column;grid-template-rows:repeat(var(--n),auto)}
@@ -434,14 +437,23 @@ const app = $("#app");
 /* ---------- regole ---------- */
 const MIN_PLAYERS = 2, MAX_PLAYERS = 8, MAX_DIGITS = 9;
 const QNS = [8, 10, 15], DURS = [20, 30, 45], LAST_S = 15;
-/* bersagli. t: «pct» scarto in percentuale della risposta, «u» in unità · b: limiti per 5, 4, 3, 2, 1 punti (oltre: 0)
+/* precisione, scelta dall'host (25/12, Samu): f facile, m media (un po' più larga di quella di prima), x extreme.
+   Per ogni tipo di bersaglio i limiti per 5, 4, 3, 2, 1 punti (oltre: 0); null = quel punteggio non c'è */
+const LVLS = [["f", "Facile", "margine largo"], ["m", "Media", "margine giusto"], ["x", "Extreme", "quasi esatti"]];
+const LIMITS = {
+  f:{s:[1, 3, 7, 12, 20], m:[5, 12, 25, 40, 60], l:[10, 25, 45, 70, 90], c:[0, 1, 3, 5, 7], y:[1, 3, 7, 12, 20]},
+  m:{s:[0, 2, 5, 9, 15], m:[2, 7, 15, 27, 45], l:[7, 18, 35, 60, 85], c:[0, 1, 2, 4, 6], y:[0, 2, 5, 9, 15]},
+  x:{s:[0, .5, 1, 2, 3], m:[1, 3, 6, 10, 15], l:[3, 8, 15, 25, 40], c:[0, null, 1, null, 2], y:[0, 1, 2, 3, 5]}
+};
+const limits = q => (LIMITS[G && G.lvl] || LIMITS.m)[q.r];
+/* bersagli. t: «pct» scarto in percentuale della risposta, «u» in unità
    w: larghezza del bersaglio disegnato. Il campo r di ogni domanda sceglie la riga */
 const RULES = {
-  s:{t:"pct", b:[0, 1, 3, 6, 10], n:"stretto", w:.66},
-  m:{t:"pct", b:[1, 5, 10, 20, 35], n:"normale", w:.83},
-  l:{t:"pct", b:[5, 15, 30, 50, 75], n:"largo", w:1},
-  c:{t:"u", b:[0, 1, 2, 3, 5], n:"stretto", w:.66},
-  y:{t:"u", b:[0, 1, 3, 6, 10], n:"stretto", w:.66}
+  s:{t:"pct", n:"stretto", w:.66},
+  m:{t:"pct", n:"normale", w:.83},
+  l:{t:"pct", n:"largo", w:1},
+  c:{t:"u", n:"stretto", w:.66},
+  y:{t:"u", n:"stretto", w:.66}
 };
 /* cerchi: raggio su 100, dal centro (5 punti) al bordo (1 punto) */
 const RING = [{p:5, r:15, c:"#ffd21f"}, {p:4, r:35, c:"#ff4f9a"}, {p:3, r:56, c:"#f4f8ff"}, {p:2, r:78, c:"#22c4ff"}, {p:1, r:100, c:"#2459c4"}];
@@ -449,12 +461,22 @@ const TCOL = ["#ffa41b", "#14d494", "#ff6fb0", "#a98bff"], TNAME = ["Arancio", "
 /* punti e distanza dal centro (r, su 100) di una stima; null = tempo scaduto senza consegnare */
 function score(v, q){
   if(v == null) return {p:0, r:0};
-  const R = RULES[q.r], d = R.t === "u" ? Math.abs(v - q.a) : Math.abs(v - q.a) / q.a * 100, k = R.b.findIndex(b => d <= b + 1e-9);
+  const R = RULES[q.r], B = limits(q), d = R.t === "u" ? Math.abs(v - q.a) : Math.abs(v - q.a) / q.a * 100, k = B.findIndex(b => b != null && d <= b + 1e-9);
   if(k < 0) return {p:0, r:100 * R.w + 13};
   if(d === 0) return {p:5, r:0};
-  const lo = k ? R.b[k - 1] : 0, f = R.t === "u" ? .5 : (d - lo) / (R.b[k] - lo), r0 = k ? RING[k - 1].r : 0;
+  const lo = k ? B[k - 1] : 0, f = R.t === "u" ? .5 : (d - lo) / (B[k] - lo), r0 = k ? RING[k - 1].r : 0;
   return {p:5 - k, r:(r0 + (RING[k].r - r0) * (.2 + .6 * f)) * R.w};
 }
+/* freccetta d'oro (25/12, Samu: chi sbaglia deve poter recuperare): chi è ultimo, anche a pari merito, tira con punti doppi.
+   Si decide a ogni domanda nuova; se sono tutti pari non ce l'ha nessuno. A squadre ce l'ha tutta la squadra ultima */
+function goldNow(){
+  const on = onIds(), groups = G.teams ? G.teams.filter(t => t.some(id => on.includes(id))) : on.map(id => [id]);
+  const tot = groups.map(t => t.reduce((n, id) => n + (G.pts[id] || 0), 0)), min = Math.min(...tot), gold = {};
+  if(tot.some(p => p > min)) groups.forEach((t, i) => { if(tot[i] === min) t.forEach(id => { gold[id] = true; }); });
+  return gold;
+}
+const isGold = id => !!(G && G.Q && G.Q.gold && G.Q.gold[id]);
+const ptsOf = (id, s) => s.p * (isGold(id) ? 2 : 1);
 const AVC = ["#ffd21f", "#ff4f9a", "#22c4ff", "#a6f03c", "#ff9f1c", "#b79bff", "#2ee6c8", "#ff7a5c", "#7fb2ff", "#f5f0e6"];
 const fmt = (n, r) => n == null ? "—" : r === "y" ? String(n) : String(Math.round(+n)).replace(/\B(?=(\d{3})+(?!\d))/g, "."); // 8.000 anche a 4 cifre, gli anni senza punto
 
@@ -547,6 +569,7 @@ const SFX = {
   whoosh(d = .5){ noise(0, d, {from:600, to:3400, q:1.6, gain:.05}); noise(d * .45, d * .55, {from:1500, to:4200, q:1.4, gain:.32}); },
   thud(){ noise(0, .05, {type:"highpass", from:1800, gain:.2}); noise(0, .1, {from:900, to:350, gain:.45}); tone(420, 0, .13, {gain:.26, to:140}); for(let i = 0; i < 7; i++) tone(i % 2 ? 236 : 262, .05 + i * .045, .05, {type:"triangle", gain:.075 - i * .009}); },
   ring(p){ tone([0, 392, 494, 587, 740, 880][p] || 392, 0, .16, {gain:.14}); },
+  shimmer(){ [1568, 1976, 2349, 3136].forEach((f, i) => tone(f, i * .06, .4, {type:"sine", gain:.07})); }, // freccetta d'oro e scintille
   bull(){ [880, 1109, 1319, 1760].forEach((f, i) => tone(f, i * .08, .35, {gain:.12})); },
   board(){ noise(0, .3, {from:400, to:1600, gain:.08}); tone(294, .18, .16, {gain:.13, to:220}); tone(587, .3, .25, {type:"sine", gain:.09}); },
   pop(){ tone(520, 0, .1, {type:"sine", gain:.1, to:780}); },
@@ -613,7 +636,7 @@ function drawQuestion(){
 /* domanda nuova: prima l'annuncio del bersaglio, la domanda compare quando tutti hanno dato l'ok */
 function newQuestion(){
   const d = drawQuestion();
-  G.Q = {key:G.i + "-" + Math.random().toString(36).slice(2, 6), ph:"aim", ok:{}, q:d.q, u:d.u || "", c:d.c, f:d.f, k:d.k || "", a:d.a, r:d.r, endAt:0, ans:{}, turn:0, pass:!!G.one, fast:null, nx:{}};
+  G.Q = {key:G.i + "-" + Math.random().toString(36).slice(2, 6), ph:"aim", ok:{}, q:d.q, u:d.u || "", c:d.c, f:d.f, k:d.k || "", a:d.a, r:d.r, endAt:0, ans:{}, turn:0, pass:!!G.one, fast:null, nx:{}, gold:goldNow()};
   ids().forEach(id => { if(isAuto(id)) G.Q.ok[id] = true; });
 }
 function startAsk(){
@@ -634,7 +657,7 @@ function startIntro(again){
 /* tutti hanno consegnato o il tempo è scaduto: si contano i punti (le freccette volano su ogni telefono) */
 function reveal(){
   const Q = G.Q; if(Q.ph !== "ask") return;
-  ids().forEach(id => { G.pts[id] = (G.pts[id] || 0) + score(Q.ans[id] ? Q.ans[id].v : null, Q).p; });
+  ids().forEach(id => { G.pts[id] = (G.pts[id] || 0) + ptsOf(id, score(Q.ans[id] ? Q.ans[id].v : null, Q)); });
   Q.ph = "reveal"; Q.nx = {}; ids().forEach(d => { if(isAuto(d)) Q.nx[d] = true; });
   commit();
 }
@@ -667,7 +690,7 @@ function hostAct(dev, a, v){
   if(a === "tnlock"){ if(isHost){ G.tnLock = !G.tnLock; commit(); } return; }
   if(["lobby","setup","teams"].includes(G.phase)){
     if(!isHost) return;
-    const cfg = () => ls.set("ad.st.cfg", {qn:G.qn, dur:G.dur, fast:G.fast, one:G.one});
+    const cfg = () => ls.set("ad.st.cfg", {qn:G.qn, dur:G.dur, lvl:G.lvl, fast:G.fast, one:G.one});
     switch(a){
       case "one": {
         const one = v === "1" || v === true; if(one === !!G.one || G.phase !== "lobby") return;
@@ -678,7 +701,7 @@ function hostAct(dev, a, v){
         cfg(); commit(); return; }
       case "loc-add": if(G.one && G.players.length < MAX_PLAYERS){ G.players = locals([...G.players.map(p => p.name), "Giocatore " + (G.players.length + 1)]); commit(); } return;
       case "loc-del": if(G.one && G.players.length > MIN_PLAYERS){ G.players = G.players.slice(0, -1); commit(); } return;
-      case "set": { const [k, x] = String(v).split(":"); if(k === "qn" && QNS.includes(+x)) G.qn = +x; if(k === "dur" && DURS.includes(+x)) G.dur = +x; if(k === "fast") G.fast = x === "1"; if(k === "team") G.team = forms().includes(+x) ? +x : 0; cfg(); commit(); return; }
+      case "set": { const [k, x] = String(v).split(":"); if(k === "qn" && QNS.includes(+x)) G.qn = +x; if(k === "dur" && DURS.includes(+x)) G.dur = +x; if(k === "lvl" && LIMITS[x]) G.lvl = x; if(k === "fast") G.fast = x === "1"; if(k === "team") G.team = forms().includes(+x) ? +x : 0; cfg(); commit(); return; }
       case "to-setup": if(G.players.length >= MIN_PLAYERS){ if(!canTeam()) G.team = 0; G.phase = "setup"; commit(); } return;
       case "to-lobby": if(G.phase === "teams"){ G.phase = "setup"; commit(); return; } G.teams = null; if(G.rematch){ G.rematch = false; G.phase = "end"; G.teams = G.oldTeams || null; commit(); return; } G.phase = "lobby"; commit(); return;
       case "swap": if(G.phase === "teams" && G.teams && v){ const [x, y] = v, tx = teamOf(x), ty = teamOf(y); if(tx < 0 || ty < 0 || tx === ty) return; G.teams[tx][G.teams[tx].indexOf(x)] = y; G.teams[ty][G.teams[ty].lastIndexOf(y)] = x; commit(); } return;
@@ -818,7 +841,7 @@ function uniqueName(name, selfId){
 function swapId(o, n){
   const p = P(o); p.id = n; FOTO.move(o, n);
   [G.pts, G.ready].forEach(m => { if(m && o in m){ m[n] = m[o]; delete m[o]; } });
-  if(G.Q){ [G.Q.ans, G.Q.nx, G.Q.ok].forEach(m => { if(m && o in m){ m[n] = m[o]; delete m[o]; } }); if(G.Q.fast && G.Q.fast.id === o) G.Q.fast.id = n; }
+  if(G.Q){ [G.Q.ans, G.Q.nx, G.Q.ok, G.Q.gold].forEach(m => { if(m && o in m){ m[n] = m[o]; delete m[o]; } }); if(G.Q.fast && G.Q.fast.id === o) G.Q.fast.id = n; }
   if(G.teams) G.teams = G.teams.map(t => t.map(x => x === o ? n : x));
   if(G.host === o) G.host = n;
 }
@@ -971,6 +994,7 @@ const VIEWS = {
     <div class="in" style="text-align:center"><span class="eyebrow">${G.rematch ? "Rivincita · " : ""}${n} giocatori</span><h1 class="big" style="margin-top:6px">${G.rematch ? "Cambiamo qualcosa?" : "Com'è la partita?"}</h1></div>
     <div class="grow"></div>
     <div class="setblock in" style="--d:1"><p class="lbl">Come giocate</p><div class="seg ${F.length > 1 ? "s3" : "s2"}">${[[0, "Ognuno per sé", "vince uno"], ...(F.length > 1 ? [[2, "4 contro 4", "due squadre"], [4, "4 squadre da 2", "a coppie"]] : [[2, "A squadre", F.length ? formName(2) : "in 4, 6 o 8"]])].map(([x, t, d]) => `<button class="opt tx ${(G.team || 0) === x ? "on" : ""}" data-a="set" data-v="team:${x}" ${x && !F.length ? 'disabled style="opacity:.4"' : ""}><b>${t}</b><small>${d}</small></button>`).join("")}</div></div>
+    <div class="setblock in" style="--d:1"><p class="lbl">Quanto bisogna essere precisi</p><div class="seg s3">${LVLS.map(([x, t, d]) => `<button class="opt tx ${(LIMITS[G.lvl] ? G.lvl : "m") === x ? "on" : ""}" data-a="set" data-v="lvl:${x}"><b>${t}</b><small>${d}</small></button>`).join("")}</div></div>
     <div class="setblock in" style="--d:2"><p class="lbl">Domande</p>${seg("qn", QNS, "domande")}</div>
     <div class="setblock in" style="--d:3"><p class="lbl">Tempo per rispondere</p>${seg("dur", DURS, "secondi")}</div>
     ${G.one ? "" : `<div class="yn in" style="--d:4"><span>Quando il primo consegna, agli altri restano 15 secondi</span><div>${[[1, "Sì"], [0, "No"]].map(([x, t]) => `<button class="opt ${!!G.fast === !!x ? "on" : ""}" data-a="set" data-v="fast:${x}"><b>${t}</b></button>`).join("")}</div></div>`}
@@ -999,7 +1023,7 @@ const VIEWS = {
   wait: () => G.rematch ? `<div class="screen">
     ${topbar()}<p class="hostset" role="status"><i class="hsd" aria-hidden="true"></i><span>L'host sta scegliendo le impostazioni<span class="hsx"> della partita</span></span></p><div class="grow"></div>
     <div class="in" style="--d:1;text-align:center"><span class="eyebrow">Rivincita</span><h1 class="big" style="margin-top:6px">Si riparte tra poco</h1></div>
-    <p class="hint in" style="--d:2">${nm(G.host)} può cambiare domande e tempo${WD}</p>
+    <p class="hint in" style="--d:2">${nm(G.host)} può cambiare precisione, domande e tempo${WD}</p>
     <div class="in" style="--d:3">${chips()}</div>
     <div class="grow"></div></div>` : `<div class="screen">
     ${topbar()}<div class="grow"></div>
@@ -1023,8 +1047,15 @@ function timerHTML(){
 /* il bersaglio della domanda: si sa prima quanto bisogna essere precisi */
 const mini = w => `<svg viewBox="-52 -52 104 104" aria-hidden="true"><circle r="49" fill="#04102a" stroke="#3d5fa6" stroke-width="3"/>${RING.slice().reverse().map(x => `<circle r="${x.r * .44 * w}" fill="${x.c}"/>`).join("")}</svg>`;
 /* scarto in parole: «±3», «±5%», «±10 anni» */
-const gap = (Q, k) => { const R = RULES[Q.r], b = R.b[k]; return b ? `±${b}${R.t === "pct" ? "%" : ""}` : "esatto"; };
+const gap = (Q, k) => { const R = RULES[Q.r], b = limits(Q)[k]; return b ? `±${String(b).replace(".", ",")}${R.t === "pct" ? "%" : ""}` : "esatto"; };
 const maxGap = Q => gap(Q, 4) + (Q.r === "y" ? " anni" : "");
+/* chi ha la freccetta d'oro in questa domanda */
+function goldHTML(){
+  const l = ids().filter(isGold); if(!l.length) return "";
+  if(!G.one && isGold(NET.me)) return `<p class="goldp"><b>${G.teams ? "Avete" : "Hai"} la freccetta d'oro</b>${G.teams ? "Siete in fondo" : "Sei in fondo"}: punti doppi</p>`;
+  const n = G.teams ? G.teams.map((t, i) => t.some(isGold) ? esc(tName(i)) : "").filter(Boolean) : l.map(nm);
+  return `<p class="goldp"><b>Freccetta d'oro: punti doppi</b>${n.length > 2 ? `Per gli ultimi ${n.length} a pari merito` : "Per " + n.join(" e ")}</p>`;
+}
 const teamPts = i => G.teams[i].reduce((n, id) => n + (G.pts[id] || 0), 0);
 /* chi ha dato l'ok e i punti fin qui */
 function okRow(){
@@ -1045,7 +1076,7 @@ function aimBody(){
   return `<div class="ann"><div><span class="eyebrow">${G.i ? "Prossima domanda" : "Prima domanda"} · ${cat.n}</span><h1 class="big" style="margin-top:6px">Bersaglio ${R.n}</h1></div>
     <div class="annb">${mini(R.w)}</div>
     <p class="annp">Fai punti se ti avvicini entro ${maxGap(Q).includes("%") ? "il " : ""}<b>${maxGap(Q)}</b></p>
-    <div class="gaps">${RING.map((x, k) => `<div style="--c:${x.c};--t:${x.p === 1 ? "#fff" : "#071a3d"}"><b>${x.p}</b><span>${gap(Q, k)}</span></div>`).join("")}</div></div>
+    <div class="gaps">${RING.map((x, k) => limits(Q)[k] == null ? "" : `<div style="--c:${x.c};--t:${x.p === 1 ? "#fff" : "#071a3d"}"><b>${x.p}</b><span>${gap(Q, k)}</span></div>`).join("")}</div>${goldHTML()}</div>
     <div id="okf">${aimFoot()}</div>`;
 }
 const whoHTML = () => G.players.filter(online).map(p => `<span class="wt noav ${G.Q.ans[p.id] ? "ok" : ""}">${p.id === NET.me ? "Tu" : esc(p.name)}</span>`).join("");
@@ -1058,7 +1089,7 @@ function askBody(){
     ${amHost() ? `<button class="link" data-a="now" style="align-self:center">Svela adesso</button>` : ""}`;
   const keys = ["1","2","3","4","5","6","7","8","9","del","0","000"];
   return `${qcard(Q)}
-    <div class="aim">${mini(R.w)}<span><b>Bersaglio ${R.n}</b><small>punti fino a ${maxGap(Q)}</small></span></div>
+    <div class="aim">${mini(R.w)}<span><b>Bersaglio ${R.n}</b><small>punti fino a ${maxGap(Q)}${isGold(G.one ? t.id : NET.me) ? `<em class="x2">punti doppi</em>` : ""}</small></span></div>
     ${timerHTML()}
     <div class="disp" id="disp"><b class="${UI.num ? "" : "ph"}" id="num">${UI.num ? fmt(+UI.num, Q.r) : "?"}</b><span>${esc(Q.u)}</span></div>
     <div class="pad">${keys.map(k => k === "del" ? `<button class="key soft" data-k="del" aria-label="Cancella">${I.back}</button>` : `<button class="key ${k === "000" ? "soft" : ""}" data-k="${k}">${k}</button>`).join("")}</div>
@@ -1076,7 +1107,7 @@ const crs = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0
 const f1 = n => n.toFixed(1);
 /* colore più chiaro o più scuro: calcolato qui, perché un filtro CSS a ogni fotogramma rallenta i telefoni vecchi */
 const shade = (h, k) => "rgb(" + [1, 3, 5].map(j => Math.min(255, Math.round(parseInt(h.slice(j, j + 2), 16) * k))).join() + ")";
-function dart3(i, p, d, roll, o = 1){
+function dart3(i, p, d, roll, o = 1, au = isGold(i)){ // au: freccetta d'oro
   const at = (l, r = 0, a = 0) => { const c = Math.cos(a) * r, s = Math.sin(a) * r; return p.map((v, k) => v - d[k] * l + U[k] * c + W[k] * s); };
   const U = nrm(crs(d, [0, 1, 0])), W = crs(d, U);
   const bar = (l0, l1, w0, w1, fill) => { const a = prj(at(l0)), b = prj(at(l1)), L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / L, ny = (b[0] - a[0]) / L, ra = w0 * a[2], rb = w1 * b[2];
@@ -1086,13 +1117,13 @@ function dart3(i, p, d, roll, o = 1){
   /* ombra: la freccetta proiettata sul bersaglio con la luce in alto a sinistra */
   const sh = [0, 14, 34, 46, LEN].map(l => { const q = at(l); return f1(q[0] + q[2] * .32) + " " + f1(q[1] + q[2] * .5); }), so = Math.max(0, .34 - p[2] * .0025);
   return `<g opacity="${o}">${so ? `<g clip-path="url(#bd)" stroke="#000" fill="none" stroke-linecap="round" stroke-opacity="${so.toFixed(2)}"><path d="M${sh[0]}L${sh[3]}" stroke-width="4"/><path d="M${sh[3]}L${sh[4]}" stroke-width="13"/></g>` : ""}
-    ${bar(0, 13, .35, .9, "#eef4ff")}${bar(13, 31, 2.1, 2.9, "#8f9dbd")}${bar(17, 18.5, 2.75, 2.75, "#4c5878")}${bar(21.5, 23, 2.9, 2.9, "#4c5878")}${bar(26, 27.5, 3, 3, "#4c5878")}${bar(31, 45, 1.5, 1.3, "#1d2743")}${fins}</g>`;
+    ${bar(0, 13, .35, .9, au ? "#fff3c4" : "#eef4ff")}${bar(13, 31, au ? 2.7 : 2.1, au ? 3.6 : 2.9, au ? "#ffc21a" : "#8f9dbd")}${bar(17, 18.5, au ? 3.35 : 2.75, au ? 3.35 : 2.75, au ? "#a86a00" : "#4c5878")}${bar(21.5, 23, au ? 3.5 : 2.9, au ? 3.5 : 2.9, au ? "#a86a00" : "#4c5878")}${bar(26, 27.5, au ? 3.6 : 3, au ? 3.6 : 3, au ? "#a86a00" : "#4c5878")}${bar(31, 45, 1.5, 1.3, au ? "#e09a00" : "#1d2743")}${fins}</g>`;
 }
 /* il lancio: parte vicino a chi guarda, in basso, sale, scende per il peso e si pianta */
 const FROM = [16, 62, 235], ARC = 46;
 const posAt = (T, t) => [FROM[0] + (T[0] - FROM[0]) * t, FROM[1] + (T[1] - FROM[1]) * t - 4 * ARC * t * (1 - t), FROM[2] * (1 - t)];
 const dirAt = (T, t) => nrm([T[0] - FROM[0], T[1] - FROM[1] - 4 * ARC * (1 - 2 * t), -FROM[2]]);
-const stuck = (i, x, y, wob = 0) => { const d = dirAt([x, y], 1); return dart3(i, [x, y, 0], nrm([d[0], d[1] + wob, d[2]]), Math.PI / 4); };
+const stuck = (i, x, y, wob = 0, au) => { const d = dirAt([x, y], 1); return dart3(i, [x, y, 0], nrm([d[0], d[1] + wob, d[2]]), Math.PI / 4, 1, au); };
 function board(darts, w = 1){
   const sect = Array.from({length:20}, (_, k) => k % 2 ? "" : `<path d="M0 0L${pol(100, k * 18 - 9)}A100 100 0 0 1 ${pol(100, k * 18 + 9)}z"/>`).join("");
   const wire = Array.from({length:20}, (_, k) => { const a = pol(15, k * 18 - 9), b = pol(100, k * 18 - 9); return `M${a}L${b}`; }).join("");
@@ -1119,7 +1150,7 @@ const allLanded = () => G.players.map((_, i) => landed(i)).join("");
 const isDone = () => UI.thrown === G.Q.key;
 function revealBody(){
   const Q = G.Q, done = isDone(), n = G.players.length, list = !G.teams ? ids() : G.teams.length > 2 ? G.teams[0].flatMap((_, k) => G.teams.map(t => t[k])) : G.teams.flat(); // in 4 squadre: una colonna a squadra
-  const rows = list.map(id => { const v = valOf(id), s = score(v, Q); return `<div class="rr" id="rr-${id}" style="--rc:${done ? rc(s.p) : "var(--line)"}">${av(id)}<span class="nm"><b>${id === NET.me ? "Tu" : nm(id)}</b><small class="${n > 6 && v > 9999999 ? "lg" : ""}">${v == null ? n > 6 ? "scaduto" : "tempo scaduto" : fmt(v, Q.r)}</small></span><span class="pt" id="pt-${id}">${done ? s.p : ""}</span></div>`; }).join("");
+  const rows = list.map(id => { const v = valOf(id), s = score(v, Q); return `<div class="rr ${isGold(id) ? "gold" : ""}" id="rr-${id}" style="--rc:${done ? rc(s.p) : "var(--line)"}">${av(id)}<span class="nm"><b>${id === NET.me ? "Tu" : nm(id)}</b><small class="${n > 6 ? v > 9999999 ? "lg" : "" : v != null && isGold(id) ? "gx" : ""}">${v == null ? n > 6 ? "scaduto" : "tempo scaduto" : fmt(v, Q.r)}</small></span><span class="pt" id="pt-${id}">${done ? ptsOf(id, s) : ""}</span></div>`; }).join("");
   return `${qcard(Q, true)}
     <div class="ans ${done ? "" : "hid"}" id="ans"><small>La risposta</small><b><em style="font-style:normal">${done ? fmt(Q.a, Q.r) : "?"}</em>${done && Q.u ? `<span>${esc(Q.u)}</span>` : ""}</b></div>
     <div class="dwrap">${board(done ? allLanded() : "", RULES[Q.r].w)}</div>
@@ -1157,7 +1188,8 @@ async function throwDarts(){
     if(!ok()) return;
     sfx("thud"); glow(0, 1); let last = -1;
     const count = t => { const p = Math.min(s.p, Math.floor(t * (s.p + 1))); if(p === last) return; last = p; pt.textContent = p; row.style.setProperty("--rc", rc(p)); if(p){ glow(p); sfx("ring", p); } };
-    land.push(anim(560, t => { draw(stuck(id, tx, ty, .3 * Math.exp(-6 * t) * Math.sin(t * 34))); count(Math.max(0, t - .15) / .7); }).then(() => { if(!ok()) return; count(1); draw(landed(i)); row.classList.remove("fly"); if(s.p === 5) sfx("bull"); }));
+    land.push(anim(560, t => { draw(stuck(id, tx, ty, .3 * Math.exp(-6 * t) * Math.sin(t * 34))); count(Math.max(0, t - .15) / .7); }).then(() => { if(!ok()) return; count(1); draw(landed(i)); row.classList.remove("fly"); if(s.p === 5) sfx("bull");
+      if(s.p && isGold(id)){ pt.textContent = s.p * 2; pt.animate([{transform:"scale(1)"}, {transform:"scale(1.7)"}, {transform:"scale(1)"}], {duration:420, easing:"ease-out"}); sfx("shimmer"); } }));
     await wait(best ? 0 : 90);
   }
   await Promise.all(land); await wait(REDUCED || !L.length ? 0 : 180);
@@ -1311,12 +1343,14 @@ const SCENE_MS = 5000;
 const ALL_SCENES = [
   {t:"Una domanda, un numero", dd:() => G.one ? "Tutti rispondono alla stessa, passandosi il telefono." : "Tutti rispondono alla stessa, ognuno dal suo telefono.",
    v:() => `<div class="qcard small" style="--h:200;width:100%;max-width:300px"><span class="tag">Mondo</span><p class="q">Quanto è alto l'Everest?</p></div>`},
-  {t:"Quanto puoi sbagliare", dd:() => "Lo vedi prima di ogni domanda: bersaglio stretto per quelle facili, largo per quelle impossibili.",
+  {t:"Quanto puoi sbagliare", dd:() => "Lo vedi prima di ogni domanda: bersaglio stretto per quelle facili, largo per quelle impossibili." + ({f:" Precisione facile: margini larghi.", x:" Precisione extreme: si fanno punti solo andandoci vicinissimo."}[G.lvl] || ""),
    v:() => `<div class="aims" style="width:100%">${[["Stretto", .66], ["Normale", .83], ["Largo", 1]].map(([n, w]) => `<div>${mini(w)}<b>${n}</b></div>`).join("")}</div>`},
   {t:"Scrivi e consegna", dd:() => "Nessuno vede il tuo numero. Se il tempo scade prima, fai 0 punti." + (!G.one && G.fast ? " Quando il primo consegna, agli altri restano 15 secondi." : ""),
    v:() => `<div class="disp" style="width:220px"><b>8.000</b><span>metri</span></div>`},
   {t:"Volano le freccette", dd:() => "Più ti avvicini, più vai verso il centro: 5 punti, poi 4, 3, 2, 1. Fuori dal bersaglio 0.",
    v:() => `<div style="width:min(210px,56vw);aspect-ratio:1;position:relative">${board("").replace("<svg ", '<svg style="width:100%;height:100%;overflow:visible" ')}</div>`},
+  {t:"Freccetta d'oro", dd:() => G.teams ? "La squadra ultima in classifica tira freccette d'oro: i suoi punti valgono doppio finché non risale." : "Chi è ultimo in classifica la tira al posto della sua: i punti valgono doppio finché non risale.",
+   v:() => `<div style="width:min(210px,56vw);aspect-ratio:1;position:relative">${board(stuck(G.players[0].id, 0, 0, 0, true)).replace("<svg ", '<svg style="width:100%;height:100%;overflow:visible" ')}</div>`},
   {t:"A squadre", team:true, dd:() => "Ognuno tira la sua freccetta: si sommano i punti di tutti i compagni.",
    v:() => `<div style="display:grid;grid-template-columns:repeat(2,auto);gap:14px">${G.teams.map((_, i) => `<span style="font:700 1.25rem var(--display);padding:12px 18px;border-radius:16px;box-shadow:inset 0 0 0 2px ${TCOL[i]};color:${TCOL[i]}">${esc(tName(i))}</span>`).join("")}</div>`}
 ];
@@ -1439,10 +1473,11 @@ function showSheet(kind){
   if(kind === "rules") h = `<h2>Stima: le regole</h2>
     <p style="margin:0;color:var(--muted)">Da 2 a 8, un telefono a testa o uno che gira.</p>
     <ol>
-      <li>Prima di ogni domanda vedi il bersaglio e quanto puoi sbagliare. Le domande facili hanno un bersaglio stretto, quelle impossibili uno largo.</li>
+      <li>Prima di ogni domanda vedi il bersaglio e quanto puoi sbagliare. Le domande facili hanno un bersaglio stretto, quelle impossibili uno largo. La precisione (facile, media o extreme) la sceglie l'host prima di partire.</li>
       <li>Esce la domanda: la risposta è sempre un numero. Ognuno scrive il suo e consegna.</li>
       <li>Se il tempo scade prima di consegnare, 0 punti.${G && !G.one && G.fast ? " Quando il primo consegna, agli altri restano 15 secondi." : ""}</li>
       <li>Volano le freccette: centro 5 punti, poi 4, 3, 2, 1. Fuori dal bersaglio 0.</li>
+      <li>Freccetta d'oro: chi è ultimo in classifica, anche a pari merito, fa punti doppi finché non risale. A squadre vale per tutta la squadra ultima.</li>
       <li>Vince chi ha più punti. In 4, 6 o 8 si gioca anche a squadre: si sommano i punti dei compagni.</li>
     </ol>
     <div class="aims">${[["Stretto", .66], ["Normale", .83], ["Largo", 1]].map(([n, w]) => `<div>${mini(w)}<b>${n}</b></div>`).join("")}</div>
@@ -1463,7 +1498,7 @@ function showSheet(kind){
 /* ---------- tocchi ---------- */
 function newGame(){
   const cfg = ls.get("ad.st.cfg", {});
-  G = {phase:"lobby", host:NET.me, players:[], qn:QNS.includes(cfg.qn) ? cfg.qn : 10, dur:DURS.includes(cfg.dur) ? cfg.dur : 30, fast:cfg.fast !== false, one:false, team:0, teams:null, tn:["", ""], i:0, Q:null, pts:{}};
+  G = {phase:"lobby", host:NET.me, players:[], qn:QNS.includes(cfg.qn) ? cfg.qn : 10, dur:DURS.includes(cfg.dur) ? cfg.dur : 30, lvl:LIMITS[cfg.lvl] ? cfg.lvl : "m", fast:cfg.fast !== false, one:false, team:0, teams:null, tn:["", ""], i:0, Q:null, pts:{}};
   G.players.push(newPlayer(NET.me, cleanName(rawName()) || "Host"));
 }
 function typeKey(k){

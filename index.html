@@ -1986,12 +1986,13 @@ const RULES = {
   stima: () => `<h2>Stima: le regole</h2>
     <p class="hint" style="margin:0">Da 2 a 8, un telefono a testa o uno che gira. Ognuno per sé, o a squadre in 4, in 6 o in 8 (4 contro 4, oppure 4 squadre da 2).</p>
     <h3>La domanda</h3><ol>
-      <li>Prima di ogni domanda si vede il <b>bersaglio</b>: stretto per le domande facili, largo per quelle impossibili. C'è scritto quanto si può sbagliare.</li>
+      <li>Prima di ogni domanda si vede il <b>bersaglio</b>: stretto per le domande facili, largo per quelle impossibili. C'è scritto quanto si può sbagliare. Prima di partire l'host sceglie la precisione: facile, media o extreme.</li>
       <li>La risposta è sempre un <b>numero</b>. Ognuno scrive il suo e consegna: se il tempo scade prima, 0 punti.</li>
     </ol>
     <h3>Punti</h3><ol>
       <li>Volano le freccette: più il numero è vicino, più vanno verso il centro.</li>
       <li>Centro <b>5 punti</b>, poi 4, 3, 2, 1. Fuori dal bersaglio 0.</li>
+      <li><b>Freccetta d'oro</b>: chi è ultimo in classifica fa punti doppi finché non risale. A squadre vale per tutta la squadra ultima.</li>
       <li>A squadre si sommano i punti di tutti i compagni.</li>
     </ol>
     <h3>Fine</h3><ul><li>Dopo l'ultima domanda vince chi ha più punti.</li></ul>`,
@@ -2200,7 +2201,7 @@ function copyLink(u){
   return navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(u).catch(old) : old();
 }
 /* versione dell'app: lib/aggiorna.js la confronta con quella online e mostra «Nuova versione · tocca», anche in partita */
-const APP_VERSION = "25.12 · 15:55";
+const APP_VERSION = "25.12 · 15:59";
 function hardReload(){ AGGIORNA.reload({resume:false}); } // «trascina giù» nella home
 /* nella home, senza partita né finestre aperte, si aggiorna da sola; altrimenti la pillola in alto */
 const busyGame = () => !!NET.role || !!(S.game && !S.game.over && ["pass","play","who","result","board"].includes(S.screen));
