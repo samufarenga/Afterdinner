@@ -206,20 +206,20 @@ body:not(.corsa) #stage canvas#fondo,body:not(.corsa) #stage canvas#auto{display
 <script src="lib/corse-piste.js?v=15"></script>
 <script src="lib/corse-scena.js?v=11"></script>
 <script src="lib/corse-moviola.js?v=13"></script>
-<script src="lib/corse-voci.js?v=19"></script>
+<script src="lib/corse-voci.js?v=20"></script>
 <script src="lib/corse-piloti.js?v=9"></script>
 <script src="lib/corse-cerimonie.js?v=49"></script>
 <script src="lib/corse-campionato.js?v=6"></script>
-<script src="lib/corse-qualifica.js?v=1"></script>
+<script src="lib/corse-qualifica.js?v=2"></script>
 <script src="lib/corse-premiazione.js?v=3"></script>
 <script src="lib/corse-podio.js?v=6"></script>
 <script src="lib/corse-sigla.js?v=9"></script>
-<script src="lib/corse-box.js?v=2"></script>
+<script src="lib/corse-box.js?v=3"></script>
 <script src="lib/corse-colonna.js?v=1"></script>
-<script src="lib/corse-rodaggio.js?v=3"></script>
+<script src="lib/corse-rodaggio.js?v=4"></script>
 <script src="lib/corse-carico.js?v=6"></script>
 <script src="lib/corse-bordi.js?v=8"></script>
-<script src="lib/corse-cronaca.js?v=11"></script>
+<script src="lib/corse-cronaca.js?v=12"></script>
 <script src="lib/tv-annuncio.js?v=3"></script>
 <script>
 "use strict";
@@ -229,7 +229,7 @@ var LOGO = '<div class="logo"><span class="dots"><i></i><i></i><i></i></span>Aft
 var V3D = 9; // versione di lib/corse-3d.js, la stessa di volante.html
 var LOCAL = /[?&]local\b/.test(location.search);
 var PREFIX = "afterdinner-corse-v1-", NOME = '<span class="gp">GRAN PREMIO DI<i>·</i>VANO</span>', MAX = 12, GIRI = 5;
-var COL = AUTO.col, LUCIDE = COL.map(AUTO.lucida), SCRITTE = COL.map(function(c){ return AUTO.tinte(c).t; }), LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = CORSE.MURO, SC = .74, VERS = 184, VOL = 91, // SC = grandezza delle auto
+var COL = AUTO.col, LUCIDE = COL.map(AUTO.lucida), SCRITTE = COL.map(function(c){ return AUTO.tinte(c).t; }), LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = CORSE.MURO, SC = .74, VERS = 185, VOL = 91, // SC = grandezza delle auto
     BOTN = ["Tappo", "Briciola", "Moka", "Grissino", "Oliva", "Zenzero", "Limone", "Nocciola", "Cannella", "Cedro", "Mirtillo", "Pistacchio"]; // nomi dei bot, senza «Bot» davanti (Samu, 22/12): un bot si riconosce solo da p.bot. Sono 12 = MAX, così ne resta sempre uno libero
 
 /* ---------- riquadro 16:9 e disegno ---------- */
@@ -1183,7 +1183,18 @@ function ottoni(ff, at, d, g){ var t = AC.currentTime + at, f = AC.createBiquadF
 function timpano(at, g, f0){ var t = AC.currentTime + at, o = AC.createOscillator(), v = AC.createGain(); o.frequency.setValueAtTime(f0 || 118, t); o.frequency.exponentialRampToValueAtTime((f0 || 118) * .55, t + .35); v.gain.setValueAtTime(g, t); v.gain.exponentialRampToValueAtTime(.0001, t + .6); o.connect(v); v.connect(eco()); o.start(t); o.stop(t + .65); fruscio(at, .07, g * .5, 420, 150); }
 function piatto(at, d, g){ var t = AC.currentTime + at, s = nastro(t, d), f = AC.createBiquadFilter(), v = AC.createGain(); f.type = "highpass"; f.frequency.value = 4200; v.gain.setValueAtTime(g, t); v.gain.exponentialRampToValueAtTime(.0001, t + d); s.connect(f); f.connect(v); v.connect(USC); }
 function salita(at, d, g){ var t = AC.currentTime + at, s = nastro(t, d), f = AC.createBiquadFilter(), v = AC.createGain(); f.type = "bandpass"; f.Q.value = 1.4; f.frequency.setValueAtTime(300, t); f.frequency.exponentialRampToValueAtTime(5200, t + d); v.gain.setValueAtTime(.0001, t); v.gain.exponentialRampToValueAtTime(g, t + d * .92); v.gain.linearRampToValueAtTime(.0001, t + d); s.connect(f); f.connect(v); v.connect(USC); }
-var S = { box:function(){ nota(988, 0, .07, .09, "square"); nota(1319, .09, .12, .09, "square"); }, posto:function(x){ var k = Math.pow(2, Math.round((x || 0) * 7) / 12); fruscio(0, .24, .12, 500, 3000); timpano(.12, .5); ottoni([147 * k, 220 * k, 294 * k], .12, .42, .055); }, // a ogni posto l'accordo sale di un gradino
+/* la radiolina dei box (Samu, 26/12): il tasto che scatta, il fruscio strozzato e un bip corto. Suona quando si preme BOX o RIENTRA e subito prima dei messaggi dai box. Un pezzetto solo, calcolato una volta in sala */
+var RADIO = {b:null, fino:0,
+  pronta:function(){
+    if(RADIO.b) return RADIO.b; var sr = AC.sampleRate, n = Math.round(sr * .46), b = AC.createBuffer(1, n, sr), x = b.getChannelData(0), i, t, v, g, a1 = 0, a2 = 0, l1 = 0, l2 = 0, kb = Math.exp(-6.283 * 700 / sr), ka = 1 - Math.exp(-6.283 * 2600 / sr), p = 0, m = 0;
+    for(i = 0; i < n; i++){ t = i / sr; v = Math.random() * 2 - 1; g = t < .035 ? 0 : t < .05 ? (t - .035) / .015 : t < .23 ? 1 - (t - .05) * 1.6 : t < .26 ? .71 * (.26 - t) / .03 : 0; // il fruscio
+      if(t > .05 && t < .23 && Math.floor(t * 90) % 5 === 2) g *= .45; v = v * g * 1.5; if(t < .007) v += (t < .0035 ? 1.6 : -1.3) * (1 - t / .007); if(t > .43 && t < .436) v += t < .433 ? .8 : -.7; // gli scatti del tasto
+      if(t > .275 && t < .39) v += .2 * Math.sin(6.283 * 1180 * t) * Math.min(1, (t - .275) / .004, (.39 - t) / .008);
+      a1 = kb * (a1 + v - p); p = v; a2 = kb * (a2 + a1 - m); m = a1; l1 += ka * (a2 - l1); l2 += ka * (l1 - l2); x[i] = Math.tanh(l2 * 4) * .4; } // stretto come un altoparlantino, un po' distorto
+    return RADIO.b = b; },
+  /* prima di un messaggio: se non ha appena suonato suona adesso. Torna tra quanto può cominciare la voce */
+  apri:function(){ if(muto || !AC || AC.state !== "running") return .05; if(AC.currentTime > RADIO.fino + .8) suono("box"); return Math.max(.05, RADIO.fino - AC.currentTime + .04); }};
+var S = { box:function(){ var s = AC.createBufferSource(); s.buffer = RADIO.pronta(); s.connect(USC); s.start(); RADIO.fino = AC.currentTime + .46; }, posto:function(x){ var k = Math.pow(2, Math.round((x || 0) * 7) / 12); fruscio(0, .24, .12, 500, 3000); timpano(.12, .5); ottoni([147 * k, 220 * k, 294 * k], .12, .42, .055); }, // a ogni posto l'accordo sale di un gradino
   pole:function(){ for(var i = 0; i < 9; i++) timpano(i * .055, .1 + i * .035, 100); salita(0, .5, .16); timpano(.52, .75, 98); piatto(.52, 2.4, .16); ottoni([294, 370, 440, 587], .52, .3, .06); ottoni([330, 392, 494, 659], .86, .26, .06); ottoni([294, 440, 587, 740], 1.16, 1.5, .07); timpano(1.16, .7, 98); },
   griglia:function(){ salita(0, .9, .1); ottoni([147, 220, 294], .1, .7, .05); ottoni([175, 262, 349], .9, .7, .05); ottoni([196, 294, 392], 1.7, 1.1, .055); [.1, .9, 1.7].forEach(function(t){ timpano(t, .45); }); },
   riga:function(){ fruscio(0, .1, .07, 900, 2600); nota(330, .01, .07, .05, "triangle"); }, rullo:function(){ for(var i = 0; i < 22; i++) timpano(i * .055, .05 + i * .018, 92); salita(0, 1.22, .15); },
@@ -1201,7 +1212,7 @@ var MOT = {}, STR = {}; // STR: gomme che stridono e aria della scia, una sola v
 function motori(){
   if(!AC || !window.ROMBI || RODAGGIO.corre() && !finto) return;
   var on = !muto && AC.state === "running" && !pausa && (fase === "luci" || fase === "gara" || fase === "moviola"), film = fase === "moviola" ? MOVIOLA.ora() : null, vivi = {}, t = AC.currentTime, q = P.filter(function(p){ return !ROMBI.pronto(p.m); })[0], stri = 0, aria = 0;
-  if(q) ROMBI.prepara(AC, q.m); if(P.length){ ROMBI.effetti(AC); rumore(); } // il nastro si prepara in sala, non in gara
+  if(q) ROMBI.prepara(AC, q.m); if(P.length){ ROMBI.effetti(AC); rumore(); RADIO.pronta(); } // il nastro si prepara in sala, non in gara
   var n = inGara().length, parla = VOCE.fino > t ? .45 : 1;
   if(on) inGara().forEach(function(p){ if(p.bx === 1 && fase === "gara" || fase === "moviola" && (!film || p !== movP)) return; // ai box il motore tace // nella moviola solo il motore di chi ha vinto
     var m = MOT[p.id]; if(m && m.m !== p.m){ ROMBI.spegni(m, t); m = null; } if(!m){ if(!ROMBI.pronto(p.m)) return; m = MOT[p.id] = suLato(function(d){ return ROMBI.accendi(AC, d, p.m); }); m.m = p.m; m.mar = 0; m.gas = 0; } vivi[p.id] = 1;
