@@ -255,7 +255,7 @@ if(tondo) tasti = true; // tasti: lo sterzo si tocca sullo schermo (frecce, o vo
    Conta solo quanto pende di lato rispetto a terra (gravità), quindi va bene sia dritto sia un po' sdraiato.
    presa = di quanto è ruotato il telefono in mano: 90 (parte alta a sinistra) o 270 (parte alta a destra); la si capisce
    da soli mentre si aspetta e si blocca durante la gara. ---------- */
-const VERS = 89; // stesso numero di VERS in tv.html: se la TV è più nuova, il telefono si ricarica
+const VERS = 90; // stesso numero di VERS in tv.html: se la TV è più nuova, il telefono si ricarica
 const T = {on:false, v:0, need:typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function"};
 /* sensibilità scelta da ognuno, da 1 a 10: lo sterzo cresce in proporzione ai gradi, tutto girato a 32 gradi a 10 e a 59 a 1.
    Volante, inclinazione e frecce sono alla pari: chi gira troppo non viene più frenato dalla TV (muovi in tv.html). Prove: corse/sterzo/pari.cjs */
@@ -269,8 +269,9 @@ const MORTO = 4, RITROVA = 10, pieno = () => 32 + (10 - sens) * 3; // gradi: zon
    il modo in cui lo si tiene in quel momento. Prima ai semafori si spostava da solo fino a 6 gradi: chi lo teneva storto al via poi girava in rettilineo col telefono in piano */
 let zero = 0, grezzo = 0;
 function sterzoDa(g){ const d = g - zero, a = Math.abs(d), retta = x => (x - 2) / (pieno() - 2); return Math.sign(d) * (a <= MORTO ? 0 : a < RITROVA ? retta(RITROVA) * (a - MORTO) / (RITROVA - MORTO) : Math.min(1, retta(a))); }
-/* il polso è più lento di un dito: lo sterzo guarda 60 millesimi avanti, secondo quanto in fretta si sta girando il telefono; meno vicino al dritto, se no il tremolio della mano usciva dalla zona ferma */
-function anticipo(g, t){ const o = anticipo, dt = Math.min(100, Math.max(5, t - (o.t || 0))), r = (g - (o.g == null ? g : o.g)) / dt; o.r = (o.r || 0) + (r - (o.r || 0)) * Math.min(1, dt / 40); o.g = g; o.t = t; return g + Math.max(-12, Math.min(12, o.r * 60)) * Math.min(1, Math.abs(g - zero) / MORTO); }
+/* il polso è più lento di un dito: lo sterzo guarda 60 millesimi avanti, secondo quanto in fretta si sta girando il telefono; meno vicino al dritto, se no il tremolio della mano usciva dalla zona ferma.
+   Non scavalca mai il dritto: raddrizzando in fretta sterzava un attimo dalla parte opposta (Samu, 26/12) */
+function anticipo(g, t){ const o = anticipo, dt = Math.min(100, Math.max(5, t - (o.t || 0))), r = (g - (o.g == null ? g : o.g)) / dt; o.r = (o.r || 0) + (r - (o.r || 0)) * Math.min(1, dt / 40); o.g = g; o.t = t; const d = g - zero, n = d + Math.max(-12, Math.min(12, o.r * 60)) * Math.min(1, Math.abs(d) / MORTO); return zero + (n * d < 0 ? 0 : n); }
 let presa = 90, noSens = ""; // noSens: perché l'inclinazione non va, scritto in «Guida»
 const angolo = () => { const o = screen.orientation && screen.orientation.angle != null ? screen.orientation.angle : (window.orientation || 0); return ((o % 360) + 360) % 360; };
 const IOS = /iPhone|iPad|Macintosh/.test(navigator.userAgent);
@@ -733,12 +734,20 @@ document.addEventListener("pointermove", e => { if(!rgiu || e.pointerId !== rgiu
 ["pointerup", "pointercancel"].forEach(n => document.addEventListener(n, e => { if(!rgiu || e.pointerId !== rgiu.id) return; const fermo = Math.abs(lungo(e) - rgiu.da) < 6; rgiu = null; if(fermo && n === "pointerup"){ const li = document.elementFromPoint(e.clientX, e.clientY), i = li && li.closest("#ru li") ? [...li.closest("ul").children].indexOf(li.closest("li")) : -1; if(i >= 0){ meta(i); return; } } ruotaMoto(); }));
 function meta(i){ cancelAnimationFrame(rraf); const passo = () => { if(rgiu || !$("#ru")) return; ry += (i - ry) * .2; if(Math.abs(i - ry) < .004) ry = i; ruotaDis(); if(ry !== i) rraf = requestAnimationFrame(passo); }; passo(); }
 addEventListener("wheel", e => { if(!$("#ru")) return; rv = 0; meta(Math.max(0, Math.min(CORSE.piste.length - 1, rk + Math.sign(e.deltaY)))); });
-/* volante da girare col dito: conta di quanto gira attorno al centro, da qualunque punto lo si prenda; lasciandolo torna dritto da solo */
+/* volante da girare col dito: conta di quanto gira attorno al centro, da qualunque punto lo si prenda; lasciandolo torna dritto da solo.
+   Non deve mai andare dalla parte opposta (Samu, 26/12; prova: corse/sterzo/verso.cjs):
+   - il dito che gira oltre il fine corsa resta contato (presoV.g non ha limiti, giraV sì): tornando dov'era il volante è di nuovo dritto. Prima i gradi in più si perdevano e finiva girato al contrario;
+   - vicino al centro pochi millimetri erano mezzo giro, in un verso o nell'altro. Chi lo prende dal mozzo lo sposta a destra o a sinistra e basta; chi ci passa sopra lo muove tanto meno quanto più è vicino al centro */
+const MOZZO = .4; // parte del raggio che vale come mozzo
 let presoV = null, tornaV = 0;
 const giraDis = () => { document.querySelectorAll("#tondo svg,#tondo .vol").forEach(v => { v.style.transform = `rotate(${giraV}deg)`; }); invia(); };
-const angV = e => { const b = $("#tondo").getBoundingClientRect(); return Math.atan2(e.clientY - b.top - b.height / 2, e.clientX - b.left - b.width / 2) * 180 / Math.PI; };
-document.addEventListener("pointerdown", e => { if(presoV || !$("#tondo") || !(e.target.closest("#tondo") || (vicino(e) || 0).id === "tondo")) return; e.preventDefault(); cancelAnimationFrame(tornaV); presoV = {id:e.pointerId, a:angV(e)}; });
-document.addEventListener("pointermove", e => { if(!presoV || e.pointerId !== presoV.id || !$("#tondo")) return; const a = angV(e), d = ((a - presoV.a + 540) % 360) - 180; presoV.a = a; giraV = Math.max(-100, Math.min(100, giraV + Math.max(-45, Math.min(45, d)))); giraDis(); });
+const puntoV = e => { const b = $("#tondo").getBoundingClientRect(), r = Math.min(b.width, b.height, 320) / 2; return {x:(e.clientX - b.left - b.width / 2) / r, y:(e.clientY - b.top - b.height / 2) / r, l:largoX(e) / r}; }; // dal centro, in raggi; l: di lato, come lo vede chi guida
+function giratoV(a, b){ // gradi fatti dal dito da a a b; il punto del tratto più vicino al centro dice quanto contano
+  const dx = b.x - a.x, dy = b.y - a.y, q = dx * dx + dy * dy, k = q ? Math.max(0, Math.min(1, -(a.x * dx + a.y * dy) / q)) : 0, d = Math.hypot(a.x + dx * k, a.y + dy * k);
+  return Math.atan2(a.x * b.y - a.y * b.x, a.x * b.x + a.y * b.y) * 180 / Math.PI * Math.min(1, d / MOZZO);
+}
+document.addEventListener("pointerdown", e => { if(presoV || !$("#tondo") || !(e.target.closest("#tondo") || (vicino(e) || 0).id === "tondo")) return; e.preventDefault(); cancelAnimationFrame(tornaV); const p = puntoV(e); presoV = {id:e.pointerId, p, g:giraV, mozzo:Math.hypot(p.x, p.y) < MOZZO}; });
+document.addEventListener("pointermove", e => { if(!presoV || e.pointerId !== presoV.id || !$("#tondo")) return; const p = puntoV(e); presoV.g += presoV.mozzo ? (p.l - presoV.p.l) * 90 : giratoV(presoV.p, p); presoV.p = p; giraV = Math.max(-100, Math.min(100, presoV.g)); giraDis(); });
 ["pointerup", "pointercancel"].forEach(n => document.addEventListener(n, e => { if(!presoV || e.pointerId !== presoV.id) return; presoV = null; const giu = () => { if(presoV) return; giraV *= .72; if(Math.abs(giraV) < 2) giraV = 0; giraDis(); if(giraV) tornaV = requestAnimationFrame(giu); }; giu(); }));
 function molla(){ presoV = null; giraV = 0; K.l = K.r = K.gas = K.br = false; }
 
