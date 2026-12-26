@@ -256,7 +256,7 @@ if(tondo) tasti = true; // tasti: lo sterzo si tocca sullo schermo (frecce, o vo
    Conta solo quanto pende di lato rispetto a terra (gravità), quindi va bene sia dritto sia un po' sdraiato.
    presa = di quanto è ruotato il telefono in mano: 90 (parte alta a sinistra) o 270 (parte alta a destra); la si capisce
    da soli mentre si aspetta e si blocca durante la gara. ---------- */
-const VERS = 93; // stesso numero di VERS in tv.html: se la TV è più nuova, il telefono si ricarica
+const VERS = 94; // stesso numero di VERS in tv.html: se la TV è più nuova, il telefono si ricarica
 const T = {on:false, v:0, need:typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function"};
 /* sensibilità scelta da ognuno, da 1 a 10: lo sterzo cresce in proporzione ai gradi, tutto girato a 32 gradi a 10 e a 59 a 1.
    Volante, inclinazione e frecce sono alla pari: chi gira troppo non viene più frenato dalla TV (muovi in tv.html). Prove: corse/sterzo/pari.cjs */
@@ -514,7 +514,7 @@ let foglio = false; // comandi dell'host aperti
 const tempoQ = () => { const s = Math.max(0, G.qt - (G.pa ? 0 : Math.floor((Date.now() - qtDa) / 1000))); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
 let qtDa = 0; setInterval(() => { const e = $("#gi"); if(e && G && G.se === "quali" && G.f === "gara" && !G.pa) e.textContent = giriT(); }, 250);
 const postoT = () => G.se === "quali" && G.qb === 1 ? "BOX" : `${G.pos}°`, gasT = () => G.se === "quali" && G.qb === 1 && G.f === "gara" ? "ESCI" : "GAS";
-const giriT = () => G.se === "quali" ? G.qt >= 0 ? tempoQ() : `${G.qm}:00` : G.g === G.gt && G.gt > 1 && G.se === "gara" ? "ultimo giro" : `giro ${G.g}/${G.gt}`;
+const giriT = () => G.se === "quali" ? G.qt >= 0 ? tempoQ().replace(/^0:00$/, "tempo scaduto") : `${G.qm}:00` : G.g === G.gt && G.gt > 1 && G.se === "gara" ? "ultimo giro" : `giro ${G.g}/${G.gt}`;
 /* comandi 3D: si scaricano una volta (circa 140 KB, solo il proprio colore) appena si sa il colore, restano in memoria e si accendono tutti insieme; se la rete non li dà si guida con quelli disegnati e si riprova più tardi */
 const pezzi3 = {}; let col3 = -1, prova3 = 0;
 const pezzo = (n, dir) => pezzi3[n] || (pezzi3[n] = fetch("lib/" + (dir || "comandi") + "/" + n + ".webp?v=2").then(r => { if(!r.ok) throw 0; return r.blob(); }).then(b => { const i = new Image(), u = URL.createObjectURL(b); i.src = u; return i.decode().then(() => ({u, i})); }).catch(e => { delete pezzi3[n]; throw e; }));
