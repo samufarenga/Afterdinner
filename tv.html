@@ -219,13 +219,14 @@ body:not(.corsa) #stage canvas#fondo,body:not(.corsa) #stage canvas#auto{display
 <script src="lib/corse-moviola.js?v=13"></script>
 <script src="lib/corse-voci.js?v=19"></script>
 <script src="lib/corse-piloti.js?v=9"></script>
-<script src="lib/corse-cerimonie.js?v=47"></script>
+<script src="lib/corse-cerimonie.js?v=48"></script>
 <script src="lib/corse-campionato.js?v=5"></script>
 <script src="lib/corse-premiazione.js?v=3"></script>
 <script src="lib/corse-podio.js?v=6"></script>
 <script src="lib/corse-sigla.js?v=9"></script>
 <script src="lib/corse-box.js?v=1"></script>
-<script src="lib/corse-carico.js?v=5"></script>
+<script src="lib/corse-rodaggio.js?v=1"></script>
+<script src="lib/corse-carico.js?v=6"></script>
 <script src="lib/corse-bordi.js?v=8"></script>
 <script src="lib/corse-cronaca.js?v=11"></script>
 <script src="lib/tv-annuncio.js?v=3"></script>
@@ -237,7 +238,7 @@ var LOGO = '<div class="logo"><span class="dots"><i></i><i></i><i></i></span>Aft
 var V3D = 9; // versione di lib/corse-3d.js, la stessa di volante.html
 var LOCAL = /[?&]local\b/.test(location.search);
 var PREFIX = "afterdinner-corse-v1-", NOME = '<span class="gp">GRAN PREMIO DI<i>·</i>VANO</span>', MAX = 12, GIRI = 5;
-var COL = AUTO.col, LUCIDE = COL.map(AUTO.lucida), SCRITTE = COL.map(function(c){ return AUTO.tinte(c).t; }), LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = CORSE.MURO, SC = .74, VERS = 179, VOL = 88, // SC = grandezza delle auto
+var COL = AUTO.col, LUCIDE = COL.map(AUTO.lucida), SCRITTE = COL.map(function(c){ return AUTO.tinte(c).t; }), LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = CORSE.MURO, SC = .74, VERS = 180, VOL = 88, // SC = grandezza delle auto
     BOTN = ["Tappo", "Briciola", "Moka", "Grissino", "Oliva", "Zenzero", "Limone", "Nocciola", "Cannella", "Cedro", "Mirtillo", "Pistacchio"]; // nomi dei bot, senza «Bot» davanti (Samu, 22/12): un bot si riconosce solo da p.bot. Sono 12 = MAX, così ne resta sempre uno libero
 
 /* ---------- riquadro 16:9 e disegno ---------- */
@@ -442,7 +443,7 @@ function avvisa(){
   umani().forEach(function(p){
     manda(p.id, {t:"st", nq:numSt, f:fase, n:p.name, nk:p.nk || 0, c:COL[p.c], h:p === h, ch:h ? h.name : "", r:p.ready, w:p.wait, bots:P.filter(function(q){ return q.bot; }).length, pieno:P.length >= MAX,
       no:umani().filter(function(q){ return q !== h && !q.ready && !q.off; }).map(function(q){ return q.name; }), pos:fase === "griglia" ? ordine.filter(function(z){ var y = byId(z); return y && !y.wait; }).indexOf(p.id) + 1 : cl.indexOf(p) + 1, tot:cl.length, g:Math.min(giriS(), p.giri + 1), gt:giriS(), fin:p.fin ? (sess === "gara" ? orario(p.fin) : crono(p.best)) : "", se:sess, dp:dopo, pn:prossima, fo:formato, pi:pista, gi:giorno, sg:sceglie, du:durata(), au:!muto && !!AC && AC.state === "running", ci:p.c, m:p.m, hf:p.foto ? p.foto.length : 0, hv:p.volto ? p.volto.k : "", occ:umani().filter(function(q){ return q !== p; }).map(function(q){ return q.c; }),
-      pa:pausa ? pausa.name : "", pr:puoRipartire(p), pv:!!pausa && pausa.id === "vuota", pt:pausa ? pausa.t > 0 : false, vel:vel, di:diff, bv:bravi, sc:scontri, sa:scia, vo:muto ? 0 : volu, fp:mostraFps, gt0:GIRI, vers:VOL, rv:recV, rk:!!p.rk, cv:vera(), bx:BOX.stato(p), ga:gara && gara.da === p.id ? gara.n : "", agg:nuova, ri:p === h ? ricordo : null, cp:campStato(p), sv:SVELA.attivo() ? 1 : 0, ck:!!p.ck, ca:CARICO.attivo() ? 1 : 0, altri:p === h ? P.filter(function(q){ return q !== p && !(campOn && q.bot); }).map(function(q){ return [q.id, q.name]; }) : []});
+      pa:pausa ? pausa.name : "", pr:puoRipartire(p), pv:!!pausa && pausa.id === "vuota", pt:pausa ? pausa.t > 0 : false, vel:vel, di:diff, bv:bravi, sc:scontri, sa:scia, vo:muto ? 0 : volu, fp:mostraFps, gt0:GIRI, vers:VOL, rv:recV, rk:!!p.rk, cv:vera(), bx:BOX.stato(p), ga:gara && gara.da === p.id ? gara.n : "", agg:nuova, ri:p === h ? ricordo : null, cp:campStato(p), sv:SVELA.attivo() ? 1 : 0, ck:!!p.ck, ca:CARICO.attivo() && !CARICO.inizio() ? 1 : 0, altri:p === h ? P.filter(function(q){ return q !== p && !(campOn && q.bot); }).map(function(q){ return [q.id, q.name]; }) : []});
   });
 }
 
@@ -515,7 +516,7 @@ function recUnisci(x){ // prende solo tempi validi e migliori: vale per la memor
     if(r && r[0] === recFirma(k, v) && r[1] % 1 === 0 && r[1] > 500 && r[1] < 60000 && (!h || r[1] < h[1])){ REC[c] = [r[0], r[1], pulisci(r[2])]; n++; } } });
   if(n) recV = Date.now(); return n;
 }
-function recSalva(){ if(!ferma()){ recSalva.poi = true; return; } recSalva.poi = false; /* mai scrivere sul disco della TV mentre si guida: lo fa finita() */ try{ localStorage.setItem("ad.tv.record", JSON.stringify(REC)); }catch(e){} }
+function recSalva(){ if(finto) return; if(!ferma()){ recSalva.poi = true; return; } recSalva.poi = false; /* mai scrivere sul disco della TV mentre si guida: lo fa finita() */ try{ localStorage.setItem("ad.tv.record", JSON.stringify(REC)); }catch(e){} }
 function recTesto(r){ return crono(r[1] / 100); }
 function recGiro(p, lt, da){ // giro finito: vale solo se guidato tutto da una persona e tutto alla stessa velocità massima; la scia presa non conta (scelta di Samu)
   var pulito = !p.bot && !p.auto && da >= velT, h = recDi(pista, vel, diff), c = Math.round(lt * 100); p.auto = false;
@@ -560,8 +561,7 @@ function provaVia(si){
   document.body.className = "corsa"; $("#hud").hidden = $("#luci").hidden = false; $("#hud").className = "ug"; $("#oro").hidden = false; BORDI.prova(ax); rifai = true; // anche le luci del bordo, la targa d'oro e quella dell'ultimo giro: accese per la prima volta in gara costavano fino a 83 ms (TCL, 26/12)
 }
 function parti(){
-  silenzio();
-  campVia();
+  if(!finto){ silenzio(); campVia(); } // finto: giro di riscaldamento, lib/corse-rodaggio.js
   for(var rk in REC) delete REC[rk].nuovo; recDa = recDi(pista, vel, diff); velT = -1; clearTimeout(oroT); $("#oro").hidden = true; recRiga();
   sess = prossima; fantasma = sess !== "gara" || !scontri; sceglie = false;
   // chi è uscito da poco corre lo stesso (l'auto va da sola), chi manca da più di 20 s tiene posto e colore per la prossima
@@ -629,7 +629,7 @@ var mov = 0, movN = 0, movP = null, movO = null, movL = false;
 function spegniM(){ mov = 0; movN++; movP = movO = null; if(window.MOVIOLA && MOVIOLA.attiva()) MOVIOLA.chiudi(); }
 var posM = null, posK = "", chiaveM = "", chiaveT = 0, fineT = 0;
 var sceltaT = 0; // ultima volta che un telefono stava scegliendo l'auto: finché si sceglie la moviola aspetta, preparandola a ogni auto la TV andava a scatti (Samu, 23/12)
-function calmaM(){ if(CARICO.attivo()) return true; return !titolo && !menu && !quadro && !sceglie && (Date.now() - sceltaT > 2500 || fase === "griglia") && (fase === "attesa" || fase === "griglia" || fase === "fine" && !SVELA.attivo() && Date.now() - fineT > (sess === "gara" ? 9000 : 5000)); } // a gara finita prima si lascia finire il podio; prove e qualifica hanno solo una classifica, ferma quasi subito
+function calmaM(){ if(CARICO.attivo()) return !RODAGGIO.corre(); return !titolo && !menu && !quadro && !sceglie && (Date.now() - sceltaT > 2500 || fase === "griglia") && (fase === "attesa" || fase === "griglia" || fase === "fine" && !SVELA.attivo() && Date.now() - fineT > (sess === "gara" ? 9000 : 5000)); } // a gara finita prima si lascia finire il podio; prove e qualifica hanno solo una classifica, ferma quasi subito
 function oggettoM(){ return {box:$("#stage"), chiave:pista + "," + giorno, n:pista, pista:CORSE.geo(pista), posto:posK === pista + "," + giorno ? posM : SCENA.posto, auto:P.filter(function(p){ return !p.wait || ferma(); }).map(function(p){ return {id:p.id, m:p.m, c:COL[p.c], nome:p.name, bot:p.bot}; }), larga:1280, libero:calmaM, svelto:CARICO.attivo, quieto:CARICO.quieto,
   officina:"lib/corse-3d.js?v=" + V3D, qui:document.querySelector('script[src*="corse-moviola"]').src, piste:document.querySelector('script[src*="corse-piste"]').src}; }
 function anticipaM(){
@@ -647,12 +647,13 @@ function preparaM(){
 }
 function scena3(){ fase = "moviola"; if(REG && !REG.a) REG.a = performance.now(); /* da qui la gara è finita: la canzone che si apre adesso non è un file scaricato in gara */ azzittisci(); viaLuci(); $("#hud").hidden = true; $("#luci").hidden = true; avvisa(); musica(); /* il file si apre qui, prima che il filmato cominci */ }
 function arrivati(){ // gara finita: moviola se c'è, altrimenti subito il podio
+  if(finto) return RODAGGIO.arrivo();
   if(sess !== "gara") return finita(); campArrivo(); if(!mov) preparaM(); // tempo scaduto con qualcuno ancora in pista
   if(mov !== 2 || !byId(movP.id)) return finita();
   if(fase === "gara") scena3(); var io = movN, poi = function(){ if(io === movN && fase === "moviola") finita(); }; // la gara è ferma: i fotogrammi nascosti non fanno scattare niente
   MOVIOLA.prepara(movO, function(ok){ if(io === movN && fase === "moviola"){ if(ok) MOVIOLA.vai(poi); else poi(); } });
 }
-function finita(){ if(campOn && sess === "gara"){ campV = "podio"; if(!campFatta) return aSala(); /* interrotta: niente punti, si rifà */ } smaltisci(true); dopoM = fase === "moviola" ? 1.1 : 0; spegniM(); fineT = Date.now(); if(window.REG && !REG.a) REG.a = performance.now(); var inPista = fase === "gara"; azzittisci(); if(sess === "quali") P.forEach(function(p){ p.q = p.wait ? 0 : p.best; p.qt = p.quando; }); if(sess !== "gara") ordine = null; var fo = FORMATI[formato], qi = fo.indexOf(sess); prossima = fo[(qi + 1) % fo.length]; fase = "fine"; ZITTA = sess === "gara" ? Date.now() + 20000 : 0; musica(); pausa = null; mostraPausa(); document.body.className = ""; viaLuci(); P.forEach(function(p){ p.ready = false; }); $("#hud").hidden = true; $("#luci").hidden = true; finN++; if(recSalva.poi) setTimeout(recSalva, 1500); if(sess !== "gara") suono("vince"); if(inPista) tenda(finN); else esito(); }
+function finita(){ if(campOn && sess === "gara"){ campV = "podio"; if(!campFatta) return aSala(); /* interrotta: niente punti, si rifà */ } segnaR(); smaltisci(true); dopoM = fase === "moviola" ? 1.1 : 0; spegniM(); fineT = Date.now(); if(window.REG && !REG.a) REG.a = performance.now(); var inPista = fase === "gara"; azzittisci(); if(sess === "quali") P.forEach(function(p){ p.q = p.wait ? 0 : p.best; p.qt = p.quando; }); if(sess !== "gara") ordine = null; var fo = FORMATI[formato], qi = fo.indexOf(sess); prossima = fo[(qi + 1) % fo.length]; fase = "fine"; ZITTA = sess === "gara" ? Date.now() + 20000 : 0; musica(); pausa = null; mostraPausa(); document.body.className = ""; viaLuci(); P.forEach(function(p){ p.ready = false; }); $("#hud").hidden = true; $("#luci").hidden = true; finN++; if(recSalva.poi) setTimeout(recSalva, 1500); if(sess !== "gara") suono("vince"); if(inPista) tenda(finN); else esito(); }
 function esito(){ cambia(); if(dopo){ applica(false); cambia(); } }
 /* dalla pista alla classifica (o al podio) in due tempi: prima solo lo sfondo, che costa quasi nulla, poi il contenuto. Tutto insieme, l'ultimo fotogramma della gara restava bloccato sullo schermo (Samu, 24/12) */
 function tenda(n){ var k = 0, fatto = false, pan = $("#pan"); pan.innerHTML = sess === "gara" ? '<div style="position:absolute;left:0;top:0;width:100%;height:100%;background:#040408"></div>' : '<div class="notte"><i></i></div>'; pan.hidden = false;
@@ -983,7 +984,7 @@ function regolare(d){ if(Math.abs(d - scatto) < .22 * scatto) scatto += (d - sca
 var LAV = ["", 0], dentroL = false;
 if(mostraFps) setTimeout(function(){ ["chiedeLastra", "copiaPista", "disegnaPista", "vortici", "vestita", "pannello", "righe", "preparaVoci", "preparaPiloti", "avvisa", "parti", "finita", "presenta", "avantiG", "riepilogo", "asfalto", "autoSu", "musica", "misura", "cambia"].forEach(function(n){ var f = window[n]; if(typeof f !== "function") return;
   window[n] = function(){ if(dentroL) return f.apply(this, arguments); dentroL = true; var t = performance.now(); try{ return f.apply(this, arguments); }finally{ dentroL = false; t = performance.now() - t; if(t > LAV[1]) LAV = [n, t]; } }; }); }, 0);
-function registraS(d){ var lav = LAV; LAV = ["", 0]; if(d > 1000 || document.hidden) return; var n = pausa ? "pausa" : sceglie && fase === "attesa" ? "scelta pista" : titolo ? "titolo" : fase === "griglia" ? (GRI.alto ? "griglia dall'alto" : Date.now() - (GRI.cambio || 0) < 900 ? "griglia, cambio pilota" : "griglia, pilota") : scenaM(), c = SCHERMI[n] = SCHERMI[n] || [0, 0, 0]; c[1]++; if(d > (REG ? REG.tipo : 17) * 1.5) c[0]++; if(d > c[2]){ c[2] = d; c[3] = lav[1] > 8 ? " (" + lav[0] + " " + Math.round(lav[1]) + ")" : ""; } }
+function registraS(d){ var lav = LAV; LAV = ["", 0]; if(d > 1000 || document.hidden) return; var n = CARICO.attivo() ? "caricamento" : pausa ? "pausa" : sceglie && fase === "attesa" ? "scelta pista" : titolo ? "titolo" : fase === "griglia" ? (GRI.alto ? "griglia dall'alto" : Date.now() - (GRI.cambio || 0) < 900 ? "griglia, cambio pilota" : "griglia, pilota") : scenaM(), c = SCHERMI[n] = SCHERMI[n] || [0, 0, 0]; c[1]++; if(d > (REG ? REG.tipo : 17) * 1.5) c[0]++; if(d > c[2]){ c[2] = d; c[3] = lav[1] > 8 ? " (" + lav[0] + " " + Math.round(lav[1]) + ")" : ""; } }
 function notaS(){ var k = Object.keys(SCHERMI); return k.length ? "\nSchermate: " + k.map(function(n){ var c = SCHERMI[n]; return n + " " + c[0] + "/" + c[1] + " max " + Math.round(c[2]) + (c[3] || ""); }).join(" · ") : ""; }
 /* i comandi di un telefono: ogni quanto arrivano e quante volte si fanno aspettare */
 /* q = orologio del telefono quando ha mandato il comando: se anche lì è passato quasi lo stesso tempo si era fermato il telefono, altrimenti il comando è rimasto per strada (Wi-Fi) */
@@ -997,16 +998,24 @@ try{ performance.setResourceTimingBufferSize(3000); }catch(e){}
 function reteR(){ var g = REG; if(!g.rete) try{ g.rete = performance.getEntriesByType("resource").filter(function(r){ return r.responseEnd > g.da && r.startTime < (g.a || 1e12); }).map(function(r){ return r.name.replace(/[?#].*/, "").replace(/.*\//, ""); }); }catch(e){ g.rete = []; } return g.rete.length ? " · file scaricati in gara: " + g.rete.length + " (" + g.rete.slice(0, 3).join(", ") + ")" : ""; }
 function notaR(){ var g = REG, h; if(!g || g.n < 60) return ""; h = "\n" + SNOME[sess] + ": " + Math.round(g.n * 1000 / g.t) + " fps, in ritardo " + g.k + " su " + g.n + ", irregolari " + g.ir + " · auto a strappi " + g.st + (g.st ? " (fino a " + g.sm.toFixed(1) + ")" : "") + " · telefono: " + (g.tn ? g.tk + " attese (" + g.tr + " per il Wi-Fi) su " + g.tn + ", la più lunga " + Math.round(g.tm) + " ms a " + Math.floor(g.tq || 0) + " s" + atteseT(g) : "nessun dato") + reteR() + "\n"; h += NOMIR.concat("altro").filter(function(n){ return g.c[n]; }).map(function(n){ return n + " " + g.c[n][1] + "/" + g.c[n][0]; }).join(" · ");
   return h + (g.p.length ? "\nPeggiori: " + g.p.map(function(x){ return Math.round(x[0]) + " ms a " + x[3] + " (" + x[1] + ", codice " + x[2] + ")"; }).join(" · ") : ""); }
+/* ogni sessione da quando si è aperta la pagina: fotogrammi in ritardo e il peggiore. Dice se le prime vanno peggio delle altre (Samu, 26/12) */
+var SESSIONI = [];
+function segnaR(){ var g = REG; if(!g || g.visto || g.n < 60) return; g.visto = true; if(SESSIONI.length < 9) SESSIONI.push(SNOME[sess].split(" ")[0].toLowerCase() + " " + g.k + "/" + g.n + (g.p.length ? " (" + Math.round(g.p[0][0]) + " ms)" : "")); }
+function storiaR(){ return SESSIONI.length ? "\nDall'apertura: " + SESSIONI.join(" · ") : ""; }
 var prima = 0, resto = 0, conta = {n:0, t:0, min:999}, fps = 0, fN = 0, fT = 0, righeT = 0, lenti = 0;
 function scriviFps(c, t){ var e = $("#fps"); if(e.className !== c) e.className = c; if(e.textContent !== t) e.textContent = t; } // «60 fps» riscritto uguale ogni secondo faceva rifare la pagina
 function ciclo(t){
   requestAnimationFrame(ciclo);
-  var dt = Math.min(.1, (t - prima) / 1000 || 0); if(!povera && prima) durate.push(t - prima); var passato = t - prima; prima = t; if(fase !== "gara" && fase !== "luci") registraS(passato);
-  fN++; fT += dt; if(fT >= 1){ fps = Math.round(fN / fT); fN = fT = 0; if(!povera) giudicaTv(); if(mostraFps) scriviFps((fase === "fine" || fase === "moviola" || fpsDopo) && notaR() ? "lunga" : "", fps + " fps" + (povera ? " · versione leggera" + (fase === "fine" && conta.n ? " · in gara " + Math.round(conta.t / conta.n) + ", minimo " + conta.min : "") : window.MOVIOLA && fase !== "gara" && fase !== "luci" ? "\n" + MOVIOLA.nota() + (PILOTI.nota() ? "\n" + PILOTI.nota() : "") + (SVELA.nota() ? "\n" + SVELA.nota() : "") : "") + (fase === "fine" || fase === "moviola" || fpsDopo ? notaR() + CARICO.nota() + notaS() : "")); if(fase === "gara"){ conta.n++; conta.t += fps; conta.min = Math.min(conta.min, fps); }
+  var dt = Math.min(.1, (t - prima) / 1000 || 0); if(!povera && prima && !CARICO.attivo()) durate.push(t - prima); var passato = t - prima; prima = t; if(fase !== "gara" && fase !== "luci") registraS(passato);
+  fN++; fT += dt; if(fT >= 1){ fps = Math.round(fN / fT); fN = fT = 0; if(!povera) giudicaTv(); if(mostraFps) scriviFps((fase === "fine" || fase === "moviola" || fpsDopo) && notaR() ? "lunga" : "", fps + " fps" + (povera ? " · versione leggera" + (fase === "fine" && conta.n ? " · in gara " + Math.round(conta.t / conta.n) + ", minimo " + conta.min : "") : window.MOVIOLA && fase !== "gara" && fase !== "luci" ? "\n" + MOVIOLA.nota() + (PILOTI.nota() ? "\n" + PILOTI.nota() : "") + (SVELA.nota() ? "\n" + SVELA.nota() : "") : "") + (fase === "fine" || fase === "moviola" || fpsDopo ? notaR() + storiaR() + RODAGGIO.nota() + CARICO.nota() + notaS() : "")); if(fase === "gara"){ conta.n++; conta.t += fps; conta.min = Math.min(conta.min, fps); }
     /* TV lenta: si passa alla versione leggera (tela più piccola). Si misura già ai semafori, così di solito la gara parte leggera; vale anche se va a scatti alterni */
     if((fase === "gara" || fase === "luci") && !pausa && !leggero){ lenti = fps < 48 ? lenti + 1 : Math.max(0, lenti - .5); if(lenti >= 2){ leggero = true; if(!unita) misuraAuto(); /* con una tela sola la misura non cambia: rifare tutte le auto in piena gara era solo uno scatto in più */ } } }
   if(fase === "attesa" || fase === "fine"){ if(ferma()) volanti(); return; }
   if(fase !== "luci" && fase !== "gara") return;
+  corri(dt, passato);
+}
+/* un fotogramma di gara. A parte da ciclo() perché lo usa anche il giro di riscaldamento (lib/corse-rodaggio.js): il browser impara la stessa identica strada */
+function corri(dt, passato){
   var t0 = 0; if(REG && !pausa){ registraR(passato); t0 = performance.now(); }
   vuota(dt); if(ferma()) return;
   if(pausa){ if(pausa.t > 0){ var q0 = Math.ceil(pausa.t); pausa.t -= dt; if(pausa.t <= 0){ pausa = null; suono("via"); avvisa(); } else if(Math.ceil(pausa.t) !== q0) suono("luce"); mostraPausa(); } return; }
@@ -1201,7 +1210,7 @@ var S = { box:function(){ nota(988, 0, .07, .09, "square"); nota(1319, .09, .12,
 /* rombo dei motori: una voce per auto, sale con la velocità e scala di marcia come un cambio vero. Ogni modello ha il suo (lib/corse-rombi.js): si calcolano uno alla volta, già in sala, così al via la TV non rallenta */
 var MOT = {}, STR = {}; // STR: gomme che stridono e aria della scia, una sola voce per tutta la pista
 function motori(){
-  if(!AC || !window.ROMBI) return;
+  if(!AC || !window.ROMBI || RODAGGIO.corre() && !finto) return;
   var on = !muto && AC.state === "running" && !pausa && (fase === "luci" || fase === "gara" || fase === "moviola"), film = fase === "moviola" ? MOVIOLA.ora() : null, vivi = {}, t = AC.currentTime, q = P.filter(function(p){ return !ROMBI.pronto(p.m); })[0], stri = 0, aria = 0;
   if(q) ROMBI.prepara(AC, q.m); if(P.length){ ROMBI.effetti(AC); rumore(); } // il nastro si prepara in sala, non in gara
   var n = inGara().length, parla = VOCE.fino > t ? .45 : 1;
@@ -1234,7 +1243,7 @@ function continuo(n, vol, rate, taglio, parla, t){
 var VOLM = .1; // volume di un motore: misurato, come quello di prima
 setInterval(motori, 70);
 var ultimo = {};
-function suono(n, x){ if(muto || !AC || AC.state !== "running") return; var t = Date.now(); if(t - (ultimo[n] || 0) < (n === "frena" ? 450 : n === "tic" ? 30 : n === "sorpasso" ? 900 : n === "scoppi" ? 1500 : 120)) return; ultimo[n] = t; if({via:1, record:1, traguardo:1, vince:1, ultimo:1, pole:1, podio:1, rullo:1, griglia:1}[n]){ var giu = {podio:3.2, pole:2.2, rullo:1.6, griglia:2}[n] || .9; if(window.ADMusica) ADMusica.duck(giu); if(window.ATTESA) ATTESA.duck(giu); } try{ S[n](x); }catch(e){} }
+function suono(n, x){ if(muto || !AC || AC.state !== "running") return; var t = Date.now(); if(t - (ultimo[n] || 0) < (n === "frena" ? 450 : n === "tic" ? 30 : n === "sorpasso" ? 900 : n === "scoppi" ? 1500 : 120)) return; ultimo[n] = t; if({via:1, record:1, traguardo:1, vince:1, ultimo:1, pole:1, podio:1, rullo:1, griglia:1}[n] && !finto){ var giu = {podio:3.2, pole:2.2, rullo:1.6, griglia:2}[n] || .9; if(window.ADMusica) ADMusica.duck(giu); if(window.ATTESA) ATTESA.duck(giu); } try{ S[n](x); }catch(e){} }
 function icona(){ var on = !muto && AC && AC.state === "running"; $("#snd").innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/>' + (on ? '<path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/>' : '<path d="m17 9.5 5 5M22 9.5l-5 5"/>') + "</svg>"; }
 /* musica: i brani stanno in lib/musica.js; se il file non arriva si gioca lo stesso, solo con gli effetti */
 /* canzoni e basi rap (lib/corse-attesa.js) in tutte le schermate di GP DI·VANO, anche mentre apre la stanza, tranne semaforo, gara e griglia (Samu, 24/12). Il menu dei giochi e gli altri giochi tengono la loro musica. Dove parla il telecronista entrano in dissolvenza appena ha finito:
@@ -1242,7 +1251,7 @@ function icona(){ var on = !muto && AC && AC.state === "running"; $("#snd").inne
    SUE: una scena con musica propria mette qui true (griglia, podio, classifica, campione, moviola) e questa parte tace */
 var ZITTA = 0, SUE = {};
 function scenaM(){ return titolo || menu ? "menu" : fase === "fine" && sess === "gara" ? (campOn ? campV : "podio") : fase; }
-function musica(){ var on = !muto && AC && AC.state === "running" && !quadro, sc = scenaM(), sua = !!SUE[sc] || PREMIO.attivo() || SVELA.attivo() || SIGLA.attivo() /* la premiazione ha la sua orchestra, poi tornano le canzoni */, ok = window.ATTESA && ATTESA.ok,
+function musica(){ if(finto) return; var on = !muto && AC && AC.state === "running" && !quadro, sc = scenaM(), sua = !!SUE[sc] || PREMIO.attivo() || SVELA.attivo() || SIGLA.attivo() /* la premiazione ha la sua orchestra, poi tornano le canzoni */, ok = window.ATTESA && ATTESA.ok,
     posto = pausa ? !(pausa.t > 0) : !/^(menu|gara|luci|griglia|sigla)$/.test(sc), parla = VOCE.fino > (AC ? AC.currentTime : 0) || (sc === "podio" && Date.now() < ZITTA);
   if(on && ok && posto && !sua && !parla && !document.hidden) ATTESA.suona(AC, USC); else if(window.ATTESA) ATTESA.ferma();
   var mia = window.MGRI && MGRI.on; if(window.MGRI){ if(fase === "attesa") MGRI.scarica(); if(mia && fase !== "griglia" && fase !== "luci") MGRI.via(.4); MGRI.zitta(!on || !!pausa || document.hidden); } // presentazione della griglia: lib/corse-musica-griglia.js
@@ -1266,7 +1275,8 @@ function apriSala(){ if(!titolo) return; titolo = false; titoloT = Date.now(); $
 var menu = false, scelto = 0, quadro = null;
 function segna(i){ scelto = i; var b = document.querySelectorAll("#scelta button"); for(var k = 0; k < b.length; k++) b[k].className = k === i ? "on" : ""; }
 function apriMenu(){ titolo = false; menu = true; titoloT = Date.now(); $("#cielo").className = "sala"; $("#titolo").hidden = true; $("#pan").style.visibility = "hidden"; $("#snd").hidden = $("#indietro").hidden = false; $("#scelta").hidden = false; if(document.activeElement) document.activeElement.blur(); segna(scelto); storia(); suono("entra"); }
-function scegli(i){ segna(i); titoloT = Date.now(); if(i === 1){ apriGioco("tv-disegno.html"); return; } menu = false; $("#scelta").hidden = true; titolo = true; apriSala(); }
+function scegli(i){ segna(i); titoloT = Date.now(); if(i === 1){ apriGioco("tv-disegno.html"); return; } menu = false; $("#scelta").hidden = true; titolo = true; apriSala(); if(!RODAGGIO.fatto() && !CARICO.attivo() && ferma0()) CARICO.apertura(); }
+function ferma0(){ return fase === "avvio" || fase === "errore" || ferma(); }
 function apriGioco(pagina){
   titolo = false; menu = false; $("#titolo").hidden = $("#scelta").hidden = true; $("#cielo").className = "sala"; $("#stage").style.visibility = "hidden";
   quadro = document.createElement("iframe"); quadro.id = "quadro"; quadro.setAttribute("allow", "autoplay; fullscreen; screen-wake-lock"); quadro.src = pagina; quadro.onload = function(){ if(quadro) quadro.contentWindow.focus(); }; document.body.appendChild(quadro);
