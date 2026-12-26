@@ -2,9 +2,15 @@ package it.afterdinner.tv;
 
 import android.annotation.TargetApi;
 import android.app.Activity;
+import android.content.Context;
 import android.graphics.Color;
+import android.net.ConnectivityManager;
+import android.net.NetworkInfo;
 import android.net.Uri;
 import android.net.http.SslError;
+import android.net.wifi.WifiInfo;
+import android.net.wifi.WifiManager;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.SystemClock;
@@ -30,6 +36,7 @@ import android.widget.TextView;
 public class Tv extends Activity {
     static final String SITO = "samufarenga.github.io", CARTELLA = "/Afterdinner/", PAGINA = "https://" + SITO + CARTELLA + "tv";
     static final int RIPROVA_MS = 10000, BLOCCATA_MS = 4000;
+    static final String VERSIONE = "1.1"; // uguale al nome dato a costruisci.sh
 
     FrameLayout tutto;
     WebView web;
@@ -55,6 +62,38 @@ public class Tv extends Activity {
         crea();
         tutto.addView(avviso, pieno());
         carica();
+    }
+
+    /** Wi-Fi sempre sveglio mentre l'app è in vista: a riposo la TV può trattenere i comandi dei telefoni e consegnarli tutti insieme.
+        Si chiedono tutt'e due i modi: quello a bassa latenza (da Android 10) vale solo se la TV lo sa fare, altrimenti resta l'altro. */
+    WifiManager.WifiLock[] svegli = {};
+
+    @SuppressWarnings("deprecation")
+    void wifiSveglio(boolean si) {
+        try {
+            if (si && svegli.length == 0) {
+                WifiManager w = (WifiManager) getApplicationContext().getSystemService(Context.WIFI_SERVICE);
+                if (w == null) return;
+                WifiManager.WifiLock piena = w.createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, "afterdinner:piena");
+                svegli = Build.VERSION.SDK_INT < 29 ? new WifiManager.WifiLock[] {piena}
+                    : new WifiManager.WifiLock[] {piena, w.createWifiLock(WifiManager.WIFI_MODE_FULL_LOW_LATENCY, "afterdinner:pronta")};
+                for (WifiManager.WifiLock l : svegli) l.setReferenceCounted(false);
+            }
+            for (WifiManager.WifiLock l : svegli) { if (si) l.acquire(); else if (l.isHeld()) l.release(); }
+        } catch (RuntimeException e) { } // TV senza Wi-Fi o che non lo permette: si gioca come prima
+    }
+
+    /** Come è collegata la TV, per la nota «Fps in TV»: cavo, oppure Wi-Fi con frequenza e segnale. Niente nome della rete. */
+    @SuppressWarnings("deprecation")
+    String collegamento() {
+        try {
+            NetworkInfo n = ((ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE)).getActiveNetworkInfo();
+            if (n == null) return "";
+            if (n.getType() == ConnectivityManager.TYPE_ETHERNET) return "cavo";
+            if (n.getType() != ConnectivityManager.TYPE_WIFI) return "altro";
+            WifiInfo i = ((WifiManager) getApplicationContext().getSystemService(Context.WIFI_SERVICE)).getConnectionInfo();
+            return "Wi-Fi " + i.getFrequency() + " MHz, segnale " + i.getRssi() + " dBm, " + i.getLinkSpeed() + " Mbit/s";
+        } catch (RuntimeException e) { return ""; }
     }
 
     static FrameLayout.LayoutParams pieno() { return new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT); }
@@ -125,6 +164,7 @@ public class Tv extends Activity {
             if (errore) return;
             avviso.setVisibility(View.GONE);
             v.requestFocus();
+            v.evaluateJavascript("window.ADTV={v:'" + VERSIONE + "',rete:'" + collegamento() + "'}", null);
         }
 
         /** Se la TV chiude la pagina per mancanza di memoria, si riapre invece di chiudere l'app. */
@@ -177,12 +217,14 @@ public class Tv extends Activity {
     @Override protected void onStart() {
         super.onStart();
         inVista = true;
+        wifiSveglio(true);
         if (web == null || errore) carica();
         else { web.onResume(); audio(true); }
     }
 
     @Override protected void onStop() {
         inVista = false;
+        wifiSveglio(false);
         orologio.removeCallbacks(riprova);
         audio(false);
         if (web != null) web.onPause();
