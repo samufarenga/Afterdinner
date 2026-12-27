@@ -151,6 +151,8 @@ body:not(.corsa) #stage canvas#fondo,body:not(.corsa) #stage canvas#auto{display
 .vet h2{position:absolute;left:0;width:100%;top:43.6rem;font-size:2.2rem;line-height:2.8rem}.vet p{position:absolute;left:0;width:100%;top:46.4rem;font-size:1.5rem;line-height:2.1rem}
 .vet .lv{margin-left:3rem;white-space:nowrap}.lv i,.lv u{display:inline-block;width:2.7rem;height:1.4rem;margin-right:.5rem;border-radius:.4rem;background:#ffa41b;background:linear-gradient(180deg,#ffd27a,#ffa41b 48%,#d97a06 54%,#f59a1c)}.lv u{background:linear-gradient(180deg,#5d6275,#2a2d39);box-shadow:inset 0 0 0 .12rem rgba(214,224,245,.35)}.lv i:first-child{margin-left:1rem}
 .vet .rp{position:absolute;left:9rem;width:82rem;top:49.4rem;height:4.4rem;font-size:0}.vet .rp p{position:static;display:inline-block;vertical-align:top;width:14.4rem;padding-top:.45rem;font-size:1.3rem;line-height:1.75rem;text-align:left}.vet .rp div{display:inline-block;vertical-align:top;width:21.8rem;height:4.4rem;margin:0 .35rem;border-radius:1.2rem;background:rgba(120,130,255,.16);line-height:4.4rem;font-size:1.25rem;text-align:left;padding:0 1.1rem;box-sizing:border-box;white-space:nowrap;overflow:hidden;color:#cfc6ff}.vet .rp .on{box-shadow:inset 0 0 0 .22rem #ffa41b;color:#fff}.vet .rp em{float:right;font-style:normal;font-weight:700;font-size:2rem;color:#ffd21f;margin-left:.7rem}.vet .rp b{font-weight:600;color:#fff;margin-left:.6rem}
+/* appena trasparente: sotto una copertura piena il browser non disegnerebbe la pista */
+#sipario{position:absolute;left:0;top:0;width:100%;height:100%;z-index:3;background:#05060f;opacity:.999}
 #luci{position:absolute;left:14rem;width:81.25rem;height:29.6875rem;top:13.28rem}
 #ferma{position:absolute;left:0;top:0;width:100%;height:100%;background:rgba(5,6,18,.62);text-align:center}
 #ferma div{position:absolute;left:9.25rem;width:90.75rem;top:10rem;height:44rem}
@@ -234,7 +236,7 @@ var LOGO = '<div class="logo"><span class="dots"><i></i><i></i><i></i></span>Aft
 var V3D = 9; // versione di lib/corse-3d.js, la stessa di volante.html
 var LOCAL = /[?&]local\b/.test(location.search);
 var PREFIX = "afterdinner-corse-v1-", NOME = '<span class="gp">GRAN PREMIO DI<i>·</i>VANO</span>', MAX = 12, GIRI = 5;
-var COL = AUTO.col, LUCIDE = COL.map(AUTO.lucida), SCRITTE = COL.map(function(c){ return AUTO.tinte(c).t; }), LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = CORSE.MURO, SC = .74, VERS = 192, VOL = 95, // SC = grandezza delle auto
+var COL = AUTO.col, LUCIDE = COL.map(AUTO.lucida), SCRITTE = COL.map(function(c){ return AUTO.tinte(c).t; }), LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = CORSE.MURO, SC = .74, VERS = 193, VOL = 95, // SC = grandezza delle auto
     BOTN = ["Tappo", "Briciola", "Moka", "Grissino", "Oliva", "Zenzero", "Limone", "Nocciola", "Cannella", "Cedro", "Mirtillo", "Pistacchio"]; // nomi dei bot, senza «Bot» davanti (Samu, 22/12): un bot si riconosce solo da p.bot. Sono 12 = MAX, così ne resta sempre uno libero
 
 /* ---------- riquadro 16:9 e disegno ---------- */
@@ -573,8 +575,19 @@ function parti(){
     p.x = r.x - Math.sin(r.a) * l; p.y = r.y + Math.cos(r.a) * l; p.a = p.a0 = r.a; p.vx = p.vy = 0; p.prog = k; p.fuori = 0; p.fin = 0; p.scint = 0; p.lampo = 0; p.botta = 0; p.muro = 0; p.best = 0; p.quando = 0; p.lapT = 0; p.giri = 0; p.contro = 0; p.sotto = l > 0; indole(p); p.curva = null; p.err = 0; p.sbo = null; p.dietro = 1e9; p.passa = ""; p.dove = 0; p.scarto = 0; p.umore = 0; p.lanciato = false; p.auto = false; p.scia = 0; p.kmh = p.punta = 0; p.dis = null; p.segnoG = -1; p.settore = -1; p.bx = 0; p.vuole = false; p.fq = 1;
   });
   if(sess === "quali") QUALI.via();
-  pausa = null; mostraPausa(); ultimoG = false; fineQ = 0; viaLuci(); SEGNI = []; segnoN = -1; STRISCE = []; CRONACA.zero(); BOX.zero(); spegniM(); if(window.MOVIOLA) MOVIOLA.zero(); azzeraR(); fase = "luci"; tempo = -.15; /* prima compaiono pista e colonna, poi arriva il semaforo: insieme facevano un fotogramma da 100 ms (foto della TCL, 26/12) */ fine = 0; via = 5 * .75 + .6 + Math.random() * 1.1; passo = -1; conta = {n:0, t:0, min:999}; $("#pan").hidden = true; $("#luci").hidden = false; $("#hud").hidden = false; document.body.className = "corsa"; righe(true); avvisa();
+  pausa = null; mostraPausa(); ultimoG = false; fineQ = 0; viaLuci(); SEGNI = []; segnoN = -1; STRISCE = []; CRONACA.zero(); BOX.zero(); spegniM(); if(window.MOVIOLA) MOVIOLA.zero(); azzeraR(); fase = "luci"; tempo = -.15; /* prima compaiono pista e colonna, poi arriva il semaforo: insieme facevano un fotogramma da 100 ms (foto della TCL, 26/12) */ fine = 0; via = 5 * .75 + .6 + Math.random() * 1.1; passo = -1; conta = {n:0, t:0, min:999}; $("#pan").hidden = true; $("#luci").hidden = false; $("#hud").hidden = false; document.body.className = "corsa"; righe(true); avvisa(); if(!finto) SIPARIO.giu();
 }
+/* il sipario del via (27/12): la prima volta che compaiono insieme pista, colonna e auto la grafica della TV si ferma, sulla TCL fino a 433 ms, e il blocco cadeva col semaforo già in vista.
+   Ora quel primo disegno si fa coperto, col tempo della gara fermo: la pista si scopre solo quando la TV tiene il passo per CALMI fotogrammi di fila. Al massimo TETTO, poi si parte comunque */
+var SIPARIO = (function(){
+  var CALMI = 10, MINIMO = 350, TETTO = 1500, el = null, da = 0, fila = 0, max = 0, durata = 0;
+  function via(){ if(el && el.parentNode) el.parentNode.removeChild(el); el = null; }
+  return {
+    giu:function(){ via(); el = document.createElement("div"); el.id = "sipario"; $("#stage").appendChild(el); da = performance.now(); fila = max = durata = 0; },
+    via:via, chiuso:function(){ return !!el; },
+    passo:function(d){ var o = performance.now(); max = Math.max(max, d); fila = d < 28 ? fila + 1 : 0; if(!((fila >= CALMI && o - da > MINIMO) || o - da > TETTO)) return; durata = o - da; via(); azzeraR(); try{ if(window.ADMISURA) ADMISURA.via(); }catch(e){} }, // la misura della sessione comincia da quello che si vede
+    nota:function(){ return durata ? "\nPrima del semaforo, coperto: " + Math.round(durata) + " ms, il fotogramma più lungo " + Math.round(max) : ""; } };
+})();
 var passo = -1;
 /* le impostazioni della gara in corso, da rileggere in pausa (Samu, 23/12) */
 function parametri(){
@@ -654,7 +667,7 @@ function arrivati(){ // gara finita: moviola se c'è, altrimenti subito il podio
   if(fase === "gara") scena3(); var io = movN, poi = function(){ if(io === movN && fase === "moviola") finita(); }; // la gara è ferma: i fotogrammi nascosti non fanno scattare niente
   MOVIOLA.prepara(movO, function(ok){ if(io === movN && fase === "moviola"){ if(ok) MOVIOLA.vai(poi); else poi(); } });
 }
-function finita(){ if(campOn && sess === "gara"){ campV = "podio"; if(!campFatta) return aSala(); /* interrotta: niente punti, si rifà */ } segnaR(); smaltisci(true); dopoM = fase === "moviola" ? 1.1 : 0; spegniM(); fineT = Date.now(); if(!finto) setTimeout(function(){ if(ferma()) spedisci(); }, 8000); if(window.REG && !REG.a) REG.a = performance.now(); var inPista = fase === "gara"; azzittisci(); if(sess === "quali") P.forEach(function(p){ p.q = p.wait ? 0 : p.best; p.qt = p.quando; }); if(sess !== "gara") ordine = null; var fo = FORMATI[formato], qi = fo.indexOf(sess); prossima = fo[(qi + 1) % fo.length]; fase = "fine"; ZITTA = sess === "gara" ? Date.now() + 20000 : 0; musica(); pausa = null; mostraPausa(); document.body.className = ""; viaLuci(); P.forEach(function(p){ p.ready = false; }); $("#hud").hidden = true; $("#luci").hidden = true; finN++; if(recSalva.poi) setTimeout(recSalva, 1500); if(sess !== "gara") suono("vince"); if(inPista) tenda(finN); else esito(); }
+function finita(){ if(!finto) SIPARIO.via(); if(campOn && sess === "gara"){ campV = "podio"; if(!campFatta) return aSala(); /* interrotta: niente punti, si rifà */ } segnaR(); smaltisci(true); dopoM = fase === "moviola" ? 1.1 : 0; spegniM(); fineT = Date.now(); if(!finto) setTimeout(function(){ if(ferma()) spedisci(); }, 8000); if(window.REG && !REG.a) REG.a = performance.now(); var inPista = fase === "gara"; azzittisci(); if(sess === "quali") P.forEach(function(p){ p.q = p.wait ? 0 : p.best; p.qt = p.quando; }); if(sess !== "gara") ordine = null; var fo = FORMATI[formato], qi = fo.indexOf(sess); prossima = fo[(qi + 1) % fo.length]; fase = "fine"; ZITTA = sess === "gara" ? Date.now() + 20000 : 0; musica(); pausa = null; mostraPausa(); document.body.className = ""; viaLuci(); P.forEach(function(p){ p.ready = false; }); $("#hud").hidden = true; $("#luci").hidden = true; finN++; if(recSalva.poi) setTimeout(recSalva, 1500); if(sess !== "gara") suono("vince"); if(inPista) tenda(finN); else esito(); }
 function esito(){ cambia(); if(dopo){ applica(false); cambia(); } }
 /* dalla pista alla classifica (o al podio) in due tempi: prima solo lo sfondo, che costa quasi nulla, poi il contenuto. Tutto insieme, l'ultimo fotogramma della gara restava bloccato sullo schermo (Samu, 24/12) */
 function tenda(n){ var k = 0, fatto = false, pan = $("#pan"); pan.innerHTML = sess === "gara" ? '<div style="position:absolute;left:0;top:0;width:100%;height:100%;background:#040408"></div>' : '<div class="notte"><i></i></div>'; pan.hidden = false;
@@ -1002,11 +1015,11 @@ function registraM(p, x, y){ var o = performance.now(), v = Math.hypot(p.vx, p.v
 /* file arrivati mentre si correva: non ce ne devono essere (REG.a = arrivo: le canzoni che ripartono dopo non contano). Il browser ne segna 250, poi smette: ne servono di più */
 try{ performance.setResourceTimingBufferSize(3000); }catch(e){}
 function reteR(){ var g = REG; if(!g.rete) try{ g.rete = performance.getEntriesByType("resource").filter(function(r){ return r.responseEnd > g.da && r.startTime < (g.a || 1e12) && !(g.pz || []).some(function(z){ return r.startTime >= z[0] - 50 && r.responseEnd <= (z[1] || 1e12); }); }).map(function(r){ return r.name.replace(/[?#].*/, "").replace(/.*\//, ""); }); }catch(e){ g.rete = []; } return g.rete.length ? " · file scaricati in gara: " + g.rete.length + " (" + g.rete.slice(0, 3).join(", ") + ")" : ""; }
-function notaR(){ var g = REG, h; if(!g || g.n < 60) return ""; h = "\n" + SNOME[sess] + ": " + Math.round(g.n * 1000 / g.t) + " fps, in ritardo " + g.k + " su " + g.n + ", irregolari " + g.ir + " · auto a strappi " + g.st + (g.st ? " (fino a " + g.sm.toFixed(1) + ")" : "") + " · telefono: " + (g.tn ? g.tk + " attese (" + g.tr + " per il Wi-Fi) su " + g.tn + ", la più lunga " + Math.round(g.tm) + " ms a " + Math.floor(g.tq || 0) + " s" + atteseT(g) + (g.via ? "; uscite di un telefono: " + g.via : "") : "nessun dato") + reteR() + reteTv() + "\n"; h += NOMIR.concat("altro").filter(function(n){ return g.c[n]; }).map(function(n){ return n + " " + g.c[n][1] + "/" + g.c[n][0]; }).join(" · ");
+function notaR(){ var g = REG, h; if(!g || g.n < 60) return ""; h = "\n" + SNOME[sess] + ": " + Math.round(g.n * 1000 / g.t) + " fps, in ritardo " + g.k + " su " + g.n + ", irregolari " + g.ir + " · auto a strappi " + g.st + (g.st ? " (fino a " + g.sm.toFixed(1) + ")" : "") + " · telefono: " + (g.tn ? g.tk + " attese (" + g.tr + " per il Wi-Fi) su " + g.tn + ", la più lunga " + Math.round(g.tm) + " ms a " + Math.floor(g.tq || 0) + " s" + atteseT(g) + (g.via ? "; uscite di un telefono: " + g.via : "") : "nessun dato") + reteR() + reteTv() + (g.vero ? "\nSullo schermo: " + g.vero : "") + SIPARIO.nota() + "\n"; h += NOMIR.concat("altro").filter(function(n){ return g.c[n]; }).map(function(n){ return n + " " + g.c[n][1] + "/" + g.c[n][0]; }).join(" · ");
   return h + (g.p.length ? "\nPeggiori: " + g.p.map(function(x){ return Math.round(x[0]) + " ms a " + x[3] + " (" + x[1] + ", codice " + x[2] + ")"; }).join(" · ") : ""); }
 /* ogni sessione da quando si è aperta la pagina: fotogrammi in ritardo e il peggiore. Dice se le prime vanno peggio delle altre (Samu, 26/12) */
 var SESSIONI = [];
-function segnaR(){ var g = REG; if(!g || g.visto || g.n < 60) return; g.visto = true; if(SESSIONI.length < 9) SESSIONI.push(SNOME[sess].split(" ")[0].toLowerCase() + " " + g.k + "/" + g.n + (g.p.length ? " (" + Math.round(g.p[0][0]) + " ms)" : "")); }
+function segnaR(){ var g = REG; if(!g || g.visto || g.n < 60) return; g.visto = true; try{ if(!finto && window.ADMISURA) g.vero = ADMISURA.nota(); }catch(e){} if(SESSIONI.length < 9) SESSIONI.push(SNOME[sess].split(" ")[0].toLowerCase() + " " + g.k + "/" + g.n + (g.p.length ? " (" + Math.round(g.p[0][0]) + " ms)" : "")); }
 function storiaR(){ return SESSIONI.length ? "\nDall'apertura: " + SESSIONI.join(" · ") : ""; }
 var prima = 0, resto = 0, conta = {n:0, t:0, min:999}, fps = 0, fN = 0, fT = 0, righeT = 0, lenti = 0;
 function scriviFps(c, t){ var e = $("#fps"); if(e.className !== c) e.className = c; if(e.textContent !== t) e.textContent = t; } // «60 fps» riscritto uguale ogni secondo faceva rifare la pagina
@@ -1022,6 +1035,7 @@ function ciclo(t){
 }
 /* un fotogramma di gara. A parte da ciclo() perché lo usa anche il giro di riscaldamento (lib/corse-rodaggio.js): il browser impara la stessa identica strada */
 function corri(dt, passato){
+  if(SIPARIO.chiuso() && !finto){ SIPARIO.passo(passato); strisciate(); disegna(); smaltisci(); return; }
   var t0 = 0; if(REG && !pausa){ registraR(passato); t0 = performance.now(); }
   vuota(dt); if(ferma()) return;
   if(pausa){ if(pausa.t > 0){ var q0 = Math.ceil(pausa.t); pausa.t -= dt; if(pausa.t <= 0){ pausa = null; suono("via"); avvisa(); } else if(Math.ceil(pausa.t) !== q0) suono("luce"); mostraPausa(); } return; }
@@ -1302,7 +1316,7 @@ function tornaTitolo(){ menu = false; $("#scelta").hidden = true; titolo = true;
    Le TV lo mandano in modi diversi: come cronologia, come tasto, o uscendo dallo schermo intero. */
 function storia(){ try{ for(var i = history.state && history.state.tv || 0; i < 4; i++) history.pushState({tv:i + 1}, ""); }catch(e){} }
 var indT = 0;
-function aSala(){ CARICO.chiudi(); PREG = null; if(window.MGRI) MGRI.butta(); spegniM(); PREMIO.ferma(); SVELA.ferma(); SIGLA.ferma(); azzittisci(); if(fase === "griglia"){ GRI.id++; zitti(); spegniG(); } sceglie = false; fase = "attesa"; pausa = null; mostraPausa(); document.body.className = ""; viaLuci(); $("#hud").hidden = $("#luci").hidden = true; applica(false); dopo = null; daCapo(); campSala(); cambia(); } // dalla sala si riparte sempre dalla prima sessione del tipo di gara scelto
+function aSala(){ SIPARIO.via(); CARICO.chiudi(); PREG = null; if(window.MGRI) MGRI.butta(); spegniM(); PREMIO.ferma(); SVELA.ferma(); SIGLA.ferma(); azzittisci(); if(fase === "griglia"){ GRI.id++; zitti(); spegniG(); } sceglie = false; fase = "attesa"; pausa = null; mostraPausa(); document.body.className = ""; viaLuci(); $("#hud").hidden = $("#luci").hidden = true; applica(false); dopo = null; daCapo(); campSala(); cambia(); } // dalla sala si riparte sempre dalla prima sessione del tipo di gara scelto
 function indietro(){
   if(Date.now() - indT < 700) return; indT = Date.now();
   if(titolo) return;
