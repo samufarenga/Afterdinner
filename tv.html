@@ -236,7 +236,7 @@ var LOGO = '<div class="logo"><span class="dots"><i></i><i></i><i></i></span>Aft
 var V3D = 9; // versione di lib/corse-3d.js, la stessa di volante.html
 var LOCAL = /[?&]local\b/.test(location.search);
 var PREFIX = "afterdinner-corse-v1-", NOME = '<span class="gp">GRAN PREMIO DI<i>·</i>VANO</span>', MAX = 12, GIRI = 5;
-var COL = AUTO.col, LUCIDE = COL.map(AUTO.lucida), SCRITTE = COL.map(function(c){ return AUTO.tinte(c).t; }), LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = CORSE.MURO, SC = .74, VERS = 193, VOL = 95, // SC = grandezza delle auto
+var COL = AUTO.col, LUCIDE = COL.map(AUTO.lucida), SCRITTE = COL.map(function(c){ return AUTO.tinte(c).t; }), LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = CORSE.MURO, SC = .74, VERS = 194, VOL = 95, // SC = grandezza delle auto
     BOTN = ["Tappo", "Briciola", "Moka", "Grissino", "Oliva", "Zenzero", "Limone", "Nocciola", "Cannella", "Cedro", "Mirtillo", "Pistacchio"]; // nomi dei bot, senza «Bot» davanti (Samu, 22/12): un bot si riconosce solo da p.bot. Sono 12 = MAX, così ne resta sempre uno libero
 
 /* ---------- riquadro 16:9 e disegno ---------- */
@@ -517,7 +517,9 @@ function recUnisci(x){ // prende solo tempi validi e migliori: vale per la memor
     if(r && r[0] === recFirma(k, v) && r[1] % 1 === 0 && r[1] > 500 && r[1] < 60000 && (!h || r[1] < h[1])){ REC[c] = [r[0], r[1], pulisci(r[2])]; n++; } } });
   if(n) recV = Date.now(); return n;
 }
-function recSalva(){ if(finto) return; if(!ferma()){ recSalva.poi = true; return; } recSalva.poi = false; /* mai scrivere sul disco della TV mentre si guida: lo fa finita() */ try{ localStorage.setItem("ad.tv.record", JSON.stringify(REC)); }catch(e){} }
+/* mai scrivere sul disco della TV mentre si guida: i record fatti intanto restano da scrivere (poi) e li scrive finita(). Se la sessione non arriva in fondo li scrive recResto(): in pausa, tornando in sala, quando la TV o l'app si chiude. Prima, uscendo a metà, si perdevano (Samu, 27/12) */
+function recResto(){ if(recSalva.poi) recSalva(true); }
+function recSalva(ora){ if(finto) return; if(ora !== true && !ferma()){ recSalva.poi = true; return; } recSalva.poi = false; try{ localStorage.setItem("ad.tv.record", JSON.stringify(REC)); }catch(e){} }
 function recTesto(r){ return crono(r[1] / 100); }
 function recGiro(p, lt, da){ // giro finito: vale solo se guidato tutto da una persona e tutto alla stessa velocità massima; la scia presa non conta (scelta di Samu)
   var pulito = !p.bot && !p.auto && da >= velT, h = recDi(pista, vel, diff), c = Math.round(lt * 100); p.auto = false;
@@ -613,7 +615,7 @@ function postoConta(){
   return m;
 }
 function segnaP(){ var z = REG && (REG.pz = REG.pz || []), u = z && z[z.length - 1]; if(!z) return; if(pausa && (!u || u[1])) z.push([performance.now(), 0]); else if(!pausa && u && !u[1]) u[1] = performance.now(); } // quando si è stati in pausa: lì le canzoni si possono aprire
-function mostraPausa(){ segnaP();
+function mostraPausa(){ segnaP(); if(pausa && !(pausa.t > 0)) recResto(); /* auto ferme: qui scrivere non costa niente */
   var el = $("#ferma"); el.hidden = !pausa; $("#luci").style.opacity = pausa ? 0 : 1; if(!pausa) return; // né la pausa né il conto alla rovescia si mescolano col semaforo
   if(pausa.t > 0){ // le tre cifre si creano una volta sola, poi cambia solo quale si vede
     if(mostraPausa.h !== "conta" || !el.querySelector("i")){ mostraPausa.h = "conta"; mostraPausa.n = 0; el.className = "conta"; var l = postoConta(); el.innerHTML = '<div style="transform:translate(' + (l[0] / 16 - 9.896) + "rem," + (l[1] / 16 - 10.677) + 'rem)">' + CIFRE.map(function(m, j){ return m.naturalWidth ? '<i style="background-image:url(' + m.src + ')"></i>' : "<i><b>" + (j + 1) + "</b></i>"; }).join("") + "</div>"; }
@@ -1316,7 +1318,7 @@ function tornaTitolo(){ menu = false; $("#scelta").hidden = true; titolo = true;
    Le TV lo mandano in modi diversi: come cronologia, come tasto, o uscendo dallo schermo intero. */
 function storia(){ try{ for(var i = history.state && history.state.tv || 0; i < 4; i++) history.pushState({tv:i + 1}, ""); }catch(e){} }
 var indT = 0;
-function aSala(){ SIPARIO.via(); CARICO.chiudi(); PREG = null; if(window.MGRI) MGRI.butta(); spegniM(); PREMIO.ferma(); SVELA.ferma(); SIGLA.ferma(); azzittisci(); if(fase === "griglia"){ GRI.id++; zitti(); spegniG(); } sceglie = false; fase = "attesa"; pausa = null; mostraPausa(); document.body.className = ""; viaLuci(); $("#hud").hidden = $("#luci").hidden = true; applica(false); dopo = null; daCapo(); campSala(); cambia(); } // dalla sala si riparte sempre dalla prima sessione del tipo di gara scelto
+function aSala(){ SIPARIO.via(); CARICO.chiudi(); PREG = null; if(window.MGRI) MGRI.butta(); spegniM(); PREMIO.ferma(); SVELA.ferma(); SIGLA.ferma(); azzittisci(); if(fase === "griglia"){ GRI.id++; zitti(); spegniG(); } sceglie = false; fase = "attesa"; pausa = null; mostraPausa(); document.body.className = ""; viaLuci(); $("#hud").hidden = $("#luci").hidden = true; applica(false); dopo = null; daCapo(); campSala(); recResto(); cambia(); } // dalla sala si riparte sempre dalla prima sessione del tipo di gara scelto
 function indietro(){
   if(Date.now() - indT < 700) return; indT = Date.now();
   if(titolo) return;
@@ -1393,6 +1395,7 @@ $("#titolo").focus();
 /* la TV non deve andare in salvaschermo mentre si gioca coi telefoni (dove il browser lo permette) */
 function sveglia(){ if(navigator.wakeLock && document.visibilityState === "visible") navigator.wakeLock.request("screen").catch(function(){}); }
 document.addEventListener("visibilitychange", sveglia); sveglia();
+document.addEventListener("visibilitychange", function(){ if(document.hidden) recResto(); }); addEventListener("pagehide", recResto); // TV spenta, tasto Home, app chiusa: anche a metà gara
 
 /* ---------- rete ---------- */
 var conns = {}, bc = null, manda = function(){}, peer = null;
