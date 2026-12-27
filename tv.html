@@ -211,7 +211,7 @@ body:not(.corsa) #stage canvas#fondo,body:not(.corsa) #stage canvas#auto{display
 <script src="lib/corse-linee.js?v=4"></script>
 <script src="lib/corse-piste.js?v=15"></script>
 <script src="lib/corse-scena.js?v=11"></script>
-<script src="lib/corse-moviola.js?v=13"></script>
+<script src="lib/corse-moviola.js?v=14"></script>
 <script src="lib/corse-voci.js?v=20"></script>
 <script src="lib/corse-piloti.js?v=9"></script>
 <script src="lib/corse-cerimonie.js?v=49"></script>
@@ -1040,7 +1040,7 @@ function scriviFps(c, t){ var e = $("#fps"); if(e.className !== c) e.className =
 function ciclo(t){
   requestAnimationFrame(ciclo);
   var dt = Math.min(.1, (t - prima) / 1000 || 0); if(!povera && prima && !CARICO.attivo()) durate.push(t - prima); var passato = t - prima; prima = t; if(fase !== "gara" && fase !== "luci") registraS(passato);
-  fN++; fT += dt; if(fT >= 1){ fps = Math.round(fN / fT); fN = fT = 0; if(!povera) giudicaTv(); if(mostraFps) scriviFps((fase === "fine" || fase === "moviola" || fpsDopo) && notaR() ? "lunga" : "", fps + " fps" + (povera ? " · versione leggera" + (fase === "fine" && conta.n ? " · in gara " + Math.round(conta.t / conta.n) + ", minimo " + conta.min : "") : window.MOVIOLA && fase !== "gara" && fase !== "luci" ? "\n" + MOVIOLA.nota() + (PILOTI.nota() ? "\n" + PILOTI.nota() : "") + (SVELA.nota() ? "\n" + SVELA.nota() : "") : "") + (fase === "fine" || fase === "moviola" || fpsDopo ? notaR() + storiaR() + RODAGGIO.nota() + CARICO.nota() + notaS() : "")); if(fase === "gara"){ conta.n++; conta.t += fps; conta.min = Math.min(conta.min, fps); }
+  fN++; fT += dt; if(fT >= 1){ fps = Math.round(fN / fT); fN = fT = 0; if(!povera) giudicaTv(); var righe = !CARICO.attivo() && !titolo && (fase === "fine" || fase === "moviola" || fpsDopo); /* le note di diagnosi solo a gara finita: mentre la TV prepara si leggono solo gli fps (Samu, 27/12) */ if(mostraFps) scriviFps(righe && notaR() ? "lunga" : "", fps + " fps" + (povera ? " · versione leggera" + (fase === "fine" && conta.n ? " · in gara " + Math.round(conta.t / conta.n) + ", minimo " + conta.min : "") : window.MOVIOLA && righe ? "\n" + MOVIOLA.nota() + (PILOTI.nota() ? "\n" + PILOTI.nota() : "") + (SVELA.nota() ? "\n" + SVELA.nota() : "") : "") + (righe ? notaR() + storiaR() + RODAGGIO.nota() + CARICO.nota() + notaS() : "")); if(fase === "gara"){ conta.n++; conta.t += fps; conta.min = Math.min(conta.min, fps); }
     /* TV lenta: si passa alla versione leggera (tela più piccola). Si misura già ai semafori, così di solito la gara parte leggera; vale anche se va a scatti alterni */
     if((fase === "gara" || fase === "luci") && !pausa && !leggero){ lenti = fps < 48 ? lenti + 1 : Math.max(0, lenti - .5); if(lenti >= 2){ leggero = true; if(!unita) misuraAuto(); /* con una tela sola la misura non cambia: rifare tutte le auto in piena gara era solo uno scatto in più */ } } }
   if(fase === "attesa" || fase === "fine"){ if(ferma()) volanti(); return; }
