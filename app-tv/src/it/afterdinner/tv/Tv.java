@@ -13,12 +13,17 @@ import android.net.wifi.WifiManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
+import android.os.HandlerThread;
 import android.os.SystemClock;
+import android.view.Display;
+import android.view.FrameMetrics;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.Window;
 import android.view.WindowManager;
+import android.webkit.JavascriptInterface;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.SslErrorHandler;
 import android.webkit.ValueCallback;
@@ -36,7 +41,7 @@ import android.widget.TextView;
 public class Tv extends Activity {
     static final String SITO = "samufarenga.github.io", CARTELLA = "/Afterdinner/", PAGINA = "https://" + SITO + CARTELLA + "tv";
     static final int RIPROVA_MS = 10000, BLOCCATA_MS = 4000;
-    static final String VERSIONE = "1.1"; // uguale al nome dato a costruisci.sh
+    static final String VERSIONE = "1.2"; // uguale al nome dato a costruisci.sh
 
     FrameLayout tutto;
     WebView web;
@@ -49,6 +54,7 @@ public class Tv extends Activity {
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        pocaElaborazione();
         tutto = new FrameLayout(this);
         tutto.setBackgroundColor(0xff06071a);
         avviso = new TextView(this);
@@ -96,6 +102,92 @@ public class Tv extends Activity {
         } catch (RuntimeException e) { return ""; }
     }
 
+    /** Chiede alla TV di mostrare le immagini subito, senza i ritocchi che le ritardano (come il modo gioco delle console). Da Android 11, e solo se la TV lo sa fare. */
+    void pocaElaborazione() {
+        if (Build.VERSION.SDK_INT < 30) return;
+        try { Window.class.getMethod("setPreferMinimalPostProcessing", boolean.class).invoke(getWindow(), true); } catch (Exception e) { }
+    }
+
+    String schermo() {
+        try {
+            Display d = getWindowManager().getDefaultDisplay();
+            String t = d.getMode().getPhysicalWidth() + "x" + d.getMode().getPhysicalHeight() + " a " + Math.round(d.getRefreshRate()) + " Hz";
+            if (Build.VERSION.SDK_INT >= 30) t += ", modo gioco " + (Boolean.TRUE.equals(Display.class.getMethod("isMinimalPostProcessingSupported").invoke(d)) ? "chiesto" : "non disponibile");
+            return t;
+        } catch (Exception e) { return ""; }
+    }
+
+    final Misura misura = new Misura();
+
+    /** I fotogrammi che Android consegna davvero allo schermo. La pagina conta solo quelli che prepara lei: se la grafica resta indietro dopo, dal conteggio della pagina non si vede.
+        La pagina chiama via() quando si scopre la pista e nota() a fine sessione; fuori da lì non si misura niente. */
+    class Misura {
+        static final int GRAFICA = 12; // FrameMetrics.GPU_DURATION, da Android 12
+        static final long FERMO = 700000000L; // oltre: schermo fermo apposta (pausa), non un fotogramma in ritardo
+        Object ascolto;
+        HandlerThread filo;
+        long inizio, ultimo, somma, massimo, sommaG, massimoG;
+        int n, saltati, lente, nonVisti, nG;
+        final long[] peggio = new long[3], quando = new long[3];
+
+        @JavascriptInterface public void via() { if (Build.VERSION.SDK_INT >= 26) runOnUiThread(new Runnable() { public void run() { accendi(); } }); }
+
+        @JavascriptInterface public String nota() {
+            if (Build.VERSION.SDK_INT < 26) return "";
+            runOnUiThread(new Runnable() { public void run() { spegni(); } });
+            return testo();
+        }
+
+        @TargetApi(26) void accendi() {
+            spegni();
+            synchronized (this) { inizio = ultimo = somma = massimo = sommaG = massimoG = 0; n = saltati = lente = nonVisti = nG = 0; java.util.Arrays.fill(peggio, 0); }
+            final long passo = (long) (1e9 / Math.max(24f, getWindowManager().getDefaultDisplay().getRefreshRate()));
+            try {
+                if (filo == null) { filo = new HandlerThread("misura"); filo.start(); }
+                Window.OnFrameMetricsAvailableListener a = new Window.OnFrameMetricsAvailableListener() {
+                    public void onFrameMetricsAvailable(Window w, FrameMetrics m, int persi) { conta(m, persi, passo); }
+                };
+                getWindow().addOnFrameMetricsAvailableListener(a, new Handler(filo.getLooper()));
+                ascolto = a;
+            } catch (RuntimeException e) { ascolto = null; }
+        }
+
+        @TargetApi(26) void spegni() {
+            if (ascolto == null) return;
+            try { getWindow().removeOnFrameMetricsAvailableListener((Window.OnFrameMetricsAvailableListener) ascolto); } catch (RuntimeException e) { }
+            ascolto = null;
+        }
+
+        @TargetApi(26) synchronized void conta(FrameMetrics m, int persi, long passo) {
+            long t = m.getMetric(FrameMetrics.VSYNC_TIMESTAMP), d = m.getMetric(FrameMetrics.TOTAL_DURATION), g = Build.VERSION.SDK_INT >= 31 ? m.getMetric(GRAFICA) : 0, b = t - ultimo;
+            nonVisti += persi;
+            if (inizio == 0) inizio = t;
+            else if (persi == 0 && b > passo * 3 / 2 && b < FERMO) {
+                saltati += Math.round((double) b / passo) - 1;
+                for (int i = 0; i < 3; i++) if (b > peggio[i]) {
+                    for (int j = 2; j > i; j--) { peggio[j] = peggio[j - 1]; quando[j] = quando[j - 1]; }
+                    peggio[i] = b; quando[i] = t - inizio; break;
+                }
+            }
+            ultimo = t; n++; somma += d; massimo = Math.max(massimo, d);
+            if (d > passo * 2) lente++;
+            if (g > 0) { nG++; sommaG += g; massimoG = Math.max(massimoG, g); }
+        }
+
+        synchronized String testo() {
+            if (n < 60) return schermo();
+            StringBuilder s = new StringBuilder(schermo()).append(": ").append(n).append(" immagini, saltate ").append(saltati);
+            for (int i = 0; i < 3 && peggio[i] > 0; i++) s.append(i == 0 ? " (" : ", ").append(ms(peggio[i])).append(" ms a ").append(quando[i] / 1000000000L).append(" s");
+            if (peggio[0] > 0) s.append(")");
+            s.append(" · pronte in ").append(ms(somma / n)).append(" ms, max ").append(ms(massimo)).append(", lente ").append(lente);
+            if (nG > 0) s.append(" · scheda grafica ").append(ms(sommaG / nG)).append(" ms, max ").append(ms(massimoG));
+            if (nonVisti > 0) s.append(" · non misurate ").append(nonVisti);
+            return s.toString();
+        }
+
+        long ms(long ns) { return Math.round(ns / 1e6); }
+    }
+
     static FrameLayout.LayoutParams pieno() { return new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT); }
 
     void crea() {
@@ -118,6 +210,7 @@ public class Tv extends Activity {
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         web.setWebChromeClient(new WebChromeClient());
         web.setWebViewClient(new Pagina());
+        web.addJavascriptInterface(misura, "ADMISURA"); // si aprono solo le nostre pagine; due funzioni che contano fotogrammi
         tutto.addView(web, 0, pieno());
         web.requestFocus();
     }
@@ -234,6 +327,8 @@ public class Tv extends Activity {
     @Override protected void onDestroy() {
         orologio.removeCallbacksAndMessages(null);
         butta();
+        if (Build.VERSION.SDK_INT >= 26) misura.spegni();
+        if (misura.filo != null) misura.filo.quit();
         super.onDestroy();
     }
 }
