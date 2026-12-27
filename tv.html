@@ -236,7 +236,7 @@ var LOGO = '<div class="logo"><span class="dots"><i></i><i></i><i></i></span>Aft
 var V3D = 9; // versione di lib/corse-3d.js, la stessa di volante.html
 var LOCAL = /[?&]local\b/.test(location.search);
 var PREFIX = "afterdinner-corse-v1-", NOME = '<span class="gp">GRAN PREMIO DI<i>·</i>VANO</span>', MAX = 12, GIRI = 5;
-var COL = AUTO.col, LUCIDE = COL.map(AUTO.lucida), SCRITTE = COL.map(function(c){ return AUTO.tinte(c).t; }), LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = CORSE.MURO, SC = .74, VERS = 194, VOL = 95, // SC = grandezza delle auto
+var COL = AUTO.col, LUCIDE = COL.map(AUTO.lucida), SCRITTE = COL.map(function(c){ return AUTO.tinte(c).t; }), LOGOC = ["#ffa41b", "#ff3d72", "#14d494", "#22c4ff"], MURO = CORSE.MURO, SC = .74, VERS = 195, VOL = 95, // SC = grandezza delle auto
     BOTN = ["Tappo", "Briciola", "Moka", "Grissino", "Oliva", "Zenzero", "Limone", "Nocciola", "Cannella", "Cedro", "Mirtillo", "Pistacchio"]; // nomi dei bot, senza «Bot» davanti (Samu, 22/12): un bot si riconosce solo da p.bot. Sono 12 = MAX, così ne resta sempre uno libero
 
 /* ---------- riquadro 16:9 e disegno ---------- */
@@ -372,7 +372,7 @@ function ricevi(id, m){
       if(titolo && !titoloT){ apriSala(); scalda(); } /* pagina ricaricata coi telefoni già dentro: si salta la scelta del gioco, ma il giro di riscaldamento serve lo stesso (foto di Samu, 26/12: 51 fotogrammi in ritardo) */
       cambia(); ricontrolla(id, m.k); break;
     case "i": // comandi: [numero, sterzo -100..100, gas, freno]; i messaggi arrivati fuori ordine si buttano
-      if(p && m.v && (m.v[0] > p.seq || m.v[0] < p.seq - 200)){ p.seq = m.v[0]; p.st = Math.max(-1, Math.min(1, m.v[1] / 100)); p.gas = m.v[2] ? 1 : 0; p.br = m.v[3] ? 1 : 0; if(REG) registraT(p, m.v[4]); }
+      if(p && m.v && (m.v[0] > p.seq || m.v[0] < p.seq - 200)){ p.seq = m.v[0]; p.st = Math.max(-1, Math.min(1, m.v[1] / 100)); p.gas = m.v[2] ? 1 : 0; p.br = m.v[3] ? 1 : 0; p.cmdT = p.seen; if(REG) registraT(p, m.v[4]); }
       break;
     case "pg": if(!p){ manda(id, {t:"chi"}); return; } manda(id, {t:"po", k:m.k}); if(p && m.ms != null) p.ms = m.ms; if(m.g) sceltaT = Date.now(); if(p) p.vi = m.vi ? Date.now() : 0; break;
     case "photo": // foto facoltativa: piccola, solo in memoria, mai online. Si accettano solo immagini in base64
@@ -768,10 +768,16 @@ try{ recUnisci(JSON.parse(localStorage.getItem("ad.tv.record") || "{}")); }catch
 try{ CAMP = campValido(JSON.parse(localStorage.getItem("ad.tv.camp") || "null")); }catch(e){}
 /* il punto della pista più vicino, fra i 14 prima e i 14 dopo. Fuori da muovi() apposta: lì dentro, funzione lunghissima, il browser creava un numero da buttare a ogni conto (due terzi di tutta la memoria da ripulire in gara, e ogni pulizia può costare un fotogramma) */
 function puntoVicino(R, N, i, x, y){ var best = 1e9, bi = 0; for(var k = -14; k <= 14; k++){ var j = i + k, r = R[j < 0 ? j + N : j >= N ? j - N : j], a = r.x - x, b = r.y - y, d = a * a + b * b; if(d < best){ best = d; bi = k; } } return bi; }
+var BUCO = 140; function umana(p){ return !p.bot && !p.fin; }
 function muovi(p, dt){
   p.a0 = p.a; // com'era girata un passo fa: serve a disegna()
   var st = p.st, gas = p.gas, br = p.br, i = mod(Math.round(p.prog), N);
   var solo = !p.bot && (p.off || Date.now() - p.seen > 2000); // chi è uscito: l'auto va avanti da sola, piano, finché non rientra
+  /* comandi rimasti per strada nel Wi-Fi (sulla TCL fino a 718 ms, foto di Samu, 27/12): prima l'auto teneva l'ultima sterzata e finiva nel muro. Ora, dopo BUCO ms senza notizie, il volante passa poco a poco a seguire la strada
+     restando dov'è di lato; gas e freno restano quelli di chi guida. Al primo comando che arriva torna tutto in mano sua */
+  var buco = umana(p) && !solo && p.cmdT ? Math.max(0, Math.min(1, (Date.now() - p.cmdT - BUCO) / 100)) : 0;
+  if(buco){ var qb = R[i], vb = Math.hypot(p.vx, p.vy), lb = Math.max(10 - LARGA, Math.min(LARGA - 10, lato(p, qb))), eb = giro(R[(i + 1 + Math.round(vb * AV / 10)) % N].a - (vb > 30 ? Math.atan2(p.vy, p.vx) : p.a)) * 3.2 + (lb - lato(p, qb)) / 40 * 3.2;
+    st += (Math.max(-1, Math.min(1, (vb * R[(i + 2) % N].c + eb) / Math.max(.5, 3.2 * Math.min(1, vb / 115)))) - st) * buco; }
   if(p.bot || p.fin || solo){ // i bot, e chi ha finito, seguono la strada da soli
     /* seguono la linea ideale alla velocità giusta di ogni punto. Bravi ma battibili: ognuno ha la sua mano (skill), che cambia un po' da un tratto all'altro,
        e se davanti c'è un'auto più lenta si sposta dal lato libero per superarla */
@@ -922,7 +928,7 @@ function avanza(dt){
   tempo += dt;
   if(fase === "luci"){ luci(); if(tempo >= via){ fase = "gara"; tempo = 0; droniVia(); suono("via"); avviso = 3; /* ai telefoni si dice tre fotogrammi dopo: tutto nello stesso istante la partenza scattava */ } return; }
   var ora = Date.now();
-  inGara().forEach(function(p){ if(!p.bot && ora - p.seen > 600) p.gas = p.br = p.st = 0; if(sess === "quali") QUALI.passo(p, dt); else muovi(p, dt); });
+  inGara().forEach(function(p){ if(!p.bot && ora - p.seen > 1000) p.gas = p.br = p.st = 0; if(sess === "quali") QUALI.passo(p, dt); else muovi(p, dt); });
   if(!fantasma) urti();
   inGara().forEach(tachimetro); if(sess === "gara") distacchi(); mandaVel(dt);
   BOX.passo(); CRONACA.guarda(dt); guardaLuce();
@@ -1010,6 +1016,12 @@ function notaS(){ var k = Object.keys(SCHERMI); return k.length ? "\nSchermate: 
 function registraT(p, q){ /* tq: a che punto della gara è capitata l'attesa più lunga */ var o = performance.now(), g = REG; if(fase !== "gara"){ p._ri = 0; return; } if(p._ri && o - p._ri > 5000){ g.via = (g.via || 0) + 1; p._ri = 0; } /* più di 5 secondi: il telefono era uscito, non è un'attesa */ if(p._ri && !pausa){ var d = o - p._ri; g.tn++; if(d > 160){ g.tk++; if(g.te.length < 40) g.te.push([tempo, d, p.id, o]); if(q && p._rq && q - p._rq < d * .6) g.tr++; } if(d > g.tm){ g.tm = d; g.tq = tempo; } } p._ri = o; p._rq = q; }
 /* quando sono capitate le attese (le prime 6): a intervalli regolari fanno pensare a una radio che cerca altre reti. «insieme» = nello stesso momento aspettava anche un altro telefono: allora c'entrano TV o router, non quel telefono */
 function atteseT(g){ return g.te.length ? "; attese: " + g.te.slice(0, 6).map(function(a){ return Math.round(a[1]) + " ms a " + Math.floor(a[0]) + " s" + (g.te.some(function(b){ return b[2] !== a[2] && Math.abs(b[3] - a[3]) < 150; }) ? " insieme" : ""); }).join(", ") : ""; }
+/* che strada fanno i comandi di ogni telefono: dritti in casa, oppure fuori casa e ritorno (allora i ritardi sono di internet). Si chiede al browser a sessione finita */
+var STRADE = {};
+function chiediStrade(){ if(!mostraFps) return; umani().forEach(function(p){ try{ var c = conns[p.id], q = c && c.peerConnection; if(!q) return; q.getStats().then(function(S){
+  var T = {}, m = null; S.forEach(function(x){ T[x.id] = x; }); S.forEach(function(x){ if(x.type === "transport" && x.selectedCandidatePairId) m = T[x.selectedCandidatePairId]; }); if(!m) S.forEach(function(x){ if(x.type === "candidate-pair" && x.nominated && x.state === "succeeded") m = x; }); if(!m) return;
+  var a = (T[m.localCandidateId] || {}).candidateType, b = (T[m.remoteCandidateId] || {}).candidateType; STRADE[p.id] = [p.name, a === "relay" || b === "relay" ? "PASSA DA INTERNET" : (a === "srflx" || b === "srflx" ? "dal router (" : "diretta (") + a + "/" + b + ")", m.currentRoundTripTime]; }, function(){}); }catch(e){} }); }
+function notaV(){ return umani().filter(function(p){ return STRADE[p.id]; }).map(function(p){ var z = STRADE[p.id]; return "\nStrada di " + z[0] + ": " + z[1] + (z[2] != null ? ", " + Math.round(z[2] * 1000) + " ms" : ""); }).join(""); }
 /* come è collegata la TV: lo dice solo l'app (window.ADTV), il browser non può saperlo */
 function reteTv(){ var a = window.ADTV; return "\nTV: " + (a ? "app " + a.v + (a.rete ? ", " + a.rete : "") : /; wv\)/.test(navigator.userAgent) ? "app 1.0" : "browser"); }
 /* l'auto di una persona deve avanzare di quanto dice la sua velocità: se in un fotogramma regolare fa un salto diverso è uno strappo */
@@ -1017,11 +1029,11 @@ function registraM(p, x, y){ var o = performance.now(), v = Math.hypot(p.vx, p.v
 /* file arrivati mentre si correva: non ce ne devono essere (REG.a = arrivo: le canzoni che ripartono dopo non contano). Il browser ne segna 250, poi smette: ne servono di più */
 try{ performance.setResourceTimingBufferSize(3000); }catch(e){}
 function reteR(){ var g = REG; if(!g.rete) try{ g.rete = performance.getEntriesByType("resource").filter(function(r){ return r.responseEnd > g.da && r.startTime < (g.a || 1e12) && !(g.pz || []).some(function(z){ return r.startTime >= z[0] - 50 && r.responseEnd <= (z[1] || 1e12); }); }).map(function(r){ return r.name.replace(/[?#].*/, "").replace(/.*\//, ""); }); }catch(e){ g.rete = []; } return g.rete.length ? " · file scaricati in gara: " + g.rete.length + " (" + g.rete.slice(0, 3).join(", ") + ")" : ""; }
-function notaR(){ var g = REG, h; if(!g || g.n < 60) return ""; h = "\n" + SNOME[sess] + ": " + Math.round(g.n * 1000 / g.t) + " fps, in ritardo " + g.k + " su " + g.n + ", irregolari " + g.ir + " · auto a strappi " + g.st + (g.st ? " (fino a " + g.sm.toFixed(1) + ")" : "") + " · telefono: " + (g.tn ? g.tk + " attese (" + g.tr + " per il Wi-Fi) su " + g.tn + ", la più lunga " + Math.round(g.tm) + " ms a " + Math.floor(g.tq || 0) + " s" + atteseT(g) + (g.via ? "; uscite di un telefono: " + g.via : "") : "nessun dato") + reteR() + reteTv() + (g.vero ? "\nSullo schermo: " + g.vero : "") + SIPARIO.nota() + "\n"; h += NOMIR.concat("altro").filter(function(n){ return g.c[n]; }).map(function(n){ return n + " " + g.c[n][1] + "/" + g.c[n][0]; }).join(" · ");
+function notaR(){ var g = REG, h; if(!g || g.n < 60) return ""; h = "\n" + SNOME[sess] + ": " + Math.round(g.n * 1000 / g.t) + " fps, in ritardo " + g.k + " su " + g.n + ", irregolari " + g.ir + " · auto a strappi " + g.st + (g.st ? " (fino a " + g.sm.toFixed(1) + ")" : "") + " · telefono: " + (g.tn ? g.tk + " attese (" + g.tr + " per il Wi-Fi) su " + g.tn + ", la più lunga " + Math.round(g.tm) + " ms a " + Math.floor(g.tq || 0) + " s" + atteseT(g) + (g.via ? "; uscite di un telefono: " + g.via : "") : "nessun dato") + reteR() + reteTv() + (g.vero ? "\nSullo schermo: " + g.vero : "") + notaV() + SIPARIO.nota() + "\n"; h += NOMIR.concat("altro").filter(function(n){ return g.c[n]; }).map(function(n){ return n + " " + g.c[n][1] + "/" + g.c[n][0]; }).join(" · ");
   return h + (g.p.length ? "\nPeggiori: " + g.p.map(function(x){ return Math.round(x[0]) + " ms a " + x[3] + " (" + x[1] + ", codice " + x[2] + ")"; }).join(" · ") : ""); }
 /* ogni sessione da quando si è aperta la pagina: fotogrammi in ritardo e il peggiore. Dice se le prime vanno peggio delle altre (Samu, 26/12) */
 var SESSIONI = [];
-function segnaR(){ var g = REG; if(!g || g.visto || g.n < 60) return; g.visto = true; try{ if(!finto && window.ADMISURA) g.vero = ADMISURA.nota(); }catch(e){} if(SESSIONI.length < 9) SESSIONI.push(SNOME[sess].split(" ")[0].toLowerCase() + " " + g.k + "/" + g.n + (g.p.length ? " (" + Math.round(g.p[0][0]) + " ms)" : "")); }
+function segnaR(){ var g = REG; if(!g || g.visto || g.n < 60) return; g.visto = true; if(!finto) chiediStrade(); try{ if(!finto && window.ADMISURA) g.vero = ADMISURA.nota(); }catch(e){} if(SESSIONI.length < 9) SESSIONI.push(SNOME[sess].split(" ")[0].toLowerCase() + " " + g.k + "/" + g.n + (g.p.length ? " (" + Math.round(g.p[0][0]) + " ms)" : "")); }
 function storiaR(){ return SESSIONI.length ? "\nDall'apertura: " + SESSIONI.join(" · ") : ""; }
 var prima = 0, resto = 0, conta = {n:0, t:0, min:999}, fps = 0, fN = 0, fT = 0, righeT = 0, lenti = 0;
 function scriviFps(c, t){ var e = $("#fps"); if(e.className !== c) e.className = c; if(e.textContent !== t) e.textContent = t; } // «60 fps» riscritto uguale ogni secondo faceva rifare la pagina
