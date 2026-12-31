@@ -1138,7 +1138,7 @@ const ICONS = (() => {
   };
 })();
 const CATALOG = [
-  {id:"scarabocchi", name:"Scarabocchi di gruppo", icon:"scribble", color:"#22c4ff", ready:true, players:"3-8", mins:"20-40", phones:"all", desc:"Indovina la parola dai disegni dei tuoi amici."},
+  {id:"scarabocchi", name:"Scarabocchi di gruppo", icon:"scribble", color:"#22c4ff", ready:true, players:"3-9", mins:"20-40", phones:"all", desc:"Indovina la parola dai disegni dei tuoi amici."},
   {id:"coppia", name:"Scarabocchi di coppia", icon:"duo", color:"#ff3d72", ready:true, players:"2", mins:"10-25", phones:"all", desc:"Uno contro uno: disegni in diretta, l'altro indovina contro il tempo."},
   {id:"termometro", name:"Termometro", icon:"gauge", color:"#ffd21f", ready:true, players:"2-4", mins:"10-25", phones:"both", desc:"Una frase, una scala, una raggiera: piazza la lancetta dove l'ha messa il tuo compagno."},
   {id:"stima", name:"Stima", icon:"target", color:"#22c4ff", ready:true, players:"2-8", mins:"15-50", phones:"both", desc:"Una domanda, un numero a testa. Più ti avvicini, più la tua freccetta va verso il centro."},
@@ -2042,7 +2042,7 @@ const RULES = {
     <h3>I modi</h3><div class="modes">${MODES.map(m=>`<div style="background:${m.color}"><b>${m.name} · ${m.pts} pt</b>${m.rule}</div>`).join("")}</div>
     <h3>Fine partita</h3><ul><li>Dopo i giri scelti all'inizio vince chi ha più punti.</li></ul>`,
   scarabocchi: () => `<h2>Scarabocchi di gruppo: le regole</h2>
-    <p class="hint" style="margin:0">Ognuno gioca con il proprio telefono. Consigliato da 4 a 8 giocatori.</p>
+    <p class="hint" style="margin:0">Ognuno gioca con il proprio telefono. Consigliato da 4 a 9 giocatori.</p>
     <h3>Prima di iniziare</h3><ol>
       <li>Chi organizza apre Scarabocchi di gruppo e mostra il QR, oppure manda il link. Gli altri lo inquadrano, scrivono il nome ed entrano. Non serve installare niente.</li>
       <li>L'host sceglie la difficoltà delle parole, il tempo per disegnare (30 secondi, 1 o 2 minuti), la modalità Sprint, se bloccare l'invio dei disegni nei primi 15 secondi e il numero di giri.</li></ol>
@@ -2200,7 +2200,7 @@ function copyLink(u){
   return navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(u).catch(old) : old();
 }
 /* versione dell'app: lib/aggiorna.js la confronta con quella online e mostra «Nuova versione · tocca», anche in partita */
-const APP_VERSION = "31.12 · 11:32";
+const APP_VERSION = "31.12 · 21:53";
 function hardReload(){ AGGIORNA.reload({resume:false}); } // «trascina giù» nella home
 /* nella home, senza partita né finestre aperte, si aggiorna da sola; altrimenti la pillola in alto */
 const busyGame = () => !!NET.role || !!(S.game && !S.game.over && ["pass","play","who","result","board"].includes(S.screen));
@@ -3723,7 +3723,7 @@ function mpView(){
             <li>Chi indovina guarda un disegno e <b>scrive una sola risposta</b>. Giusta: punti e turno finito. Sbagliata: compare una X e arriva il disegno successivo. I disegni già visti non tornano.</li>
             <li>Indovinata sul <b>primo disegno: 2 punti a chi indovina e 2 a chi l'ha disegnato</b>. Sui disegni successivi, 1 e 1.</li>
             <li>Se nessun disegno viene indovinato o passa, nessun punto. Poi tocca al prossimo.</li></ol><p class="hint">Regole complete: tasto <b>Regole</b> in alto a destra.</p></details>
-          <p class="hint pcount">Consigliato da 4 a 8 giocatori.</p>
+          <p class="hint pcount">Consigliato da 4 a 9 giocatori.</p>
           <button class="btn pink stickybtn" id="mp-start" ${online < 2 ? "disabled" : ""}>${online < 2 ? `Aspetta almeno un amico` : "Inizia la partita"}</button>`}
         </section>`;
       }
