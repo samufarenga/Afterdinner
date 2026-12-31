@@ -1317,6 +1317,13 @@ function setMode(){
   document.body.dataset.mode = m;
   document.querySelector('meta[name="theme-color"]').content = m === "hot" ? "#c2410c" : m === "dead" ? "#7a0e04" : "#140904";
 }
+/* in tanti la classifica cede lo spazio: titolo e tasti restano sempre nello schermo, l'elenco scorre da solo */
+function stringi(){
+  const s = $("#scroller"); if(!s) return;
+  s.style.maxHeight = ""; const o = document.documentElement.scrollHeight - innerHeight;
+  if(o > 0){ s.style.minHeight = "0"; s.style.maxHeight = Math.max(84, s.offsetHeight - o) + "px"; }
+}
+addEventListener("resize", stringi); if(document.fonts && document.fonts.ready) document.fonts.ready.then(stringi);
 function render(){
   if(DRAG){ DRAG.dirty = true; return; }      // durante il trascinamento non ridisegno
   soundSync();
@@ -1343,7 +1350,7 @@ function render(){
   if(scr === "intro" && !UI.sceneOn && G.again){ UI.sceneOn = true; UI.introDone = true; UI.scene = SCENES.length - 1; render(); return; } // rivincita: niente trailer, si preme solo «pronto»
   if(scr === "intro" && !UI.sceneOn){ UI.sceneOn = true; ADOcchio.show({game:"Miccia", sound:i => SND.play(i ? "attn" + i : "attn"), onDone:sceneTick}); }
   if(scr === "pause") wheelInit(); else UI.wheel = null;
-  if(scr === "recap" || scr === "end"){ if(fresh) autoScroll(); else { const s = $("#scroller"); if(s){ s.classList.add("free"); s.scrollTop = scTop; } } }
+  if(scr === "recap" || scr === "end"){ stringi(); if(fresh) autoScroll(); else { const s = $("#scroller"); if(s){ s.classList.add("free"); s.scrollTop = scTop; } } }
   if(G && G.fx && G.fx.n > lastFx){ lastFx = G.fx.n; playFx(G.fx.l); }
   if(UI.sheet) showSheet(UI.sheet);
 }
