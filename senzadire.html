@@ -546,6 +546,8 @@ body.paused{background-color:#E9B98A;transition:background-color .4s}
 /* parole lunghe: si stringe la parola, così l'etichetta resta nel riquadro (23/12) */
 .log.fitte .lg{font-size:min(clamp(.68rem,3.15vw,.95rem),calc((50vw - 104px) / (var(--len,8) * .6)))}
 @media (max-width:350px){.log.fitte .lg{gap:4px;padding-inline:6px;font-size:min(.68rem,calc((50vw - 91px) / (var(--len,8) * .62)))}.log.fitte .lg em{padding-inline:4px;font-size:.54rem}}
+/* in 7 o più: spazi e nomi più raccolti, così i tasti in fondo restano nello schermo (il QR non si tocca) */
+@media (max-height:860px){.screen:has(#qrbox):has(.wt:nth-child(7)){gap:9px}.screen:has(#qrbox):has(.wt:nth-child(7)) .field{min-height:44px;height:44px}.screen:has(#qrbox):has(.wt:nth-child(7)) .eyebrow{display:none}.screen:has(#qrbox):has(.wt:nth-child(7)) .qr{margin:7px auto}.screen:has(#qrbox) .waits:has(.wt:nth-child(7)){gap:4px}.screen:has(#qrbox) .waits:has(.wt:nth-child(7)) .wt{padding:3px 9px;font-size:.8rem}}
 </style>
 <script src="lib/pannelli.js?v=1"></script>
 <script src="lib/schermo.js?v=1"></script>
