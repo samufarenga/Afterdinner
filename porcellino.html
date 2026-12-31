@@ -159,6 +159,12 @@ h2 .wdots i{width:10px;height:10px}
 .rank .p{margin-left:auto;font-family:var(--display);font-weight:700;font-size:1.25rem;display:flex;align-items:center;gap:6px}
 .rank em{display:block;font-style:normal;font-size:.82rem;color:var(--gold)}
 .rank li.lo em{color:var(--pink)}
+/* in 5 o più le righe si dividono l'altezza che c'è: classifica e tasti stanno sempre in uno schermo */
+.rank.many{gap:5px}
+.rank.many li{height:clamp(28px,calc((var(--alto,100dvh) - env(safe-area-inset-top,0px) - var(--fondo,env(safe-area-inset-bottom,0px)) - var(--k,345px)) / var(--n) - 5px),58px);padding:0 14px}
+.rank.many li>div{display:flex;align-items:baseline;gap:8px;min-width:0;flex:1}.rank.many li b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank.many em{flex:none;font-size:.78rem}.rank.many .dot,.rank.many .av{width:26px;height:26px;font-size:.8rem}.rank.many .p{font-size:1.1rem;flex:none}
+@media (max-height:830px){.rank.many{--k:246px}.scr:has(.rank.many) .emblem{display:none}}
 .sheetbg{position:fixed;inset:0;z-index:20;background:rgba(10,0,5,.72);display:grid;place-items:end center}
 :root{--pan:#2a0612;--panw:460px} /* fondo dei pannelli su iPhone: lib/pannelli.js */
 .sheet{width:min(460px,100%);max-height:min(88vh,calc(var(--alto) - env(safe-area-inset-top,0px) - 24px));overflow:auto;background:#2a0612;border-radius:26px 26px 0 0;padding:22px 20px calc(var(--fondo,env(safe-area-inset-bottom,0px)) + 22px);display:grid;gap:12px;box-shadow:0 -10px 40px rgba(0,0,0,.5)}
@@ -780,7 +786,7 @@ const VIEWS = {
     <div class="grow"></div>${readyBox(`Pronto per la rivincita ${I.flame}`)}</div>`,
   end: () => { const r = [...G.pl].sort((a, b) => b.pts - a.pts), hi = r[0].pts, lo = r[r.length - 1].pts;
     return `${topbar("Fine")}<div class="scr"><div class="c"><div class="emblem">${I.crown}</div><h1 class="big" style="margin-top:12px">Classifica</h1></div>
-    <ul class="rank">${r.map(p => `<li class="${p.pts === hi ? "w" : p.pts === lo && lo < hi ? "lo" : ""}">${FOTO.av(`<span class="dot" style="--c:${p.c}">${esc(initial(p.n))}</span>`, p.id)}
+    <ul class="rank${r.length > 4 ? " many" : ""}" style="--n:${r.length}">${r.map(p => `<li class="${p.pts === hi ? "w" : p.pts === lo && lo < hi ? "lo" : ""}">${FOTO.av(`<span class="dot" style="--c:${p.c}">${esc(initial(p.n))}</span>`, p.id)}
       <div><b>${esc(p.n)}</b>${p.pts === hi ? `<em>Re dei Porcellini</em>` : p.pts === lo && lo < hi ? `<em>Ha perso</em>` : ""}</div><span class="p">${p.pts} ${I.pig}</span></li>`).join("")}</ul>
     <div class="grow"></div>
     ${multi() && !amHost() ? `<p class="note">La rivincita la fa partire ${esc(G.pl[0].n)}.</p>`
